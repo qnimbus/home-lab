@@ -1,0 +1,22 @@
+---
+description: What this site covers and how it is kept up to date
+---
+
+# Home Lab
+
+Documentation for the home-lab repository: a bare-metal Talos/Kubernetes
+cluster managed by Flux, and Docker Compose stacks on a TrueNAS host managed by
+doco-cd.
+
+This site is the home for the repository's documentation, and the folder
+READMEs are moving into it one at a time. Until a folder has moved, its
+`README.md` in the repository is still the reference; a moved folder's README
+is a short pointer to its page here.
+
+- [Applications](kubernetes/applications.md): every app Flux deploys, with how
+  it is exposed and which components it uses.
+- Namespaces: [cert-manager](kubernetes/apps/cert-manager.md).
+
+The pages live in
+[`docs/content/`](https://github.com/qnimbus/home-lab/tree/main/docs/content)
+and change in the same pull request as the manifests they describe.

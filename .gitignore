@@ -11,6 +11,10 @@ __pycache__/
 assets/*
 tmp/
 
+# Docs site build output (just docs build)
+docs/site/
+docs/.cache/
+
 # Kubernetes
 kubeconfig
 talosconfig

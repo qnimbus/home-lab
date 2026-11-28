@@ -13,6 +13,10 @@ set shell := ['bash', '-euo', 'pipefail', '-c']
 [group('bootstrap')]
 mod bootstrap "bootstrap"
 
+# Docs site recipes
+[group('docs')]
+mod docs "docs"
+
 # Specific Docker recipes
 [group('docker')]
 mod docker "docker"

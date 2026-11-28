@@ -77,7 +77,7 @@ jobs:
         env:
           LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
           # The only post-upgrade task, from .renovaterc.json5: it writes the mise pypi tools' locks
-          RENOVATE_ALLOWED_COMMANDS: '["^env MISE_SAFE=1 mise lock yamllint pypi:ansible pypi:ansible-core$"]'
+          RENOVATE_ALLOWED_COMMANDS: '["^env MISE_SAFE=1 mise lock yamllint pypi:ansible pypi:ansible-core pypi:zensical$"]'
           RENOVATE_DRY_RUN: ${{ inputs.dryRun && 'full' || '' }} # empty unless dispatched with dryRun
           RENOVATE_INTERNAL_CHECKS_FILTER: strict
           RENOVATE_PLATFORM: github

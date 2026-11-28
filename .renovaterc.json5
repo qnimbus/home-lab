@@ -341,7 +341,9 @@
       description: "Write the dependency locks of the mise pypi tools",
       matchManagers: ["mise"],
       postUpgradeTasks: {
-        commands: ["env MISE_SAFE=1 mise lock yamllint pypi:ansible pypi:ansible-core"],
+        commands: [
+          "env MISE_SAFE=1 mise lock yamllint pypi:ansible pypi:ansible-core pypi:zensical",
+        ],
         executionMode: "branch",
         fileFilters: [".mise/**"],
         installTools: { mise: {}, python: {}, uv: {} },

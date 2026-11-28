@@ -21,6 +21,7 @@ mise pins the tools (`.mise/config.toml`) and sets `KUBECONFIG`, `TALOSCONFIG` a
 | `just talos`        | `kubernetes/talos/mod.just`         | Talos node operations                                           |
 | `just bootstrap`    | `bootstrap/mod.just`                | end-to-end bring-up                                             |
 | `just docker`       | `docker/mod.just`                   | NAS doco-cd operations                                          |
+| `just docs`         | `docs/mod.just`                     | docs site: `serve`, `build` (strict, like CI), `apps`           |
 | `just github`       | `.github/mod.just`                  | the `RUNNER` repo variable (`runner*`), `merge`                 |
 
 Recipes whose name doesn't say it all:
@@ -41,7 +42,7 @@ yamllint --config-file .yamllint.yaml kubernetes/apps/<namespace>/<app>
 docker compose -f docker/nas/NN-<app>/docker-compose.yaml config --quiet   # unset ${VAR} warnings are expected
 ```
 
-Pre-commit hooks (lefthook, `.lefthook.yaml`) run on `git commit`, on staged files: `mise fmt`, `mise lock`, `oxfmt` for JSON/Markdown/YAML (`*.sops.yaml` excluded) followed by `yamllint` (its `braces`/`quoted-strings` rules are set to agree with oxfmt), `shellcheck`, `jactionlint`, `zizmor`, and `renovate-config-validator` for `.renovaterc.json5`. CI runs the same hooks via `lefthook run`.
+Pre-commit hooks (lefthook, `.lefthook.yaml`) run on `git commit`, on staged files: `mise fmt`, `mise lock`, `oxfmt` for JSON/Markdown/YAML (`*.sops.yaml` and `docs/content/**` excluded) followed by `yamllint` (its `braces`/`quoted-strings` rules are set to agree with oxfmt), `shellcheck`, `jactionlint`, `zizmor`, `renovate-config-validator` for `.renovaterc.json5`, and `docs-apps`, which fails when the generated app tables are out of date (see `docs/` below). CI runs the same hooks via `lefthook run`.
 
 ## Architecture
 
@@ -93,6 +94,15 @@ doco-cd deploys its own stack, `99-doco-cd` (`SELF_UPDATE_ENABLED`): a merged ch
 ### `bootstrap/` and `ansible/` — initial provisioning
 
 `bootstrap/mod.just` orchestrates cluster bring-up (Talos config → K8s bootstrap → kubeconfig → base Secrets/CRDs via `bootstrap/kubernetes/{kustomize,helmfile}` → apps via helmfile) and NAS bootstrap (`bootstrap/docker/nas/bootstrap.yaml`, using `ansible/inventory.yaml`). The helmfiles carry no versions or values of their own: they read each release's chart, version and values from its `kubernetes/apps/<ns>/<app>/app/` manifests, so bootstrap installs exactly what Flux later reconciles. See `bootstrap/README.md` and its per-area READMEs.
+
+### `docs/` — documentation site
+
+A [Zensical](https://zensical.org) site (`docs/zensical.toml`, pages in `docs/content/`, recipes in `docs/mod.just`) that the folder READMEs are moving into, one folder at a time. Until a folder has moved, its `README.md` is its documentation. A moved folder's page sits at its repository path under `docs/content/` (`kubernetes/apps/cert-manager` → `docs/content/kubernetes/apps/cert-manager.md`), and its README shrinks to a summary and a link to the page. Wherever an instruction or skill says "the folder's README", it means that page for a moved folder. A new page goes into the `nav` in `docs/zensical.toml`.
+
+- **Links** from a page to repository files are full GitHub URLs, because the site can't link outside `docs/content`. Links between pages stay relative, and `just docs build` (`zensical build --strict`, also run in validate) fails on a broken one.
+- **The app tables** in `docs/content/kubernetes/applications.md` are generated from `kubernetes/apps` by `docs/scripts/applications.py` (`just docs apps`): one row per app directory, with its exposure (from the gateways its routes use) and the components its `ks.yaml` pulls in. Only the Purpose column is written by hand. A new app gets `TODO`, and the `docs-apps` hook fails until it is filled in. A new component needs a label in the script's `COMPONENTS`.
+- **oxfmt skips `docs/content/`.** Python-Markdown needs 4-space indents for nested lists and admonitions, and reformatting the generated tables would fail `docs-apps`.
+- **It isn't published yet.** Read it locally with `just docs serve`, or as Markdown on GitHub.
 
 ### GitOps flow
 

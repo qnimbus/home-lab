@@ -128,7 +128,9 @@ jobs:
             1Password, reusable components under `kubernetes/components/`, and
             Talos machine config templates under `kubernetes/talos/`.
             `docker/nas/NN-<app>/` holds Docker Compose stacks deployed by
-            doco-cd on a TrueNAS host. Each folder's `README.md` documents it.
+            doco-cd on a TrueNAS host. Each folder's `README.md` documents it, or,
+            for a folder that has moved to the docs site, its page under
+            `docs/content/` (the README then just points there).
             Read `CLAUDE.md`, `AGENTS.md` and every file under
             `.agents/instructions/` for the repository's conventions. The PR
             branch is already checked out in the current working directory.
@@ -198,7 +200,7 @@ jobs:
               change behaviour (a `dependsOn` the rules forbid, a restated
               chart default, a wrong DNS zone, a timezone the rules don't
               allow)
-            - Behaviour changes that a folder's `README.md` describes but the
+            - Behaviour changes that a folder's `README.md` or docs page describes but the
               PR does not update
 
             Report only problems you are confident in; do not comment on style,

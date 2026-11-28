@@ -405,11 +405,14 @@ Add `./<app>/ks.yaml` to `kubernetes/apps/<namespace>/kustomization.yaml` `resou
 
 **New namespace?** Create `kubernetes/apps/<namespace>/` with a `namespace.yaml` and `kustomization.yaml` copied from an existing namespace (e.g. `automation`) — set `metadata.name` in `namespace.yaml` to the new namespace and keep its `kustomize.toolkit.fluxcd.io/prune: disabled` annotation, and keep the `components/cluster-settings` component (it also brings the namespace's Flux alerts from `components/alerts`) and the `namespace:` field (no per-namespace kopiur secret is needed: the operator projects the repository password into mover namespaces).
 
+**Docs:** run `just docs apps`, then replace the new row's `TODO` in `docs/content/kubernetes/applications.md` with a one-line purpose. The `docs-apps` pre-commit hook fails until both are done. Add the app to its namespace's documentation as well: the docs page `docs/content/kubernetes/apps/<namespace>.md` if the namespace has moved to the docs site, its `README.md` otherwise.
+
 ## Step 4: Verify
 
 ```bash
 kustomize build kubernetes/apps/<namespace>/<app>/app   # must render; ${APP} vars staying literal is expected
 yamllint --config-file .yamllint.yaml kubernetes/apps/<namespace>/<app>
+just docs apps --check
 ```
 
 Show the user the created files and get confirmation before committing. Commit style: `feat(<app>): deploy`.

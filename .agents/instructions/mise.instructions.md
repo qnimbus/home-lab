@@ -18,7 +18,7 @@ locked install fails.
 ## Dependency locks under `.mise/locks/`
 
 The `pypi:` and `npm:` tools (`yamllint`, `pypi:ansible`,
-`pypi:ansible-core`, `oxfmt`) carry a dependency lock per version,
+`pypi:ansible-core`, `pypi:zensical`, `oxfmt`) carry a dependency lock per version,
 `.mise/locks/<tool>/<version>/`. `mise lock` writes them; never edit one by
 hand. Each must match the version in `.mise/config.toml`, or every
 `mise lock` fails with `Python lock does not match the requested tool`.

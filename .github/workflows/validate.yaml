@@ -48,7 +48,7 @@ jobs:
       # else here installs them, so this is the only place a broken one shows up.
       - name: Install the pypi and npm tools from their locks
         if: steps.mise-changed.outputs.changed == 'true'
-        run: mise install --locked python node yamllint pypi:ansible pypi:ansible-core oxfmt
+        run: mise install --locked python node yamllint pypi:ansible pypi:ansible-core pypi:zensical oxfmt
 
       # Vendored flux-schema script (online catalog). -E fills Flux ${VAR}s with placeholders so
       # pattern-checked fields pass; the excluded dirs aren't Kubernetes manifests.
@@ -67,3 +67,15 @@ jobs:
       # Same command as the pre-commit hook, so the version pin lives only in .lefthook.yaml.
       - name: Validate Renovate config
         run: lefthook run pre-commit --all-files --command validate-renovate
+
+      # Same command as the pre-commit hook: the generated app tables match kubernetes/apps.
+      - name: Check the docs app tables
+        run: lefthook run pre-commit --all-files --command docs-apps
+
+      # Same flags as `just docs build`. --strict fails on warnings, which include broken links
+      # and anchors between pages.
+      - name: Build the docs site
+        working-directory: docs
+        run: |
+          mise install python pypi:zensical
+          mise exec -- zensical build --clean --strict

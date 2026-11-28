@@ -11,6 +11,8 @@ Works on one folder, either a **namespace** (`kubernetes/apps/<ns>`) or a **comp
 2. No explanatory comments left in the folder's manifests. Useful ones move into the README; the rest are deleted.
 3. YAML that follows the repo's conventions and is consistent with itself. Mechanical fixes are applied, anything else is reported.
 
+**A folder that has moved to the docs site** has its documentation in `docs/content/<folder path under kubernetes/>.md` (`docs/content/kubernetes/apps/cert-manager.md` for `kubernetes/apps/cert-manager`), and its `README.md` is only a short pointer to that page. For such a folder, everything below that says "README" means that page: write and tighten the page, keep the pointer README as it is. Links from the page to repository files are full GitHub URLs (`https://github.com/qnimbus/home-lab/blob/main/<path>`), because the site can't link outside `docs/content`; links to other pages on the site stay relative. Check it with `just docs build`.
+
 Scripts live next to this file in `scripts/`. `$S` below is `.agents/skills/tidy-folder/scripts`, `$D` the target folder, `$T` a scratch dir.
 
 ## Step 1: Snapshot and read

@@ -32,8 +32,22 @@ pre-commit:
         - "*.mdx"
         - "*.markdown"
       run: oxfmt oxfmt --config=.oxfmtrc.json  {staged_files}
-      exclude: []
+      # The docs site is Python-Markdown: it needs 4-space indents for nested
+      # lists and admonitions, which oxfmt rewrites to 2. Its app tables are
+      # also generated, and reformatting them would fail docs-apps.
+      exclude:
+        - "docs/content/**"
       stage_fixed: true
+
+    # The app tables in docs/content/kubernetes/applications.md are generated
+    # from kubernetes/apps; this fails until `just docs apps` has been run and
+    # every app has a purpose.
+    docs-apps:
+      glob:
+        - "kubernetes/apps/**"
+        - "docs/content/kubernetes/applications.md"
+        - "docs/scripts/applications.py"
+      run: uv run --quiet --script docs/scripts/applications.py --check
 
     format-json:
       glob:
