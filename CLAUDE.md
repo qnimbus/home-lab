@@ -102,7 +102,7 @@ A [Zensical](https://zensical.org) site (`docs/zensical.toml`, pages in `docs/co
 - **Links** from a page to repository files are full GitHub URLs, because the site can't link outside `docs/content`. Links between pages stay relative, and `just docs build` (`zensical build --strict`, also run in validate) fails on a broken one.
 - **The app tables** in `docs/content/kubernetes/applications.md` are generated from `kubernetes/apps` by `docs/scripts/applications.py` (`just docs apps`): one row per app directory, with its exposure (from the gateways its routes use) and the components its `ks.yaml` pulls in. Only the Purpose column is written by hand. A new app gets `TODO`, and the `docs-apps` hook fails until it is filled in. A new component needs a label in the script's `COMPONENTS`.
 - **oxfmt skips `docs/content/`.** Python-Markdown needs 4-space indents for nested lists and admonitions, and reformatting the generated tables would fail `docs-apps`.
-- **It isn't published yet.** Read it locally with `just docs serve`, or as Markdown on GitHub.
+- **It is published to GitHub Pages at `https://docs.clustrs.dev`** by `.github/workflows/docs.yaml` on every push to `main` that touches `docs/` or the zensical pin. Pull requests only build it, in validate. The custom domain is set in the repository's Pages settings; the DNS records are in `qnimbus/infrastructure` (see `dns-naming`). Preview locally with `just docs serve`.
 
 ### GitOps flow
 

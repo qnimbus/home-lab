@@ -39,7 +39,15 @@ break the rules below; don't copy one without checking it against them.
   `${DOMAIN_DEV}` is for what the cluster publishes about itself, readable
   by anyone: `stats.clustrs.dev` (kromgo's badges), next to
   `schemas.clustrs.dev`, which is a Cloudflare Pages project and not a
-  route. Every other public app goes under `${DOMAIN_APP}`.
+  route, and `docs.clustrs.dev`, the docs site on GitHub Pages. Every
+  other public app goes under `${DOMAIN_APP}`.
+- **A public name the cluster doesn't serve is declared outside this repo.**
+  DNSControl in the `qnimbus/infrastructure` repository owns every DNS
+  record not created by external-dns or by a service itself (Cloudflare
+  Pages writes its own `*.pages.dev` CNAME). `docs.clustrs.dev` is a CNAME
+  to `qnimbus.github.io.` in its `dnscontrol/zones/clustrs.dev.js`, with
+  the GitHub Pages verification TXT next to it. Never add a `DNSEndpoint`
+  for such a name: two writers would fight over the record.
   external-dns-cloudflare
   excludes the LAN-only zones (`excludeDomains`: `${DOMAIN_CLUSTER}`,
   `${DOMAIN_APPS}`, `home.${DOMAIN_IO}`, `internal.${DOMAIN_PROXII}`,

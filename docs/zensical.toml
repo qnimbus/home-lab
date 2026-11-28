@@ -4,6 +4,7 @@
 
 [project]
 site_name = "Home Lab"
+site_url = "https://docs.clustrs.dev/"
 site_description = "How the home-lab cluster and NAS are put together and operated."
 repo_url = "https://github.com/qnimbus/home-lab"
 repo_name = "qnimbus/home-lab"
