@@ -35,10 +35,10 @@ jobs:
           persist-credentials: false
 
       # Tool versions come from .mise/config.toml.
-      - name: Install zensical
+      - name: Install python, uv + zensical
         uses: $/.github/actions/setup-mise
         with:
-          tools: python pypi:zensical
+          tools: python uv pypi:zensical
 
       # Same flags as `just docs build`.
       - name: Build the docs site
