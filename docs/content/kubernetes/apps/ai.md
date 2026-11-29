@@ -65,7 +65,6 @@ Everything else is dropped, silently: a blocked request times out in LiteLLM. Un
     ```
 
 - **Don't remove the egress policy or the release hold without a replacement.**
-- **Remove the `components.postgres/cnpg: init` label** from `litellm/ks.yaml` once the first base backup exists (`just k8s db-backup ai litellm`), so a rebuild restores instead of starting empty.
 
 ## Before the first paid provider
 
