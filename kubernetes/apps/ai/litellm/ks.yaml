@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app litellm
+  labels:
+    components.postgres/cnpg: init
+spec:
+  targetNamespace: ai
+  components:
+    - ../../../../components/postgres
+  dependsOn:
+    - name: litellm-operator
+  interval: 1h
+  path: ./kubernetes/apps/ai/litellm/app
+  postBuild:
+    substitute:
+      APP: *app
+      POSTGRES_BACKUP_SCHEDULE: "0 25 4 * * *"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  healthChecks:
+    - apiVersion: litellm.home-operations.com/v1alpha1
+      kind: LiteLLMProxy
+      name: *app
+      namespace: ai
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: litellm-postgres
+      namespace: ai
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')

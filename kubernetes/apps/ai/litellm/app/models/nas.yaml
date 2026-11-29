@@ -1,0 +1,78 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: nas-qwen3.6-35b-a3b
+spec:
+  info:
+    maxInputTokens: 32768
+    mode: chat
+    supportsVision: true
+  modelName: nas/Qwen3.6-35B-A3B
+  params:
+    apiBase: "https://llama.${DOMAIN_APP}/v1"
+    apiKey: not-used
+    model: openai/Qwen3.6-35B-A3B
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: nas-qwen3.6-35b-a3b-thinking
+spec:
+  info:
+    maxInputTokens: 32768
+    mode: chat
+  modelName: nas/Qwen3.6-35B-A3B-Thinking
+  params:
+    apiBase: "https://llama.${DOMAIN_APP}/v1"
+    apiKey: not-used
+    model: openai/Qwen3.6-35B-A3B-Thinking
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: nas-qwen3.8-27b
+spec:
+  info:
+    maxInputTokens: 32768
+    mode: chat
+  modelName: nas/Qwen3.8-27B
+  params:
+    apiBase: "https://llama.${DOMAIN_APP}/v1"
+    apiKey: not-used
+    model: openai/Qwen3.8-27B
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: nas-glm-ocr
+spec:
+  info:
+    maxInputTokens: 16384
+    maxOutputTokens: 4096
+    mode: chat
+    supportsVision: true
+  modelName: nas/GLM-OCR
+  params:
+    apiBase: "https://llama.${DOMAIN_APP}/v1"
+    apiKey: not-used
+    model: openai/GLM-OCR
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: nas-harrier-oss-v1-0.6b
+spec:
+  info:
+    maxInputTokens: 8192
+    mode: embedding
+  modelName: nas/harrier-oss-v1-0.6b
+  params:
+    apiBase: "https://embeddings.${DOMAIN_APP}/v1"
+    apiKey: not-used
+    model: openai/harrier-oss-v1-0.6b

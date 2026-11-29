@@ -16,6 +16,7 @@ nav = [
   { "Kubernetes" = [
     { "Applications" = "kubernetes/applications.md" },
     { "Namespaces" = [
+      { "ai" = "kubernetes/apps/ai.md" },
       { "cert-manager" = "kubernetes/apps/cert-manager.md" },
     ] },
   ] },

@@ -361,6 +361,16 @@
       minimumReleaseAge: "1 day",
     },
     {
+      // LiteLLM has shipped a malicious release that upstream deleted within
+      // hours (BerriAI/litellm#47826); the wait keeps such a tag from reaching
+      // a PR. Only the Docker Hub image gives Renovate release timestamps, so
+      // keep it off ghcr.io/berriai. Never add an automerge rule for it
+      description: "Hold LiteLLM releases for three days",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["docker.io/litellm/litellm"],
+      minimumReleaseAge: "3 days",
+    },
+    {
       description: "High-cadence mise tools monthly",
       matchManagers: ["mise"],
       matchDepNames: ["node", "oxfmt"],

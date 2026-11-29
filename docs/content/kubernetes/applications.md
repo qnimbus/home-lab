@@ -25,6 +25,13 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [actions-runner-controller](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/actions-runner-system/actions-runner-controller) | GitHub Actions runners: the ARC controller and the `home-lab` runner scale set | — | — |
 
+## [`ai`](apps/ai.md)
+
+| App | Purpose | Exposure | Uses |
+| --- | --- | --- | --- |
+| [litellm](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm) | OpenAI-compatible gateway to the language models | internal | postgres |
+| [litellm-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm-operator) | Runs LiteLLM from LiteLLMProxy and LiteLLMModel resources | — | — |
+
 ## [`automation`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation)
 
 | App | Purpose | Exposure | Uses |

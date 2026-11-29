@@ -132,4 +132,8 @@ Accepted exceptions: policies an operator creates at runtime and can't be told t
 
 - **`rook-ceph/rook-ceph.rbd.csi.ceph.com-ctrlplugin`**, from the ceph-csi-operator. It denies all ingress to the RBD controller plugin, which listens on no port, and leaves egress open. See `kubernetes/apps/rook-ceph/README.md`.
 
+Deliberate exceptions: a policy written here on purpose, because dropping unexpected traffic is the point. Each is egress-only, so nothing that connects to the pod is affected. Only the user decides on a new one.
+
+- **`ai/litellm-egress`**: an allowlist for the LiteLLM proxy, which will hold paid provider keys and runs an image with a history of a malicious release. A new destination (a provider host, an MCP server) needs a rule in it, or its requests time out. See the `ai` page on the docs site.
+
 Why: this is a single-user homelab running trusted workloads, so a compromised pod moving to other services is a small risk. The cost is real, though. Once any policy selects a pod, all other traffic to it in that direction is dropped. Traffic nobody anticipated then times out silently, and operator-generated policies don't appear in Git. Partial coverage gives the costs without the protection. If that trade-off changes, enforce it deliberately: a namespace-wide default-deny plus explicit allow rules for DNS, Prometheus, the gateway and the Kubernetes API, rather than one-off policies.

@@ -1,0 +1,57 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmproxy_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMProxy
+metadata:
+  name: litellm
+spec:
+  apiAccess:
+    masterKeyRef:
+      key: LITELLM_MASTER_KEY
+      name: litellm-secret
+  automountServiceAccountToken: false
+  env:
+    - name: CHECKPOINT_DISABLE
+      value: "1"
+    - name: DATABASE_URL
+      valueFrom:
+        secretKeyRef:
+          key: uri
+          name: ${APP}-postgres-app
+    - name: LITELLM_MODE
+      value: PRODUCTION
+    - name: LITELLM_OFFLINE_MODE
+      value: "true"
+    - name: PROXY_BASE_URL
+      value: "https://litellm.${DOMAIN_CLUSTER}"
+  envFrom:
+    - secretRef:
+        name: litellm-secret
+  generalSettings:
+    store_model_in_db: false
+    trusted_proxy_ranges:
+      - 10.42.0.0/16
+    use_x_forwarded_for: true
+  image: docker.io/litellm/litellm:1.111.0@sha256:ce00096d012719d58c52cecfa373f7c6256dd1b0ff08f6fa607e10e9628f1f46
+  litellmSettings:
+    drop_params: true
+  podSecurityContext:
+    runAsGroup: 65532
+    runAsNonRoot: true
+    runAsUser: 65532
+  resources:
+    requests:
+      cpu: 100m
+    limits:
+      memory: 2Gi
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
+  volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir: {}
