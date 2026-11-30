@@ -1,0 +1,61 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openai-gpt-6-astra
+spec:
+  modelName: openai/gpt-6-astra
+  params:
+    additional:
+      additional_drop_params:
+        - temperature
+    apiKeyRef:
+      key: LITELLM_OPENAI_API_KEY
+      name: litellm-secret
+    model: openai/gpt-6-astra
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openai-gpt-6-luna
+spec:
+  modelName: openai/gpt-6-luna
+  params:
+    additional:
+      additional_drop_params:
+        - temperature
+    apiKeyRef:
+      key: LITELLM_OPENAI_API_KEY
+      name: litellm-secret
+    model: openai/gpt-6-luna
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openai-gpt-6.1-sol
+spec:
+  modelName: openai/gpt-6.1-sol
+  params:
+    additional:
+      additional_drop_params:
+        - temperature
+    apiKeyRef:
+      key: LITELLM_OPENAI_API_KEY
+      name: litellm-secret
+    model: openai/gpt-6.1-sol
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openai-text-embedding-3-small
+spec:
+  modelName: openai/text-embedding-3-small
+  params:
+    apiKeyRef:
+      key: LITELLM_OPENAI_API_KEY
+      name: litellm-secret
+    model: openai/text-embedding-3-small

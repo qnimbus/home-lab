@@ -4,7 +4,7 @@ description: LiteLLM, the gateway that apps use to call language models, and the
 
 # ai
 
-[LiteLLM](https://github.com/BerriAI/litellm), an OpenAI-compatible gateway in front of the language models, run by home-operations' [litellm-operator](https://github.com/home-operations/litellm-operator). It currently fronts the llama.cpp servers on the NAS (`docker/nas/10-llama`). Hosted providers come later; [Before the first paid provider](#before-the-first-paid-provider) lists what has to happen first.
+[LiteLLM](https://github.com/BerriAI/litellm), an OpenAI-compatible gateway in front of the language models, run by home-operations' [litellm-operator](https://github.com/home-operations/litellm-operator). It fronts the llama.cpp servers on the NAS (`docker/nas/10-llama`) and four hosted providers: Anthropic, OpenAI, MiniMax and a ChatGPT subscription.
 
 Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai).
 
@@ -13,7 +13,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 | App                | What it does                                                                                       | Notes                                              |
 | ------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `litellm-operator` | The operator and its CRDs (`LiteLLMProxy`, `LiteLLMModel`, `LiteLLMVirtualKey`, ...)               | Chart defaults only                                |
-| `litellm`          | The `LiteLLMProxy`, its models, its egress policy, its route and its Postgres ([postgres](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/README.md)) | `dependsOn` `litellm-operator` for the CRDs |
+| `litellm`          | The `LiteLLMProxy`, its models, its egress policy, its route, its Postgres ([postgres](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/README.md)) and its token volume ([kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)) | `dependsOn` `litellm-operator` for the CRDs, `rook-ceph-cluster` for the volume |
 
 - **In the cluster:** `http://litellm.ai.svc.cluster.local:4000/v1`.
 - **Admin UI and API:** `https://litellm.${DOMAIN_CLUSTER}`, on `envoy-internal` only.
@@ -22,15 +22,32 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 
 - **The operator renders the proxy.** It turns the `LiteLLMProxy` and every `LiteLLMModel` in the namespace into a ConfigMap (`config.yaml`), a Deployment and a Service, all named `litellm`. A config change rolls the pod through a hash annotation. The route is our own `httproute.yaml`, not the CR's `route` field, like every other app.
 - **Models are file-backed** (`store_model_in_db: false`): Git is the only source, and a model added in the Admin UI is gone after the next reconcile.
-- **Postgres holds keys, users, teams and spend.** The operator reaches the proxy's admin API with the master key (`apiAccess`) to manage `LiteLLMVirtualKey`s. There is no Dragonfly: one replica needs no shared router state, and a response cache for local models isn't worth one.
-- **`litellm-secret`** comes from the 1Password item `litellm`: fields `MASTER_KEY` and `SALT_KEY` become `LITELLM_MASTER_KEY` and `LITELLM_SALT_KEY`. The master key must start with `sk-`. **The salt key encrypts the credentials stored in the database: never change it once the database holds data.**
+- **Postgres holds keys, users, teams and spend.** The operator reaches the proxy's admin API with the master key (`apiAccess`) to manage `LiteLLMVirtualKey`s. There is no Dragonfly: one replica needs no shared router state.
+- **`litellm-secret`** comes from the 1Password item `litellm`, every field prefixed with `LITELLM_`:
+
+    | Field               | Secret key                  | For                                     |
+    | ------------------- | --------------------------- | --------------------------------------- |
+    | `MASTER_KEY`        | `LITELLM_MASTER_KEY`        | Admin API and UI; must start with `sk-` |
+    | `SALT_KEY`          | `LITELLM_SALT_KEY`          | Encrypts the credentials in the database |
+    | `ANTHROPIC_API_KEY` | `LITELLM_ANTHROPIC_API_KEY` | `anthropic/` models                     |
+    | `MINIMAX_API_KEY`   | `LITELLM_MINIMAX_API_KEY`   | `minimax/` models                       |
+    | `OPENAI_API_KEY`    | `LITELLM_OPENAI_API_KEY`    | `openai/` models                        |
+
+    **Never change the salt key once the database holds data.** A model names its key with `params.apiKeyRef`.
+
+- **The ChatGPT login is a file, not a secret.** `chatgpt/` models sign in to a ChatGPT subscription with OpenAI's device login. The proxy keeps the result in `/app/tokens/chatgpt/auth.json` (`CHATGPT_TOKEN_DIR`), on the `litellm` volume, and rewrites it on every token refresh. The refresh token works only once, so a copy in 1Password would be stale after the first refresh: the volume and its hourly backup are the only copies. [Operating](#operating) has the login.
+- **The token volume is `ReadWriteOnce`**, and the operator's Deployment rolls out with a surge pod (it has no `strategy` field). A required `podAffinity` on the proxy's own labels keeps the new pod on the old pod's node, where the volume can attach; anywhere else it would wait on a Multi-Attach error. With no proxy pod running (first start, a drain) the scheduler places it anywhere. `fsGroup: 65532` makes the volume writable for the image's user, and the backup mover runs as the same user.
 - **The pod gets no service account token** (`automountServiceAccountToken: false`): it never talks to the Kubernetes API, so a compromised image can't either.
 - **`LITELLM_OFFLINE_MODE`** makes LiteLLM use its bundled model cost map and skip every fetch of its own (cost map, Admin UI news and release check, HIBP, tokenizers). **`CHECKPOINT_DISABLE`** stops the Prisma CLI's version check and telemetry at startup. With both, the proxy only ever connects to what its config names, which is what the egress policy relies on.
 - **`trusted_proxy_ranges`** is the pod network: Envoy appends the client's address to `X-Forwarded-For`, and the Admin UI's login throttle uses it.
 
 ## Models
 
-All in [`app/models/nas.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/ai/litellm/app/models/nas.yaml), named `nas/<model>`, through the NAS's Traefik with the `openai/` provider. llama.cpp loads one model at a time (`--models-max 1`), so the first request for a model that isn't loaded waits for it to load.
+One file per provider in [`app/models`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm/app/models), each model named `<provider>/<model>`.
+
+### NAS
+
+Through the NAS's Traefik with the `openai/` provider. llama.cpp loads one model at a time (`--models-max 1`), so the first request for a model that isn't loaded waits for it to load.
 
 | Model                           | Server                  | Notes                                     |
 | ------------------------------- | ----------------------- | ----------------------------------------- |
@@ -42,6 +59,19 @@ All in [`app/models/nas.yaml`](https://github.com/qnimbus/home-lab/blob/main/kub
 
 `maxInputTokens` is each preset's `ctx-size` in `docker/nas/10-llama/config/`. Change both together.
 
+### Hosted
+
+| Model                                                                  | Billed to                | Notes                                                                 |
+| ---------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------- |
+| `anthropic/claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`   | Anthropic API, per token |                                                                       |
+| `openai/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`                      | OpenAI API, per token    | `temperature` dropped: the GPT-6 models reject it                     |
+| `openai/text-embedding-3-small`                                        | OpenAI API, per token    | Embeddings                                                            |
+| `minimax/MiniMax-M3`, `MiniMax-M3.1-Flash`                             | MiniMax API, per token   | `reasoning_split`; cache points on the system prompt and last message |
+| `chatgpt/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`                     | ChatGPT subscription     | Logged as $0; counts against the plan's usage limits                  |
+
+- **The hosted models carry no `info`.** LiteLLM's bundled model map has their context sizes, capabilities and prices, and the Admin UI's spend comes from it. A model the map doesn't know needs its `info` set by hand, as the NAS models have, and its prices (`params.additional.input_cost_per_token` and the like) for spend to count. The map is `litellm/model_prices_and_context_window_backup.json` in the image.
+- **`openai/` and `chatgpt/` reach the same models through different doors.** `openai/` is OpenAI's API, paid per token with an API key. `chatgpt/` is the ChatGPT subscription, through the Codex backend at `chatgpt.com` that OpenAI's Codex CLI uses: a flat monthly fee with rolling and weekly limits instead of a bill. The prefix decides which one pays. The Codex backend adds its own system prompt, ignores `response_format` and output-token limits, and has no embeddings, so an app that needs structured output, embeddings or predictable limits uses `openai/`.
+
 ## Network
 
 `litellm-egress` is a deliberate exception to the cluster's no-NetworkPolicies rule (see `CLAUDE.md`). It is egress-only: the gateway, Prometheus and the operator still reach the proxy. The proxy may connect to:
@@ -51,8 +81,22 @@ All in [`app/models/nas.yaml`](https://github.com/qnimbus/home-lab/blob/main/kub
 | CoreDNS (`kube-dns`)  | 53       | Name lookups                                     |
 | `litellm-postgres`    | 5432     | Its database                                     |
 | `10.10.2.100/32`      | 443      | Traefik on the NAS, in front of llama.cpp        |
+| `api.anthropic.com`   | 443      | `anthropic/`                                     |
+| `api.minimax.io`      | 443      | `minimax/`                                       |
+| `api.openai.com`      | 443      | `openai/`                                        |
+| `chatgpt.com`         | 443      | `chatgpt/`: the Codex backend                    |
+| `auth.openai.com`     | 443      | `chatgpt/`: the device login and token refreshes |
 
-Everything else is dropped, silently: a blocked request times out in LiteLLM. Until [Hubble's drop metric](#before-the-first-paid-provider) is on, check with `hubble observe --namespace ai --verdict DROPPED`. A new destination needs a rule here first: a provider host (by FQDN, see below), an MCP server, Traefik moving to another address.
+- **Hostnames are allowed through Cilium's DNS proxy.** The `dns` rule on the CoreDNS entry sends the proxy's lookups through it, and Cilium then allows the addresses an allowed name resolved to. That is why CoreDNS runs without `autopath` (see [kube-system](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)).
+- **Everything else is dropped**, and the request times out in LiteLLM. `CiliumEgressPolicyDenied` fires on every drop, naming the pod and the destination; `hubble observe --namespace ai --verdict DROPPED` shows them live.
+- **A new destination needs a rule here first:** a provider host, an MCP server, Traefik moving to another address.
+
+## Provider keys
+
+The proxy holds keys that cost money when stolen.
+
+- **Every API key has a spend limit in its provider's console** (Anthropic, OpenAI, MiniMax). It caps what a stolen key can cost, whatever else fails. A new provider gets one before its key goes into 1Password.
+- **Apps get a `LiteLLMVirtualKey` each**, never a provider key or the master key. Put it in the app's own `app/` folder with `proxyNamespace: ai`, `proxyRef: litellm` and only the models it needs; the operator writes the key to a Secret next to it. The app's `ks.yaml` depends on `litellm-operator` (namespace `ai`) for the CRD, not on `litellm`, so a LiteLLM outage doesn't hold back the app's reconciles.
 
 ## What to watch
 
@@ -64,18 +108,7 @@ Everything else is dropped, silently: a blocked request times out in LiteLLM. Un
       --certificate-oidc-issuer https://token.actions.githubusercontent.com
     ```
 
-- **Don't remove the egress policy or the release hold without a replacement.**
-
-## Before the first paid provider
-
-The proxy then holds keys that cost money when stolen. Do these, in this order, in the same change as the first provider or before it:
-
-1. **Hostname rules in `litellm-egress`.** Add a `toFQDNs` rule (`matchName: api.<provider>.com`, port 443) per provider host, and a DNS rule (`rules: dns: [{matchPattern: "*"}]`) on the CoreDNS entry, which makes Cilium's DNS proxy learn the addresses. **Remove `autopath` from CoreDNS first** (`kubernetes/apps/kube-system/coredns/app/helm/values.yaml`): with it, CoreDNS answers a pod's search-path lookups for it, and hostname rules then time out. That is a cluster-wide change; check a few apps' name resolution after it.
-2. **An alert on blocked egress.** Turn on Hubble's metrics in Cilium (`hubble.metrics.enabled` with at least `drop`, plus its ServiceMonitor) and add a rule that fires when `hubble_drop_total{reason="POLICY_DENIED"}` rises for a pod in `ai`. Without it, a blocked provider and a compromised image trying to phone home both look like nothing at all.
-3. **A spend limit on every provider account**, in the provider's own console. It caps what a stolen key can cost, whatever else fails.
-4. **A `LiteLLMVirtualKey` per consuming app**, so no app ever holds a provider key or the master key. Put it in the app's own `app/` folder with `proxyNamespace: ai`, `proxyRef: litellm` and only the models it needs; the operator writes the key to a Secret next to it. The app's `ks.yaml` depends on `litellm-operator` (namespace `ai`) for the CRD, not on `litellm`, so a LiteLLM outage doesn't hold back the app's reconciles.
-
-The provider's API key goes in the `litellm` 1Password item (`<PROVIDER>_API_KEY`, which becomes `LITELLM_<PROVIDER>_API_KEY`), and each model references it with `params.apiKeyRef`.
+- **Don't remove the egress policy, its alert or the release hold without a replacement.**
 
 ## Operating
 
@@ -87,4 +120,12 @@ curl -s -H "Authorization: Bearer $KEY" https://litellm.cluster.vwn.io/v1/models
 
 - **Admin UI:** log in as `admin` with the master key.
 - **After changing `litellm-secret`**, delete the pod once the ExternalSecret has refreshed: the operator doesn't roll the Deployment on Secret changes. `kubectl -n ai delete pod -l app.kubernetes.io/name=litellm`.
-- **Add a model:** a `LiteLLMModel` in `app/models/<provider>.yaml`, and the file in `app/kustomization.yaml`. A new host needs a rule in `litellm-egress` first.
+- **Add a model:** a `LiteLLMModel` in `app/models/<provider>.yaml`, and the file in `app/kustomization.yaml`. A new host needs a rule in `litellm-egress` first, and a new provider's key a field in the `litellm` item.
+- **Log in to ChatGPT** the first time, and again when the logs say `ChatGPT refresh token failed, re-login required`. Until then `chatgpt/` requests fail with `There are no healthy deployments`. The device login runs in the proxy pod and writes `auth.json` straight to the volume:
+
+    ```bash
+    kubectl -n ai exec -it deploy/litellm -- python -c \
+      "from litellm.llms.chatgpt.authenticator import Authenticator; Authenticator().get_access_token()"
+    ```
+
+    It prints a URL and a code: open the URL, sign in to the ChatGPT account and enter the code. The proxy reads the file on the next request.

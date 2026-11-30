@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: chatgpt-gpt-6-astra
+spec:
+  modelName: chatgpt/gpt-6-astra
+  params:
+    additional:
+      additional_drop_params:
+        - temperature
+    model: chatgpt/gpt-6-astra
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: chatgpt-gpt-6-luna
+spec:
+  modelName: chatgpt/gpt-6-luna
+  params:
+    additional:
+      additional_drop_params:
+        - temperature
+    model: chatgpt/gpt-6-luna
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: chatgpt-gpt-6.1-sol
+spec:
+  modelName: chatgpt/gpt-6.1-sol
+  params:
+    additional:
+      additional_drop_params:
+        - temperature
+    model: chatgpt/gpt-6.1-sol

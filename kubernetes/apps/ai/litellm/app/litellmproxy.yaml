@@ -5,12 +5,22 @@ kind: LiteLLMProxy
 metadata:
   name: litellm
 spec:
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/instance: litellm
+              app.kubernetes.io/name: litellm
+          topologyKey: kubernetes.io/hostname
   apiAccess:
     masterKeyRef:
       key: LITELLM_MASTER_KEY
       name: litellm-secret
   automountServiceAccountToken: false
   env:
+    - name: CHATGPT_TOKEN_DIR
+      value: /app/tokens/chatgpt
     - name: CHECKPOINT_DISABLE
       value: "1"
     - name: DATABASE_URL
@@ -36,6 +46,7 @@ spec:
   litellmSettings:
     drop_params: true
   podSecurityContext:
+    fsGroup: 65532
     runAsGroup: 65532
     runAsNonRoot: true
     runAsUser: 65532
@@ -52,6 +63,11 @@ spec:
   volumeMounts:
     - name: tmp
       mountPath: /tmp
+    - name: tokens
+      mountPath: /app/tokens
   volumes:
     - name: tmp
       emptyDir: {}
+    - name: tokens
+      persistentVolumeClaim:
+        claimName: ${APP}
