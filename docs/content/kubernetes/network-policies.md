@@ -78,15 +78,7 @@ Ingress is a warning: the server being protected is not the one misbehaving, and
 
 ## Testing
 
-The recipes in `just k8s cilium` wrap `hubble`, which comes with mise. Each passes `-P`, which port-forwards to `hubble-relay` in `kube-system` for that one command, so it sees the flows on every node.
-
-| Recipe | Does |
-| --- | --- |
-| `just k8s cilium flows <ns> <app>` | Follows every flow to and from the app's pods (`app.kubernetes.io/name`) |
-| `just k8s cilium drops [ns]` | Follows the policy verdicts that dropped or audited a connection, cluster-wide or in one namespace |
-| `just k8s cilium audit <ns> <app>` | Puts the app's pods in policy audit mode until you press Ctrl-C, following their dropped and audited flows meanwhile: what the policy would drop is let through and shown as `AUDITED`. On exit the policy is enforced again |
-| `just k8s cilium audited` | Lists every pod still in audit mode, on every node |
-| `just k8s cilium enforce <ns> <app>` | Takes the app's pods out of audit mode, for when an `audit` session didn't end cleanly (a closed terminal, a lost connection) |
+The [`just k8s cilium`](../reference/just-recipes.md#just-k8s-cilium) recipes wrap `hubble`, which comes with mise. Each passes `-P`, which port-forwards to `hubble-relay` in `kube-system` for that one command, so it sees the flows on every node. In audit mode, what the policy would drop is let through and shown as `AUDITED`.
 
 **Start `flows` or `drops` before the test, not after.** They follow the stream: each node keeps only its last 4,095 flows, which on a busy node is about 20 seconds, so looking back afterwards usually finds nothing, drops included.
 

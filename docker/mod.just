@@ -9,7 +9,7 @@ doco_url := 'http://nas.lan.home.vwn.io:8880'
 doco_repo := 'https://github.com/qnimbus/home-lab.git'
 nas_ssh := 'truenas_admin@nas.lan.home.vwn.io'
 
-[doc('List the Doco-CD stacks on TrueNAS, each with its latest log lines')]
+[doc('Show the status and the last <lines> log lines of every doco-cd stack on TrueNAS')]
 logs lines='20':
     key=$(op read 'op://homelab/doco-cd/API_SECRET')
     projects=$(curl -fsS -m 30 "{{ doco_url }}/v1/api/projects?all=true" -H "x-api-key: $key" | jq -r '.content[] | [.Name, .Status] | @tsv')
@@ -24,7 +24,7 @@ logs lines='20':
         ssh -n "{{ nas_ssh }}" sudo docker compose -p "$stack" logs --tail "{{ lines }}" || just log error "Could not read logs" stack "$stack"
     done
 
-[doc('Show the containers of the Doco-CD stacks on TrueNAS as a table')]
+[doc('Show every container of the doco-cd stacks on TrueNAS, with its image and status')]
 containers:
     key=$(op read 'op://homelab/doco-cd/API_SECRET')
     projects=$(curl -fsS -m 30 "{{ doco_url }}/v1/api/projects?all=true" -H "x-api-key: $key" | jq -r '.content[].Name')
@@ -43,7 +43,7 @@ containers:
         done
     } | gum table --print
 
-[doc('Reconcile Doco-CD on TrueNAS: poll main now and redeploy changed stacks')]
+[doc('Make doco-cd poll main now and redeploy the stacks that changed, instead of waiting for its interval')]
 sync-stacks:
     key=$(op read 'op://homelab/doco-cd/API_SECRET')
     just log info "Triggering doco-cd poll run" repo "{{ doco_repo }}" ref main
@@ -61,11 +61,11 @@ sync-stacks:
         exit 1
     fi
 
-[doc('Restart the Doco-CD container on TrueNAS via Ansible')]
+[doc('Restart the doco-cd container on TrueNAS, with Ansible')]
 restart-doco-cd:
     ansible-playbook -i "{{ source_directory() }}/../ansible/inventory.yaml" "{{ source_directory() }}/.ansible/nas/restart-doco-cd.yaml"
 
-[doc('Stop the Doco-CD stacks on TrueNAS, then the Doco-CD container')]
+[doc('Stop every doco-cd stack on TrueNAS, then doco-cd itself; it stays stopped across reboots until `just bootstrap nas` starts it')]
 stop-doco-cd:
     key=$(op read 'op://homelab/doco-cd/API_SECRET')
     projects=$(curl -fsS -m 30 "{{ doco_url }}/v1/api/projects" -H "x-api-key: $key" | jq -r '.content[].Name')
@@ -89,7 +89,7 @@ llama-stop:
     just log info "Stopping" container llama-server
     ssh -n "{{ nas_ssh }}" sudo docker stop llama-server >/dev/null
 
-[doc('Show the state of the llama.cpp servers on TrueNAS')]
+[doc('Show the state of the llama.cpp chat and embedding servers on TrueNAS')]
 llama-status:
     ssh -n "{{ nas_ssh }}" sudo docker ps --all --filter label=com.docker.compose.project=10-llama \
         --format "'table {{ '{{' }}.Names}}\t{{ '{{' }}.Status}}\t{{ '{{' }}.Image}}'"

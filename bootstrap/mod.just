@@ -9,11 +9,11 @@ controller := `talosctl config info -o yaml | yq -r -e '.endpoints[0]'`
 nodes := `talosctl config info -o yaml | yq -r -e '.nodes | join (" ")'`
 
 [confirm('Bootstrap cluster? [y|N]')]
-[doc('Bootstrap a Talos & Kubernetes cluster end-to-end')]
+[doc('Bring the cluster up end to end: apply Talos config to every node, bootstrap Kubernetes, fetch the kubeconfig, apply the base manifests and CRDs, then install the apps with helmfile')]
 cluster: nodes k8s (kubeconfig "node") base apps kubeconfig
 
 [confirm('Bootstrap TrueNAS? [y|N]')]
-[doc('Bootstrap TrueNAS applications')]
+[doc('Deploy doco-cd on TrueNAS with Ansible: write the secret files it reads at startup, and start it when it is not running')]
 nas:
     ansible-playbook -i "{{ source_directory() }}/../ansible/inventory.yaml" "{{ source_directory() }}/docker/nas/bootstrap.yaml"
 

@@ -9,27 +9,27 @@ set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-# Bootstrap workstation, cluster and NAS recipes
+# Bring the cluster and the NAS up from nothing
 [group('bootstrap')]
 mod bootstrap "bootstrap"
 
-# Docs site recipes
+# The docs site at docs.clustrs.dev
 [group('docs')]
 mod docs "docs"
 
-# Specific Docker recipes
+# The Docker Compose stacks on TrueNAS, and doco-cd, which deploys them
 [group('docker')]
 mod docker "docker"
 
-# GitHub Actions Recipes
+# The GitHub repository: the runner workflows use, and merging pull requests
 [group('github')]
 mod github ".github"
 
-# Kubernetes Recipes
+# Day-2 operations on the cluster
 [group('k8s')]
 mod k8s "kubernetes"
 
-# Talos Recipes
+# The Talos nodes: their config, upgrades, power and recovery
 [group('talos')]
 mod talos "kubernetes/talos"
 

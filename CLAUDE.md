@@ -12,28 +12,13 @@ mise pins the tools (`.mise/config.toml`) and sets `KUBECONFIG`, `TALOSCONFIG` a
 
 ## Commands
 
-`just` (`.justfile`) is the command runner. Recipes are namespaced by module; `just` lists them all.
+`just` (`.justfile`) is the command runner. Recipes are namespaced by module: `just` lists them all with what each does, `just <module>` one module's. The docs site's [Just recipes](docs/content/reference/just-recipes.md) page has the same, by module, with each module's source file.
 
-| Module              | File                                          | For                                                                                                                                               |
-| ------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `just k8s`          | `kubernetes/mod.just`                         | day-2 cluster operations                                                                                                                          |
-| `just k8s cilium`   | `kubernetes/apps/kube-system/cilium/mod.just` | `flows`/`drops`: follow Hubble flows; `audit`: policy audit mode for an app's pods until Ctrl-C; `audited`/`enforce`: find and end a leftover one |
-| `just k8s database` | `kubernetes/apps/database/mod.just`           | `dump`/`restore`: `pg_dump`/`pg_restore` against a CNPG cluster                                                                                   |
-| `just talos`        | `kubernetes/talos/mod.just`                   | Talos node operations                                                                                                                             |
-| `just bootstrap`    | `bootstrap/mod.just`                          | end-to-end bring-up                                                                                                                               |
-| `just docker`       | `docker/mod.just`                             | NAS doco-cd operations                                                                                                                            |
-| `just docs`         | `docs/mod.just`                               | docs site: `serve`, `build` (strict, like CI), `apps`                                                                                             |
-| `just github`       | `.github/mod.just`                            | the `RUNNER` repo variable (`runner*`), `merge`                                                                                                   |
+**A recipe's `[doc]` is its only documentation**, and a module's is the comment above its `mod` line. The page is generated from them by `just docs recipes`, and the `docs-recipes` hook fails while it is out of date or a public recipe has no `[doc]`. So when adding or changing a recipe:
 
-Recipes whose name doesn't say it all:
-
-- `just k8s sync hr|ks|gitrepo|ocirepo|es` forces Flux/ExternalSecrets reconciliation; `sync-hr`/`sync-ks`/`sync-es <ns> <name>` does one resource.
-- `just k8s apply-ks`/`delete-ks <ns> <ks>` renders a Flux Kustomization locally via `flate` and applies/deletes it.
-- `just k8s db-backup <ns> <app>` takes a manual CNPG backup of an `<app>-postgres` cluster.
-- `just k8s cron-minute <name>` gives a stable pseudo-random cron minute.
-- `just github merge [ask|<pr>]` rebases and merges open, non-draft PRs one at a time, waiting for checks after each rebase. Before each one it shows the title, the author and Claude Review's latest verdict, flagged when the PR was pushed to after that review, and asks. `ask`, the default, goes through every open PR; a number does just that one. Merging is the deploy.
-- `just talos gen-talosconfig` recovers the talosconfig from 1Password.
-- `just bootstrap cluster` brings the cluster up end to end. `just bootstrap nas` runs the Ansible playbook that (re)deploys doco-cd on TrueNAS; `just docker restart-doco-cd` restarts it, and `just docker sync-stacks` makes it poll `main` now.
+- Write the `[doc]` as one line without a full stop: what it does and to what, its side effects (deletes, restarts), what its arguments mean and default to, and a trap a user would otherwise hit. A sentence an agent can act on, not a title: "Force one Flux HelmRelease to reconcile now", not "Sync HelmRelease".
+- Don't repeat what the page derives: the arguments come from the signature, and _Asks first_ from `[confirm]`.
+- Know-how that doesn't fit a line (when to use a recipe, a workflow across several) goes on the docs page of what it works on, linking to the recipe page, as [network policies](docs/content/kubernetes/network-policies.md) does for `just k8s cilium`. Comments in a justfile are for whoever changes the recipe.
 
 Validating one app or stack:
 
@@ -43,7 +28,7 @@ yamllint --config-file .yamllint.yaml kubernetes/apps/<namespace>/<app>
 docker compose -f docker/nas/NN-<app>/docker-compose.yaml config --quiet   # unset ${VAR} warnings are expected
 ```
 
-Pre-commit hooks (lefthook, `.lefthook.yaml`) run on `git commit`, on staged files: `mise fmt`, `mise lock`, `oxfmt` for JSON/Markdown/YAML (`*.sops.yaml` and `docs/content/**` excluded) followed by `yamllint` (its `braces`/`quoted-strings` rules are set to agree with oxfmt), `shellcheck`, `jactionlint`, `zizmor`, `renovate-config-validator` for `.renovaterc.json5`, and `docs-apps`, which fails when the generated app tables are out of date (see `docs/` below). CI runs the same hooks via `lefthook run`.
+Pre-commit hooks (lefthook, `.lefthook.yaml`) run on `git commit`, on staged files: `mise fmt`, `mise lock`, `oxfmt` for JSON/Markdown/YAML (`*.sops.yaml` and `docs/content/**` excluded) followed by `yamllint` (its `braces`/`quoted-strings` rules are set to agree with oxfmt), `shellcheck`, `jactionlint`, `zizmor`, `renovate-config-validator` for `.renovaterc.json5`, and `docs-apps` and `docs-recipes`, which fail when the generated app tables or the recipe page are out of date (see `docs/` below and Commands above). CI runs the same hooks via `lefthook run`.
 
 ## Architecture
 
@@ -102,7 +87,7 @@ A [Zensical](https://zensical.org) site (`docs/zensical.toml`, pages in `docs/co
 
 - **Links** from a page to repository files are full GitHub URLs, because the site can't link outside `docs/content`. Links between pages stay relative, and `just docs build` (`zensical build --strict`, also run in validate) fails on a broken one.
 - **The app tables** in `docs/content/kubernetes/applications.md` are generated from `kubernetes/apps` by `docs/scripts/applications.py` (`just docs apps`): one row per app directory, with its exposure (from the gateways its routes use) and the components its `ks.yaml` pulls in. Only the Purpose column is written by hand. A new app gets `TODO`, and the `docs-apps` hook fails until it is filled in. A new component needs a label in the script's `COMPONENTS`.
-- **oxfmt skips `docs/content/`.** Python-Markdown needs 4-space indents for nested lists and admonitions, and reformatting the generated tables would fail `docs-apps`.
+- **oxfmt skips `docs/content/`.** Python-Markdown needs 4-space indents for nested lists and admonitions, and reformatting the generated tables would fail `docs-apps` and `docs-recipes`.
 - **It is published to GitHub Pages at `https://docs.clustrs.dev`** by `.github/workflows/docs.yaml` on every push to `main` that touches `docs/` or the zensical pin. Pull requests only build it, in validate. The custom domain is set in the repository's Pages settings; the DNS records are in `qnimbus/infrastructure` (see `dns-naming`). Preview locally with `just docs serve`.
 
 ### GitOps flow

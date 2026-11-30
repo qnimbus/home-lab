@@ -4,7 +4,7 @@ set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-[doc('Dump an app database from its <app>-postgres CNPG cluster to a local pg_dump custom-format file — e.g. `just k8s database dump default forgejo`. FILE defaults to ~/cnpg-backups/<db>-<timestamp>.dump; DB defaults to the app name.')]
+[doc('Dump an app database from its <app>-postgres CNPG cluster to a local pg_dump custom-format file; <file> defaults to ~/cnpg-backups/<db>-<timestamp>.dump, <db> to the app name')]
 dump ns app file="" db="":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -47,7 +47,7 @@ dump ns app file="" db="":
     SIZE=$(du -h "${FILE}" | cut -f1)
     gum log -t rfc3339 -s -l info "Dump complete: ${FILE} (${SIZE})" stage done
 
-[doc('DESTRUCTIVE: restore a local pg_dump custom-format file into an app database on its <app>-postgres CNPG cluster, dropping/recreating its objects — e.g. `just k8s database restore default forgejo ~/cnpg-backups/forgejo-20260915-103441.dump`. DB defaults to the app name and must already exist.')]
+[doc('Restore a pg_dump custom-format file into an app database on its <app>-postgres CNPG cluster, after asking: drops its connections and recreates its objects; <db> defaults to the app name and must exist')]
 restore ns app file db="":
     #!/usr/bin/env bash
     set -euo pipefail

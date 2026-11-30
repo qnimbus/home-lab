@@ -10,6 +10,12 @@ serve:
 build:
     zensical build --clean --strict -f "{{ source_directory() }}/zensical.toml"
 
-[doc('Regenerate the app tables (--check to verify only)')]
-apps *args:
-    uv run --script "{{ source_directory() }}/scripts/applications.py" {{ args }}
+[arg('check', long='check', value='--check')]
+[doc('Regenerate the app tables on the Applications page from kubernetes/apps (--check: only verify)')]
+apps check='':
+    uv run --script "{{ source_directory() }}/scripts/applications.py" {{ check }}
+
+[arg('check', long='check', value='--check')]
+[doc('Regenerate the Just recipes page from the justfiles (--check: only verify)')]
+recipes check='':
+    uv run --script "{{ source_directory() }}/scripts/recipes.py" {{ check }}

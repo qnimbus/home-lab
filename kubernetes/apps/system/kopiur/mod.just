@@ -4,6 +4,6 @@ set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-[doc('List kopiur snapshots in a namespace, oldest first — e.g. `just k8s kopiur snapshots automation`')]
+[doc('List the kopiur snapshots in a namespace, oldest first')]
 snapshots ns:
     kubectl get snapshots.kopiur.home-operations.com -n "{{ ns }}" --sort-by=.metadata.creationTimestamp

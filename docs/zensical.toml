@@ -25,6 +25,9 @@ nav = [
       { "cert-manager" = "kubernetes/apps/cert-manager.md" },
     ] },
   ] },
+  { "Reference" = [
+    { "Just recipes" = "reference/just-recipes.md" },
+  ] },
 ]
 
 [project.theme]

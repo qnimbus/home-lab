@@ -49,6 +49,17 @@ pre-commit:
         - "docs/scripts/applications.py"
       run: uv run --quiet --script docs/scripts/applications.py --check
 
+    # The recipe tables in docs/content/reference/just-recipes.md are generated
+    # from the justfiles; this fails until `just docs recipes` has been run and
+    # every public recipe has a [doc].
+    docs-recipes:
+      glob:
+        - ".justfile"
+        - "**/*.just"
+        - "docs/content/reference/just-recipes.md"
+        - "docs/scripts/recipes.py"
+      run: uv run --quiet --script docs/scripts/recipes.py --check
+
     format-json:
       glob:
         - "*.json"

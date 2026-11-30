@@ -7,7 +7,7 @@ set shell := ['bash', '-euo', 'pipefail', '-c']
 # runner, ubuntu-24.04 the GitHub-hosted fallback (e.g. while the cluster is down). Renovate is
 # always GitHub-hosted; Image Pull always in-cluster, since it needs talosctl access to the nodes.
 
-[doc('Show which runner the RUNNER repo variable selects')]
+[doc('Show which runner the RUNNER repo variable selects for Labeler and Label Sync (Renovate always runs GitHub-hosted, Image Pull always in the cluster)')]
 [script]
 runner:
     if value=$(gh variable get RUNNER 2>/dev/null); then
@@ -24,7 +24,7 @@ runner-cluster:
     fi
     just log info "Workflows run on the in-cluster runner" "runner" "home-lab"
 
-[doc('Set the RUNNER repo variable to ubuntu-24.04 (GitHub-hosted fallback)')]
+[doc('Set the RUNNER repo variable to ubuntu-24.04, so workflows run GitHub-hosted, for while the cluster is down')]
 runner-hosted:
     gh variable set RUNNER --body ubuntu-24.04
     just log info "Workflows run on GitHub-hosted runners" "runner" "ubuntu-24.04"
@@ -33,7 +33,7 @@ runner-hosted:
 # public, so anyone can post a comment that starts with **Verdict**.
 review_bot := "qnimbus-homelab-assistant"
 
-[doc("Rebase and merge open PRs one by one, showing Claude Review's verdict: ask (each, default) or a PR number")]
+[doc("Rebase and merge open non-draft PRs one at a time, each after its checks pass, showing Claude Review's verdict and asking first: every PR (ask) or one PR number. Merging is the deploy")]
 [script]
 merge target="ask":
     # Serial on purpose: each merge moves main, so the next PR is rebased onto the new main

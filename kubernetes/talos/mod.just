@@ -5,11 +5,11 @@ set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
 [confirm('Apply Talos config to ' + node + ' [y|N] ?')]
-[doc('Apply Talos config to a node')]
+[doc("Render a node's Talos config and apply it; extra arguments go to talosctl apply-config (--insecure for a node in maintenance mode)")]
 apply-node node *args:
     just talos render-config "{{ node }}" | talosctl -n "{{ node }}" apply-config -f /dev/stdin {{ args }}
 
-[doc('Download Talos machine image')]
+[doc("Download the Talos ISO of a version from the Image Factory, built from the node's schematic or the cluster's, into kubernetes/talos")]
 download-image version node="":
     export SCHEMATIC="$(just talos schematic-id "{{ node }}")"
     curl -fL --remove-on-error --retry 5 --retry-delay 5 --retry-all-errors --progress-bar \
@@ -18,11 +18,11 @@ download-image version node="":
     just log info "Downloaded Talos" version "{{ version }}" schematic "${SCHEMATIC}"
 
 [confirm('Reboot node ' + node + ' [y|N] ?')]
-[doc('Reboot a node')]
+[doc('Power-cycle a node')]
 reboot-node node:
     talosctl -n {{ node }} reboot -m powercycle
 
-[doc('Render Talos config for a node')]
+[doc("Print a node's Talos config, rendered from the cluster, role and node templates with secrets from 1Password")]
 render-config node:
     export SCHEMATIC="$(just talos schematic-id "{{ node }}")"
     export TALOS_VERSION="$(just talos talos-version)"
@@ -36,22 +36,22 @@ render-config node:
         -p @<(just template "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2")
 
 [confirm('Reset node ' + node + ' [y|N] ?')]
-[doc('Reset a node')]
+[doc('Reset a node to maintenance mode without draining it, wiping STATE, EPHEMERAL and u-local-hostpath; extra arguments go to talosctl reset')]
 reset-node node *args:
     talosctl -n "{{ node }}" reset --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL --system-labels-to-wipe u-local-hostpath --graceful=false {{ args }}
 
 [confirm('Shutdown node ' + node + ' [y|N] ?')]
-[doc('Shutdown a node')]
+[doc('Shut a node down without draining it; extra arguments go to talosctl shutdown')]
 shutdown-node node *args:
     talosctl -n "{{ node }}" shutdown --force {{ args }}
 
 [confirm('Upgrade Kubernetes to ' + version + ' [y|N] ?')]
-[doc('Upgrade Kubernetes version on the cluster')]
+[doc('Upgrade Kubernetes on every node to a version; set k8s_version in version.yaml to match')]
 upgrade-k8s version:
     talosctl -n "$(talosctl config info -o yaml | yq -r -e '.endpoints[0]')" upgrade-k8s --to {{ version }}
 
 [confirm('Upgrade node ' + node + ' [y|N] ?')]
-[doc('Upgrade Talos version on a node')]
+[doc('Upgrade Talos on a node to the version and schematic in this checkout, then power-cycle it; extra arguments go to talosctl upgrade')]
 upgrade-node node *args:
     talosctl -n "{{ node }}" upgrade -i "$(just talos machine-image "{{ node }}")" -m powercycle --timeout=10m {{ args }}
 
@@ -61,7 +61,7 @@ talos-version:
     yq eval '.talos_version' "{{ source_directory() }}/version.yaml"
 
 [confirm('Generate a fresh talosconfig from 1Password secrets? This mints a new admin client credential (existing talosconfig at the repo root is never touched). [y|N]')]
-[doc('Regenerate talosconfig from 1Password secrets (disaster recovery — see README)')]
+[doc('Generate a new talosconfig from the cluster secrets in 1Password, as talosconfig.new at the repository root, for when the old one is lost')]
 gen-talosconfig:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -100,7 +100,7 @@ gen-talosconfig:
     just log info "Generated" file "$OUT"
     just log info "Review it, then 'mv $OUT {{ justfile_directory() }}/talosconfig' to replace the existing one — not done automatically."
 
-[doc('Check cluster health')]
+[doc('Run talosctl health against every control-plane and worker node')]
 health:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -156,7 +156,7 @@ disks:
     } | gum table --print -s ","
 
 [confirm('Reset ALL nodes to maintenance mode (destructive — wipes STATE, EPHEMERAL, and Ceph OSD disks)? [y|N]')]
-[doc('Reset all nodes to maintenance mode')]
+[doc('Reset every node to maintenance mode, as reset-node does')]
 reset-cluster:
     #!/usr/bin/env bash
     set -euo pipefail

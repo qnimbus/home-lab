@@ -4,7 +4,7 @@ set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-[doc("Audit an app's pods until Ctrl-C: would-be drops are let through and shown as AUDITED, then enforcement is back")]
+[doc("Put an app's pods in policy audit mode and follow their dropped and audited flows until Ctrl-C, then enforce the policy again")]
 audit ns app:
     trap 'just k8s cilium set-audit "{{ ns }}" "{{ app }}" Disabled' EXIT
     just k8s cilium set-audit "{{ ns }}" "{{ app }}" Enabled
@@ -29,7 +29,7 @@ drops ns="":
     hubble observe -P -f --print-node-name --type policy-verdict --verdict DROPPED --verdict AUDIT \
         {{ if ns == '' { '' } else { '--namespace ' + ns } }}
 
-[doc("Switch policy audit mode off for an app's pods, when an audit session didn't end cleanly")]
+[doc("Take an app's pods out of policy audit mode, when an audit session didn't end cleanly")]
 enforce ns app:
     just k8s cilium set-audit "{{ ns }}" "{{ app }}" Disabled
 
