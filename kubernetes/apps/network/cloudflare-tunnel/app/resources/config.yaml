@@ -4,7 +4,7 @@ originRequest:
   # Origin cert is now verified: every ingress hostname below has a matching
   # production wildcard Certificate in envoy-external's certificateRefs
   # (vwn-app-tls, vwn-casa-tls, apps-vwn-io-tls, vwn-io-tls,
-  # clustrs-dev-tls). If a renewal
+  # clustrs-dev-tls, vanwetten-id-tls). If a renewal
   # ever fails, that domain hard-fails here instead of silently passing.
   noTLSVerify: false
 
@@ -28,5 +28,9 @@ ingress:
   - hostname: "*.${DOMAIN_DEV}"
     service: *service
   - hostname: "${DOMAIN_DEV}"
+    service: *service
+  - hostname: "*.${DOMAIN_ID}"
+    service: *service
+  - hostname: "${DOMAIN_ID}"
     service: *service
   - service: http_status:404

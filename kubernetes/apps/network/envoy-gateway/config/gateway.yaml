@@ -39,6 +39,8 @@ spec:
             name: apps-vwn-io-tls
           - kind: Secret
             name: clustrs-dev-tls
+          - kind: Secret
+            name: vanwetten-id-tls
         mode: Terminate
 ---
 # yaml-language-server: $schema=https://schemas.clustrs.dev/gateway.networking.k8s.io/gateway_v1.json
@@ -81,6 +83,8 @@ spec:
             name: apps-vwn-io-tls
           - kind: Secret
             name: clustrs-dev-tls
+          - kind: Secret
+            name: vanwetten-id-tls
         mode: Terminate
     - allowedRoutes:
         namespaces:
