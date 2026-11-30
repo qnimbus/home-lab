@@ -4,7 +4,7 @@ set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
 # Labeler and Label Sync run on `${{ vars.RUNNER || 'home-lab' }}`: unset means the in-cluster
-# runner, ubuntu-24.04 the GitHub-hosted fallback (e.g. while the cluster is down). Renovate is
+# runner, ubuntu-26.04 the GitHub-hosted fallback (e.g. while the cluster is down). Renovate is
 # always GitHub-hosted; Image Pull always in-cluster, since it needs talosctl access to the nodes.
 
 [doc('Show which runner the RUNNER repo variable selects for Labeler and Label Sync (Renovate always runs GitHub-hosted, Image Pull always in the cluster)')]
@@ -24,10 +24,10 @@ runner-cluster:
     fi
     just log info "Workflows run on the in-cluster runner" "runner" "home-lab"
 
-[doc('Set the RUNNER repo variable to ubuntu-24.04, so workflows run GitHub-hosted, for while the cluster is down')]
+[doc('Set the RUNNER repo variable to ubuntu-26.04, so workflows run GitHub-hosted, for while the cluster is down')]
 runner-hosted:
-    gh variable set RUNNER --body ubuntu-24.04
-    just log info "Workflows run on GitHub-hosted runners" "runner" "ubuntu-24.04"
+    gh variable set RUNNER --body ubuntu-26.04
+    just log info "Workflows run on GitHub-hosted runners" "runner" "ubuntu-26.04"
 
 # Claude Review's verdict comments come from the bot App. The author check matters: the repo is
 # public, so anyone can post a comment that starts with **Verdict**.

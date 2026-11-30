@@ -60,7 +60,7 @@ The GitHub repository: the runner workflows use, and merging pull requests. Sour
 | `just github merge [target]` | Rebase and merge open non-draft PRs one at a time, each after its checks pass, showing Claude Review's verdict and asking first: every PR (ask) or one PR number. Merging is the deploy. |
 | `just github runner` | Show which runner the RUNNER repo variable selects for Labeler and Label Sync (Renovate always runs GitHub-hosted, Image Pull always in the cluster). |
 | `just github runner-cluster` | Unset the RUNNER repo variable, so workflows run on the in-cluster runner. |
-| `just github runner-hosted` | Set the RUNNER repo variable to ubuntu-24.04, so workflows run GitHub-hosted, for while the cluster is down. |
+| `just github runner-hosted` | Set the RUNNER repo variable to ubuntu-26.04, so workflows run GitHub-hosted, for while the cluster is down. |
 
 ## `just k8s`
 
