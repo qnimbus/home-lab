@@ -3,7 +3,7 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: unifi-network-mcp-egress
+  name: unifi-network-mcp
 spec:
   egress:
     - toEndpoints:
@@ -23,3 +23,12 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: unifi-network-mcp
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: litellm
+            app.kubernetes.io/name: litellm
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP

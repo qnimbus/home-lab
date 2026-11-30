@@ -3,7 +3,7 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: flux-mcp-egress
+  name: flux-mcp
 spec:
   egress:
     - toEntities:
@@ -15,3 +15,12 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: flux-mcp
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: litellm
+            app.kubernetes.io/name: litellm
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
