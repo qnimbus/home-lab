@@ -20,7 +20,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 
 ## How it fits together
 
-- **The operator renders the proxy.** It turns the `LiteLLMProxy` and every `LiteLLMModel` in the namespace into a ConfigMap (`config.yaml`), a Deployment and a Service, all named `litellm`. A config change rolls the pod through a hash annotation. The route is our own `httproute.yaml`, not the CR's `route` field, like every other app.
+- **The operator renders the proxy.** It turns the `LiteLLMProxy` and every `LiteLLMModel` in the namespace into a ConfigMap (`config.yaml`), a Deployment and a Service, all named `litellm`. A config change rolls the pod through a hash annotation. The route is our own `httproute.yaml`, not the CR's `route` field, like every other app. **It must not be named `litellm`:** with `route` unset, the operator deletes any HTTPRoute named after the proxy on every reconcile, whoever created it, so ours is `litellm-internal`.
 - **Models are file-backed** (`store_model_in_db: false`): Git is the only source, and a model added in the Admin UI is gone after the next reconcile.
 - **Postgres holds keys, users, teams and spend.** The operator reaches the proxy's admin API with the master key (`apiAccess`) to manage `LiteLLMVirtualKey`s. There is no Dragonfly: one replica needs no shared router state.
 - **`litellm-secret`** comes from the 1Password item `litellm`, every field prefixed with `LITELLM_`:
