@@ -14,7 +14,11 @@ edit_uri = "edit/main/docs/content/"
 nav = [
   { "Home" = "index.md" },
   { "Kubernetes" = [
+    "kubernetes/index.md",
+    { "Talos" = "kubernetes/talos.md" },
+    { "Components" = "kubernetes/components.md" },
     { "Applications" = "kubernetes/applications.md" },
+    { "App Notes" = "kubernetes/app-notes.md" },
     { "Network policies" = "kubernetes/network-policies.md" },
     { "Namespaces" = [
       { "ai" = "kubernetes/apps/ai.md" },

@@ -13,8 +13,11 @@ READMEs are moving into it one at a time. Until a folder has moved, its
 `README.md` in the repository is still the reference; a moved folder's README
 is a short pointer to its page here.
 
+- [Kubernetes](kubernetes/index.md): how the cluster is laid out and deployed.
 - [Applications](kubernetes/applications.md): every app Flux deploys, with how
   it is exposed and which components it uses.
+- [App Notes](kubernetes/app-notes.md): per-app settings and gotchas the
+  manifests don't show.
 - Namespaces: [cert-manager](kubernetes/apps/cert-manager.md).
 
 The pages live in
