@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cilium
+spec:
+  groups:
+    - name: cilium
+      rules:
+        - alert: CiliumEgressPolicyDenied
+          expr: >-
+            sum by (node, source_namespace, source_workload, destination) (
+              increase(hubble_drop_total{reason="POLICY_DENIED",traffic_direction="egress"}[10m]) > 0
+              or
+              (hubble_drop_total{reason="POLICY_DENIED",traffic_direction="egress"}
+                unless hubble_drop_total{reason="POLICY_DENIED",traffic_direction="egress"} offset 10m)
+            ) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.source_namespace }}/{{ $labels.source_workload }} tried to reach {{ $labels.destination }}, outside its egress allowlist."
+            description: >-
+              {{ printf "%.0f" $value }} packets dropped on {{ $labels.node }} in the last 10 minutes: a missing rule
+              in the egress policy, or the pod doing something it shouldn't.
