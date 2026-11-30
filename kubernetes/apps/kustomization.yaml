@@ -20,3 +20,4 @@ resources:
   - ./media
   - ./downloads
   - ./ai
+  - ./security

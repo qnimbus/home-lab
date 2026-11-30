@@ -152,6 +152,12 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [rook-ceph](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/rook-ceph/rook-ceph) | Rook operator, CSI drivers and the `CephCluster` behind `ceph-block` | internal | — |
 
+## [`security`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/security)
+
+| App | Purpose | Exposure | Uses |
+| --- | --- | --- | --- |
+| [pocket-id](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/security/pocket-id) | OIDC identity provider with passkey logins, at the `${DOMAIN_ID}` apex | external | backup |
+
 ## [`system`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system)
 
 | App | Purpose | Exposure | Uses |
