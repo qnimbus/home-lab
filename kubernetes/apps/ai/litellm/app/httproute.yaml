@@ -10,6 +10,7 @@ metadata:
     gethomepage.dev/group: "Development"
     gethomepage.dev/icon: "sh-litellm.svg"
     gethomepage.dev/name: "LiteLLM"
+    gethomepage.dev/pod-selector: "app.kubernetes.io/name=litellm,app.kubernetes.io/instance=litellm"
 spec:
   hostnames:
     - "litellm.${DOMAIN_CLUSTER}"
