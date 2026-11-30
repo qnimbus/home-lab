@@ -4,6 +4,9 @@ set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
+[group('cilium')]
+mod cilium "apps/kube-system/cilium"
+
 [group('database')]
 mod database "apps/database"
 

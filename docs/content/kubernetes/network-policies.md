@@ -73,12 +73,23 @@ Ingress is a warning: the server being protected is not the one misbehaving, and
     - The LAN: `toCIDR` with the address. Mounts and scrape targets are on IPs anyway.
     - The internet: `toFQDNs` with `matchName`. This needs `rules: dns: [{matchPattern: "*"}]` on the CoreDNS entry, which sends the pod's lookups through Cilium's DNS proxy so it learns the addresses. CoreDNS runs without `autopath` for this (see [`kube-system`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)).
 - **Ingress**, where it applies: `fromEndpoints` on the front's labels, on the server's port. Nothing else reaches the pod after that, Prometheus and `kubectl port-forward` included.
-- **Find out what the pod talks to first**, with `hubble observe -P -f --from-pod <namespace>/<pod>` running while you use every feature of the app, and the app's docs for anything it does only now and then (update checks, telemetry, token refreshes). Turn off what it doesn't need rather than allowing it.
+- **Find out what the pod talks to first**, with `just k8s cilium flows <namespace> <app>` running while you use every feature of the app, and the app's docs for anything it does only now and then (update checks, telemetry, token refreshes). Turn off what it doesn't need rather than allowing it.
 
 ## Testing
 
-`hubble` comes with mise. `-P` port-forwards to `hubble-relay` in `kube-system` for the one command, so it sees the flows on every node; without it, the CLI looks for a relay on `localhost:4245`. **Start it with `-f` (follow) before the test, not after:** each node keeps only its last 4,095 flows, which on a busy node is about 20 seconds, so a look back afterwards usually finds nothing, drops included.
+The recipes in `just k8s cilium` wrap `hubble`, which comes with mise. Each passes `-P`, which port-forwards to `hubble-relay` in `kube-system` for that one command, so it sees the flows on every node.
 
-- **A server-side dry run proves nothing** about traffic. After the policy is live, send a real request through every rule: start `hubble observe -P -f --namespace <namespace> --verdict DROPPED`, then use the app.
+| Recipe | Does |
+| --- | --- |
+| `just k8s cilium flows <ns> <app>` | Follows every flow to and from the app's pods (`app.kubernetes.io/name`) |
+| `just k8s cilium drops [ns]` | Follows the policy verdicts that dropped or audited a connection, cluster-wide or in one namespace |
+| `just k8s cilium audit <ns> <app>` | Puts the app's pods in policy audit mode: what the policy would drop is let through and logged as `AUDITED` |
+| `just k8s cilium enforce <ns> <app>` | Takes them out of audit mode again |
+
+**Start `flows` or `drops` before the test, not after.** They follow the stream: each node keeps only its last 4,095 flows, which on a busy node is about 20 seconds, so looking back afterwards usually finds nothing, drops included.
+
+- **A server-side dry run proves nothing** about traffic. After the policy is live, send a real request through every rule: start `drops` for the namespace, then use the app.
+- **Audit a new policy before it drops anything.** Run `audit` for the app before the policy is merged (it works on a pod no policy selects yet), use every feature of the app with `drops` running once the policy is live, and add a rule for each `AUDITED` line you want to keep. Then `enforce`. Audit mode is set on the pod's Cilium endpoint, not in Git: it ends when the pod is replaced, and the new pod is enforced from its first packet. Audited flows are not drops, so `CiliumEgressPolicyDenied` stays quiet.
+- **Something is blocked that shouldn't be:** `drops` names both ends and the direction. An `EGRESS DENIED` line is a missing rule in the source pod's policy; an `INGRESS DENIED` one is a caller missing from the destination's. To unblock it while you work out the rule, `audit` the pod: traffic flows again and every line it would have dropped keeps appearing. For a hostname rule that stopped working, look for the pod's lookup in `flows`: no DNS rule (`rules: dns`) on the CoreDNS entry means Cilium never learned the address.
 - **A hostname rule can work for a while and then not:** Cilium only allows the addresses it saw the name resolve to. Check again after the pod restarts.
 - **The alerts are the long-term test.** A drop weeks later is usually a destination nobody knew about: add a rule, or turn the feature off.
