@@ -4,16 +4,32 @@ set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-[doc("Switch policy audit mode on for an app's pods: would-be drops are allowed and logged as AUDIT")]
+[doc("Audit an app's pods until Ctrl-C: would-be drops are let through and shown as AUDITED, then enforcement is back")]
 audit ns app:
+    trap 'just k8s cilium set-audit "{{ ns }}" "{{ app }}" Disabled' EXIT
     just k8s cilium set-audit "{{ ns }}" "{{ app }}" Enabled
+    gum log -t rfc3339 -s -l warn "The policy is not enforced for {{ app }} until you press Ctrl-C"
+    hubble observe -P -f --print-node-name --type policy-verdict --verdict DROPPED --verdict AUDIT \
+        --namespace "{{ ns }}" || true
+
+[doc("List every pod in policy audit mode, on every node")]
+audited:
+    for agent in $(kubectl get pod -n kube-system -l k8s-app=cilium -o jsonpath='{.items[*].metadata.name}'); do
+        kubectl exec -n kube-system "${agent}" -c cilium-agent -- cilium-dbg endpoint list -o json \
+            | jq -r --arg agent "${agent}" '.[] | select(.spec.options.PolicyAuditMode == "Enabled")
+                | (.status.identity.labels // []) as $l
+                | [$agent, (.id | tostring),
+                   ($l[] | select(startswith("k8s:io.kubernetes.pod.namespace=")) | ltrimstr("k8s:io.kubernetes.pod.namespace=")),
+                   ($l[] | select(startswith("k8s:app.kubernetes.io/name=")) | ltrimstr("k8s:app.kubernetes.io/name="))]
+                | @tsv'
+    done | { echo -e "AGENT\tENDPOINT\tNAMESPACE\tAPP"; cat; } | column -t
 
 [doc("Follow flows a policy drops or audits, cluster-wide or in one namespace")]
 drops ns="":
     hubble observe -P -f --print-node-name --type policy-verdict --verdict DROPPED --verdict AUDIT \
         {{ if ns == '' { '' } else { '--namespace ' + ns } }}
 
-[doc("Switch policy audit mode off again for an app's pods: the policy drops traffic again")]
+[doc("Switch policy audit mode off for an app's pods, when an audit session didn't end cleanly")]
 enforce ns app:
     just k8s cilium set-audit "{{ ns }}" "{{ app }}" Disabled
 

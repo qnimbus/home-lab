@@ -14,16 +14,16 @@ mise pins the tools (`.mise/config.toml`) and sets `KUBECONFIG`, `TALOSCONFIG` a
 
 `just` (`.justfile`) is the command runner. Recipes are namespaced by module; `just` lists them all.
 
-| Module              | File                                          | For                                                                                          |
-| ------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `just k8s`          | `kubernetes/mod.just`                         | day-2 cluster operations                                                                     |
-| `just k8s cilium`   | `kubernetes/apps/kube-system/cilium/mod.just` | `flows`/`drops`: follow Hubble flows; `audit`/`enforce`: policy audit mode for an app's pods |
-| `just k8s database` | `kubernetes/apps/database/mod.just`           | `dump`/`restore`: `pg_dump`/`pg_restore` against a CNPG cluster                              |
-| `just talos`        | `kubernetes/talos/mod.just`                   | Talos node operations                                                                        |
-| `just bootstrap`    | `bootstrap/mod.just`                          | end-to-end bring-up                                                                          |
-| `just docker`       | `docker/mod.just`                             | NAS doco-cd operations                                                                       |
-| `just docs`         | `docs/mod.just`                               | docs site: `serve`, `build` (strict, like CI), `apps`                                        |
-| `just github`       | `.github/mod.just`                            | the `RUNNER` repo variable (`runner*`), `merge`                                              |
+| Module              | File                                          | For                                                                                                                                               |
+| ------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `just k8s`          | `kubernetes/mod.just`                         | day-2 cluster operations                                                                                                                          |
+| `just k8s cilium`   | `kubernetes/apps/kube-system/cilium/mod.just` | `flows`/`drops`: follow Hubble flows; `audit`: policy audit mode for an app's pods until Ctrl-C; `audited`/`enforce`: find and end a leftover one |
+| `just k8s database` | `kubernetes/apps/database/mod.just`           | `dump`/`restore`: `pg_dump`/`pg_restore` against a CNPG cluster                                                                                   |
+| `just talos`        | `kubernetes/talos/mod.just`                   | Talos node operations                                                                                                                             |
+| `just bootstrap`    | `bootstrap/mod.just`                          | end-to-end bring-up                                                                                                                               |
+| `just docker`       | `docker/mod.just`                             | NAS doco-cd operations                                                                                                                            |
+| `just docs`         | `docs/mod.just`                               | docs site: `serve`, `build` (strict, like CI), `apps`                                                                                             |
+| `just github`       | `.github/mod.just`                            | the `RUNNER` repo variable (`runner*`), `merge`                                                                                                   |
 
 Recipes whose name doesn't say it all:
 
