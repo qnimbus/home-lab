@@ -31,4 +31,4 @@ On a fresh install, create the first admin at `https://${DOMAIN_ID}/setup` strai
 - **`ICON_LIBRARY_URL` points at the selfh.st icons on GitHub.** The default, a jsDelivr mirror of the same repository, only serves icons it already has cached: the repository is over jsDelivr's 50 MB GitHub limit, so every other icon fails with a 403 or 429.
 - **`TRUST_PROXY: "true"`**: without it Pocket ID logs and geolocates every sign-in as coming from the Envoy pod.
 - **The `groups` claim is only sent when a client asks for the `groups` scope.** A client that restricts access by group must request it, or every user looks group-less.
-- **No `TZ`.** The admin UI renders times in the browser; set `${CLUSTER_TIMEZONE}` only if sign-in notification mails turn out to show UTC times.
+- **`TZ` is `${CLUSTER_TIMEZONE}`** because Pocket ID formats the time in its "sign-in from a new device" email on the server, in the process's timezone. Without it the mail shows UTC. The admin UI renders times in the browser and isn't affected.

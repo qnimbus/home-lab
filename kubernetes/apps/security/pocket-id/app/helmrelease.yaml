@@ -31,6 +31,7 @@ spec:
               APP_URL: "https://${DOMAIN_ID}"
               ICON_LIBRARY_URL: https://raw.githubusercontent.com/selfhst/icons/main
               TRUST_PROXY: "true"
+              TZ: "${CLUSTER_TIMEZONE}"
             envFrom:
               - secretRef:
                   name: pocket-id-secret
