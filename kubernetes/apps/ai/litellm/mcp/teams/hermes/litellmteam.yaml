@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmteam_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMTeam
+metadata:
+  name: hermes
+spec:
+  alias: hermes
+  budgetDuration: 30d
+  maxBudget: "10"
+  mcpServers:
+    - context7
+    - flux
+    - unifi_network
+  models:
+    - minimax/MiniMax-M3
+    - minimax/MiniMax-M3.1-Flash
+  proxyRef: litellm

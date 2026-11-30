@@ -24,6 +24,14 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/component: mcp-server
+            app.kubernetes.io/managed-by: litellm-operator
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
     - toCIDR:
         - 10.10.2.100/32
       toPorts:
@@ -36,6 +44,7 @@ spec:
         - matchName: api.openai.com
         - matchName: auth.openai.com
         - matchName: chatgpt.com
+        - matchName: mcp.context7.com
       toPorts:
         - ports:
             - port: "443"

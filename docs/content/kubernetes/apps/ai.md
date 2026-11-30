@@ -4,7 +4,7 @@ description: LiteLLM, the gateway that apps use to call language models, and the
 
 # ai
 
-[LiteLLM](https://github.com/BerriAI/litellm), an OpenAI-compatible gateway in front of the language models, run by home-operations' [litellm-operator](https://github.com/home-operations/litellm-operator). It fronts the llama.cpp servers on the NAS (`docker/nas/10-llama`) and four hosted providers: Anthropic, OpenAI, MiniMax and a ChatGPT subscription.
+[LiteLLM](https://github.com/BerriAI/litellm), an OpenAI-compatible gateway in front of the language models, run by home-operations' [litellm-operator](https://github.com/home-operations/litellm-operator). It fronts the llama.cpp servers on the NAS (`docker/nas/10-llama`) and four hosted providers: Anthropic, OpenAI, MiniMax and a ChatGPT subscription. It is also the one endpoint for the cluster's [MCP servers](#mcp-servers).
 
 Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai).
 
@@ -14,6 +14,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 | ------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `litellm-operator` | The operator and its CRDs (`LiteLLMProxy`, `LiteLLMModel`, `LiteLLMVirtualKey`, ...)               | Chart defaults only                                |
 | `litellm`          | The `LiteLLMProxy`, its models, its egress policy, its route, its Postgres ([postgres](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/README.md)) and its token volume ([kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)) | `dependsOn` `litellm-operator` for the CRDs, `rook-ceph-cluster` for the volume |
+| `litellm-mcp`      | The [MCP servers](#mcp-servers), the teams that may use them, and the `claude-code` key. A second Kustomization in `litellm/ks.yaml`, path `litellm/mcp` | `dependsOn` `litellm-operator` for the CRDs |
 
 - **In the cluster:** `http://litellm.ai.svc.cluster.local:4000/v1`.
 - **Admin UI and API:** `https://litellm.${DOMAIN_CLUSTER}`, on `envoy-internal` only.
@@ -32,6 +33,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
     | `ANTHROPIC_API_KEY` | `LITELLM_ANTHROPIC_API_KEY` | `anthropic/` models                     |
     | `MINIMAX_API_KEY`   | `LITELLM_MINIMAX_API_KEY`   | `minimax/` models                       |
     | `OPENAI_API_KEY`    | `LITELLM_OPENAI_API_KEY`    | `openai/` models                        |
+    | `CONTEXT7_API_KEY`  | `LITELLM_CONTEXT7_API_KEY`  | The `context7` MCP server               |
 
     **Never change the salt key once the database holds data.** A model names its key with `params.apiKeyRef`.
 
@@ -86,10 +88,59 @@ Through the NAS's Traefik with the `openai/` provider. llama.cpp loads one model
 | `api.openai.com`      | 443      | `openai/`                                        |
 | `chatgpt.com`         | 443      | `chatgpt/`: the Codex backend                    |
 | `auth.openai.com`     | 443      | `chatgpt/`: the device login and token refreshes |
+| MCP server pods       | 3000     | The operator-run [MCP servers](#mcp-servers) (`app.kubernetes.io/component: mcp-server`) |
+| `mcp.context7.com`    | 443      | The `context7` MCP server                        |
 
 - **Hostnames are allowed through Cilium's DNS proxy.** The `dns` rule on the CoreDNS entry sends the proxy's lookups through it, and Cilium then allows the addresses an allowed name resolved to. That is why CoreDNS runs without `autopath` (see [kube-system](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)).
 - **Everything else is dropped**, and the request times out in LiteLLM. `CiliumEgressPolicyDenied` fires on every drop, naming the pod and the destination; `hubble observe --namespace ai --verdict DROPPED` shows them live.
-- **A new destination needs a rule here first:** a provider host, an MCP server, Traefik moving to another address.
+- **A new destination needs a rule here first:** a provider host, a hosted MCP server, Traefik moving to another address.
+
+## MCP servers
+
+The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLUSTER}/mcp/`, so a client needs one URL and one key. Its tools appear as `<server>-<tool>`. The servers and teams are in [`litellm/mcp`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm/mcp), one folder each.
+
+| Server          | Runs                                                                                    | Reaches                           | Access                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `flux`          | [flux-operator-mcp](https://fluxoperator.dev/docs/mcp/) `--read-only`, pod `flux-mcp`     | the Kubernetes API                | Service account `flux-mcp`: `view` plus `flux-mcp-read`. No Secrets, no exec, no writes                 |
+| `unifi_network` | [unifi-network-mcp](https://github.com/sirkirby/unifi-network-mcp), pod `unifi-network-mcp` | the gateway, `10.10.0.1:443`      | Read-only twice over: `UNIFI_POLICY_{CREATE,UPDATE,DELETE}=false` refuse every write tool, and with only an API key and no login the server reads through GET requests |
+| `context7`      | hosted, `mcp.context7.com`                                                              |                                   | `CONTEXT7_API_KEY` from the `litellm` item                                                              |
+
+- **The operator runs a server with a `workload`** as a Deployment and a Service named after the `LiteLLMMCPServer`, on port 3000, and registers it in the proxy through the admin API: the servers live in the database, not in `config.yaml`, and their tokens are encrypted with the salt key. Unlike the route, it deletes only the objects it owns.
+- **Who may call what is set per team.** A key gets the MCP servers of its team; a model list of `no-default-models` matches no model, so a key on such a team can call tools but no model.
+
+    | Team          | Servers                          | Models                                       | Key                                                       |
+    | ------------- | -------------------------------- | -------------------------------------------- | --------------------------------------------------------- |
+    | `claude-code` | `context7`, `flux`, `unifi_network` | none (`no-default-models`)                   | `claude-code`, Secret `claude-code-litellm` (`api-key`)   |
+    | `hermes`      | `context7`, `flux`, `unifi_network` | `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days | none yet: it goes with the Hermes app, in its own folder |
+
+- **`flux-mcp-read` lists API groups one by one.** RBAC can only add, so a wildcard would include Secrets. It covers every group the cluster serves except `certificates.k8s.io`, `generators.external-secrets.io`, `litellm.home-operations.com`, `flowcontrol.apiserver.k8s.io`, `storagemigration.k8s.io` and `hermes.ai`. A new CRD group is invisible to the server until it is added there.
+- **The servers have their own egress allowlists**, deliberate exceptions like `litellm-egress` (see `CLAUDE.md`): `flux-mcp-egress` allows only the API server, `unifi-network-mcp-egress` only CoreDNS and the gateway. The proxy reaches them through its own rule for port 3000. A blocked connection fires `CiliumEgressPolicyDenied` like the proxy's.
+- **There are no ingress policies, so any pod can call the server pods directly.** `unifi_network` requires its own bearer token (`UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`), which the proxy sends. `flux` has no authentication of its own: any pod can read through it what `view` and `flux-mcp-read` allow, which is the cluster's state without its Secrets.
+- **`unifi-network-mcp-secret`** comes from the 1Password item `unifi-network-mcp`, every field prefixed with `UNIFI_NETWORK_`, the server's own variable names:
+
+    | Field                  | Secret key                           | For                                                                                    |
+    | ---------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- |
+    | `API_KEY`              | `UNIFI_NETWORK_API_KEY`              | The gateway's API (UniFi Network, Settings > Control Plane > Integrations)             |
+    | `MCP_HTTP_AUTH_TOKEN`  | `UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`  | The server's own bearer token; at least 32 characters (`openssl rand -hex 32`)        |
+
+    Don't add a `USERNAME` and `PASSWORD`: with a login the server uses a session, and only the policy gates would stand between a tool call and a change on the gateway.
+
+### Using them
+
+Claude Code on a workstation, with the `claude-code` key:
+
+```bash
+claude mcp add --scope user --transport http litellm https://litellm.cluster.vwn.io/mcp/ \
+  --header "x-litellm-api-key: Bearer $(kubectl -n ai get secret claude-code-litellm -o jsonpath='{.data.api-key}' | base64 -d)"
+```
+
+`claude mcp list` should show `litellm` connected, and `/mcp` its tools. A client that only speaks stdio (Claude Desktop) reaches the same URL through `npx mcp-remote <url> --header ...`.
+
+### Adding a server
+
+1. A folder under `litellm/mcp/servers/<name>/` with its `LiteLLMMCPServer`, plus its ExternalSecret, RBAC and egress policy when it needs them, and the folder in `litellm/mcp/kustomization.yaml`.
+2. **A hosted server:** its host as a `toFQDNs` entry in `litellm-egress`. **A server the operator runs:** port 3000, which `litellm-egress` already allows, and its own egress policy, which is a new deliberate exception (see `CLAUDE.md`).
+3. Its alias in the `mcpServers` of each team that should get it. Write tools need more than a read-only server: a narrow role and an admission policy that limits which fields it may change.
 
 ## Provider keys
 
@@ -114,6 +165,7 @@ The proxy holds keys that cost money when stolen.
 
 ```bash
 kubectl -n ai get litellmproxy,litellmmodel            # Ready, and the model count
+kubectl -n ai get litellmmcpserver,litellmteam,litellmvirtualkey
 kubectl -n ai logs deploy/litellm
 curl -s -H "Authorization: Bearer $KEY" https://litellm.cluster.vwn.io/v1/models
 ```

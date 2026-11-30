@@ -1,0 +1,67 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: unifi-network-mcp
+spec:
+  alias: unifi_network
+  authTokenRef:
+    key: UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN
+    name: unifi-network-mcp-secret
+  authType: bearer_token
+  params:
+    description: >-
+      The home network's UniFi gateway, read-only: devices, clients, networks,
+      WiFi, firewall and VPN configuration.
+  proxyRef: litellm
+  transport: http
+  workload:
+    image: ghcr.io/sirkirby/unifi-network-mcp:0.53.1@sha256:e5e9c6d44cc594fe3d15ffc9c6c5aed3b645dca82127f842b97b17a914f10c59
+    automountServiceAccountToken: false
+    env:
+      - name: UNIFI_MCP_ALLOWED_HOSTS
+        value: unifi-network-mcp.ai.svc.cluster.local,unifi-network-mcp.ai.svc.cluster.local:*
+      - name: UNIFI_MCP_HOST
+        value: 0.0.0.0
+      - name: UNIFI_MCP_HTTP_ENABLED
+        value: "true"
+      - name: UNIFI_MCP_PORT
+        value: "3000"
+      - name: UNIFI_NETWORK_HOST
+        value: gateway.lan.home.${DOMAIN_IO}
+      - name: UNIFI_NETWORK_VERIFY_SSL
+        value: "true"
+      - name: UNIFI_NETWORK_WEBSOCKET_ENABLED
+        value: "false"
+      - name: UNIFI_POLICY_CREATE
+        value: "false"
+      - name: UNIFI_POLICY_DELETE
+        value: "false"
+      - name: UNIFI_POLICY_UPDATE
+        value: "false"
+    envFrom:
+      - secretRef:
+          name: unifi-network-mcp-secret
+    path: /mcp
+    podSecurityContext:
+      runAsGroup: 65532
+      runAsNonRoot: true
+      runAsUser: 65532
+    port: 3000
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 512Mi
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    volumeMounts:
+      - name: tmp
+        mountPath: /tmp
+    volumes:
+      - name: tmp
+        emptyDir: {}

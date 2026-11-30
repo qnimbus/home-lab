@@ -1,0 +1,49 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: flux-mcp
+spec:
+  alias: flux
+  params:
+    description: >-
+      Flux and Kubernetes state of the home-lab cluster, read-only: Flux
+      objects, workloads, events, logs, metrics and the Flux documentation.
+      Secrets are not readable.
+  proxyRef: litellm
+  transport: http
+  workload:
+    image: ghcr.io/controlplaneio-fluxcd/flux-operator-mcp:v0.64.0@sha256:b46002c29618df79b708872c9380129481afd17ad1423940cc3b16b81f4282fe
+    args:
+      - serve
+      - --transport=http
+      - --port=3000
+      - --read-only
+    automountServiceAccountToken: true
+    env:
+      - name: HOME
+        value: /tmp
+    path: /mcp
+    podSecurityContext:
+      runAsGroup: 65532
+      runAsNonRoot: true
+      runAsUser: 65532
+    port: 3000
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 512Mi
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    serviceAccountName: flux-mcp
+    volumeMounts:
+      - name: tmp
+        mountPath: /tmp
+    volumes:
+      - name: tmp
+        emptyDir: {}

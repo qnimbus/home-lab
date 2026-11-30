@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: context7-mcp
+spec:
+  alias: context7
+  authTokenRef:
+    key: LITELLM_CONTEXT7_API_KEY
+    name: litellm-secret
+  authType: bearer_token
+  params:
+    description: >-
+      Current reference documentation for libraries, frameworks and APIs, by
+      version.
+  proxyRef: litellm
+  transport: http
+  url: https://mcp.context7.com/mcp
