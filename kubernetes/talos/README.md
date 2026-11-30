@@ -121,6 +121,14 @@ harmless until the file nears etcd's 2 GiB quota; in practice the trigger is
 `etcdDatabaseHighFragmentationRatio`, which fires when less than half the file is in use and more
 than 100 MiB is live data.
 
+The file grows mostly during a wave of Helm upgrades: each writes a new release Secret and
+re-applies the chart's CRDs, and the old copies count as live until the next compaction. Helm
+release history is the largest share of live data, which is why every HelmRelease keeps only 3
+revisions (`maxHistory` in
+[`cluster-apps`](../clusters/README.md#defaults-patched-onto-every-app)). If live data creeps back
+above 100 MiB, the alert fires after every such wave; check the biggest Secrets and CRDs first
+rather than raising the alert's floor.
+
 Defragmenting blocks that member for a second or so, so do one node at a time, the leader last:
 
 ```sh
@@ -131,8 +139,8 @@ talosctl -n <leader> etcd defrag
 talosctl -n 10.60.0.201,10.60.0.202,10.60.0.203 etcd status   # IN USE ~100%, same RAFT TERM
 ```
 
-An unchanged `RAFT TERM` means no leader election happened. Not automated: it's rarely needed and
-the alert says when.
+An unchanged `RAFT TERM` means no leader election happened. Not automated: with live data under
+the alert's floor it's rarely needed, and the alert says when.
 
 ## Gotchas
 

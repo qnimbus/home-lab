@@ -52,6 +52,7 @@ spec:
                   install:
                     strategy:
                       name: RetryOnFailure
+                  maxHistory: 3
                   timeout: 15m
                   upgrade:
                     cleanupOnFail: true
