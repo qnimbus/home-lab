@@ -6,6 +6,14 @@
 
 A personal home infrastructure monorepo, not an application: a bare-metal Talos/Kubernetes cluster (GitOps via Flux), Docker Compose stacks on a TrueNAS host (GitOps via doco-cd), and the Ansible/Talos/just tooling that bootstraps and operates both. "Correct" means manifests render and lint cleanly. mise pins the tools, lefthook runs the pre-commit hooks, and GitHub Actions validates every PR. The docs site's [Tooling & validation](docs/content/reference/tooling.md) page has what each tool, hook and workflow does and the commands to validate by hand. Keep it current when changing any of them.
 
+**Before committing, check what you changed yourself:** CI doesn't lint, it only validates the rendered manifests and the generated docs, so a commit made with the hooks skipped reaches `main` unlinted.
+
+```bash
+kustomize build kubernetes/apps/<namespace>/<app>/app     # must render; ${APP}-style variables stay literal
+yamllint --config-file .yamllint.yaml <changed paths>
+docker compose -f docker/nas/NN-<app>/docker-compose.yaml config --quiet   # warnings about unset ${VAR}s are expected
+```
+
 **In a worktree, run `flate` and `just k8s apply-ks`/`delete-ks` as `mise exec -- <command>`.** An agent session inherits the main checkout's `FLATE_PATH`, so they would render `main`'s manifests without any warning (the page has why).
 
 ## Commands
