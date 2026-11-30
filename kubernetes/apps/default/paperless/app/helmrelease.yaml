@@ -62,18 +62,20 @@ spec:
                   secretKeyRef:
                     key: username
                     name: paperless-postgres-app
-              PAPERLESS_DISABLE_REGULAR_LOGIN: "false"
+              PAPERLESS_DISABLE_REGULAR_LOGIN: "true"
               PAPERLESS_EXPORT_DIR: &exportPath /mnt/archive/export
               PAPERLESS_FILENAME_FORMAT: >-
                 {{"{{"}} created_year {{"}}"}}/{{"{{"}} created {{"}}"}}{% if correspondent != "none" %} {{"{{"}} correspondent {{"}}"}}{% endif %} - {{"{{"}} title {{"}}"}} - {{"{{"}} doc_pk {{"}}"}}
               PAPERLESS_FILENAME_FORMAT_REMOVE_NONE: "true"
+              PAPERLESS_LOGOUT_REDIRECT_URL: "https://${DOMAIN_ID}/api/oidc/end-session"
               PAPERLESS_MEDIA_ROOT: &mediaPath /mnt/archive/media
               PAPERLESS_OCR_LANGUAGE: nld+eng
               PAPERLESS_OCR_LANGUAGES: nld
               PAPERLESS_OCR_MODE: auto
               PAPERLESS_PORT: &port 8000
-              PAPERLESS_REDIRECT_LOGIN_TO_SSO: "false"
+              PAPERLESS_REDIRECT_LOGIN_TO_SSO: "true"
               PAPERLESS_REDIS: "redis://${APP}-dragonfly:6379"
+              PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
               PAPERLESS_TASK_WORKERS: "2"
               PAPERLESS_THREADS_PER_WORKER: "4"
               PAPERLESS_TIKA_ENABLED: "1"
