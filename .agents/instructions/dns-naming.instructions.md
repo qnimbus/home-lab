@@ -11,6 +11,7 @@ address, and which network that address is on.
 | A LoadBalancer address on any other network        | `<network>.home.vwn.io` | `smtp-relay.iot.home.vwn.io` |
 | An HTTPRoute on `envoy-external` (WAN-reachable)   | `${DOMAIN_APP}`         | `konflate.vwn.app`           |
 | The same, for a public view of the cluster itself  | `${DOMAIN_DEV}`         | `stats.clustrs.dev`          |
+| The same, for the identity provider (Pocket ID)    | `${DOMAIN_ID}`          | `vanwetten.id`               |
 | Traefik on the NAS, or an app behind it (LAN-only) | `${DOMAIN_APP}`         | `docker.vwn.app`             |
 
 In manifests, `home.vwn.io` is written `home.${DOMAIN_IO}`. `<network>` is
@@ -35,12 +36,15 @@ break the rules below; don't copy one without checking it against them.
 - **`<host>` is the role, not the product:** `nas`, not `truenas`.
 - **No other private namespace:** not `.internal`, not `home.arpa`, not a
   bare single-label name.
-- **Only `${DOMAIN_APP}` and `${DOMAIN_DEV}` are for WAN-reachable names.**
+- **Only `${DOMAIN_APP}`, `${DOMAIN_DEV}` and `${DOMAIN_ID}` are for
+  WAN-reachable names.**
   `${DOMAIN_DEV}` is for what the cluster publishes about itself, readable
   by anyone: `stats.clustrs.dev` (kromgo's badges), next to
   `schemas.clustrs.dev`, which is a Cloudflare Pages project and not a
-  route, and `docs.clustrs.dev`, the docs site on GitHub Pages. Every
-  other public app goes under `${DOMAIN_APP}`.
+  route, and `docs.clustrs.dev`, the docs site on GitHub Pages.
+  `${DOMAIN_ID}` is the identity provider's, at the zone apex: the address
+  people see on every login. Every other public app goes under
+  `${DOMAIN_APP}`.
 - **A public name the cluster doesn't serve is declared outside this repo.**
   DNSControl in the `qnimbus/infrastructure` repository owns every DNS
   record not created by external-dns or by a service itself (Cloudflare

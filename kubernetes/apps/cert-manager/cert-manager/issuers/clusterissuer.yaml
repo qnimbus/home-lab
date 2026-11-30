@@ -23,6 +23,7 @@ spec:
             - "${DOMAIN_APPS}"
             - "${DOMAIN_IO}"
             - "${DOMAIN_DEV}"
+            - "${DOMAIN_ID}"
 ---
 # yaml-language-server: $schema=https://schemas.clustrs.dev/cert-manager.io/clusterissuer_v1.json
 apiVersion: cert-manager.io/v1
@@ -48,3 +49,4 @@ spec:
             - "${DOMAIN_APPS}"
             - "${DOMAIN_IO}"
             - "${DOMAIN_DEV}"
+            - "${DOMAIN_ID}"

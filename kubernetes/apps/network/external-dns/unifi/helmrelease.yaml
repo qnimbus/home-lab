@@ -18,6 +18,7 @@ spec:
       - "${DOMAIN_PROXII}"
       - "${DOMAIN_IO}"
       - "${DOMAIN_DEV}"
+      - "${DOMAIN_ID}"
     extraArgs:
       - --label-filter=external-dns.home.arpa/public-only!=true
     fullnameOverride: *app
