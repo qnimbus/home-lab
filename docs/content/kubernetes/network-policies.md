@@ -73,10 +73,12 @@ Ingress is a warning: the server being protected is not the one misbehaving, and
     - The LAN: `toCIDR` with the address. Mounts and scrape targets are on IPs anyway.
     - The internet: `toFQDNs` with `matchName`. This needs `rules: dns: [{matchPattern: "*"}]` on the CoreDNS entry, which sends the pod's lookups through Cilium's DNS proxy so it learns the addresses. CoreDNS runs without `autopath` for this (see [`kube-system`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)).
 - **Ingress**, where it applies: `fromEndpoints` on the front's labels, on the server's port. Nothing else reaches the pod after that, Prometheus and `kubectl port-forward` included.
-- **Find out what the pod talks to first**, on the running pod: `hubble observe --pod <namespace>/<pod> --last 1000`, and the app's docs for anything it does only now and then (update checks, telemetry, token refreshes). Turn off what it doesn't need rather than allowing it.
+- **Find out what the pod talks to first**, with `hubble observe -P -f --from-pod <namespace>/<pod>` running while you use every feature of the app, and the app's docs for anything it does only now and then (update checks, telemetry, token refreshes). Turn off what it doesn't need rather than allowing it.
 
 ## Testing
 
-- **A server-side dry run proves nothing** about traffic. After the policy is live, send a real request through every rule: use the app, and watch `hubble observe --namespace <namespace> --verdict DROPPED`.
+`hubble` comes with mise. `-P` port-forwards to `hubble-relay` in `kube-system` for the one command, so it sees the flows on every node; without it, the CLI looks for a relay on `localhost:4245`. **Start it with `-f` (follow) before the test, not after:** each node keeps only its last 4,095 flows, which on a busy node is about 20 seconds, so a look back afterwards usually finds nothing, drops included.
+
+- **A server-side dry run proves nothing** about traffic. After the policy is live, send a real request through every rule: start `hubble observe -P -f --namespace <namespace> --verdict DROPPED`, then use the app.
 - **A hostname rule can work for a while and then not:** Cilium only allows the addresses it saw the name resolve to. Check again after the pod restarts.
 - **The alerts are the long-term test.** A drop weeks later is usually a destination nobody knew about: add a rule, or turn the feature off.

@@ -2,6 +2,52 @@
 
 lockfile_version = 3
 
+[[tools."aqua:cilium/hubble"]]
+version = "1.20.4"
+backend = "aqua:cilium/hubble"
+specifiers = ["1.20.4"]
+
+[tools."aqua:cilium/hubble"."platforms.linux-arm64"]
+checksum = "sha256:cccecf20e204c0bcbb2635c5efc9672fea0e33a58d01f04e94324caddb572250"
+checksum_source = "mise-versions"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589132"
+
+[tools."aqua:cilium/hubble"."platforms.linux-arm64-musl"]
+checksum = "sha256:cccecf20e204c0bcbb2635c5efc9672fea0e33a58d01f04e94324caddb572250"
+checksum_source = "mise-versions"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589132"
+
+[tools."aqua:cilium/hubble"."platforms.linux-x64"]
+checksum = "sha256:78ed68bd56d244bf2691ae4ba186d78e87e6814df58573d6de6089d0e5d7ddd8"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589147"
+
+[tools."aqua:cilium/hubble"."platforms.linux-x64-musl"]
+checksum = "sha256:78ed68bd56d244bf2691ae4ba186d78e87e6814df58573d6de6089d0e5d7ddd8"
+checksum_source = "mise-versions"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589147"
+
+[tools."aqua:cilium/hubble"."platforms.macos-arm64"]
+checksum = "sha256:f84c46cf861804b4269e5cc4b6aaf138c742c5bc09b06e49840fc99b58b72e25"
+checksum_source = "mise-versions"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589140"
+
+[tools."aqua:cilium/hubble"."platforms.macos-x64"]
+checksum = "sha256:c921ac12e36efaaa87c47c48a01c3532ff34520d6c04671971e59d491009b42b"
+checksum_source = "mise-versions"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-darwin-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589145"
+
+[tools."aqua:cilium/hubble"."platforms.windows-x64"]
+checksum = "sha256:edf1dd07944b472c83a428439c018901485d2f27c59587bda13da803dc4fa2af"
+checksum_source = "mise-versions"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-windows-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589168"
+
 [[tools.cloudflared]]
 version = "2026.11.2"
 backend = "aqua:cloudflare/cloudflared"

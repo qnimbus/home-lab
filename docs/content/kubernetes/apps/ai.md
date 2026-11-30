@@ -92,7 +92,7 @@ Through the NAS's Traefik with the `openai/` provider. llama.cpp loads one model
 | `mcp.context7.com`    | 443      | The `context7` MCP server                        |
 
 - **Hostnames are allowed through Cilium's DNS proxy.** The `dns` rule on the CoreDNS entry sends the proxy's lookups through it, and Cilium then allows the addresses an allowed name resolved to. That is why CoreDNS runs without `autopath` (see [kube-system](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)).
-- **Everything else is dropped**, and the request times out in LiteLLM. `CiliumEgressPolicyDenied` fires on every drop, naming the pod and the destination; `hubble observe --namespace ai --verdict DROPPED` shows them live.
+- **Everything else is dropped**, and the request times out in LiteLLM. `CiliumEgressPolicyDenied` fires on every drop, naming the pod and the destination; `hubble observe -P -f --namespace ai --verdict DROPPED` shows them as they happen.
 - **A new destination needs a rule here first:** a provider host, a hosted MCP server, Traefik moving to another address.
 
 ## MCP servers
