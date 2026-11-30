@@ -76,7 +76,7 @@ Through the NAS's Traefik with the `openai/` provider. llama.cpp loads one model
 
 ## Network
 
-`litellm-egress` is a deliberate exception to the cluster's no-NetworkPolicies rule (see `CLAUDE.md`). It is egress-only: the gateway, Prometheus and the operator still reach the proxy. The proxy may connect to:
+`litellm-egress` is the proxy's egress allowlist (see [network policies](../network-policies.md)). It is egress-only: the gateway, Prometheus and the operator still reach the proxy. The proxy may connect to:
 
 | Destination           | Port     | Why                                              |
 | --------------------- | -------- | ------------------------------------------------ |
@@ -114,8 +114,8 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
     | `hermes`      | `context7`, `flux`, `unifi_network` | `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days | none yet: it goes with the Hermes app, in its own folder |
 
 - **`flux-mcp-read` lists API groups one by one.** RBAC can only add, so a wildcard would include Secrets. It covers every group the cluster serves except `certificates.k8s.io`, `generators.external-secrets.io`, `litellm.home-operations.com`, `flowcontrol.apiserver.k8s.io`, `storagemigration.k8s.io` and `hermes.ai`. A new CRD group is invisible to the server until it is added there.
-- **Each server pod has a policy in both directions**, a deliberate exception like `litellm-egress` (see `CLAUDE.md`), named after the server:
-    - **In:** only the proxy, on port 3000. Team permissions exist only in LiteLLM, so a pod that called a server directly would get every tool it has; `flux` has no authentication of its own. Nothing else reaches these pods, `kubectl port-forward` included: test through the proxy.
+- **Each server pod has a policy in both directions** (see [network policies](../network-policies.md)), named after the server:
+    - **In:** only the proxy, on port 3000. Team permissions exist only in LiteLLM, so a pod that called a server directly would get every tool it has; `flux` has no authentication of its own. Nothing else reaches these pods, `kubectl port-forward` included: test through the proxy. A blocked caller fires `CiliumIngressPolicyDenied`.
     - **Out:** `flux-mcp` only the API server, `unifi-network-mcp` only CoreDNS and the gateway. A blocked connection fires `CiliumEgressPolicyDenied` like the proxy's.
 
     The proxy reaches them through its own rule for port 3000. `unifi_network` also requires a bearer token of its own (`UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`), which the proxy sends.
@@ -142,7 +142,7 @@ claude mcp add --scope user --transport http litellm https://litellm.cluster.vwn
 ### Adding a server
 
 1. A folder under `litellm/mcp/servers/<name>/` with its `LiteLLMMCPServer`, plus its ExternalSecret, RBAC and egress policy when it needs them, and the folder in `litellm/mcp/kustomization.yaml`.
-2. **A hosted server:** its host as a `toFQDNs` entry in `litellm-egress`. **A server the operator runs:** port 3000, which `litellm-egress` already allows, and its own policy like `flux-mcp`'s: in only from the proxy, out only to what it needs. That is a new deliberate exception (see `CLAUDE.md`).
+2. **A hosted server:** its host as a `toFQDNs` entry in `litellm-egress`. **A server the operator runs:** port 3000, which `litellm-egress` already allows, and its own policy like `flux-mcp`'s: in only from the proxy, out only to what it needs. Add it to the [network policies](../network-policies.md) page.
 3. Its alias in the `mcpServers` of each team that should get it. Write tools need more than a read-only server: a narrow role and an admission policy that limits which fields it may change.
 
 ## Provider keys

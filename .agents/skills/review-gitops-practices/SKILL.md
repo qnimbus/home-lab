@@ -114,8 +114,8 @@ total=$(find kubernetes -iname "ocirepository.yaml" | wc -l)
 cosign=$(grep -rl "provider: cosign" kubernetes --include=ocirepository.yaml | wc -l)
 echo "cosign verify: $cosign / $total OCIRepositories"
 
-# NetworkPolicies: none by design (CLAUDE.md § Network policies). Anything listed here
-# is a deviation.
+# NetworkPolicies: only for pods in the classes in CLAUDE.md § Network policies, each listed
+# on docs/content/kubernetes/network-policies.md. One missing from that page is a deviation.
 grep -rl "kind: NetworkPolicy\|kind: CiliumNetworkPolicy" kubernetes --include="*.yaml"
 ```
 
@@ -123,7 +123,8 @@ grep -rl "kind: NetworkPolicy\|kind: CiliumNetworkPolicy" kubernetes --include="
 
 Before writing up anything as a new gap, check whether it's already a documented decision:
 
-- `CLAUDE.md`: e.g. no NetworkPolicies by design, the `flux-system` namespace-component exception,
+- `CLAUDE.md`: e.g. no default-deny, and policies only for the classes it lists (pods in a class
+  without one are on the docs site's network policies page), the `flux-system` namespace-component exception,
   the cluster-apps defaults and their opt-out labels.
 - `.agents/instructions/*.md` and the sibling skills' **Common mistakes** lists (`add-app`,
   `tidy-folder`).

@@ -124,17 +124,24 @@ Runtime secrets are never committed in plaintext.
 
 ### Network policies
 
-The cluster runs **without NetworkPolicies**. The CNI is Cilium, but nothing sets a default-deny, and apps don't ship their own policies. Don't add one to a new app unless the user asks.
+The cluster has **no default-deny**, and most apps have no policy. A pod gets an egress allowlist when it falls in one of these classes:
 
-Flux, Dragonfly and Rook follow the same rule: the policies their operators or charts would create are switched off, gone, or deleted by a postRenderer patch. Don't re-enable them; `kubernetes/apps/flux-system/README.md` and `kubernetes/components/dragonfly/README.md` say what broke, and `kubernetes/apps/rook-ceph/README.md` how the ceph-csi-operator's is removed. A chart that ships a policy without a switch to turn it off gets the same patch: a `$patch: delete` with `target: {kind: NetworkPolicy}`, which does nothing when the chart renders none. A patch that names the policy without a `target` fails the Helm upgrade when nothing matches.
+- **It holds credentials to an outside account that cost money or reach beyond the app:** a paid API key, a GitHub App key, a Cloudflare, Tailscale or UniFi token, 1Password, the backup repository.
+- **It runs an LLM agent, serves one tools, or acts on what a model returns.**
+- **It is reachable from the internet:** an HTTPRoute on `envoy-external`.
 
-Accepted exceptions: policies an operator creates at runtime and can't be told to skip. Deleting one only makes the operator recreate it. Each is listed here with what keeps it harmless, and its folder's README says what would break it. Only the user decides on a new one.
+A policy also limits ingress only where a server without authentication of its own sits behind one that has it, as the MCP servers do behind LiteLLM: then only that front may connect.
+
+Every policy, and every pod in a class that doesn't have one yet, is listed on the docs site's [network policies](docs/content/kubernetes/network-policies.md) page, which also has how to write and test one. Don't add a policy outside these classes, or a namespace-wide default-deny, unless the user asks; a policy for a pod in a class is still proposed to the user first, not added unasked.
+
+- **A policy is a `CiliumNetworkPolicy`** in a `ciliumnetworkpolicy.yaml` next to the pod's other manifests, named `<app>-egress` when it limits egress only and `<app>` when it limits both directions.
+- **Once a policy selects a pod, all other traffic in that direction is dropped.** `CiliumEgressPolicyDenied` and `CiliumIngressPolicyDenied` fire on every drop and name both ends, so a missing rule shows up as an alert, not only as a timeout.
+- **Hostname rules (`toFQDNs`) need the DNS rule** (`rules: dns: [{matchPattern: "*"}]`) on the policy's CoreDNS entry, and CoreDNS without `autopath`, which is why it has none.
+
+Policies an operator or chart would create stay off: Flux, Dragonfly and Rook's are switched off, gone, or deleted by a postRenderer patch, because they don't appear in Git and drop traffic nobody planned for. Don't re-enable them; `kubernetes/apps/flux-system/README.md` and `kubernetes/components/dragonfly/README.md` say what broke, and `kubernetes/apps/rook-ceph/README.md` how the ceph-csi-operator's is removed. A chart that ships a policy without a switch to turn it off gets the same patch: a `$patch: delete` with `target: {kind: NetworkPolicy}`, which does nothing when the chart renders none. A patch that names the policy without a `target` fails the Helm upgrade when nothing matches.
+
+Accepted exception: an operator policy that can't be told to skip, where deleting it only makes the operator recreate it. Only the user decides on a new one.
 
 - **`rook-ceph/rook-ceph.rbd.csi.ceph.com-ctrlplugin`**, from the ceph-csi-operator. It denies all ingress to the RBD controller plugin, which listens on no port, and leaves egress open. See `kubernetes/apps/rook-ceph/README.md`.
 
-Deliberate exceptions: a policy written here on purpose, because dropping unexpected traffic is the point. Each limits egress; one that also limits ingress says so, and anything else that connects to that pod times out. Only the user decides on a new one.
-
-- **`ai/litellm-egress`**: an allowlist for the LiteLLM proxy, which will hold paid provider keys and runs an image with a history of a malicious release. A new destination (a provider host, an MCP server) needs a rule in it, or its requests time out. See the `ai` page on the docs site.
-- **`ai/flux-mcp`** and **`ai/unifi-network-mcp`**: the MCP servers behind LiteLLM, which hold a cluster-wide read token and a UniFi API key. Ingress and egress: only the LiteLLM proxy may connect (port 3000), so a pod can't skip LiteLLM's team permissions by calling a server directly. Out, the first allows only the Kubernetes API, the second only CoreDNS and the UniFi gateway. See the `ai` page on the docs site.
-
-Why: this is a single-user homelab running trusted workloads, so a compromised pod moving to other services is a small risk. The cost is real, though. Once any policy selects a pod, all other traffic to it in that direction is dropped. Traffic nobody anticipated then times out silently, and operator-generated policies don't appear in Git. Partial coverage gives the costs without the protection. If that trade-off changes, enforce it deliberately: a namespace-wide default-deny plus explicit allow rules for DNS, Prometheus, the gateway and the Kubernetes API, rather than one-off policies.
+Why: this is a single-user homelab running trusted workloads, so stopping a compromised pod from moving to other services, which needs every pod covered, isn't worth a default-deny. An egress allowlist has a different goal that works pod by pod: a compromised image or a misled agent in that pod can't send its credentials out or fetch more code. The classes are the pods where that matters: the ones holding what is worth stealing, the ones acting on text they don't control, and the ones anyone can reach.

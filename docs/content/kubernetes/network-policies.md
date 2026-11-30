@@ -1,0 +1,82 @@
+---
+description: Which pods have a Cilium network policy, why, which still need one, and how to write and test one
+---
+
+# Network policies
+
+The cluster has no default-deny, and most apps have no policy. A pod gets an **egress allowlist** when it falls in one of three classes:
+
+| Class                    | Means                                                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Credentials**          | It holds credentials to an outside account that cost money or reach beyond the app: a paid API key, a GitHub App key, a Cloudflare, Tailscale or UniFi token, 1Password, the backup repository |
+| **LLM**                  | It runs an LLM agent, serves one tools, or acts on what a model returns                                                                                   |
+| **Internet**             | It is reachable from the internet: an HTTPRoute on `envoy-external`                                                                                       |
+
+A policy also limits **ingress** only where a server without authentication of its own sits behind one that has it, as the MCP servers do behind LiteLLM: then only that front may connect.
+
+The goal is per pod, not cluster-wide. A default-deny would stop a compromised pod from moving to other services, but only with every pod covered, and in a single-user cluster of trusted workloads that isn't worth its cost. An egress allowlist protects the pod it selects, whatever the rest of the cluster does: a compromised image or a misled agent can't send its credentials out or fetch more code. The classes are the pods where that matters: the ones holding what is worth stealing, the ones acting on text they don't control, and the ones anyone can reach.
+
+The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/main/CLAUDE.md), under "Network policies".
+
+## Policies
+
+| Policy                   | Selects                          | Limits         | Allows                                                                                       | Class       |
+| ------------------------ | -------------------------------- | -------------- | -------------------------------------------------------------------------------------------- | ----------- |
+| `ai/litellm-egress`      | the LiteLLM proxy                | egress         | CoreDNS, its Postgres, Traefik on the NAS, the model providers and `mcp.context7.com` by name, the MCP server pods | Credentials |
+| `ai/flux-mcp`            | the `flux` MCP server            | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
+| `ai/unifi-network-mcp`   | the `unifi_network` MCP server   | both           | In: the LiteLLM proxy. Out: CoreDNS, the UniFi gateway                                       | LLM, Credentials |
+
+The [`ai`](apps/ai.md) page has each rule and why it is there.
+
+**One more policy exists that nobody wrote:** `rook-ceph/rook-ceph.rbd.csi.ceph.com-ctrlplugin`, which the ceph-csi-operator creates and recreates when deleted. It denies all ingress to the RBD controller plugin, which listens on no port. See [`rook-ceph`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/rook-ceph/README.md). Every other operator's or chart's own policy is switched off or deleted: they don't appear in Git and drop traffic nobody planned for.
+
+## Not covered yet
+
+Pods in a class that have no policy, roughly in the order to do them. Each gets its own change.
+
+| Pod                                                    | Class                 | Notes                                                                                                   |
+| ------------------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `flux-system/konflate`                                 | Credentials, Internet | GitHub App key and a 1Password service account. Pulls charts and images from many registries, so "public addresses on 443, not the LAN or the cluster" is the practical allowlist |
+| `external-secrets/onepassword-connect`                 | Credentials           | Reads every item in the `homelab` vault                                                                 |
+| `default/paperless-gpt`, `default/paperless`           | LLM                   | Act on what the NAS models return                                                                       |
+| `flux-system/flux-receiver` (notification-controller)  | Internet, Credentials | GitHub token                                                                                            |
+| `observability/kromgo`                                 | Internet              | Only needs Prometheus                                                                                   |
+| `default/whoami`                                       | Internet              | Needs nothing                                                                                           |
+| `mail/smtp-relay`                                      | Credentials           | Resend keys: sends as our domains                                                                       |
+| `system/kopiur`                                        | Credentials           | Every backup's repository password                                                                      |
+| `actions-runner-system/actions-runner-controller`      | Credentials           | GitHub App key; the runners it starts run CI jobs                                                        |
+| `cert-manager`, `network/external-dns` (Cloudflare), `network/cloudflare-tunnel`, `system/crd-schema-publisher`, `default/homepage` | Credentials | Cloudflare tokens |
+| `network/external-dns` (UniFi), `observability/unpoller`, `default/unifi-voucher-site` | Credentials | UniFi credentials                                                  |
+| `network/tailscale-operator`                           | Credentials           | Tailscale OAuth client                                                                                  |
+| `media/plex`                                           | Internet              | Reaches plex.tv, its relays and metadata providers, plus multicast discovery: the hardest to allowlist  |
+
+A new app in a class gets its policy in the same change that adds it.
+
+## Alerts
+
+Hubble exports one metric, `hubble_drop_total`, labelled with both ends of each dropped flow (namespace and workload, and the destination's DNS name or IP). Two rules in [`cilium/app/prometheusrule.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/cilium/app/prometheusrule.yaml) fire on policy drops:
+
+| Alert                       | Severity | Fires when                                                                                                         |
+| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `CiliumEgressPolicyDenied`  | critical | A pod with an egress allowlist tried to reach something outside it: a missing rule, or the pod doing something it shouldn't |
+| `CiliumIngressPolicyDenied` | warning  | A pod tried to connect to a server that admits only its listed clients: a missing client, or a pod going around the front the server sits behind |
+
+Ingress is a warning: the server being protected is not the one misbehaving, and the drop has already protected it. The caller it names is the pod to look at.
+
+## Writing one
+
+- **A `CiliumNetworkPolicy`** in a `ciliumnetworkpolicy.yaml` next to the pod's other manifests, in the folder's `kustomization.yaml`. Named `<app>-egress` when it limits egress only, `<app>` when it limits both directions.
+- **Select on labels that survive a rollout:** `app.kubernetes.io/name` and `app.kubernetes.io/instance`, never `pod-template-hash`.
+- **Egress, one rule per kind of destination:**
+    - CoreDNS: `toEndpoints` on `io.kubernetes.pod.namespace: kube-system`, `k8s-app: kube-dns`, port 53 `ANY`. A pod that only talks to the Kubernetes API by its Service address doesn't need it.
+    - In the cluster: `toEndpoints` on the target's labels (add `io.kubernetes.pod.namespace` for another namespace), or `toEntities: [kube-apiserver]` on port 6443 for the API.
+    - The LAN: `toCIDR` with the address. Mounts and scrape targets are on IPs anyway.
+    - The internet: `toFQDNs` with `matchName`. This needs `rules: dns: [{matchPattern: "*"}]` on the CoreDNS entry, which sends the pod's lookups through Cilium's DNS proxy so it learns the addresses. CoreDNS runs without `autopath` for this (see [`kube-system`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)).
+- **Ingress**, where it applies: `fromEndpoints` on the front's labels, on the server's port. Nothing else reaches the pod after that, Prometheus and `kubectl port-forward` included.
+- **Find out what the pod talks to first**, on the running pod: `hubble observe --pod <namespace>/<pod> --last 1000`, and the app's docs for anything it does only now and then (update checks, telemetry, token refreshes). Turn off what it doesn't need rather than allowing it.
+
+## Testing
+
+- **A server-side dry run proves nothing** about traffic. After the policy is live, send a real request through every rule: use the app, and watch `hubble observe --namespace <namespace> --verdict DROPPED`.
+- **A hostname rule can work for a while and then not:** Cilium only allows the addresses it saw the name resolve to. Check again after the pod restarts.
+- **The alerts are the long-term test.** A drop weeks later is usually a destination nobody knew about: add a rule, or turn the feature off.

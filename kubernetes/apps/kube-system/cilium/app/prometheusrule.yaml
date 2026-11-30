@@ -23,3 +23,18 @@ spec:
             description: >-
               {{ printf "%.0f" $value }} packets dropped on {{ $labels.node }} in the last 10 minutes: a missing rule
               in the egress policy, or the pod doing something it shouldn't.
+        - alert: CiliumIngressPolicyDenied
+          expr: >-
+            sum by (node, source_namespace, source_workload, destination_namespace, destination_workload) (
+              increase(hubble_drop_total{reason="POLICY_DENIED",traffic_direction="ingress"}[10m]) > 0
+              or
+              (hubble_drop_total{reason="POLICY_DENIED",traffic_direction="ingress"}
+                unless hubble_drop_total{reason="POLICY_DENIED",traffic_direction="ingress"} offset 10m)
+            ) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.source_namespace }}/{{ $labels.source_workload }} tried to connect to {{ $labels.destination_namespace }}/{{ $labels.destination_workload }}, which admits only its listed clients."
+            description: >-
+              {{ printf "%.0f" $value }} packets dropped on {{ $labels.node }} in the last 10 minutes: a client
+              missing from the ingress rule, or a pod trying to reach a server around the front it sits behind.

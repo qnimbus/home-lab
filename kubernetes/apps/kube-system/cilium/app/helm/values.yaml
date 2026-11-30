@@ -18,7 +18,7 @@ hubble:
   enabled: true
   metrics:
     enabled:
-      - drop:destinationContext=dns|ip;labelsContext=source_namespace,source_workload,traffic_direction
+      - drop:destinationContext=dns|ip;labelsContext=source_namespace,source_workload,destination_namespace,destination_workload,traffic_direction
     serviceMonitor:
       enabled: true
   relay:

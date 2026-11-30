@@ -15,6 +15,7 @@ nav = [
   { "Home" = "index.md" },
   { "Kubernetes" = [
     { "Applications" = "kubernetes/applications.md" },
+    { "Network policies" = "kubernetes/network-policies.md" },
     { "Namespaces" = [
       { "ai" = "kubernetes/apps/ai.md" },
       { "cert-manager" = "kubernetes/apps/cert-manager.md" },

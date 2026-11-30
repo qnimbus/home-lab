@@ -48,7 +48,7 @@ pgAdmin's server list isn't in Git: servers are added in its UI and kept on its 
 kubectl -n <namespace> get secret <app>-postgres-superuser -o jsonpath='{.data.password}' | base64 -d
 ```
 
-That is the superuser the [postgres](../../components/postgres/README.md) component switches on (`enableSuperuserAccess`). CNPG's default `pg_hba` accepts password logins from any address and the cluster runs without NetworkPolicies, so nothing has to be opened. The app's own owner role, from `<app>-postgres-app`, works too when superuser rights aren't needed.
+That is the superuser the [postgres](../../components/postgres/README.md) component switches on (`enableSuperuserAccess`). CNPG's default `pg_hba` accepts password logins from any address and no network policy selects the database pods, so nothing has to be opened. The app's own owner role, from `<app>-postgres-app`, works too when superuser rights aren't needed.
 
 ## Gotchas
 

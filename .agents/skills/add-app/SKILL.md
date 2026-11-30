@@ -430,5 +430,5 @@ Show the user the created files and get confirmation before committing. Commit s
 - **Using app-template's `route:` value** — a route is a separate `app/httproute.yaml`, listed in `app/kustomization.yaml`.
 - **Putting the pod `securityContext` under `controllers.<app>.pod`** — it goes under `defaultPodOptions`, at the top of `values`.
 - **Running a root-starting image with default capabilities, or with a guessed list** — drop `ALL`, add back what a local run shows it needs.
-- **Adding a NetworkPolicy/CiliumNetworkPolicy by default** — the cluster runs without them (see CLAUDE.md's "Network policies"); only add one if the user asks.
+- **Adding a NetworkPolicy/CiliumNetworkPolicy by default, or skipping one an app needs** — only an app in one of the classes in CLAUDE.md's "Network policies" gets one (a route on `envoy-external`, credentials to an outside account, an LLM agent or its tools). Propose it to the user with the other files, and list it on `docs/content/kubernetes/network-policies.md`.
 - **Adding `wait`, `commonMetadata`, or `timeout` to `ks.yaml`** — all three are boilerplate now. Leave `wait` unset unless another Kustomization depends on this one and it has no `healthChecks` (then, and only then, `wait: true`).
