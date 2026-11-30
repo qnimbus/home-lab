@@ -75,6 +75,29 @@ The relay takes in-cluster mail without credentials or TLS and forwards it to
 Resend over STARTTLS. It rejects any envelope sender outside
 `notifications.vanwetten.id`, so the From address must stay in that domain.
 
+#### Egress policy
+
+`pocket-id-egress`
+([`ciliumnetworkpolicy.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/security/pocket-id/app/ciliumnetworkpolicy.yaml))
+limits what Pocket ID can reach, because it is public and holds the key that
+signs every app's tokens. See [Network policies](network-policies.md).
+
+| Destination | Port | For |
+| --- | --- | --- |
+| CoreDNS | 53 | Lookups, through Cilium's DNS proxy for the hostname rules |
+| `mail/smtp-relay` pods | 2525 | Mail. The Service's port 25 is translated to the pod's 2525 before the policy sees it |
+| `download.maxmind.com` | 443 | The GeoLite2 City download, refreshed every 14 days |
+| `mm-prod-geoip-databases.a2649acb697e2c09b632799562c076f2.r2.cloudflarestorage.com` | 443 | MaxMind redirects the download to a presigned URL in this bucket |
+| `raw.githubusercontent.com` | 443 | The icon library (`ICON_LIBRARY_URL`): its index, and the logos picked from it |
+
+- **`VERSION_CHECK_DISABLED: "true"`**: the admin UI's update check calls
+  `api.github.com`, which the policy doesn't allow. Renovate does that job.
+- **Blocked, unused:** LDAP sync, SCIM, backchannel logout and federated
+  client JWKS. Turning one on needs a rule first.
+- **Setting a client logo by URL is blocked** and fires
+  `CiliumEgressPolicyDenied`, unless the URL is on the icon library's host.
+  Upload the image, or pick it from the icon library.
+
 #### Operating
 
 ```bash

@@ -32,6 +32,7 @@ spec:
               ICON_LIBRARY_URL: https://raw.githubusercontent.com/selfhst/icons/main
               TRUST_PROXY: "true"
               TZ: "${CLUSTER_TIMEZONE}"
+              VERSION_CHECK_DISABLED: "true"
             envFrom:
               - secretRef:
                   name: pocket-id-secret

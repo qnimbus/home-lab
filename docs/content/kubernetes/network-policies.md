@@ -25,8 +25,9 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `ai/litellm-egress`      | the LiteLLM proxy                | egress         | CoreDNS, its Postgres, Traefik on the NAS, the model providers and `mcp.context7.com` by name, the MCP server pods | Credentials |
 | `ai/flux-mcp`            | the `flux` MCP server            | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/unifi-network-mcp`   | the `unifi_network` MCP server   | both           | In: the LiteLLM proxy. Out: CoreDNS, the UniFi gateway                                       | LLM, Credentials |
+| `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com` | Internet, Credentials |
 
-The [`ai`](apps/ai.md) page has each rule and why it is there.
+The [`ai`](apps/ai.md) page and [App Notes → Pocket ID](app-notes.md#pocket-id) have each rule and why it is there.
 
 **One more policy exists that nobody wrote:** `rook-ceph/rook-ceph.rbd.csi.ceph.com-ctrlplugin`, which the ceph-csi-operator creates and recreates when deleted. It denies all ingress to the RBD controller plugin, which listens on no port. See [`rook-ceph`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/rook-ceph/README.md). Every other operator's or chart's own policy is switched off or deleted: they don't appear in Git and drop traffic nobody planned for.
 
