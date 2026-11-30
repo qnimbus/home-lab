@@ -37,10 +37,10 @@ jobs:
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 
       # Tool versions come from .mise/config.toml.
-      - name: Install flux, flux-schema, kustomize, lefthook + uv
+      - name: Install flux, flux-schema, just, kustomize, lefthook + uv
         uses: $/.github/actions/setup-mise
         with:
-          tools: flux2 github:fluxcd/flux-schema kustomize lefthook uv
+          tools: flux2 github:fluxcd/flux-schema just kustomize lefthook uv
           strict: ${{ steps.mise-changed.outputs.changed }}
 
       # The lockfile check above only sees that each tool has an entry. The pypi and npm tools
@@ -71,6 +71,10 @@ jobs:
       # Same command as the pre-commit hook: the generated app tables match kubernetes/apps.
       - name: Check the docs app tables
         run: lefthook run pre-commit --all-files --command docs-apps
+
+      # Same command as the pre-commit hook: the recipe page matches the justfiles.
+      - name: Check the docs recipe page
+        run: lefthook run pre-commit --all-files --command docs-recipes
 
       # Same flags as `just docs build`. --strict fails on warnings, which include broken links
       # and anchors between pages.

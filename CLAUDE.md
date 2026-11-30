@@ -4,11 +4,9 @@
 
 ## Repository overview
 
-A personal home infrastructure monorepo, not an application: a bare-metal Talos/Kubernetes cluster (GitOps via Flux), Docker Compose stacks on a TrueNAS host (GitOps via doco-cd), and the Ansible/Talos/just tooling that bootstraps and operates both. "Correct" means manifests render and lint cleanly. Validation is split between lefthook pre-commit hooks and GitHub Actions (`.github/workflows/validate.yaml`): `kustomize build`, `yamllint`, `flux-schema` (the `gitops-repo-audit` skill's vendored `scripts/validate.sh`), `kubeconform`, `jactionlint`, `zizmor` and `shellcheck`. Rendered PR diffs come from konflate, running in-cluster.
+A personal home infrastructure monorepo, not an application: a bare-metal Talos/Kubernetes cluster (GitOps via Flux), Docker Compose stacks on a TrueNAS host (GitOps via doco-cd), and the Ansible/Talos/just tooling that bootstraps and operates both. "Correct" means manifests render and lint cleanly. mise pins the tools, lefthook runs the pre-commit hooks, and GitHub Actions validates every PR. The docs site's [Tooling & validation](docs/content/reference/tooling.md) page has what each tool, hook and workflow does and the commands to validate by hand. Keep it current when changing any of them.
 
-mise pins the tools (`.mise/config.toml`) and sets `KUBECONFIG`, `TALOSCONFIG` and `FLATE_PATH` to repo-local paths. Its `postinstall` hook runs `lefthook install` and installs the Ansible collections from `ansible/requirements.yaml`.
-
-**In a worktree, those paths still point at the main checkout** unless the command runs through mise: an agent session inherits the environment of the shell that launched it, and mise only re-resolves them in an interactive shell. `flate` and `just k8s apply-ks`/`delete-ks` then render `main`'s manifests, not the worktree's, without any warning. Run them as `mise exec -- <command>`, or set `FLATE_PATH="$PWD/kubernetes/clusters/main"`.
+**In a worktree, run `flate` and `just k8s apply-ks`/`delete-ks` as `mise exec -- <command>`.** An agent session inherits the main checkout's `FLATE_PATH`, so they would render `main`'s manifests without any warning (the page has why).
 
 ## Commands
 
@@ -19,16 +17,6 @@ mise pins the tools (`.mise/config.toml`) and sets `KUBECONFIG`, `TALOSCONFIG` a
 - Write the `[doc]` as one line without a full stop: what it does and to what, its side effects (deletes, restarts), what its arguments mean and default to, and a trap a user would otherwise hit. A sentence an agent can act on, not a title: "Force one Flux HelmRelease to reconcile now", not "Sync HelmRelease".
 - Don't repeat what the page derives: the arguments come from the signature, and _Asks first_ from `[confirm]`.
 - Know-how that doesn't fit a line (when to use a recipe, a workflow across several) goes on the docs page of what it works on, linking to the recipe page, as [network policies](docs/content/kubernetes/network-policies.md) does for `just k8s cilium`. Comments in a justfile are for whoever changes the recipe.
-
-Validating one app or stack:
-
-```bash
-kustomize build kubernetes/apps/<namespace>/<app>/app     # must render (${APP}-style vars staying literal is expected)
-yamllint --config-file .yamllint.yaml kubernetes/apps/<namespace>/<app>
-docker compose -f docker/nas/NN-<app>/docker-compose.yaml config --quiet   # unset ${VAR} warnings are expected
-```
-
-Pre-commit hooks (lefthook, `.lefthook.yaml`) run on `git commit`, on staged files: `mise fmt`, `mise lock`, `oxfmt` for JSON/Markdown/YAML (`*.sops.yaml` and `docs/content/**` excluded) followed by `yamllint` (its `braces`/`quoted-strings` rules are set to agree with oxfmt), `shellcheck`, `jactionlint`, `zizmor`, `renovate-config-validator` for `.renovaterc.json5`, and `docs-apps` and `docs-recipes`, which fail when the generated app tables or the recipe page are out of date (see `docs/` below and Commands above). CI runs the same hooks via `lefthook run`.
 
 ## Architecture
 
@@ -96,7 +84,7 @@ Renovate (`.renovaterc.json5`, extends `home-operations/renovate-presets`) opens
 
 On a PR, konflate (`kubernetes/apps/flux-system/konflate/`) receives a GitHub webhook, renders the PR with flate, and posts a "Konflate" check plus a rendered-diff comment. Its UI is public at `konflate.${DOMAIN_APP}` (no auth; the repo is public) and internal at `konflate.${DOMAIN_CLUSTER}`.
 
-`.github/workflows/claude-review.yaml` has Claude review every same-repo, non-draft PR (on open, ready and reopen, and on each Renovate push) and post one verdict comment with inline findings; the owner commenting `/bot-review` requests a fresh review. It reads its OAuth token from `op://GitHub/claude-review/CLAUDE_CODE_OAUTH_TOKEN`. `just github merge` shows the verdict before each merge.
+Claude Review posts a verdict comment on every PR, and `just github merge` shows it before each merge. The other workflows are on the [Tooling & validation](docs/content/reference/tooling.md#github-actions) page.
 
 **Merging to `main` is the deploy.** Flux reconciles `kubernetes/apps` on its own interval, and doco-cd polls and redeploys the `docker/nas` stacks. There is no separate deploy step.
 
