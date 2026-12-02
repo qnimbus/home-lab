@@ -61,6 +61,7 @@ The GitHub repository: the runner workflows use, and merging pull requests. Sour
 | `just github runner` | Show which runner the RUNNER repo variable selects for Labeler and Label Sync (Renovate always runs GitHub-hosted, Image Pull always in the cluster). |
 | `just github runner-cluster` | Unset the RUNNER repo variable, so workflows run on the in-cluster runner. |
 | `just github runner-hosted` | Set the RUNNER repo variable to ubuntu-26.04, so workflows run GitHub-hosted, for while the cluster is down. |
+| `just github yanked-images` | Ask each registry for every image and OCI chart the repo pins, by tag and digest, as the Yanked Images workflow does every 2 hours: prints one line per missing or unreachable reference, opens no issues, takes a few minutes. |
 
 ## `just k8s`
 

@@ -12,6 +12,8 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# flate gets --path below; a FLATE_PATH inherited from another checkout must not count.
+unset FLATE_PATH
 list="$(mktemp)"
 trap 'rm -f "$list"' EXIT
 

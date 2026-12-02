@@ -29,6 +29,10 @@ runner-hosted:
     gh variable set RUNNER --body ubuntu-26.04
     just log info "Workflows run on GitHub-hosted runners" "runner" "ubuntu-26.04"
 
+[doc('Ask each registry for every image and OCI chart the repo pins, by tag and digest, as the Yanked Images workflow does every 2 hours: prints one line per missing or unreachable reference, opens no issues, takes a few minutes')]
+yanked-images:
+    "{{ source_directory() }}/scripts/yanked-images.sh"
+
 # Claude Review's verdict comments come from the bot App. The author check matters: the repo is
 # public, so anyone can post a comment that starts with **Verdict**.
 review_bot := "qnimbus-homelab-assistant"
