@@ -34,6 +34,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
     | `MINIMAX_API_KEY`   | `LITELLM_MINIMAX_API_KEY`   | `minimax/` models                       |
     | `OPENAI_API_KEY`    | `LITELLM_OPENAI_API_KEY`    | `openai/` models                        |
     | `CONTEXT7_API_KEY`  | `LITELLM_CONTEXT7_API_KEY`  | The `context7` MCP server               |
+    | `KAGI_API_KEY`      | `LITELLM_KAGI_API_KEY`      | The `kagi` MCP server                   |
     | `OIDC_CLIENT_ID`    | `LITELLM_OIDC_CLIENT_ID`    | The Admin UI's [Pocket ID login](#admin-ui-login) |
     | `OIDC_CLIENT_SECRET` | `LITELLM_OIDC_CLIENT_SECRET` | The same                              |
 
@@ -93,6 +94,7 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
 | `auth.openai.com`     | 443      | `chatgpt/`: the device login and token refreshes |
 | MCP server pods       | 3000     | The operator-run [MCP servers](#mcp-servers) (`app.kubernetes.io/component: mcp-server`) |
 | `mcp.context7.com`    | 443      | The `context7` MCP server                        |
+| `mcp.kagi.com`        | 443      | The `kagi` MCP server                            |
 | `envoy-external` pods | 10443    | Pocket ID, for the Admin UI login: the token and userinfo calls |
 
 - **Hostnames are allowed through Cilium's DNS proxy.** The `dns` rule on the CoreDNS entry sends the proxy's lookups through it, and Cilium then allows the addresses an allowed name resolved to. That is why CoreDNS runs without `autopath` (see [kube-system](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)).
@@ -107,21 +109,28 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
 | Server          | Runs                                                                                    | Reaches                           | Access                                                                                                 |
 | --------------- | --------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `flux`          | [flux-operator-mcp](https://fluxoperator.dev/docs/mcp/) `--read-only`, pod `flux-mcp`     | the Kubernetes API                | Service account `flux-mcp`: `view` plus `flux-mcp-read`. No Secrets, no exec, no writes                 |
+| `flux_operate`  | the same image without `--read-only`, pod `flux-operate-mcp`                            | the Kubernetes API                | Service account `flux-operate-mcp`: the same reading, plus the few fixes in [Flux write access](#flux-write-access) |
+| `kubectl`       | [kubectl-mcp-server](https://github.com/rohitg00/kubectl-mcp-server) `--read-only`, pod `kubectl-mcp` | the Kubernetes API      | Service account `kubectl-mcp`: `view` plus `flux-mcp-read`, as `flux`. `--read-only` hides every write tool, and the role couldn't do them anyway |
+| `home_assistant` | [ha-mcp](https://github.com/homeassistant-ai/ha-mcp), pod `home-assistant-mcp`          | Home Assistant, `${HOME_ASSISTANT_LAN_HOST}:8123` | Full control: whatever the Home Assistant user behind its token may do, devices and configuration included |
+| `kubesearch`    | [kubesearch-mcp](https://github.com/perfectra1n/kubesearch-mcp), pod `kubesearch-mcp`   | GitHub                            | Public data only: kubesearch.dev's databases and clones of public repositories                        |
 | `unifi_network` | [unifi-network-mcp](https://github.com/sirkirby/unifi-network-mcp), pod `unifi-network-mcp` | the gateway, `10.10.0.1:443`      | Read-only twice over: `UNIFI_POLICY_{CREATE,UPDATE,DELETE}=false` refuse every write tool, and with only an API key and no login the server reads through GET requests |
 | `context7`      | hosted, `mcp.context7.com`                                                              |                                   | `CONTEXT7_API_KEY` from the `litellm` item                                                              |
+| `kagi`          | hosted, `mcp.kagi.com`                                                                  |                                   | `KAGI_API_KEY` from the `litellm` item. Kagi's Search API is billed per call, apart from a Kagi subscription |
 
 - **The operator runs a server with a `workload`** as a Deployment and a Service named after the `LiteLLMMCPServer`, on port 3000, and registers it in the proxy through the admin API: the servers live in the database, not in `config.yaml`, and their tokens are encrypted with the salt key. Unlike the route, it deletes only the objects it owns.
 - **Who may call what is set per team.** A key gets the MCP servers of its team; a model list of `no-default-models` matches no model, so a key on such a team can call tools but no model.
 
     | Team          | Servers                          | Models                                       | Key                                                       |
     | ------------- | -------------------------------- | -------------------------------------------- | --------------------------------------------------------- |
-    | `claude-code` | `context7`, `flux`, `unifi_network` | none (`no-default-models`)                   | `claude-code`, Secret `claude-code-litellm` (`api-key`)   |
-    | `hermes`      | `context7`, `flux`, `unifi_network` | `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days | none yet: it goes with the Hermes app, in its own folder |
+    | `claude-code` | `context7`, `flux`, `home_assistant`, `kubectl`, `kubesearch`, `unifi_network` | none (`no-default-models`)                   | `claude-code`, Secret `claude-code-litellm` (`api-key`)   |
+    | `hermes`      | `context7`, `flux_operate`, `home_assistant`, `kagi`, `kubectl`, `kubesearch`, `unifi_network` | `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days | none yet: it goes with the Hermes app, in its own folder |
 
-- **`flux-mcp-read` lists API groups one by one.** RBAC can only add, so a wildcard would include Secrets. It covers every group the cluster serves except `certificates.k8s.io`, `generators.external-secrets.io`, `litellm.home-operations.com`, `flowcontrol.apiserver.k8s.io`, `storagemigration.k8s.io` and `hermes.ai`. A new CRD group is invisible to the server until it is added there.
+    `claude-code` gets no `kagi`, which is paid per search while Claude Code has a web search of its own, and no `flux_operate`. `hermes` gets `flux_operate` instead of `flux`: the same reading, so one would only duplicate the other's tools.
+
+- **`flux-mcp-read` lists API groups one by one.** RBAC can only add, so a wildcard would include Secrets. It covers every group the cluster serves except `certificates.k8s.io`, `generators.external-secrets.io`, `litellm.home-operations.com`, `flowcontrol.apiserver.k8s.io`, `storagemigration.k8s.io` and `hermes.ai`. A new CRD group is invisible to `flux`, `flux_operate` and `kubectl` until it is added there.
 - **Each server pod has a policy in both directions** (see [network policies](../network-policies.md)), named after the server:
-    - **In:** only the proxy, on port 3000. Team permissions exist only in LiteLLM, so a pod that called a server directly would get every tool it has; `flux` has no authentication of its own. Nothing else reaches these pods, `kubectl port-forward` included: test through the proxy. A blocked caller fires `CiliumIngressPolicyDenied`.
-    - **Out:** `flux-mcp` only the API server, `unifi-network-mcp` only CoreDNS and the gateway. A blocked connection fires `CiliumEgressPolicyDenied` like the proxy's.
+    - **In:** only the proxy, on port 3000. Team permissions exist only in LiteLLM, so a pod that called a server directly would get every tool it has; `flux`, `flux_operate`, `kubectl`, `home_assistant` and `kubesearch` have no authentication of their own. Nothing else reaches these pods, `kubectl port-forward` included: test through the proxy. A blocked caller fires `CiliumIngressPolicyDenied`.
+    - **Out:** `flux-mcp`, `flux-operate-mcp` and `kubectl-mcp` only the API server; `home-assistant-mcp` only Home Assistant's port 8123, by address; `kubesearch-mcp` CoreDNS and GitHub (`github.com`, `api.github.com`, `*.githubusercontent.com`); `unifi-network-mcp` only CoreDNS and the gateway. A blocked connection fires `CiliumEgressPolicyDenied` like the proxy's.
 
     The proxy reaches them through its own rule for port 3000. `unifi_network` also requires a bearer token of its own (`UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`), which the proxy sends.
 - **`unifi-network-mcp-secret`** comes from the 1Password item `unifi-network-mcp`, every field prefixed with `UNIFI_NETWORK_`, the server's own variable names:
@@ -132,6 +141,25 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
     | `MCP_HTTP_AUTH_TOKEN`  | `UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`  | The server's own bearer token; at least 32 characters (`openssl rand -hex 32`)        |
 
     Don't add a `USERNAME` and `PASSWORD`: with a login the server uses a session, and only the policy gates would stand between a tool call and a change on the gateway.
+- **`home-assistant-mcp-secret`** comes from the 1Password item `home-assistant-mcp`, every field prefixed with `HOMEASSISTANT_`: its field `TOKEN` becomes `HOMEASSISTANT_TOKEN`, a long-lived access token of a Home Assistant user of its own. That user's rights are the server's: an administrator can change the configuration, an ordinary user only control devices. `HOMEASSISTANT_URL` is the plain-HTTP address the gateway's `home-assistant` Backend also uses.
+- **The servers that run Python tools don't check for updates**: `FASTMCP_CHECK_FOR_UPDATES=off` on `kubectl` and `home_assistant`, and `HA_MCP_DISABLE_UPDATE_CHECK` on `home_assistant`. Their policies would drop the call to PyPI. `HA_MCP_DISABLE_SETTINGS_UI` turns off ha-mcp's web settings page, so its configuration stays in Git.
+- **`kubesearch`'s reference repositories** (`KUBESEARCH_POOL_REPOS`) are cloned into an `emptyDir` on start, with kubesearch.dev's databases (about 45 MB). A restart downloads them again.
+
+### Flux write access
+
+`flux_operate` runs flux-operator-mcp with its write tools on, for fixing the cluster away from a workstation. The server itself doesn't limit what they do; the cluster does, in two layers in [`servers/flux-operate`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm/mcp/servers/flux-operate):
+
+- **The role** (`flux-operate-mcp`) only patches Flux objects, Deployments and StatefulSets, and deletes pods. It can't create anything, and can't delete a Flux object: deleting a Kustomization prunes its whole app, PVCs included.
+- **Two admission policies** limit what a patch may change, because RBAC can't. A free patch would be cluster-admin: the Flux controllers deploy whatever a Flux object points at with their own rights, and a Deployment's image runs with that app's Secrets.
+
+    | Policy                          | On                                  | Only this may change                                                                 |
+    | ------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
+    | `flux-operate-mcp-flux-objects` | Flux Kustomizations, HelmReleases and sources | `spec.suspend` and the `reconcile.fluxcd.io/*` annotations (reconcile, force, reset) |
+    | `flux-operate-mcp-workloads`    | Deployments and StatefulSets        | `spec.replicas` and the pod template's `kubectl.kubernetes.io/restartedAt` annotation (a rollout restart) |
+
+    Labels, owner references and finalizers stay as they are. Both match on the service account's user name, `system:serviceaccount:ai:flux-operate-mcp`, so nothing else is affected, and both fail closed.
+
+So the server can reconcile, suspend and resume, scale and restart, and delete a stuck pod for its controller to recreate. Anything more is refused by the API server, and the refusal names the policy. A tool that needs more belongs in Git, not in a wider role.
 
 ### Using them
 

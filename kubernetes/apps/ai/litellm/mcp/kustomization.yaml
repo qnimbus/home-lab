@@ -5,6 +5,11 @@ kind: Kustomization
 resources:
   - ./servers/context7
   - ./servers/flux
+  - ./servers/flux-operate
+  - ./servers/home-assistant
+  - ./servers/kagi
+  - ./servers/kubectl
+  - ./servers/kubesearch
   - ./servers/unifi-network
   - ./teams/claude-code
   - ./teams/hermes

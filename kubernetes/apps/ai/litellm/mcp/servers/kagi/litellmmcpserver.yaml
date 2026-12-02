@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: kagi-mcp
+spec:
+  alias: kagi
+  authTokenRef:
+    key: LITELLM_KAGI_API_KEY
+    name: litellm-secret
+  authType: bearer_token
+  params:
+    description: >-
+      Kagi web, news, video and image search, and full-page extraction as
+      markdown. Paid per call.
+  proxyRef: litellm
+  transport: http
+  url: https://mcp.kagi.com/mcp

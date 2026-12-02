@@ -9,6 +9,9 @@ spec:
   mcpServers:
     - context7
     - flux
+    - home_assistant
+    - kubectl
+    - kubesearch
     - unifi_network
   models:
     - no-default-models

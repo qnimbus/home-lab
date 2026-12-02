@@ -10,7 +10,11 @@ spec:
   maxBudget: "10"
   mcpServers:
     - context7
-    - flux
+    - flux_operate
+    - home_assistant
+    - kagi
+    - kubectl
+    - kubesearch
     - unifi_network
   models:
     - minimax/MiniMax-M3

@@ -22,8 +22,12 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 
 | Policy                   | Selects                          | Limits         | Allows                                                                                       | Class       |
 | ------------------------ | -------------------------------- | -------------- | -------------------------------------------------------------------------------------------- | ----------- |
-| `ai/litellm-egress`      | the LiteLLM proxy                | egress         | CoreDNS, its Postgres, Traefik on the NAS, the model providers and `mcp.context7.com` by name, the MCP server pods, the `envoy-external` pods (Pocket ID) | Credentials |
+| `ai/litellm-egress`      | the LiteLLM proxy                | egress         | CoreDNS, its Postgres, Traefik on the NAS, the model providers, `mcp.context7.com` and `mcp.kagi.com` by name, the MCP server pods, the `envoy-external` pods (Pocket ID) | Credentials |
 | `ai/flux-mcp`            | the `flux` MCP server            | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
+| `ai/flux-operate-mcp`    | the `flux_operate` MCP server    | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
+| `ai/home-assistant-mcp`  | the `home_assistant` MCP server  | both           | In: the LiteLLM proxy. Out: Home Assistant's port 8123                                       | LLM, Credentials |
+| `ai/kubectl-mcp`         | the `kubectl` MCP server         | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
+| `ai/kubesearch-mcp`      | the `kubesearch` MCP server      | both           | In: the LiteLLM proxy. Out: CoreDNS, GitHub                                                  | LLM         |
 | `ai/unifi-network-mcp`   | the `unifi_network` MCP server   | both           | In: the LiteLLM proxy. Out: CoreDNS, the UniFi gateway                                       | LLM, Credentials |
 | `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com` | Internet, Credentials |
 | `actions-runner-system/workflow-dispatch-egress` | the `workflow-dispatch` CronJobs | egress | CoreDNS, `api.github.com` | Credentials |

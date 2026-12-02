@@ -1,0 +1,59 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: kubectl-mcp
+spec:
+  alias: kubectl
+  params:
+    description: >-
+      Read-only Kubernetes access to the home-lab cluster: resources, logs,
+      events, metrics, CRDs, certificates, Cilium policies and pod
+      diagnostics. Secrets are not readable.
+  proxyRef: litellm
+  transport: http
+  workload:
+    image: docker.io/rohitghumare64/kubectl-mcp-server:2.0.0@sha256:f1f57aa5d4952f3c49e4d9bb8071a143d0812bdc8253922d51eeca8a2615ea29
+    args:
+      - --transport=http
+      - --host=0.0.0.0
+      - --port=3000
+      - --read-only
+    automountServiceAccountToken: true
+    env:
+      - name: FASTMCP_CHECK_FOR_UPDATES
+        value: "off"
+      - name: HOME
+        value: /tmp
+      - name: MCP_ALLOWED_HOSTS
+        value: kubectl-mcp.ai.svc.cluster.local
+      - name: MCP_ALLOW_UNAUTHENTICATED
+        value: "true"
+      - name: MCP_K8S_PROVIDER
+        value: in-cluster
+      - name: MCP_TOOLSETS
+        value: core,diagnostics,crds,certs,cilium
+    path: /mcp
+    podSecurityContext:
+      runAsGroup: 10001
+      runAsNonRoot: true
+      runAsUser: 10001
+    port: 3000
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 512Mi
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    serviceAccountName: kubectl-mcp
+    volumeMounts:
+      - name: tmp
+        mountPath: /tmp
+    volumes:
+      - name: tmp
+        emptyDir: {}
