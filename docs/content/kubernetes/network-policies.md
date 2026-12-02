@@ -38,7 +38,7 @@ Pods in a class that have no policy, roughly in the order to do them. Each gets 
 
 | Pod                                                    | Class                 | Notes                                                                                                   |
 | ------------------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------- |
-| `flux-system/konflate`                                 | Credentials, Internet | GitHub App key and a 1Password service account. Pulls charts and images from many registries, so "public addresses on 443, not the LAN or the cluster" is the practical allowlist |
+| `flux-system/konflate`                                 | Credentials, Internet | Its own GitHub App key (checks and PR comments only). Pulls charts and images from many registries, so "public addresses on 443, not the LAN or the cluster" is the practical allowlist |
 | `external-secrets/onepassword-connect`                 | Credentials           | Reads every item in the `homelab` vault                                                                 |
 | `default/paperless-gpt`, `default/paperless`           | LLM                   | Act on what the NAS models return                                                                       |
 | `flux-system/flux-receiver` (notification-controller)  | Internet, Credentials | GitHub token                                                                                            |
