@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./externalsecret.yaml
   - ./litellmproxy.yaml
+  - ./litellmvirtualkey.yaml
   - ./models/anthropic.yaml
   - ./models/chatgpt.yaml
   - ./models/minimax.yaml
@@ -12,3 +13,4 @@ resources:
   - ./models/openai.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./httproute.yaml
+  - ./servicemonitor.yaml

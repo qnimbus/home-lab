@@ -74,6 +74,8 @@ spec:
     use_x_forwarded_for: true
   image: docker.io/litellm/litellm:1.111.0@sha256:ce00096d012719d58c52cecfa373f7c6256dd1b0ff08f6fa607e10e9628f1f46
   litellmSettings:
+    callbacks:
+      - prometheus
     drop_params: true
   podSecurityContext:
     fsGroup: 65532

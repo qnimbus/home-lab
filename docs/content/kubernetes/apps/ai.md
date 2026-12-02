@@ -160,6 +160,21 @@ The Admin UI signs in through Pocket ID, with the OIDC client `LiteLLM` (callbac
 - **The master key still authenticates the API** (`Authorization: Bearer <master key>`): the operator and `LiteLLMVirtualKey`s are unaffected.
 - **If Pocket ID is down,** the UI is unreachable but the API isn't. To get the UI back, remove `auto_redirect_ui_login_to_sso` and `disable_password_login_when_sso_enabled` from the `LiteLLMProxy` and log in as `admin` with the master key.
 
+## Metrics
+
+The `prometheus` callback (`litellmSettings.callbacks`) exposes request, token, spend, latency and deployment-health metrics on `/metrics/`, and the `litellm` `ServiceMonitor` scrapes them.
+
+- **`/metrics` needs an admin key.** An ordinary virtual key gets a 401. Prometheus scrapes with the `litellm-prometheus` `LiteLLMVirtualKey`, which belongs to the LiteLLM user `prometheus` with the role `proxy_admin_viewer`: it can read everything an admin can, but gets a 403 on every model call and every write. Not the master key: the Prometheus Operator copies a scrape credential into Prometheus's config, and Prometheus has no egress policy.
+- **The `prometheus` user is only in the database.** The operator has no CRD for users, so it was created once through the API. After a fresh database (a `components.postgres/cnpg=init` bootstrap, not a restore), create it again before the key:
+
+    ```bash
+    curl -s -X POST -H "Authorization: Bearer <master key>" -H "Content-Type: application/json" \
+      https://litellm.cluster.vwn.io/user/new \
+      -d '{"user_id": "prometheus", "user_role": "proxy_admin_viewer", "auto_create_key": false}'
+    ```
+
+    If the key was created first, the user gets an ordinary role and the scrape fails with a 401: set the role with `/user/update` instead (same body without `auto_create_key`).
+
 ## Provider keys
 
 The proxy holds keys that cost money when stolen.
