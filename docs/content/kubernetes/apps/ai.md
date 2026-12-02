@@ -161,6 +161,27 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
 
 So the server can reconcile, suspend and resume, scale and restart, and delete a stuck pod for its controller to recreate. Anything more is refused by the API server, and the refusal names the policy. A tool that needs more belongs in Git, not in a wider role.
 
+### Prompt injection
+
+Some servers return text nobody here wrote, and others act on the house and the cluster. A team with both lets that text steer the actions: a web page or a repository can hide instructions for the model ("turn off the alarm", "suspend this Kustomization"), and models sometimes follow them.
+
+| Brings in outside text                                    | Acts                                                          |
+| --------------------------------------------------------- | ------------------------------------------------------------- |
+| `kagi` (web pages), `kubesearch` (other people's repositories), `context7` (third-party library docs) | `home_assistant` (devices and configuration), `flux_operate` (reconcile, suspend, scale, restart, delete a pod) |
+
+Both teams have both kinds, deliberately:
+
+- **`claude-code`** has `kubesearch`, `context7` and `home_assistant`. Claude Code asks before each tool call unless it has been allowed, so a person sees the action first. An "always allow" for a `home_assistant` tool gives that up.
+- **`hermes`** has every server and is meant to run without anyone watching. Nothing stops an injected instruction from switching a device or changing Home Assistant's configuration. On the cluster, the [admission policies](#flux-write-access) bound it to suspending, scaling down, restarting or deleting pods: enough to take an app offline, not to change what runs.
+
+What limits the damage:
+
+- **Nothing can be sent out.** Every server pod has an egress policy, and the proxy's egress is an allowlist, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. The Hermes pod needs the same before it gets its key.
+- **The cluster can't be rewritten.** The `flux_operate` admission policies hold for every request, injected or not; `kubectl` only reads.
+- **Home Assistant is as safe as its user.** The token's user decides what an injected instruction can reach: an ordinary user keeps the configuration out of reach, though devices still answer.
+
+To close it rather than limit it, give a team that acts no server that brings in outside text (drop `kagi`, `kubesearch` and `context7` from `hermes`), or give it a read-only Home Assistant (`READ_ONLY_MODE=true`, a second server as `flux` and `flux_operate` are).
+
 ### Using them
 
 Claude Code on a workstation, with the `claude-code` key:
@@ -223,6 +244,7 @@ The proxy holds keys that cost money when stolen.
     ```
 
 - **Don't remove the egress policy, its alert or the release hold without a replacement.**
+- **A team that gets both outside text and a server that acts can be steered by that text.** See [Prompt injection](#prompt-injection) before adding a server to a team, and before Hermes gets its key.
 
 ## Operating
 
