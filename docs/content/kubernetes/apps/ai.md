@@ -161,6 +161,21 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
 
 So the server can reconcile, suspend and resume, scale and restart, and delete a stuck pod for its controller to recreate. Anything more is refused by the API server, and the refusal names the policy. A tool that needs more belongs in Git, not in a wider role.
 
+Check the policies with server-side dry runs as the service account; admission runs on a dry run too:
+
+```bash
+SA=system:serviceaccount:ai:flux-operate-mcp
+# allowed
+kubectl -n default annotate kustomization homepage --as=$SA --dry-run=server --overwrite \
+  reconcile.fluxcd.io/requestedAt="$(date +%s)"
+kubectl -n default patch kustomization homepage --as=$SA --dry-run=server --type merge -p '{"spec":{"suspend":true}}'
+kubectl -n default patch deployment homepage --as=$SA --dry-run=server --type merge -p '{"spec":{"replicas":1}}'
+# denied, naming the policy
+kubectl -n default patch kustomization homepage --as=$SA --dry-run=server --type merge -p '{"spec":{"path":"./x"}}'
+kubectl -n default patch deployment homepage --as=$SA --dry-run=server --type json \
+  -p '[{"op":"replace","path":"/spec/template/spec/containers/0/image","value":"busybox"}]'
+```
+
 ### Prompt injection
 
 Some servers return text nobody here wrote, and others act on the house and the cluster. A team with both lets that text steer the actions: a web page or a repository can hide instructions for the model ("turn off the alarm", "suspend this Kustomization"), and models sometimes follow them.
@@ -179,6 +194,13 @@ What limits the damage:
 - **Nothing can be sent out.** Every server pod has an egress policy, and the proxy's egress is an allowlist, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. The Hermes pod needs the same before it gets its key.
 - **The cluster can't be rewritten.** The `flux_operate` admission policies hold for every request, injected or not; `kubectl` only reads.
 - **Home Assistant is as safe as its user.** The token's user decides what an injected instruction can reach: an ordinary user keeps the configuration out of reach, though devices still answer.
+
+Hermes adds risks of its own, to settle when it is deployed:
+
+- **It has a shell in its own pod.** Injected text can run commands there, not only call tools, so its egress allowlist is what holds: LiteLLM and what the agent needs, no direct web access. Every exception widens it. A host that serves downloads, such as GitHub for installing tools, is also a place an injection that brings its own token could push data to.
+- **Its LiteLLM key is readable from that shell** once anything needs it as a file. The key reaches only the proxy, which is on `envoy-internal`, not the internet.
+- **Whoever signs in to its UI gets the whole agent**, shell and key included. Its Pocket ID client goes to the admin group only.
+- **A second, read-only key for it protects little** while the key it uses for its work can control Home Assistant: an injection steers the agent, not the key.
 
 To close it rather than limit it, give a team that acts no server that brings in outside text (drop `kagi`, `kubesearch` and `context7` from `hermes`), or give it a read-only Home Assistant (`READ_ONLY_MODE=true`, a second server as `flux` and `flux_operate` are).
 
