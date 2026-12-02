@@ -14,9 +14,8 @@ on:
       - .renovaterc.json5
       - .github/workflows/renovate.yaml
   schedule:
-    # `timezone: "Europe/Amsterdam"` is off while testing whether it is why GitHub
-    # creates only ~5 of the 24 hourly runs a day (bykaj's cron without it gets
-    # all 24). Dropping it changes nothing here: Amsterdam's offset is whole hours
+    # A fallback: GitHub creates only a few of these runs a day. The hourly run
+    # comes from the cluster's workflow-dispatch CronJob, on the same minute
     - cron: "50 * * * *"
   workflow_dispatch:
     inputs:
@@ -34,9 +33,11 @@ on:
           - debug
         required: true
 
+# Queue, don't cancel: with two triggers, a late scheduled run would otherwise cut
+# short the dispatched one, and a run's own merge to this file would cancel it.
 concurrency:
   group: ${{ github.workflow }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read

@@ -26,6 +26,7 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `ai/flux-mcp`            | the `flux` MCP server            | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/unifi-network-mcp`   | the `unifi_network` MCP server   | both           | In: the LiteLLM proxy. Out: CoreDNS, the UniFi gateway                                       | LLM, Credentials |
 | `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com` | Internet, Credentials |
+| `actions-runner-system/workflow-dispatch-egress` | the `workflow-dispatch` CronJobs | egress | CoreDNS, `api.github.com` | Credentials |
 
 The [`ai`](apps/ai.md) page and [App Notes → Pocket ID](app-notes.md#pocket-id) have each rule and why it is there.
 

@@ -10,6 +10,8 @@ name: Yanked Images
 on:
   workflow_dispatch: {}
   schedule:
+    # A fallback, as in renovate.yaml: the cluster's workflow-dispatch CronJob
+    # starts the runs on time
     - cron: "17 */2 * * *"
 
 concurrency:

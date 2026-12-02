@@ -1,0 +1,86 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: workflow-dispatch
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: workflow-dispatch
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsGroup: 65534
+        runAsNonRoot: true
+        runAsUser: 65534
+    controllers:
+      label-sync:
+        type: cronjob
+        cronjob: &cronjob
+          concurrencyPolicy: Forbid
+          failedJobsHistory: 1
+          schedule: "10 0 * * *"
+          successfulJobsHistory: 1
+        containers:
+          app: &container
+            image:
+              repository: docker.io/curlimages/curl
+              tag: 8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+            args:
+              - -fsS
+              - --retry
+              - "3"
+              - --retry-all-errors
+              - -X
+              - POST
+              - -H
+              - "Accept: application/vnd.github+json"
+              - -H
+              - "Authorization: Bearer $(WORKFLOW_DISPATCH_TOKEN)"
+              - -H
+              - "X-GitHub-Api-Version: 2022-11-28"
+              - -d
+              - '{"ref":"main"}'
+              - https://api.github.com/repos/qnimbus/home-lab/actions/workflows/$(WORKFLOW)/dispatches
+            env:
+              WORKFLOW: label-sync.yaml
+              WORKFLOW_DISPATCH_TOKEN: &token
+                valueFrom:
+                  secretKeyRef:
+                    key: WORKFLOW_DISPATCH_TOKEN
+                    name: workflow-dispatch-secret
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+      renovate:
+        type: cronjob
+        cronjob:
+          <<: *cronjob
+          schedule: "50 * * * *"
+        containers:
+          app:
+            <<: *container
+            env:
+              WORKFLOW: renovate.yaml
+              WORKFLOW_DISPATCH_TOKEN: *token
+      yanked-images:
+        type: cronjob
+        cronjob:
+          <<: *cronjob
+          schedule: "17 */2 * * *"
+        containers:
+          app:
+            <<: *container
+            env:
+              WORKFLOW: yanked-images.yaml
+              WORKFLOW_DISPATCH_TOKEN: *token

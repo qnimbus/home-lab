@@ -24,6 +24,7 @@ until the page is up to date and every app has a purpose.
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [actions-runner-controller](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/actions-runner-system/actions-runner-controller) | GitHub Actions runners: the ARC controller and the `home-lab` runner scale set | — | — |
+| [workflow-dispatch](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/actions-runner-system/workflow-dispatch) | Starts Renovate, Yanked Images and Label Sync on time through `workflow_dispatch`, since GitHub throttles their schedules | — | — |
 
 ## [`ai`](apps/ai.md)
 

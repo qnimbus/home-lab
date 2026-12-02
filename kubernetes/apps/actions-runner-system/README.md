@@ -4,10 +4,11 @@ GitHub's [Actions Runner Controller](https://github.com/actions/actions-runner-c
 
 ## Apps
 
-| App                         | What it does                                                   | Notes                                                                  |
-| --------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `actions-runner-controller` | ARC controller (`gha-runner-scale-set-controller` chart)       | Installs the ARC CRDs; they aren't in the bootstrap CRD phase          |
-| `actions-runner-home-lab`   | The `home-lab` runner scale set (`gha-runner-scale-set` chart) | `dependsOn` the controller for those CRDs; scales to zero between jobs |
+| App                         | What it does                                                                           | Notes                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `actions-runner-controller` | ARC controller (`gha-runner-scale-set-controller` chart)                               | Installs the ARC CRDs; they aren't in the bootstrap CRD phase          |
+| `actions-runner-home-lab`   | The `home-lab` runner scale set (`gha-runner-scale-set` chart)                         | `dependsOn` the controller for those CRDs; scales to zero between jobs |
+| `workflow-dispatch`         | CronJobs that start Renovate, Yanked Images and Label Sync through `workflow_dispatch` | GitHub creates only a few of their scheduled runs; see below           |
 
 ## How it fits together
 
@@ -16,6 +17,15 @@ GitHub's [Actions Runner Controller](https://github.com/actions/actions-runner-c
 - **Jobs** run in Kubernetes container mode: each runner gets a work-volume PVC on `openebs-hostpath`.
 - **Talos access** needs no talosconfig in 1Password. The `talos.dev` ServiceAccount in [talos-serviceaccount.yaml](./actions-runner-controller/runners/home-lab/talos-serviceaccount.yaml) makes Talos mint a Secret `home-lab` with a client certificate for role `os:admin`, mounted at `/var/run/secrets/talos.dev`. Talos only does this because `KubeTalosAPIAccessConfig` in [controlplane.yaml.j2](../../talos/controlplane.yaml.j2) allows this namespace and role. `os:admin` is requested because no narrower Talos role is known to cover image pulls.
 - **`NODE` is the pod's own host IP**, so `talosctl` targets whichever node the runner landed on. Any node will do: Spegel shares a pulled layer peer-to-peer, so the other nodes fetch it from that one when they need it.
+
+## workflow-dispatch
+
+GitHub throttles the `schedule` trigger for this repository: Renovate's hourly cron gets 1–3 runs a day, and the daily Label Sync starts hours late. A manual start (`workflow_dispatch`) isn't throttled, so three CronJobs start the workflows from the cluster at their cron times: Renovate at :50 every hour, Yanked Images at :17 every 2 hours, Label Sync at 00:10, all UTC. Each runs one `curl` POST to the workflow's `dispatches` endpoint on `main`.
+
+- **The workflows keep their own `schedule:`** as a fallback while the cluster is down. When both fire, Renovate's run waits for the other (its concurrency queues instead of cancelling); the other two just run twice.
+- **Token:** a fine-grained personal access token limited to this repository, with only Actions: read and write. It's in the 1Password item `workflow-dispatch`, field `TOKEN`. Stolen, it can start, cancel and disable workflows, but not push, merge or read Actions secrets. When it expires the jobs fail with `401`: create a new one with the same settings, update the item, and run `just k8s sync-es actions-runner-system workflow-dispatch`.
+- **Runs show you as the actor**, because the token is yours.
+- **Egress:** `workflow-dispatch-egress` allows only CoreDNS and `api.github.com:443`. See [network policies](../../../docs/content/kubernetes/network-policies.md).
 
 ## Operating
 
