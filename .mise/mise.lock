@@ -418,40 +418,17 @@ url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/77209
 provenance = "github-attestations"
 
 [[tools."github:home-operations/flate"]]
-version = "0.8.0"
-backend = "github:home-operations/flate"
-specifiers = ["v0.8.0"]
-
-[tools."github:home-operations/flate"."platforms.linux-arm64-musl"]
-checksum = "sha256:4ae502e56054ee9c5019995554856c1f6f8f44b3f6fef087704b2d31c27ab9c6"
-checksum_source = "mise-versions"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.0/flate_0.8.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/768879872"
-
-[tools."github:home-operations/flate"."platforms.linux-x64-musl"]
-checksum = "sha256:76940fb6ff060e09a40e1a835fc9c5cd24e18fdd29e4e79382852821e0ac01c2"
-checksum_source = "mise-versions"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.0/flate_0.8.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/768879874"
-
-[tools."github:home-operations/flate"."platforms.macos-x64"]
-checksum = "sha256:cf78f16c81df6d399558a4e9db8cfc30d16bdf8f18647abd6e04e0e329982cc1"
-checksum_source = "mise-versions"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.0/flate_0.8.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/768879875"
-
-[tools."github:home-operations/flate"."platforms.windows-x64"]
-checksum = "sha256:521ce2cd7f550cdb60acd6113305f85eba7c5f39261c0ba749af9a99ddf9e8d9"
-checksum_source = "mise-versions"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.0/flate_0.8.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/768880022"
-
-[[tools."github:home-operations/flate"]]
 version = "0.8.1"
 backend = "github:home-operations/flate"
 specifiers = ["v0.8.1"]
 
 [tools."github:home-operations/flate"."platforms.linux-arm64"]
+checksum = "sha256:5c8603a54412bfccc48717b95327eca47c503302838ba38812f374b1d499706d"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.1/flate_0.8.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/808918420"
+provenance = "github-attestations"
+
+[tools."github:home-operations/flate"."platforms.linux-arm64-musl"]
 checksum = "sha256:5c8603a54412bfccc48717b95327eca47c503302838ba38812f374b1d499706d"
 url = "https://github.com/home-operations/flate/releases/download/v0.8.1/flate_0.8.1_linux_arm64.tar.gz"
 url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/808918420"
@@ -463,10 +440,28 @@ url = "https://github.com/home-operations/flate/releases/download/v0.8.1/flate_0
 url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/808918416"
 provenance = "github-attestations"
 
+[tools."github:home-operations/flate"."platforms.linux-x64-musl"]
+checksum = "sha256:734e330e3c6c3ac3ac787b621047fc48897e90a1d6f8a0a14d7cb2941988b49e"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.1/flate_0.8.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/808918416"
+provenance = "github-attestations"
+
 [tools."github:home-operations/flate"."platforms.macos-arm64"]
 checksum = "sha256:f8c5be5ea461f219beb31502b8e7d3b99728125f02fe454c6f8ab9ee484d8867"
 url = "https://github.com/home-operations/flate/releases/download/v0.8.1/flate_0.8.1_darwin_arm64.tar.gz"
 url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/808918412"
+provenance = "github-attestations"
+
+[tools."github:home-operations/flate"."platforms.macos-x64"]
+checksum = "sha256:e7e2923a9b037aca2ff6a7dd2d547316956fc3ac9c9ac29de32bb8d0f8172d4b"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.1/flate_0.8.1_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/808918417"
+provenance = "github-attestations"
+
+[tools."github:home-operations/flate"."platforms.windows-x64"]
+checksum = "sha256:505e0d0edb7ec856a6dea6bba43fd54721fe5c4f3db16e2eff8b5bb5a51f0e64"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.1/flate_0.8.1_windows_amd64.zip"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/808918527"
 provenance = "github-attestations"
 
 [[tools."github:mitsuhiko/minijinja"]]
@@ -1110,16 +1105,16 @@ specifiers = ["15.0.0"]
 uv = { path = "locks/pypi-ansible/15.0.0", digest = "sha256:5136203d7eb9c81f68a43d5a0354b442f4f1c594d0ce590c03abf38e95e69d85" }
 
 [[tools."pypi:ansible-core"]]
-version = "2.22.0"
+version = "2.22.1"
 backend = "pypi:ansible-core"
-specifiers = ["2.22.0"]
-uv = { path = "locks/pypi-ansible-core/2.22.0", digest = "sha256:a77884f1713b42a4f38929eb486dd4cc6d3daf821e0f615dbe2d4b906a948118" }
+specifiers = ["2.22.1"]
+uv = { path = "locks/pypi-ansible-core/2.22.1", digest = "sha256:9a028b0982e15edaf0459d7ec7cbbecf601f83733a0392725760b845b7365154" }
 
 [[tools."pypi:zensical"]]
-version = "0.1.3"
+version = "0.1.4"
 backend = "pypi:zensical"
-specifiers = ["0.1.3"]
-uv = { path = "locks/pypi-zensical/0.1.3", digest = "sha256:07de486bc7d005c62e1e2481cb8afc81f731ed88f13ad4d5e5061ac9bac27c64" }
+specifiers = ["0.1.4"]
+uv = { path = "locks/pypi-zensical/0.1.4", digest = "sha256:732f1c15ea5617c1f8ec42591bc419ee8f743d8398f3fcef9c2e43cfcd523a09" }
 
 [[tools.python]]
 version = "3.14.10"
@@ -1296,50 +1291,50 @@ url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/6784709
 provenance = "cosign"
 
 [[tools.uv]]
-version = "0.13.10"
+version = "0.13.12"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.10"]
+specifiers = ["0.13.12"]
 
 [tools.uv."platforms.linux-arm64"]
-checksum = "sha256:14590f644805a6234ffe071154340669e38137f38e60aa9629690119704107d2"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788884668"
+checksum = "sha256:33566e9a9736a658745e843cae59e9d749c46b370ec1a96394a1bbae4cfc64bc"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508499"
 provenance = "github-attestations"
 
 [tools.uv."platforms.linux-arm64-musl"]
-checksum = "sha256:68174084fe40b6300361c5b2038066120dc62c92920c22a0f31f6fc74b066b57"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788884695"
+checksum = "sha256:a7045ebd5c321a7682c7e4c0eb7e091ac5ce3596967323c5e408962197f34bfd"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508519"
 provenance = "github-attestations"
 
 [tools.uv."platforms.linux-x64"]
-checksum = "sha256:bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788885027"
+checksum = "sha256:0bc2e0afabc7791518b20545e54bc5dec8c401b4063ce4b5060133a73210f8ee"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508815"
 provenance = "github-attestations"
 
 [tools.uv."platforms.linux-x64-musl"]
-checksum = "sha256:5597970380083a340b7983af05a84824b4db1c62b7059c796935b7fd6dc95fd2"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788885050"
+checksum = "sha256:0161ae6528adaf5e9d4520bdbe8d55f88de35a3ee6e1ec2db6da9b0358e859f1"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508840"
 provenance = "github-attestations"
 
 [tools.uv."platforms.macos-arm64"]
-checksum = "sha256:e419bf07533bdbf48795fc793601c834dd79db57a8c49ce8e25cfe3a8639958d"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788884643"
+checksum = "sha256:d905e1a64548255c3ed1235fc933e5f7d0d5b7351d2b458c715d47577fe1412c"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508470"
 provenance = "github-attestations"
 
 [tools.uv."platforms.macos-x64"]
-checksum = "sha256:153e03197588204c04fc4c81cc4bafbfa4280222a385e4ee36a87aeec0ae63b4"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788884988"
+checksum = "sha256:ed4e96c5b2c69dc1d3f0866ad5e3b659eeb6bd3e0f2dcf60b7c7d8fa39e77e72"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508774"
 provenance = "github-attestations"
 
 [tools.uv."platforms.windows-x64"]
-checksum = "sha256:297b3881fe1adfb922becc2c1613202abb41dc83ea5ff43d472aa087ca1f8683"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788885003"
+checksum = "sha256:12c4aa5774d2924cbc8b9b7a6b351951f9dfc5d7f11995742ed558434114bd1d"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508799"
 provenance = "github-attestations"
 
 [[tools.yamlfmt]]
