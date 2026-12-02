@@ -34,6 +34,8 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
     | `MINIMAX_API_KEY`   | `LITELLM_MINIMAX_API_KEY`   | `minimax/` models                       |
     | `OPENAI_API_KEY`    | `LITELLM_OPENAI_API_KEY`    | `openai/` models                        |
     | `CONTEXT7_API_KEY`  | `LITELLM_CONTEXT7_API_KEY`  | The `context7` MCP server               |
+    | `OIDC_CLIENT_ID`    | `LITELLM_OIDC_CLIENT_ID`    | The Admin UI's [Pocket ID login](#admin-ui-login) |
+    | `OIDC_CLIENT_SECRET` | `LITELLM_OIDC_CLIENT_SECRET` | The same                              |
 
     **Never change the salt key once the database holds data.** A model names its key with `params.apiKeyRef`.
 
@@ -41,6 +43,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 - **The token volume is `ReadWriteOnce`**, and the operator's Deployment rolls out with a surge pod (it has no `strategy` field). A required `podAffinity` on the proxy's own labels keeps the new pod on the old pod's node, where the volume can attach; anywhere else it would wait on a Multi-Attach error. With no proxy pod running (first start, a drain) the scheduler places it anywhere. `fsGroup: 65532` makes the volume writable for the image's user, and the backup mover runs as the same user.
 - **The pod gets no service account token** (`automountServiceAccountToken: false`): it never talks to the Kubernetes API, so a compromised image can't either.
 - **`LITELLM_OFFLINE_MODE`** makes LiteLLM use its bundled model cost map and skip every fetch of its own (cost map, Admin UI news and release check, HIBP, tokenizers). **`CHECKPOINT_DISABLE`** stops the Prisma CLI's version check and telemetry at startup. With both, the proxy only ever connects to what its config names, which is what the egress policy relies on.
+- **The Admin UI logs in through Pocket ID only.** See [Admin UI login](#admin-ui-login).
 - **`trusted_proxy_ranges`** is the pod network: Envoy appends the client's address to `X-Forwarded-For`, and the Admin UI's login throttle uses it.
 
 ## Models
@@ -90,8 +93,10 @@ Through the NAS's Traefik with the `openai/` provider. llama.cpp loads one model
 | `auth.openai.com`     | 443      | `chatgpt/`: the device login and token refreshes |
 | MCP server pods       | 3000     | The operator-run [MCP servers](#mcp-servers) (`app.kubernetes.io/component: mcp-server`) |
 | `mcp.context7.com`    | 443      | The `context7` MCP server                        |
+| `envoy-external` pods | 10443    | Pocket ID, for the Admin UI login: the token and userinfo calls |
 
 - **Hostnames are allowed through Cilium's DNS proxy.** The `dns` rule on the CoreDNS entry sends the proxy's lookups through it, and Cilium then allows the addresses an allowed name resolved to. That is why CoreDNS runs without `autopath` (see [kube-system](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)).
+- **Pocket ID is reached through the gateway, not by name.** In the cluster, `${DOMAIN_ID}` resolves to the `envoy-external` LoadBalancer address (external-dns-unifi writes it to the LAN DNS), and Cilium translates that address to the gateway's pods, on the listener's container port 10443, before the policy sees it. A `toFQDNs` rule for it would never match. The rule lets the proxy reach every route on `envoy-external`, all of them public anyway.
 - **Everything else is dropped**, and the request times out in LiteLLM. `CiliumEgressPolicyDenied` fires on every drop, naming the pod and the destination; `just k8s cilium drops ai` shows them as they happen.
 - **A new destination needs a rule here first:** a provider host, a hosted MCP server, Traefik moving to another address.
 
@@ -145,6 +150,16 @@ claude mcp add --scope user --transport http litellm https://litellm.cluster.vwn
 2. **A hosted server:** its host as a `toFQDNs` entry in `litellm-egress`. **A server the operator runs:** port 3000, which `litellm-egress` already allows, and its own policy like `flux-mcp`'s: in only from the proxy, out only to what it needs. Add it to the [network policies](../network-policies.md) page.
 3. Its alias in the `mcpServers` of each team that should get it. Write tools need more than a read-only server: a narrow role and an admission policy that limits which fields it may change.
 
+## Admin UI login
+
+The Admin UI signs in through Pocket ID, with the OIDC client `LiteLLM` (callback `https://litellm.${DOMAIN_CLUSTER}/sso/callback`, PKCE on). The `GENERIC_*` variables on the `LiteLLMProxy` configure it, with endpoints from `https://${DOMAIN_ID}/.well-known/openid-configuration`.
+
+- **The login page goes straight to Pocket ID** (`auto_redirect_ui_login_to_sso`), and **no username or password works for `/login`** (`disable_password_login_when_sso_enabled`): not the master key, not a database user. LiteLLM only applies the block while the SSO settings are complete, so a missing client ID or secret brings the master-key login back rather than locking everyone out.
+- **The role comes from the custom claim `litellm_role`** (`GENERIC_USER_ROLE_ATTRIBUTE`), set on the user or group in Pocket ID: `proxy_admin` for full access. It is read on every sign-in and overrides the role in the database, so change it in Pocket ID, not in the Admin UI. Without the claim a user keeps their stored role, and a new one gets `internal_user_viewer`.
+- **Without a licence, LiteLLM refuses a new SSO user once its user table counts 5.**
+- **The master key still authenticates the API** (`Authorization: Bearer <master key>`): the operator and `LiteLLMVirtualKey`s are unaffected.
+- **If Pocket ID is down,** the UI is unreachable but the API isn't. To get the UI back, remove `auto_redirect_ui_login_to_sso` and `disable_password_login_when_sso_enabled` from the `LiteLLMProxy` and log in as `admin` with the master key.
+
 ## Provider keys
 
 The proxy holds keys that cost money when stolen.
@@ -173,7 +188,7 @@ kubectl -n ai logs deploy/litellm
 curl -s -H "Authorization: Bearer $KEY" https://litellm.cluster.vwn.io/v1/models
 ```
 
-- **Admin UI:** log in as `admin` with the master key.
+- **Admin UI:** `https://litellm.${DOMAIN_CLUSTER}/ui`, through Pocket ID ([Admin UI login](#admin-ui-login)).
 - **After changing `litellm-secret`**, delete the pod once the ExternalSecret has refreshed: the operator doesn't roll the Deployment on Secret changes. `kubectl -n ai delete pod -l app.kubernetes.io/name=litellm`.
 - **Add a model:** a `LiteLLMModel` in `app/models/<provider>.yaml`, and the file in `app/kustomization.yaml`. A new host needs a rule in `litellm-egress` first, and a new provider's key a field in the `litellm` item.
 - **Log in to ChatGPT** the first time, and again when the logs say `ChatGPT refresh token failed, re-login required`. Until then `chatgpt/` requests fail with `There are no healthy deployments`. The device login runs in the proxy pod and writes `auth.json` straight to the volume:

@@ -28,6 +28,34 @@ spec:
         secretKeyRef:
           key: uri
           name: ${APP}-postgres-app
+    - name: GENERIC_AUTHORIZATION_ENDPOINT
+      value: "https://${DOMAIN_ID}/authorize"
+    - name: GENERIC_CLIENT_ID
+      valueFrom:
+        secretKeyRef:
+          key: LITELLM_OIDC_CLIENT_ID
+          name: litellm-secret
+    - name: GENERIC_CLIENT_SECRET
+      valueFrom:
+        secretKeyRef:
+          key: LITELLM_OIDC_CLIENT_SECRET
+          name: litellm-secret
+    - name: GENERIC_CLIENT_USE_PKCE
+      value: "true"
+    - name: GENERIC_SCOPE
+      value: openid profile email
+    - name: GENERIC_TOKEN_ENDPOINT
+      value: "https://${DOMAIN_ID}/api/oidc/token"
+    - name: GENERIC_USER_DISPLAY_NAME_ATTRIBUTE
+      value: name
+    - name: GENERIC_USER_EMAIL_ATTRIBUTE
+      value: email
+    - name: GENERIC_USER_ID_ATTRIBUTE
+      value: sub
+    - name: GENERIC_USER_ROLE_ATTRIBUTE
+      value: litellm_role
+    - name: GENERIC_USERINFO_ENDPOINT
+      value: "https://${DOMAIN_ID}/api/oidc/userinfo"
     - name: LITELLM_MODE
       value: PRODUCTION
     - name: LITELLM_OFFLINE_MODE
@@ -38,6 +66,8 @@ spec:
     - secretRef:
         name: litellm-secret
   generalSettings:
+    auto_redirect_ui_login_to_sso: true
+    disable_password_login_when_sso_enabled: true
     store_model_in_db: false
     trusted_proxy_ranges:
       - 10.42.0.0/16
