@@ -7,6 +7,7 @@ metadata:
 spec:
   info:
     maxInputTokens: 32768
+    maxOutputTokens: 32768
     mode: chat
     supportsVision: true
   modelName: nas/Qwen3.6-35B-A3B
@@ -23,6 +24,7 @@ metadata:
 spec:
   info:
     maxInputTokens: 32768
+    maxOutputTokens: 32768
     mode: chat
   modelName: nas/Qwen3.6-35B-A3B-Thinking
   params:
@@ -38,6 +40,7 @@ metadata:
 spec:
   info:
     maxInputTokens: 32768
+    maxOutputTokens: 32768
     mode: chat
   modelName: nas/Qwen3.8-27B
   params:

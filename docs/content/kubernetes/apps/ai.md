@@ -52,7 +52,7 @@ One file per provider in [`app/models`](https://github.com/qnimbus/home-lab/tree
 
 ### NAS
 
-Through the NAS's Traefik with the `openai/` provider. llama.cpp loads one model at a time (`--models-max 1`), so the first request for a model that isn't loaded waits for it to load.
+Through the NAS's Traefik with the `openai/` provider. The chat server keeps two models loaded (`--models-max 2`), so a request for a third waits for it to load and evicts the least recently used one.
 
 | Model                           | Server                  | Notes                                     |
 | ------------------------------- | ----------------------- | ----------------------------------------- |
@@ -62,7 +62,7 @@ Through the NAS's Traefik with the `openai/` provider. llama.cpp loads one model
 | `nas/GLM-OCR`                   | `llama.${DOMAIN_APP}`      | OCR; 16K context                          |
 | `nas/harrier-oss-v1-0.6b`       | `embeddings.${DOMAIN_APP}` | Embeddings                                |
 
-`maxInputTokens` is each preset's `ctx-size` in `docker/nas/10-llama/config/`. Change both together.
+`maxInputTokens` is each preset's `ctx-size` in `docker/nas/10-llama/config/`, and so is `maxOutputTokens` for a chat model, unless the preset caps replies with `n-predict` (`GLM-OCR`). Change them together. Left out, LiteLLM takes the output limit from the server's `/v1/models`, whose `context_length` is the model's training context (262,144 for the Qwen models), not the `ctx-size` it was loaded with.
 
 ### Hosted
 
