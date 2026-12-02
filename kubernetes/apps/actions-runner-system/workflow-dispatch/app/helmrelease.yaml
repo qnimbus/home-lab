@@ -19,6 +19,7 @@ spec:
       label-sync:
         type: cronjob
         cronjob: &cronjob
+          activeDeadlineSeconds: 600
           concurrencyPolicy: Forbid
           failedJobsHistory: 1
           schedule: "10 0 * * *"
