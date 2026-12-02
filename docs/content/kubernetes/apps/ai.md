@@ -175,6 +175,8 @@ The `prometheus` callback (`litellmSettings.callbacks`) exposes request, token, 
 
     If the key was created first, the user gets an ordinary role and the scrape fails with a 401: set the role with `/user/update` instead (same body without `auto_create_key`).
 
+- **When the key and the ServiceMonitor are created together** (a fresh bootstrap, a recreated key), the Prometheus Operator can see the ServiceMonitor before the `litellm-prometheus` Secret exists. It rejects it (an `InvalidConfiguration` event on the ServiceMonitor) and doesn't look again when the Secret appears, only at its next sync. To force one: `kubectl -n observability rollout restart deploy/kube-prometheus-stack-operator`.
+
 ## Provider keys
 
 The proxy holds keys that cost money when stolen.
