@@ -23,8 +23,8 @@ spec:
           annotations:
             summary: "Mail Archiver has never completed a sync of {{ $labels.account }}."
         - alert: MailArchiverSyncFailures
-          expr: increase(mailarchiver_sync_failures_total{reason="failed"}[1h]) > 0
+          expr: increase(mailarchiver_sync_failures_total{reason="failed"}[6h]) >= 6
           labels:
             severity: warning
           annotations:
-            summary: "Mail Archiver had {{ $value | humanize }} failed sync runs in the last hour."
+            summary: "Mail Archiver had {{ $value | humanize }} failed sync runs in the last 6 hours."
