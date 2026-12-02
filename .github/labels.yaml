@@ -36,6 +36,9 @@
   color: "ff9800"
 - name: type/major
   color: "f6412d"
+# Issues
+- name: type/security
+  color: "b60205"
 # Namespaces
 - name: namespace/downloads
   color: "1551c0"

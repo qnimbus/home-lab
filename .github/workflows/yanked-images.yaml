@@ -1,0 +1,98 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Yanked Images
+
+# Opens an issue when a registry no longer has an image or chart this repository pins. Upstreams
+# rarely delete a published release; when they do, it has often been withdrawn as compromised
+# (LiteLLM v1.107.0, BerriAI/litellm#47826). GitHub-hosted, so it keeps running while the
+# cluster is down.
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 */2 * * *"
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Yanked Images - Check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install crane, flate, jq + yq
+        uses: $/.github/actions/setup-mise
+        with:
+          tools: crane github:home-operations/flate jq yq
+
+      # Exit 1 (something missing) still lets the issues step run; 2 or more fails the run.
+      - name: Check images and charts
+        run: |
+          set +e
+          mise exec -- .github/scripts/yanked-images.sh > "$RUNNER_TEMP/findings.tsv"
+          rc=$?
+          set -e
+          [[ $rc -gt 1 ]] && exit "$rc"
+          while IFS=$'\t' read -r status ref detail; do
+            if [[ "$status" == missing ]]; then
+              echo "::error title=Gone from registry::$ref: $detail"
+            else
+              echo "::warning title=Registry check failed::$ref: $detail"
+            fi
+          done < "$RUNNER_TEMP/findings.tsv"
+
+      - name: Open issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          awk -F '\t' '$1 == "missing"' "$RUNNER_TEMP/findings.tsv" | while IFS=$'\t' read -r _ ref detail; do
+            title="Gone from registry: $ref"
+            # shellcheck disable=SC2016 # $t is a jq variable
+            open=$(gh issue list --state open --label type/security --search "in:title \"$ref\"" --json title \
+              | jq --arg t "$title" '[.[] | select(.title == $t)] | length')
+            if [[ "$open" -gt 0 ]]; then
+              echo "Issue already open for $ref"
+              continue
+            fi
+
+            # A digest or name:tag usually appears verbatim; a chart's default image doesn't.
+            needle="${ref#*@}"
+            files=$(git grep -l -F -e "$needle" -- kubernetes docker || true)
+            [[ -z "$files" ]] && files="(not found verbatim: a repository/tag split in values, or a chart's default image)"
+
+            gh issue create --label type/security --title "$title" --body-file - <<EOF
+          The registry no longer has \`$ref\`, which this repository pins.
+
+          Upstreams rarely delete a published tag or digest. When they do, the release has often been withdrawn because it was compromised, as LiteLLM v1.107.0 was (BerriAI/litellm#47826).
+
+          **Registry answer:** \`$detail\`
+
+          **Referenced in:**
+
+          \`\`\`
+          $files
+          \`\`\`
+
+          **Next steps:**
+
+          1. Look in the upstream repository's issues, releases and security advisories for why it was removed.
+          2. If it was compromised: suspend the app's Flux Kustomization, scale the workload to 0, pin a known-good version by digest, and rotate every secret the pod could read.
+          3. If it was a harmless re-publish: let Renovate move the pin, then close this issue.
+
+          Found by [Yanked Images]($RUN_URL).
+          EOF
+          done
