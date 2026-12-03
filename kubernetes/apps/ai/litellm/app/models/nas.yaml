@@ -12,6 +12,8 @@ spec:
     supportsVision: true
   modelName: nas/Qwen3.6-35B-A3B
   params:
+    additional:
+      use_chat_completions_api: true
     apiBase: "https://llama.${DOMAIN_APP}/v1"
     apiKey: not-used
     model: openai/Qwen3.6-35B-A3B
@@ -28,6 +30,8 @@ spec:
     mode: chat
   modelName: nas/Qwen3.6-35B-A3B-Thinking
   params:
+    additional:
+      use_chat_completions_api: true
     apiBase: "https://llama.${DOMAIN_APP}/v1"
     apiKey: not-used
     model: openai/Qwen3.6-35B-A3B-Thinking
@@ -44,6 +48,8 @@ spec:
     mode: chat
   modelName: nas/Qwen3.8-27B
   params:
+    additional:
+      use_chat_completions_api: true
     apiBase: "https://llama.${DOMAIN_APP}/v1"
     apiKey: not-used
     model: openai/Qwen3.8-27B
@@ -61,6 +67,8 @@ spec:
     supportsVision: true
   modelName: nas/GLM-OCR
   params:
+    additional:
+      use_chat_completions_api: true
     apiBase: "https://llama.${DOMAIN_APP}/v1"
     apiKey: not-used
     model: openai/GLM-OCR

@@ -66,6 +66,9 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
 | `nas/GLM-OCR`                   | `llama.${DOMAIN_APP}`      | OCR; 16K context                          |
 | `nas/harrier-oss-v1-0.6b`       | `embeddings.${DOMAIN_APP}` | Embeddings                                |
 
+- **The chat models answer Responses API requests through LiteLLM** (`use_chat_completions_api: true` in `params.additional`). LiteLLM turns each request into a chat completion instead of passing it on: llama.cpp's own Responses API rejects `previous_response_id`, which the Admin UI's chat sends from the second message on.
+- **A follow-up in the Admin UI's chat starts without the earlier turns.** LiteLLM rebuilds them from its spend logs, and those hold no prompts or answers (`store_prompts_in_spend_logs` is off), so the model gets only the new message. Start a new chat per question, or use a client that sends the whole conversation.
+
 `maxInputTokens` is each preset's `ctx-size` in `docker/nas/10-llama/config/`, and so is `maxOutputTokens` for a chat model, unless the preset caps replies with `n-predict` (`GLM-OCR`). Change them together. Left out, LiteLLM takes the output limit from the server's `/v1/models`, whose `context_length` is the model's training context (262,144 for the Qwen models), not the `ctx-size` it was loaded with.
 
 ### Hosted
