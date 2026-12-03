@@ -60,9 +60,13 @@ them, the Secret never appears and the route stops serving until it does.
 
 ## What it doesn't cover
 
-- **Only the route.** A pod that calls the app's Service directly, as
-  LiteLLM calls kguardian's llm-bridge, never meets the policy. Where that
-  matters, a network policy limits who may connect.
+- **Only the route.** A pod that calls the app's Service directly never
+  meets the policy. So the pod behind the route also gets an ingress policy,
+  `<app>-ingress`, that admits the gateway's pods and the kubelet's probes
+  (`fromEntities: [host]`) and nothing else, as `kguardian-frontend-ingress`
+  does: a server without authentication behind one that has it (see
+  [network policies](../../kubernetes/network-policies.md)). Propose it with
+  the SecurityPolicy, in the same change.
 - **Only browsers.** An API client, a webhook or a mobile app gets a
   redirect to Pocket ID instead of an answer. Paths such a client uses go on
   a second HTTPRoute without the policy, and the app has to authenticate
