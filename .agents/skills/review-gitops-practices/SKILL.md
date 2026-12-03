@@ -126,7 +126,7 @@ Before writing up anything as a new gap, check whether it's already a documented
 - `CLAUDE.md`: e.g. no default-deny, and policies only for the classes it lists (pods in a class
   without one are on the docs site's network policies page), the `flux-system` namespace-component exception,
   the cluster-apps defaults and their opt-out labels.
-- `.agents/instructions/*.md`, `docs/content/reference/conventions/*.md` and the sibling skills'
+- `docs/content/reference/conventions/*.md` and the sibling skills'
   **Common mistakes** lists (`add-app`,
   `tidy-folder`).
 - Folder READMEs, which record per-area trade-offs (`find kubernetes -name README.md`), e.g.
@@ -142,7 +142,7 @@ already there.
 Structure findings in three buckets, most important first:
 
 - **🔴 Worth fixing** — deviates from _both_ this repo's own documented convention (`AGENTS.md`,
-  `.agents/instructions/`, `docs/content/reference/conventions/`, `CLAUDE.md`, the sibling skills) _and_ general Kubernetes/Flux/GitOps practice, with no
+  `docs/content/reference/conventions/`, `CLAUDE.md`, the sibling skills) _and_ general Kubernetes/Flux/GitOps practice, with no
   accepted-exception match in Step 5. Include the file path and a concrete suggested change.
 - **🟡 Known/accepted or intentional pattern** — matches a documented decision from Step 5, or
   one of the repo-specific deliberate tradeoffs below. Say which, don't re-argue it.

@@ -5,7 +5,7 @@ description: Use when adding a Helm chart that ships CRDs, changing a value that
 
 # Helm-installed CRDs: checks and procedures
 
-The rules are in `.agents/instructions/helm-crds.instructions.md`. This skill holds the steps for the three tasks where those rules bite. `$TMP` is a scratch directory.
+The rules are in `docs/content/reference/conventions/helm-crds.md`. This skill holds the steps for the three tasks where those rules bite. `$TMP` is a scratch directory.
 
 ## Which kind of CRD does a chart ship?
 

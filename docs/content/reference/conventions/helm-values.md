@@ -1,3 +1,7 @@
+---
+description: A HelmRelease's values hold only what differs from the chart's defaults
+---
+
 # Helm values: don't restate defaults
 
 A HelmRelease's `spec.values` holds only what differs from the chart's

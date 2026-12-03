@@ -31,7 +31,17 @@ nav = [
     { "Tooling & validation" = "reference/tooling.md" },
     { "Conventions" = [
       "reference/conventions/index.md",
+      { "YAML key order" = "reference/conventions/sorting.md" },
+      { "Flux Kustomizations" = "reference/conventions/flux-kustomization.md" },
+      { "Helm chart sources" = "reference/conventions/helm-sources.md" },
+      { "Helm CRDs" = "reference/conventions/helm-crds.md" },
+      { "Helm values" = "reference/conventions/helm-values.md" },
       { "ExternalSecrets" = "reference/conventions/external-secrets.md" },
+      { "Renovate" = "reference/conventions/renovate.md" },
+      { "mise tools" = "reference/conventions/mise.md" },
+      { "YAML schemas" = "reference/conventions/yaml-schemas.md" },
+      { "DNS naming" = "reference/conventions/dns-naming.md" },
+      { "Timezones" = "reference/conventions/timezones.md" },
     ] },
   ] },
 ]

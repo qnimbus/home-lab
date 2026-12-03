@@ -1,3 +1,7 @@
+---
+description: Where a Helm chart's OCI source lives, and which registry to prefer
+---
+
 # Helm/OCI chart source placement
 
 Every app on an OCI chart owns an `ocirepository.yaml` next to its

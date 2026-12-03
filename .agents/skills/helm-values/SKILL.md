@@ -5,7 +5,7 @@ description: Use when checking whether a value in a HelmRelease's spec.values ju
 
 # Helm values: is this a chart default?
 
-The rule is in `.agents/instructions/helm-values.instructions.md`: `spec.values` holds only what differs from the chart's defaults. This skill holds the check. `$TMP` is a scratch directory.
+The rule is in `docs/content/reference/conventions/helm-values.md`: `spec.values` holds only what differs from the chart's defaults. This skill holds the check. `$TMP` is a scratch directory.
 
 The chart's `values.yaml` is not enough to tell: library charts such as app-template set defaults in their templates. Render the release with and without the value and compare. Take `<chart-url>` and `<tag>` from the sidecar `ocirepository.yaml`.
 

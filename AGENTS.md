@@ -1,14 +1,14 @@
-@.agents/instructions/sorting.instructions.md
-@.agents/instructions/flux-kustomization.instructions.md
-@.agents/instructions/helm-sources.instructions.md
-@.agents/instructions/helm-crds.instructions.md
-@.agents/instructions/helm-values.instructions.md
+@docs/content/reference/conventions/sorting.md
+@docs/content/reference/conventions/flux-kustomization.md
+@docs/content/reference/conventions/helm-sources.md
+@docs/content/reference/conventions/helm-crds.md
+@docs/content/reference/conventions/helm-values.md
 @docs/content/reference/conventions/external-secrets.md
-@.agents/instructions/renovate.instructions.md
-@.agents/instructions/mise.instructions.md
-@.agents/instructions/yaml-schemas.instructions.md
-@.agents/instructions/dns-naming.instructions.md
-@.agents/instructions/timezones.instructions.md
+@docs/content/reference/conventions/renovate.md
+@docs/content/reference/conventions/mise.md
+@docs/content/reference/conventions/yaml-schemas.md
+@docs/content/reference/conventions/dns-naming.md
+@docs/content/reference/conventions/timezones.md
 
 Reusable task skills (add-app, tidy-folder, ...) live in `.agents/skills/`; Claude Code discovers them through the `.claude/skills` symlink.
 

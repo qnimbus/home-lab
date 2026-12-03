@@ -34,13 +34,13 @@ A Kustomization labelled `substitution.flux.home.arpa/disabled: "true"` is skipp
 
 [configmap.yaml](./configmap.yaml) is the list. By suffix:
 
-| Keys               | Hold                                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `DOMAIN_*`         | DNS zones. Which one a hostname goes under: [dns-naming](../../../.agents/instructions/dns-naming.instructions.md) |
-| `*_HOST`           | IP addresses of devices outside the cluster, one per network the device is on                                      |
-| `*_CIDR`           | Networks, for allow-lists                                                                                          |
-| `LB_IP_*`          | Reserved LoadBalancer addresses                                                                                    |
-| `CLUSTER_TIMEZONE` | For the apps that need local time: [timezones](../../../.agents/instructions/timezones.instructions.md)            |
+| Keys               | Hold                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `DOMAIN_*`         | DNS zones. Which one a hostname goes under: [dns-naming](../../../docs/content/reference/conventions/dns-naming.md) |
+| `*_HOST`           | IP addresses of devices outside the cluster, one per network the device is on                                       |
+| `*_CIDR`           | Networks, for allow-lists                                                                                           |
+| `LB_IP_*`          | Reserved LoadBalancer addresses                                                                                     |
+| `CLUSTER_TIMEZONE` | For the apps that need local time: [timezones](../../../docs/content/reference/conventions/timezones.md)            |
 
 ## Caveats
 

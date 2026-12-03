@@ -106,7 +106,7 @@ kubectl get kustomizations,helmreleases -A -o json | \
 ```
 
 **A CRD rendered by more than one Helm release** has two owners that silently overwrite each other
-(see [helm-crds](../../instructions/helm-crds.instructions.md#one-release-per-crd)). Any output line
+(see [helm-crds](../../../docs/content/reference/conventions/helm-crds.md#one-release-per-crd)). Any output line
 is a finding; empty output is healthy. It reads every release's stored manifest, so it takes about ten
 seconds, and it can't see duplicates shipped from charts' `crds/` directories:
 

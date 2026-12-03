@@ -21,7 +21,7 @@ PushSecret     ─▶ operator ─▶                  (same path, writing)
 - **Bootstrap installs this namespace before Flux exists**, from the same files Flux reconciles later: both releases from their `app/` folder, then the ClusterSecretStore with a plain `kubectl apply` ([apps.yaml](../../../bootstrap/kubernetes/helmfile/apps.yaml)). Flux itself needs a secret from 1Password to start.
 - **`onepassword-store` is a second Kustomization** because Flux dry-runs everything in a Kustomization before applying any of it, and the `ClusterSecretStore` CRD only exists once the operator's chart is installed.
 
-Other apps don't `dependsOn` anything here; see [flux-kustomization.instructions.md](../../../.agents/instructions/flux-kustomization.instructions.md).
+Other apps don't `dependsOn` anything here; see [flux-kustomization conventions](../../../docs/content/reference/conventions/flux-kustomization.md).
 
 ## Operating
 
@@ -44,5 +44,5 @@ To see what reads a 1Password item: `grep -rn -A5 "key: <item>" kubernetes`.
 - **`onepassword-store` keeps `wait: true` although nothing depends on it.** It makes the Kustomization not Ready while the store is, so a broken store (Connect unreachable, token rejected) reaches Alertmanager through the namespace's Flux Alert. Nothing else alerts on the store. Flux only looks when it reconciles, so this can lag by up to its interval.
 - **The `onepassword-connect` release is labelled `crds.flux.home.arpa/disabled`.** The chart ships the 1Password operator's `OnePasswordItem` CRD in `crds/`, and the operator isn't installed. Bootstrap's helmfile doesn't read the label and installs the CRD on a fresh cluster; it is unused there too.
 - **All three Kustomizations carry `substitution.flux.home.arpa/disabled`.** Bootstrap reads these files verbatim, so a `${VAR}` here would work under Flux and break the next bootstrap. Don't add one; see [clusters/README.md](../../clusters/README.md).
-- **The operator's CRDs are templated without `helm.sh/resource-policy: keep`**, so uninstalling, renaming or moving the `external-secrets` release deletes every `ExternalSecret` and `PushSecret` in the cluster. That is an accepted exception ([helm-crds.instructions.md](../../../.agents/instructions/helm-crds.instructions.md)): Flux re-applies them and the operator refills the Secrets. Use the `helm-crds` skill before touching the release.
+- **The operator's CRDs are templated without `helm.sh/resource-policy: keep`**, so uninstalling, renaming or moving the `external-secrets` release deletes every `ExternalSecret` and `PushSecret` in the cluster. That is an accepted exception ([helm-crds conventions](../../../docs/content/reference/conventions/helm-crds.md)): Flux re-applies them and the operator refills the Secrets. Use the `helm-crds` skill before touching the release.
 - **A wrong key in a `target.template` renders an empty value, with no error.** The `ExternalSecret` still reports `SecretSynced`. Check the Secret's content, not its status.

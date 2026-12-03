@@ -1,3 +1,7 @@
+---
+description: The key order of every YAML key written in the repository, and the exceptions
+---
+
 # YAML key order
 
 Applies to every key you write: a new file, or a key added to an existing

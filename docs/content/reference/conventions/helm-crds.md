@@ -1,3 +1,7 @@
+---
+description: How Helm releases install CRDs, and what keeps them from being deleted
+---
+
 # CRDs installed by Helm releases
 
 The `helm-crds` skill has the commands and snippets. Use it when adding a

@@ -1,3 +1,7 @@
+---
+description: The yaml-language-server schema line every manifest carries, and where it points
+---
+
 # YAML schema comments
 
 Every Kubernetes manifest document carries a `yaml-language-server` modeline

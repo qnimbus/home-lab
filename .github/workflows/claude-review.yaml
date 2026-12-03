@@ -132,8 +132,8 @@ jobs:
             for a folder that has moved to the docs site, its page under
             `docs/content/` (the README then just points there).
             Read `CLAUDE.md`, `AGENTS.md` and every file under
-            `.agents/instructions/` and `docs/content/reference/conventions/`
-            for the repository's conventions. The PR
+            `docs/content/reference/conventions/` for the repository's
+            conventions. The PR
             branch is already checked out in the current working directory.
             Merging to `main` is the deploy: there is no later step that
             catches a mistake.
@@ -178,7 +178,7 @@ jobs:
             4. For a chart bump, check whether the chart adds, drops or renames
                CRDs, and whether it starts shipping a CRD another release
                already owns or a NetworkPolicy (see
-               `.agents/instructions/helm-crds.instructions.md` and the
+               `docs/content/reference/conventions/helm-crds.md` and the
                Network policies section of `CLAUDE.md`). A doco-cd bump needs
                `just bootstrap nas` re-run after merging: say so.
 
@@ -197,8 +197,7 @@ jobs:
             - Security problems (plaintext secrets, overly broad RBAC, new
               externally exposed routes or public DNS names, weakened
               securityContext)
-            - Breaches of the conventions in `.agents/instructions/` and
-              `docs/content/reference/conventions/` that
+            - Breaches of the conventions in `docs/content/reference/conventions/` that
               change behaviour (a `dependsOn` the rules forbid, a restated
               chart default, a wrong DNS zone, a timezone the rules don't
               allow)

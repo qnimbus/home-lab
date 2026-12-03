@@ -1,3 +1,7 @@
+---
+description: Which DNS zone a new hostname goes under
+---
+
 # DNS naming
 
 Which zone a new hostname goes under: decided by what answers at the

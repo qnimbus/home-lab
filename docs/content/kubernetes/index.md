@@ -35,7 +35,7 @@ kubernetes/apps/<namespace>/
     Until then, see
     [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/main/CLAUDE.md)
     and
-    [`flux-kustomization.instructions.md`](https://github.com/qnimbus/home-lab/blob/main/.agents/instructions/flux-kustomization.instructions.md).
+    [flux-kustomization conventions](../reference/conventions/flux-kustomization.md).
 
 ## The HelmRelease
 

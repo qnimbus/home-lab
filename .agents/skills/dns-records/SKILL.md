@@ -5,7 +5,7 @@ description: Use when adding, renaming or removing a hostname or DNS record — 
 
 # DNS records: zones and how to declare them
 
-Which zone a name goes under, and the rules a name must follow, are in `.agents/instructions/dns-naming.instructions.md`. This skill holds the network zones, how each kind of record is declared, and the names that predate the scheme.
+Which zone a name goes under, and the rules a name must follow, are in `docs/content/reference/conventions/dns-naming.md`. This skill holds the network zones, how each kind of record is declared, and the names that predate the scheme.
 
 ## Networks
 

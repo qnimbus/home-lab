@@ -52,7 +52,7 @@ That is the superuser the [postgres](../../components/postgres/README.md) compon
 
 ## Gotchas
 
-- **Uninstalling an operator must never take its CRDs along.** Deleting a CRD deletes every `Cluster` or `Dragonfly` in the cluster, and with it the data. All three charts template their CRDs with `helm.sh/resource-policy: keep` (for Dragonfly through its default `crds.keep: true`; don't switch that off). Before moving or renaming a release here, read [helm-crds](../../../.agents/instructions/helm-crds.instructions.md).
+- **Uninstalling an operator must never take its CRDs along.** Deleting a CRD deletes every `Cluster` or `Dragonfly` in the cluster, and with it the data. All three charts template their CRDs with `helm.sh/resource-policy: keep` (for Dragonfly through its default `crds.keep: true`; don't switch that off). Before moving or renaming a release here, read [helm-crds](../../../docs/content/reference/conventions/helm-crds.md).
 - **The operators are not in bootstrap's CRD phase.** On a fresh cluster an app with a `Cluster` or `Dragonfly` fails its dry-run until the operator has installed its CRDs, and Flux retries it.
 - **An operator upgrade can restart every database.** A new CNPG operator version rolls out its instance manager to all `Cluster` pods; with one instance per app (the component's default) each database is briefly down.
 - **The Barman plugin runs as a sidecar in every `Cluster` pod**, injected by the operator. Its image version follows the plugin's chart, so an upgrade here also changes the database pods.

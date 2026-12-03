@@ -76,7 +76,7 @@ volumes:
   data: {}
 ```
 
-- **Key order is alphabetical at every level** (`.agents/instructions/sorting.instructions.md`), top level included. No `# yaml-language-server` line: Compose files get none.
+- **Key order is alphabetical at every level** (`docs/content/reference/conventions/sorting.md`), top level included. No `# yaml-language-server` line: Compose files get none.
 - **No top-level `name:`**. doco-cd ignores it (see above), and it makes a local `docker compose` disagree with the NAS about the project name.
 - **`container_name: <app>`** on every service, so logs and `docker exec` use a stable name. Container names are global on the host: check the name is free (`grep -rh container_name: docker/nas/`).
 - **`restart: unless-stopped`** on every service.
@@ -87,7 +87,7 @@ volumes:
   ```
 
 - **`user:`** where the image supports running as non-root.
-- **Timezone**: none by default. If local time is part of what the app does (see `.agents/instructions/timezones.instructions.md` for the test), set `TZ: Europe/Amsterdam`. Compose files have no `${CLUSTER_TIMEZONE}`.
+- **Timezone**: none by default. If local time is part of what the app does (see `docs/content/reference/conventions/timezones.md` for the test), set `TZ: Europe/Amsterdam`. Compose files have no `${CLUSTER_TIMEZONE}`.
 - **`${VAR}` is only for secrets** (Step 4). Compose substitutes nothing else here: the `cluster-settings` variables (`${DOMAIN_APP}`, `${NAS_HOST}`) don't exist on the NAS, so write domains and addresses out. A literal `$` in a value is `$$` (see `09-exporters`).
 
 ### Config files

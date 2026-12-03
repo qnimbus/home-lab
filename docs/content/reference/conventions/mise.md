@@ -1,3 +1,7 @@
+---
+description: Which backends a mise tool may use, and how its locks are kept
+---
+
 # mise tool conventions
 
 For `.mise/config.toml`, `.mise/mise.lock` and `.mise/locks/`.

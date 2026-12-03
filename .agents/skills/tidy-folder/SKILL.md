@@ -56,18 +56,18 @@ What `comments.py` never touches:
 
 ## Step 3: Check the YAML
 
-The sources of truth are `.agents/instructions/*.md`, `docs/content/reference/conventions/*.md`, `CLAUDE.md`, and `add-app`'s templates plus its **Common mistakes** list. Don't restate those rules. Apply them. Check:
+The sources of truth are `docs/content/reference/conventions/*.md`, `CLAUDE.md`, and `add-app`'s templates plus its **Common mistakes** list. Don't restate those rules. Apply them. Check:
 
 **Every file**
 
-- Starts with `---`. Every manifest document carries a `# yaml-language-server: $schema=` line built as `yaml-schemas.instructions.md` describes. Fix a missing or third-party one in the folder you're tidying, and confirm the URL returns `application/json`.
-- Key order follows `add-app`'s templates first (its table lists where they differ from alphabetical), then `sorting.instructions.md`, including the app-template HelmRelease rules (only when the sidecar `ocirepository.yaml` points at `app-template`). Never sort a file away from the template order.
+- Starts with `---`. Every manifest document carries a `# yaml-language-server: $schema=` line built as `docs/content/reference/conventions/yaml-schemas.md` describes. Fix a missing or third-party one in the folder you're tidying, and confirm the URL returns `application/json`.
+- Key order follows `add-app`'s templates first (its table lists where they differ from alphabetical), then `docs/content/reference/conventions/sorting.md`, including the app-template HelmRelease rules (only when the sidecar `ocirepository.yaml` points at `app-template`). Never sort a file away from the template order.
 - `yamllint --config-file .yamllint.yaml $D` is clean.
 
 **Namespace**
 
 - `kustomization.yaml` lists every `*/ks.yaml` in the folder, with no dangling entries. The `namespace:` field and the `components/cluster-settings` component are present, and `./namespace.yaml` is listed first in `resources`, except in `flux-system`: its Namespace comes from bootstrap, and a `namespace.yaml` would put it under Flux's management. Don't add one there. `namespace.yaml` keeps `kustomize.toolkit.fluxcd.io/prune: disabled`.
-- Each `ks.yaml` has a `spec.path` that matches its own directory and an explicit `spec.targetNamespace` (the folder's namespace unless it deliberately deploys elsewhere). It has no `wait: false`, `commonMetadata` or `timeout`, and has `wait: true` only when something depends on it and it has no `healthChecks`. `dependsOn` is structural only (`flux-kustomization.instructions.md`) and every target exists. `postBuild.substitute.APP` is set when `components` is used, and `healthCheckExprs` is paired with `healthChecks`.
+- Each `ks.yaml` has a `spec.path` that matches its own directory and an explicit `spec.targetNamespace` (the folder's namespace unless it deliberately deploys elsewhere). It has no `wait: false`, `commonMetadata` or `timeout`, and has `wait: true` only when something depends on it and it has no `healthChecks`. `dependsOn` is structural only (`docs/content/reference/conventions/flux-kustomization.md`) and every target exists. `postBuild.substitute.APP` is set when `components` is used, and `healthCheckExprs` is paired with `healthChecks`.
 - Every `app/kustomization.yaml` references files that exist, and every manifest in `app/` is referenced. Report orphans: they're often dormant resources.
 - Sources, secrets and Renovate comments follow `helm-sources`, `external-secrets` and `renovate` instructions. A NetworkPolicy only for a pod in one of the classes in `CLAUDE.md` ("Network policies"), listed on `docs/content/kubernetes/network-policies.md`.
 

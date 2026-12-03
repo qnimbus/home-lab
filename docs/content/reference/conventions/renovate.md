@@ -1,3 +1,7 @@
+---
+description: When a version needs a renovate comment, and when a built-in manager covers it
+---
+
 # Renovate conventions
 
 Prefer Renovate's built-in managers over manual `# renovate:` comments.

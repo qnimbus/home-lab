@@ -1,3 +1,7 @@
+---
+description: When a Flux Kustomization gets dependsOn, and the fields it leaves out
+---
+
 # Flux Kustomization conventions
 
 For a Flux `Kustomization`'s `spec` (`kubernetes/apps/**/ks.yaml`).

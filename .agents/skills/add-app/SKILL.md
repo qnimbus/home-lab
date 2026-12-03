@@ -13,20 +13,20 @@ Scaffolds `kubernetes/apps/<namespace>/<app>/` with a Flux Kustomization (`ks.ya
 | `kubernetes/apps/default/homepage`  | Secrets from two 1Password items, config files via configMapGenerator |
 | `kubernetes/apps/default/paperless` | Custom probes, dragonfly dependency, kopiur-backed persistence        |
 
-**The templates below are leading, key order included.** Where a template orders keys differently from the alphabetical default in `.agents/instructions/sorting.instructions.md`, follow the template. Keep its order when writing new files, and don't "sort" existing files away from it. The template-specific orders are:
+**The templates below are leading, key order included.** Where a template orders keys differently from the alphabetical default in `docs/content/reference/conventions/sorting.md`, follow the template. Keep its order when writing new files, and don't "sort" existing files away from it. The template-specific orders are:
 
-| Section                      | Order                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| container `securityContext`  | `allowPrivilegeEscalation`, `readOnlyRootFilesystem`, `capabilities`     |
-| ExternalSecret `spec`        | `refreshInterval`, `secretStoreRef`, `target`, `dataFrom`                |
-| ExternalSecret `spec.target` | `name`, `creationPolicy` (only when not the default), `template`         |
-| HelmRelease `spec`           | `interval`, `chartRef`, then as in `sorting.instructions.md`             |
-| Flux Kustomization `spec`    | `targetNamespace`, alphabetical, then `healthChecks`, `healthCheckExprs` |
-| `app/kustomization.yaml`     | `resources`, `configMapGenerator`, `generatorOptions`, then alphabetical |
+| Section                      | Order                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| container `securityContext`  | `allowPrivilegeEscalation`, `readOnlyRootFilesystem`, `capabilities`               |
+| ExternalSecret `spec`        | `refreshInterval`, `secretStoreRef`, `target`, `dataFrom`                          |
+| ExternalSecret `spec.target` | `name`, `creationPolicy` (only when not the default), `template`                   |
+| HelmRelease `spec`           | `interval`, `chartRef`, then as in `docs/content/reference/conventions/sorting.md` |
+| Flux Kustomization `spec`    | `targetNamespace`, alphabetical, then `healthChecks`, `healthCheckExprs`           |
+| `app/kustomization.yaml`     | `resources`, `configMapGenerator`, `generatorOptions`, then alphabetical           |
 
-Everything the templates don't cover follows `sorting.instructions.md`.
+Everything the templates don't cover follows `docs/content/reference/conventions/sorting.md`.
 
-Files beyond these templates (`Service`, `PersistentVolumeClaim`, `ScaledObject`, …) still get a `# yaml-language-server` line, built per `.agents/instructions/yaml-schemas.instructions.md`.
+Files beyond these templates (`Service`, `PersistentVolumeClaim`, `ScaledObject`, …) still get a `# yaml-language-server` line, built per `docs/content/reference/conventions/yaml-schemas.md`.
 
 ## Step 1: Gather details
 
@@ -108,7 +108,7 @@ postBuild:
 
 Don't add a `dependsOn` on `kopiur`/`kopiur-repository` for the backup component: until the kopiur CRDs and its admission webhook exist (fresh cluster), the first apply fails (the webhook admits a policy whose `nas` ClusterRepository doesn't exist yet) and Flux's retry picks it up. That one-off failure on bootstrap is accepted over carrying a dependency every backed-up app would need.
 
-A volume on `ceph-block` (the component's default storage class) does get a `dependsOn` on the storage behind it, the accepted exception in `.agents/instructions/flux-kustomization.instructions.md`:
+A volume on `ceph-block` (the component's default storage class) does get a `dependsOn` on the storage behind it, the accepted exception in `docs/content/reference/conventions/flux-kustomization.md`:
 
 ```yaml
 dependsOn:
@@ -354,7 +354,7 @@ spec:
           port: <port>
 ```
 
-A route is always its own `httproute.yaml`, never app-template's `route:` value. That gives every app the same form whatever its chart (kube-prometheus-stack, forgejo and `network/home-assistant` have routes too), applies a hostname or annotation change without a Helm upgrade, and lets the route point at a Service the release doesn't own, as the KEDA HTTP scaler apps do. For a public app use `envoy-external` and `${DOMAIN_APP}` (`.agents/instructions/dns-naming.instructions.md`). `backendRefs` names the Service, which app-template calls `<app>` when the release has one.
+A route is always its own `httproute.yaml`, never app-template's `route:` value. That gives every app the same form whatever its chart (kube-prometheus-stack, forgejo and `network/home-assistant` have routes too), applies a hostname or annotation change without a Helm upgrade, and lets the route point at a Service the release doesn't own, as the KEDA HTTP scaler apps do. For a public app use `envoy-external` and `${DOMAIN_APP}` (`docs/content/reference/conventions/dns-naming.md`). `backendRefs` names the Service, which app-template calls `<app>` when the release has one.
 
 **Homepage tile** (optional, for an app a person opens in a browser): homepage discovers routes by these annotations, under `metadata`:
 
@@ -423,9 +423,9 @@ Show the user the created files and get confirmation before committing. Commit s
 - **Using volsync** — this repo migrated to kopiur; `components/volsync` no longer exists.
 - **Forgetting `reloader.stakater.com/auto`** on a controller whose pod reads a Secret or ConfigMap (env, `envFrom`, or a mount) — without it, a rotated secret or changed config doesn't restart the pod. Leave it off a controller that reads neither (see `whoami`): there it is dead config.
 - **`readOnlyRootFilesystem: true` without a tmpfs** — apps that write to `/tmp` will crash; mount an emptyDir.
-- **Skipping the sorting conventions** — key order follows the templates above first, then `.agents/instructions/sorting.instructions.md` for anything they don't cover.
+- **Skipping the sorting conventions** — key order follows the templates above first, then `docs/content/reference/conventions/sorting.md` for anything they don't cover.
 - **Alphabetizing what the templates order differently** — e.g. moving `capabilities` before `readOnlyRootFilesystem`, or `dataFrom` to the top of an ExternalSecret. The template order is the convention, not a mistake to fix.
-- **Restating a chart default** — e.g. `strategy: Recreate` on an app-template controller. Leave it out unless something depends on it, and then say so in the namespace README (`.agents/instructions/helm-values.instructions.md`).
+- **Restating a chart default** — e.g. `strategy: Recreate` on an app-template controller. Leave it out unless something depends on it, and then say so in the namespace README (`docs/content/reference/conventions/helm-values.md`).
 - **Renaming env variables to steer the sort** — an `AA_` prefix so a variable is defined before the one that references it. Use `dependsOn` on the referencing entry instead; an unexpanded `$(VAR)` reaches the app as literal text, with no error.
 - **Using app-template's `route:` value** — a route is a separate `app/httproute.yaml`, listed in `app/kustomization.yaml`.
 - **Putting the pod `securityContext` under `controllers.<app>.pod`** — it goes under `defaultPodOptions`, at the top of `values`.

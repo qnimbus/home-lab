@@ -1,3 +1,7 @@
+---
+description: When an app gets a timezone, and how schedules are written
+---
+
 # Timezones
 
 The cluster runs in UTC. A pod gets no `TZ`, a CronJob no `timeZone`, and a

@@ -24,7 +24,7 @@ The repository is infrastructure, not an application: "correct" means the manife
 
     The paths above are resolved when an interactive shell enters the directory. A command started from a process that inherited the main checkout's environment, such as an agent session in a `.claude/worktrees/` worktree, still has the main checkout's paths. `flate` and `just k8s apply-ks`/`delete-ks` then render `main`'s manifests, not the worktree's, without any warning. Run them as `mise exec -- <command>`, or set `FLATE_PATH="$PWD/kubernetes/clusters/main"`.
 
-Every tool is on a backend mise ships (a registry name, `aqua:`, `github:`, `pypi:` or `npm:`), never a plugin: Renovate regenerates the lockfile in safe mode, which refuses plugins. [`mise.instructions.md`](https://github.com/qnimbus/home-lab/blob/main/.agents/instructions/mise.instructions.md) has the rules for changing a tool and how to test a lockfile change the way Renovate runs it.
+Every tool is on a backend mise ships (a registry name, `aqua:`, `github:`, `pypi:` or `npm:`), never a plugin: Renovate regenerates the lockfile in safe mode, which refuses plugins. [mise conventions](conventions/mise.md) has the rules for changing a tool and how to test a lockfile change the way Renovate runs it.
 
 ## Pre-commit hooks
 
