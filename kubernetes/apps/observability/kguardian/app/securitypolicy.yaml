@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: kguardian
+spec:
+  oidc:
+    clientIDRef:
+      name: kguardian-oidc
+    clientSecret:
+      name: kguardian-oidc
+    provider:
+      issuer: https://${DOMAIN_ID}
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kguardian
