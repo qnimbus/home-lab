@@ -4,7 +4,7 @@ description: How to write an ExternalSecret against the onepassword store, and h
 
 # ExternalSecret conventions
 
-How an `ExternalSecret` reads 1Password through the `onepassword` `ClusterSecretStore`. `AGENTS.md` imports it, so agents get it in every session: keep it short.
+How an `ExternalSecret` reads 1Password through the `onepassword` `ClusterSecretStore`. [Secrets](../../secrets.md) has how the pieces fit together; this page has the rules. `AGENTS.md` imports it, so agents get it in every session: keep it short.
 
 ## `dataFrom.extract` with a prefix
 

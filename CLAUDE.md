@@ -104,6 +104,8 @@ Runtime secrets are never committed in plaintext.
 - **Docker Compose:** secrets go under `external_secrets` in `docker/nas/.doco-cd.yaml` as `op://homelab/<item>/<field>` references, resolved at deploy time by doco-cd's 1Password service account and consumed as `${VAR_NAME}`. Its own service-account token, webhook secret and API key are placed on the host by `just bootstrap nas`.
 - **Locally:** `op` (1Password CLI) serves `just template`, bootstrap and Talos flows via `op inject`.
 
+The docs site's [Secrets](docs/content/secrets.md) page has all four paths, GitHub Actions' included.
+
 ### Network policies
 
 The cluster has **no default-deny**, and most apps have no policy. A pod gets an egress allowlist when it falls in one of these classes:
