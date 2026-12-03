@@ -113,7 +113,7 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
 | `kubectl`       | [kubectl-mcp-server](https://github.com/rohitg00/kubectl-mcp-server) `--read-only`, pod `kubectl-mcp` | the Kubernetes API      | Service account `kubectl-mcp`: `view` plus `flux-mcp-read`, as `flux`. `--read-only` hides every write tool, and the role couldn't do them anyway |
 | `home_assistant` | [ha-mcp](https://github.com/homeassistant-ai/ha-mcp), pod `home-assistant-mcp`          | Home Assistant, `${HOME_ASSISTANT_LAN_HOST}:8123` | Full control: whatever the Home Assistant user behind its token may do, devices and configuration included |
 | `kubesearch`    | [kubesearch-mcp](https://github.com/perfectra1n/kubesearch-mcp), pod `kubesearch-mcp`   | GitHub                            | Public data only: kubesearch.dev's databases and clones of public repositories                        |
-| `unifi_network` | [unifi-network-mcp](https://github.com/sirkirby/unifi-network-mcp), pod `unifi-network-mcp` | the gateway, `10.10.0.1:443`      | Read-only twice over: `UNIFI_POLICY_{CREATE,UPDATE,DELETE}=false` refuse every write tool, and with only an API key and no login the server reads through GET requests |
+| `unifi_network` | [unifi-network-mcp](https://github.com/sirkirby/unifi-network-mcp), pod `unifi-network-mcp` | the gateway, `10.10.0.1:443`      | Reads and writes, as the gateway's local account in its Secret. Every write category is open; its [policy gates](#unifi-policy-gates) narrow that |
 | `context7`      | hosted, `mcp.context7.com`                                                              |                                   | `CONTEXT7_API_KEY` from the `litellm` item                                                              |
 | `kagi`          | hosted, `mcp.kagi.com`                                                                  |                                   | `KAGI_API_KEY` from the `litellm` item. Kagi's Search API is billed per call, apart from a Kagi subscription |
 
@@ -139,8 +139,20 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
     | ---------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- |
     | `API_KEY`              | `UNIFI_NETWORK_API_KEY`              | The gateway's API (UniFi Network, Settings > Control Plane > Integrations)             |
     | `MCP_HTTP_AUTH_TOKEN`  | `UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`  | The server's own bearer token; at least 32 characters (`openssl rand -hex 32`)        |
+    | `USERNAME`             | `UNIFI_NETWORK_USERNAME`             | A local account on the gateway, for the write tools                                    |
+    | `PASSWORD`             | `UNIFI_NETWORK_PASSWORD`             | Its password                                                                           |
 
-    Don't add a `USERNAME` and `PASSWORD`: with a login the server uses a session, and only the policy gates would stand between a tool call and a change on the gateway.
+    Every tool that changes something needs the login; the API key alone only reads. The account's role on the gateway is the outer limit of what the gates can open.
+
+### UniFi policy gates
+
+`unifi-network-mcp` checks a gate before every write, named `UNIFI_POLICY_NETWORK_<CATEGORY>_<ACTION>`, with `CREATE`, `UPDATE` or `DELETE` as the action. Every gate the server has is set in [`litellmmcpserver.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/ai/litellm/mcp/servers/unifi-network/litellmmcpserver.yaml), all `"true"`, so narrowing access is a change from `"true"` to `"false"` in Git.
+
+- **A gate not set allows.** The server checks the category's gate, then `UNIFI_POLICY_NETWORK_<ACTION>`, then `UNIFI_POLICY_<ACTION>`, and allows when none is set. A category a new version adds is open until it gets a gate here: the server logs a warning at startup for a gate variable it doesn't know, not for a category without one.
+- **`UNIFI_NETWORK_READ_ONLY=true`** refuses every write whatever the gates say, for turning writes off in one line.
+- **Writes ask first by default.** A write tool called without `confirm: true` returns a preview of the change; an agent repeats the call to apply it. It is no barrier against an agent, only against a mistaken call.
+- **The categories that reach past the house:** `PORT_FORWARDS`, `FIREWALL_POLICIES`, `NAT_RULES`, `VPN_SERVERS`, `VPN_CLIENTS`, `ACL_RULES`, `NETWORKS` and `ROUTES`. A change there can expose a service to the internet or route traffic around the gateway's rules; close these first when narrowing.
+- **The list comes from the image.** To see a new version's gates, read `permission_category` and `permission_action` from `unifi_network_mcp/tools_manifest.json` in it, with `categories.py`'s map from category to name.
 - **`home-assistant-mcp-secret`** comes from the 1Password item `home-assistant-mcp`, every field prefixed with `HOMEASSISTANT_`: its field `TOKEN` becomes `HOMEASSISTANT_TOKEN`, a long-lived access token of a Home Assistant user of its own. That user's rights are the server's: an administrator can change the configuration, an ordinary user only control devices. `HOMEASSISTANT_URL` is the plain-HTTP address the gateway's `home-assistant` Backend also uses.
 - **The servers that run Python tools don't check for updates**: `FASTMCP_CHECK_FOR_UPDATES=off` on `kubectl` and `home_assistant`, and `HA_MCP_DISABLE_UPDATE_CHECK` on `home_assistant`. Their policies would drop the call to PyPI. `HA_MCP_DISABLE_SETTINGS_UI` turns off ha-mcp's web settings page, so its configuration stays in Git.
 - **`kubesearch`'s reference repositories** (`KUBESEARCH_POOL_REPOS`) are cloned into an `emptyDir` on start, with kubesearch.dev's databases (about 45 MB). A restart downloads them again.
@@ -182,16 +194,16 @@ Some servers return text nobody here wrote, and others act on the house and the 
 
 | Brings in outside text                                    | Acts                                                          |
 | --------------------------------------------------------- | ------------------------------------------------------------- |
-| `kagi` (web pages), `kubesearch` (other people's repositories), `context7` (third-party library docs) | `home_assistant` (devices and configuration), `flux_operate` (reconcile, suspend, scale, restart, delete a pod) |
+| `kagi` (web pages), `kubesearch` (other people's repositories), `context7` (third-party library docs) | `home_assistant` (devices and configuration), `unifi_network` (the network's configuration, firewall and port forwards included), `flux_operate` (reconcile, suspend, scale, restart, delete a pod) |
 
 Both teams have both kinds, deliberately:
 
-- **`claude-code`** has `kubesearch`, `context7` and `home_assistant`. Claude Code asks before each tool call unless it has been allowed, so a person sees the action first. An "always allow" for a `home_assistant` tool gives that up.
-- **`hermes`** has every server and is meant to run without anyone watching. Nothing stops an injected instruction from switching a device or changing Home Assistant's configuration. On the cluster, the [admission policies](#flux-write-access) bound it to suspending, scaling down, restarting or deleting pods: enough to take an app offline, not to change what runs.
+- **`claude-code`** has `kubesearch`, `context7`, `home_assistant` and `unifi_network`. Claude Code asks before each tool call unless it has been allowed, so a person sees the action first. An "always allow" for a `home_assistant` or `unifi_network` tool gives that up.
+- **`hermes`** has every server and is meant to run without anyone watching. Nothing stops an injected instruction from switching a device, changing Home Assistant's configuration or changing the network: a port forward or firewall rule can open the house to the internet. On the cluster, the [admission policies](#flux-write-access) bound it to suspending, scaling down, restarting or deleting pods: enough to take an app offline, not to change what runs.
 
 What limits the damage:
 
-- **Nothing can be sent out.** Every server pod has an egress policy, and the proxy's egress is an allowlist, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. The Hermes pod needs the same before it gets its key.
+- **Nothing can be sent out from the cluster.** Every server pod has an egress policy, and the proxy's egress is an allowlist, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. The Hermes pod needs the same before it gets its key. `unifi_network` can change the rules outside the cluster, though: the gateway's firewall, port forwards and VPN are open to it until their [gates](#unifi-policy-gates) are closed.
 - **The cluster can't be rewritten.** The `flux_operate` admission policies hold for every request, injected or not; `kubectl` only reads.
 - **Home Assistant is as safe as its user.** The token's user decides what an injected instruction can reach: an ordinary user keeps the configuration out of reach, though devices still answer.
 
@@ -200,9 +212,9 @@ Hermes adds risks of its own, to settle when it is deployed:
 - **It has a shell in its own pod.** Injected text can run commands there, not only call tools, so its egress allowlist is what holds: LiteLLM and what the agent needs, no direct web access. Every exception widens it. A host that serves downloads, such as GitHub for installing tools, is also a place an injection that brings its own token could push data to.
 - **Its LiteLLM key is readable from that shell** once anything needs it as a file. The key reaches only the proxy, which is on `envoy-internal`, not the internet.
 - **Whoever signs in to its UI gets the whole agent**, shell and key included. Its Pocket ID client goes to the admin group only.
-- **A second, read-only key for it protects little** while the key it uses for its work can control Home Assistant: an injection steers the agent, not the key.
+- **A second, read-only key for it protects little** while the key it uses for its work can control Home Assistant and the network: an injection steers the agent, not the key.
 
-To close it rather than limit it, give a team that acts no server that brings in outside text (drop `kagi`, `kubesearch` and `context7` from `hermes`), or give it a read-only Home Assistant (`READ_ONLY_MODE=true`, a second server as `flux` and `flux_operate` are).
+To close it rather than limit it, give a team that acts no server that brings in outside text (drop `kagi`, `kubesearch` and `context7` from `hermes`), or give it a read-only Home Assistant (`READ_ONLY_MODE=true`, a second server as `flux` and `flux_operate` are) and close the UniFi gates that reach past the house.
 
 ### Using them
 
