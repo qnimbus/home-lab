@@ -67,6 +67,7 @@ spec:
         name: litellm-secret
   generalSettings:
     auto_redirect_ui_login_to_sso: true
+    disable_env_credential_login: true
     disable_password_login_when_sso_enabled: true
     store_model_in_db: false
     trusted_proxy_ranges:
@@ -94,9 +95,11 @@ spec:
     limits:
       memory: 2Gi
   routerSettings:
+    num_retries: 3
     redis_host: ${APP}-dragonfly
     redis_password: os.environ/LITELLM_DRAGONFLY_PASSWORD
     redis_port: 6379
+    timeout: 600
   securityContext:
     allowPrivilegeEscalation: false
     readOnlyRootFilesystem: true

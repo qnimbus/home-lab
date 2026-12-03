@@ -25,6 +25,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 - **Models are file-backed** (`store_model_in_db: false`): Git is the only source, and a model added in the Admin UI is gone after the next reconcile.
 - **Postgres holds keys, users, teams and spend.** The operator reaches the proxy's admin API with the master key (`apiAccess`) to manage `LiteLLMVirtualKey`s.
 - **Dragonfly (`litellm-dragonfly`) is the response cache and the router's state.** `cache: true` answers a request identical to an earlier one (same model, messages and parameters) from the cache, without calling the model or counting spend; a client skips it per request with `cache: {"no-cache": true}`. The router keeps its rate-limit, cooldown and usage counters there too, so they outlive a proxy restart. The cache holds prompts and answers, and the cluster has no default-deny, so the instance has a password (the component's `authentication`): `DRAGONFLY_PASSWORD`, which the `litellm-dragonfly` ExternalSecret hands to Dragonfly as `litellm-dragonfly-secret` and the proxy reads from `litellm-secret`. Dragonfly serves `/metrics` without it, so its PodMonitor needs none. `litellm` health-checks it next to the proxy and Postgres, so a Dragonfly that never turns Ready fails the Kustomization.
+- **A failed model call is retried 3 times, and a provider that sends nothing for 10 minutes fails it** (`routerSettings`: `num_retries: 3`, `timeout: 600`). LiteLLM's defaults are 2 retries and 6000 seconds, which let a hung provider hold a request for 100 minutes. The timeout is a wait for data, not a total: a streamed answer runs as long as chunks keep coming, but a non-streamed one must arrive whole within 10 minutes.
 - **`litellm-secret`** comes from the 1Password item `litellm`, every field prefixed with `LITELLM_`:
 
     | Field               | Secret key                  | For                                     |
@@ -240,11 +241,11 @@ claude mcp add --scope user --transport http litellm https://litellm.cluster.vwn
 
 The Admin UI signs in through Pocket ID, with the OIDC client `LiteLLM` (callback `https://litellm.${DOMAIN_CLUSTER}/sso/callback`, PKCE on). The `GENERIC_*` variables on the `LiteLLMProxy` configure it, with endpoints from `https://${DOMAIN_ID}/.well-known/openid-configuration`.
 
-- **The login page goes straight to Pocket ID** (`auto_redirect_ui_login_to_sso`), and **no username or password works for `/login`** (`disable_password_login_when_sso_enabled`): not the master key, not a database user. LiteLLM only applies the block while the SSO settings are complete, so a missing client ID or secret brings the master-key login back rather than locking everyone out.
+- **The login page goes straight to Pocket ID** (`auto_redirect_ui_login_to_sso`), and **no username or password works for `/login`**: not the master key, not a database user. `disable_password_login_when_sso_enabled` blocks every password, but LiteLLM applies it only while the SSO settings are complete. `disable_env_credential_login` blocks the master key and `UI_USERNAME`/`UI_PASSWORD` unconditionally, so a missing client ID or secret doesn't bring the master-key login back.
 - **The role comes from the custom claim `litellm_role`** (`GENERIC_USER_ROLE_ATTRIBUTE`), set on the user or group in Pocket ID: `proxy_admin` for full access. It is read on every sign-in and overrides the role in the database, so change it in Pocket ID, not in the Admin UI. Without the claim a user keeps their stored role, and a new one gets `internal_user_viewer`.
 - **Without a licence, LiteLLM refuses a new SSO user once its user table counts 5.**
 - **The master key still authenticates the API** (`Authorization: Bearer <master key>`): the operator and `LiteLLMVirtualKey`s are unaffected.
-- **If Pocket ID is down,** the UI is unreachable but the API isn't. To get the UI back, remove `auto_redirect_ui_login_to_sso` and `disable_password_login_when_sso_enabled` from the `LiteLLMProxy` and log in as `admin` with the master key.
+- **If Pocket ID is down,** the UI is unreachable but the API isn't. To get the UI back, remove `auto_redirect_ui_login_to_sso`, `disable_env_credential_login` and `disable_password_login_when_sso_enabled` from the `LiteLLMProxy` and log in as `admin` with the master key.
 
 ## Metrics
 
