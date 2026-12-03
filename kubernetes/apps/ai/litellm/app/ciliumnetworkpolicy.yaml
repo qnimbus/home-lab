@@ -42,6 +42,15 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            app.kubernetes.io/instance: kguardian
+            app.kubernetes.io/name: kguardian-llm-bridge
+            io.kubernetes.pod.namespace: observability
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             gateway.envoyproxy.io/owning-gateway-name: envoy-external
             io.kubernetes.pod.namespace: network
       toPorts:

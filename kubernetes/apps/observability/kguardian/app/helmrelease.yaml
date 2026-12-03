@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kguardian
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: kguardian
+  dependsOn: []
+  values:
+    ai:
+      baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
+      enabled: true
+      mcp:
+        auth:
+          allowUnauthenticated: true
+        enabled: true
+      model: minimax/MiniMax-M3
+      provider: openai
+      secret: kguardian-litellm
+    database:
+      databaseName: kguardian
+      enabled: false
+      existingSecret: kguardian-postgres-app
+      external:
+        host: kguardian-postgres-rw.observability.svc.cluster.local
+      user: kguardian
+    frontend:
+      allowedHosts:
+        - kguardian.${DOMAIN_CLUSTER}
+    llmBridge:
+      replicaCount: 1
+    telemetry:
+      enabled: false

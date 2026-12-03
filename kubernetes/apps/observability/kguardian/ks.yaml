@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app kguardian
+  labels:
+    components.postgres/cnpg: init
+spec:
+  targetNamespace: observability
+  components:
+    - ../../../../components/postgres
+  dependsOn:
+    - name: litellm-operator
+      namespace: ai
+  interval: 1h
+  path: ./kubernetes/apps/observability/kguardian/app
+  postBuild:
+    substitute:
+      APP: *app
+      POSTGRES_BACKUP_SCHEDULE: "0 45 1 * * *"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: *app
+      namespace: observability
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: kguardian-postgres
+      namespace: observability
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')

@@ -8,6 +8,7 @@ resources:
   - ./servers/flux-operate
   - ./servers/home-assistant
   - ./servers/kagi
+  - ./servers/kguardian
   - ./servers/kubectl
   - ./servers/kubesearch
   - ./servers/unifi-network

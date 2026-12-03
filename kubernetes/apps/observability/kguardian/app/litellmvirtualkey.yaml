@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: kguardian
+spec:
+  budgetDuration: 30d
+  keyAlias: kguardian
+  maxBudget: "5"
+  models:
+    - minimax/MiniMax-M3
+  proxyNamespace: ai
+  proxyRef: litellm
+  secretKey: api-key
+  secretName: kguardian-litellm
+  userID: kguardian

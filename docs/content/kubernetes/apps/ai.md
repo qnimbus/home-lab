@@ -97,6 +97,7 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
 | `chatgpt.com`         | 443      | `chatgpt/`: the Codex backend                    |
 | `auth.openai.com`     | 443      | `chatgpt/`: the device login and token refreshes |
 | MCP server pods       | 3000     | The operator-run [MCP servers](#mcp-servers) (`app.kubernetes.io/component: mcp-server`) |
+| `kguardian-llm-bridge` | 8080    | The `kguardian` MCP server, in `observability`   |
 | `mcp.context7.com`    | 443      | The `context7` MCP server                        |
 | `mcp.kagi.com`        | 443      | The `kagi` MCP server                            |
 | `envoy-external` pods | 10443    | Pocket ID, for the Admin UI login: the token and userinfo calls |
@@ -118,6 +119,7 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
 | `home_assistant` | [ha-mcp](https://github.com/homeassistant-ai/ha-mcp), pod `home-assistant-mcp`          | Home Assistant, `${HOME_ASSISTANT_LAN_HOST}:8123` | Full control: whatever the Home Assistant user behind its token may do, devices and configuration included |
 | `kubesearch`    | [kubesearch-mcp](https://github.com/perfectra1n/kubesearch-mcp), pod `kubesearch-mcp`   | GitHub                            | Public data only: kubesearch.dev's databases and clones of public repositories                        |
 | `unifi_network` | [unifi-network-mcp](https://github.com/sirkirby/unifi-network-mcp), pod `unifi-network-mcp` | the gateway, `10.10.0.1:443`      | Reads and writes, as the gateway's local account in its Secret. Every write category is open; its [policy gates](#unifi-policy-gates) narrow that |
+| `kguardian`     | kguardian's llm-bridge, in [observability](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/README.md) | kguardian's broker | Read-only: the pod traffic and syscalls kguardian has observed, and the network policies and seccomp profiles it generates from them. Nothing is applied |
 | `context7`      | hosted, `mcp.context7.com`                                                              |                                   | `CONTEXT7_API_KEY` from the `litellm` item                                                              |
 | `kagi`          | hosted, `mcp.kagi.com`                                                                  |                                   | `KAGI_API_KEY` from the `litellm` item. Kagi's Search API is billed per call, apart from a Kagi subscription |
 
@@ -126,7 +128,7 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
 
     | Team          | Servers                          | Models                                       | Key                                                       |
     | ------------- | -------------------------------- | -------------------------------------------- | --------------------------------------------------------- |
-    | `claude-code` | `context7`, `flux`, `home_assistant`, `kubectl`, `kubesearch`, `unifi_network` | none (`no-default-models`)                   | `claude-code`, Secret `claude-code-litellm` (`api-key`)   |
+    | `claude-code` | `context7`, `flux`, `home_assistant`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | none (`no-default-models`)                   | `claude-code`, Secret `claude-code-litellm` (`api-key`)   |
     | `hermes`      | `context7`, `flux_operate`, `home_assistant`, `kagi`, `kubectl`, `kubesearch`, `unifi_network` | `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days | none yet: it goes with the Hermes app, in its own folder |
 
     `claude-code` gets no `kagi`, which is paid per search while Claude Code has a web search of its own, and no `flux_operate`. `hermes` gets `flux_operate` instead of `flux`: the same reading, so one would only duplicate the other's tools.
@@ -136,7 +138,9 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
     - **In:** only the proxy, on port 3000. Team permissions exist only in LiteLLM, so a pod that called a server directly would get every tool it has; `flux`, `flux_operate`, `kubectl`, `home_assistant` and `kubesearch` have no authentication of their own. Nothing else reaches these pods, `kubectl port-forward` included: test through the proxy. A blocked caller fires `CiliumIngressPolicyDenied`.
     - **Out:** `flux-mcp`, `flux-operate-mcp` and `kubectl-mcp` only the API server; `home-assistant-mcp` only Home Assistant's port 8123, by address; `kubesearch-mcp` CoreDNS and GitHub (`github.com`, `api.github.com`, `*.githubusercontent.com`); `unifi-network-mcp` only CoreDNS and the gateway. A blocked connection fires `CiliumEgressPolicyDenied` like the proxy's.
 
-    The proxy reaches them through its own rule for port 3000. `unifi_network` also requires a bearer token of its own (`UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`), which the proxy sends.
+    `kguardian` isn't run by the operator: it is kguardian's own `/mcp`, on its llm-bridge in `observability`, without authentication (`ai.mcp.auth.allowUnauthenticated`). Its policy, `observability/kguardian-llm-bridge`, admits only the proxy and kguardian's web UI on port 8080, and lets it reach only CoreDNS, kguardian's broker and the proxy.
+
+    The proxy reaches them through its own rule for port 3000, and `kguardian` through one for port 8080. `unifi_network` also requires a bearer token of its own (`UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`), which the proxy sends.
 - **`unifi-network-mcp-secret`** comes from the 1Password item `unifi-network-mcp`, every field prefixed with `UNIFI_NETWORK_`, the server's own variable names:
 
     | Field                  | Secret key                           | For                                                                                    |

@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: kguardian-mcp
+spec:
+  alias: kguardian
+  params:
+    description: >-
+      Observed pod traffic and syscalls in the home-lab cluster, read-only:
+      flows per pod and namespace, audit verdicts, and least-privilege
+      network policies and seccomp profiles generated from them.
+  proxyRef: litellm
+  transport: http
+  url: http://kguardian-llm-bridge.observability.svc.cluster.local:8080/mcp
