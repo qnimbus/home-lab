@@ -17,6 +17,7 @@ The rules a change in this repository follows, one page per topic. They are writ
 - [YAML schemas](yaml-schemas.md): the `yaml-language-server` line on every manifest.
 - [DNS naming](dns-naming.md): which zone a new hostname goes under.
 - [Timezones](timezones.md): UTC by default, and when an app gets local time.
+- [Gateway login](gateway-login.md): a Pocket ID login at the gateway for a UI without one of its own.
 
 ## Writing one
 

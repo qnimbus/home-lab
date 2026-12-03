@@ -9,6 +9,7 @@
 @docs/content/reference/conventions/yaml-schemas.md
 @docs/content/reference/conventions/dns-naming.md
 @docs/content/reference/conventions/timezones.md
+@docs/content/reference/conventions/gateway-login.md
 
 Reusable task skills (add-app, tidy-folder, ...) live in `.agents/skills/`; Claude Code discovers them through the `.claude/skills` symlink.
 

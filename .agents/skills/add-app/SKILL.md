@@ -356,6 +356,8 @@ spec:
 
 A route is always its own `httproute.yaml`, never app-template's `route:` value. That gives every app the same form whatever its chart (kube-prometheus-stack, forgejo and `network/home-assistant` have routes too), applies a hostname or annotation change without a Helm upgrade, and lets the route point at a Service the release doesn't own, as the KEDA HTTP scaler apps do. For a public app use `envoy-external` and `${DOMAIN_APP}` (`docs/content/reference/conventions/dns-naming.md`). `backendRefs` names the Service, which app-template calls `<app>` when the release has one.
 
+**No login of its own?** A route to a UI that has none gets a Pocket ID login at the gateway: a `securitypolicy.yaml` and its ExternalSecret, per `docs/content/reference/conventions/gateway-login.md`. Ask the user for the Pocket ID client first.
+
 **Homepage tile** (optional, for an app a person opens in a browser): homepage discovers routes by these annotations, under `metadata`:
 
 ```yaml

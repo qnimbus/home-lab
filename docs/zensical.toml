@@ -42,6 +42,7 @@ nav = [
       { "YAML schemas" = "reference/conventions/yaml-schemas.md" },
       { "DNS naming" = "reference/conventions/dns-naming.md" },
       { "Timezones" = "reference/conventions/timezones.md" },
+      { "Gateway login" = "reference/conventions/gateway-login.md" },
     ] },
   ] },
 ]
