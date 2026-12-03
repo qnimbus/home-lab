@@ -38,6 +38,20 @@ installs uv with pip). A new pypi tool goes on that task's command and on
 `RENOVATE_ALLOWED_COMMANDS` in `.github/workflows/renovate.yaml`, which must
 match it exactly.
 
+## Renovate waits a day for every mise tool
+
+mise holds back any release younger than its default `minimum_release_age`
+(24h, every backend) unless the pin is an exact version, and a `v`-prefixed
+pin (`v0.8.2`) isn't. Renovate's `mise lock` then refuses the version, and
+one young tool fails the lock of the whole `mise tools` group. Safe mode
+ignores `[settings]` in `.mise/config.toml`, so the wait is a
+`minimumReleaseAge: "1 day"` rule in `.renovaterc.json5` instead. Don't
+shorten it, and don't exempt a tool other than `talos` (an exact pin, kept
+in step with the rest of the Talos group).
+
+A PR whose lock failed this way doesn't retry by itself: once the release
+is a day old, tick its rebase/retry checkbox.
+
 ## Testing a change the way Renovate runs it
 
 Run on a copy of `.mise/` outside the repo: a worktree under

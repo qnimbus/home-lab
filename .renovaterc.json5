@@ -353,12 +353,19 @@
     // Scheduling rules
     //
     {
-      // mise hides releases younger than 24h from uv, so no dependency lock
-      // can be written for one before then
-      description: "Hold the mise pypi tools for a day",
+      // mise's default minimum_release_age (24h, every backend) makes
+      // `mise lock` refuse a release younger than that whenever the pin is
+      // not an exact version (a v-prefixed one like v0.8.2 isn't), and it
+      // hides young pypi releases from uv. Safe mode ignores the project's
+      // [settings], so the wait has to be on this side. One young tool would
+      // otherwise fail the lock of the whole mise tools group. Not talos: an
+      // exact pin, and the Talos group must move together.
+      // timestamp-optional, so a tool without release dates isn't held forever
+      description: "Hold mise tools for a day, until mise will lock them",
       matchManagers: ["mise"],
-      matchDepNames: ["/^pypi:/", "yamllint"],
+      matchPackageNames: ["!siderolabs/talos"],
       minimumReleaseAge: "1 day",
+      minimumReleaseAgeBehaviour: "timestamp-optional",
     },
     {
       // LiteLLM has shipped a malicious release that upstream deleted within
