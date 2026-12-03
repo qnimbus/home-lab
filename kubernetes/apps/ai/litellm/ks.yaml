@@ -31,6 +31,10 @@ spec:
     name: flux-system
     namespace: flux-system
   healthChecks:
+    - apiVersion: dragonflydb.io/v1alpha1
+      kind: Dragonfly
+      name: litellm-dragonfly
+      namespace: ai
     - apiVersion: litellm.home-operations.com/v1alpha1
       kind: LiteLLMProxy
       name: *app
@@ -40,6 +44,9 @@ spec:
       name: litellm-postgres
       namespace: ai
   healthCheckExprs:
+    - apiVersion: dragonflydb.io/v1alpha1
+      kind: Dragonfly
+      current: has(status.phase) && status.phase == 'Ready'
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
       current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
