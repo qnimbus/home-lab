@@ -1146,10 +1146,10 @@ backend = "npm:oxfmt"
 specifiers = ["0.75.0"]
 
 [[tools."pypi:ansible"]]
-version = "15.0.0"
+version = "15.1.0"
 backend = "pypi:ansible"
-specifiers = ["15.0.0"]
-uv = { path = "locks/pypi-ansible/15.0.0", digest = "sha256:5136203d7eb9c81f68a43d5a0354b442f4f1c594d0ce590c03abf38e95e69d85" }
+specifiers = ["15.1.0"]
+uv = { path = "locks/pypi-ansible/15.1.0", digest = "sha256:a3a8915731ba660ad23e6c0f1e16e9455cd00a6f219059c57a7714e12cfe9dc8" }
 
 [[tools."pypi:ansible-core"]]
 version = "2.22.1"
