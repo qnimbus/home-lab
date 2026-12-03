@@ -52,7 +52,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 
 ## Models
 
-One file per provider in [`app/models`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm/app/models), each model named `<provider>/<model>`.
+One folder per provider in [`app/models`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm/app/models) (`anthropic`, `chatgpt`, `minimax`, `nas`, `openai`), one file per model, each model named `<provider>/<model>`.
 
 ### NAS
 
@@ -324,7 +324,7 @@ curl -s -H "Authorization: Bearer $KEY" https://litellm.cluster.vwn.io/v1/models
 
 - **Admin UI:** `https://litellm.${DOMAIN_CLUSTER}/ui`, through Pocket ID ([Admin UI login](#admin-ui-login)).
 - **After changing `litellm-secret`**, delete the pod once the ExternalSecret has refreshed: the operator doesn't roll the Deployment on Secret changes. `kubectl -n ai delete pod -l app.kubernetes.io/name=litellm`.
-- **Add a model:** a `LiteLLMModel` in `app/models/<provider>.yaml`, and the file in `app/kustomization.yaml`. A new host needs a rule in `litellm-egress` first, and a new provider's key a field in the `litellm` item.
+- **Add a model:** a `LiteLLMModel` in its own file in `app/models/<provider>/`, listed in that folder's `kustomization.yaml`. A new provider is a new folder, listed in `app/models/kustomization.yaml`. A new host needs a rule in `litellm-egress` first, and a new provider's key a field in the `litellm` item.
 - **Log in to ChatGPT** the first time, and again when the logs say `ChatGPT refresh token failed, re-login required`. Until then `chatgpt/` requests fail with `There are no healthy deployments`. The device login runs in the proxy pod and writes `auth.json` straight to the volume:
 
     ```bash

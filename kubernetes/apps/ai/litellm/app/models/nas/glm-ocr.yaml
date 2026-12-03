@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: nas-glm-ocr
+spec:
+  info:
+    maxInputTokens: 16384
+    maxOutputTokens: 4096
+    mode: chat
+    supportsVision: true
+  modelName: nas/GLM-OCR
+  params:
+    additional:
+      use_chat_completions_api: true
+    apiBase: "https://llama.${DOMAIN_APP}/v1"
+    apiKey: not-used
+    model: openai/GLM-OCR

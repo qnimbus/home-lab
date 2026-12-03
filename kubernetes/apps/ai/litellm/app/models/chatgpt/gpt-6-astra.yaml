@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: chatgpt-gpt-6-astra
+spec:
+  modelName: chatgpt/gpt-6-astra
+  params:
+    additional:
+      additional_drop_params:
+        - temperature
+    model: chatgpt/gpt-6-astra

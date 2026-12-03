@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: nas-qwen3.6-35b-a3b-thinking
+spec:
+  info:
+    maxInputTokens: 32768
+    maxOutputTokens: 32768
+    mode: chat
+  modelName: nas/Qwen3.6-35B-A3B-Thinking
+  params:
+    additional:
+      use_chat_completions_api: true
+    apiBase: "https://llama.${DOMAIN_APP}/v1"
+    apiKey: not-used
+    model: openai/Qwen3.6-35B-A3B-Thinking

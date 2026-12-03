@@ -6,11 +6,7 @@ resources:
   - ./externalsecret.yaml
   - ./litellmproxy.yaml
   - ./litellmvirtualkey.yaml
-  - ./models/anthropic.yaml
-  - ./models/chatgpt.yaml
-  - ./models/minimax.yaml
-  - ./models/nas.yaml
-  - ./models/openai.yaml
+  - ./models
   - ./ciliumnetworkpolicy.yaml
   - ./httproute.yaml
   - ./prometheusrule.yaml
