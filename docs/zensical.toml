@@ -28,6 +28,10 @@ nav = [
   { "Reference" = [
     { "Just recipes" = "reference/just-recipes.md" },
     { "Tooling & validation" = "reference/tooling.md" },
+    { "Conventions" = [
+      "reference/conventions/index.md",
+      { "ExternalSecrets" = "reference/conventions/external-secrets.md" },
+    ] },
   ] },
 ]
 

@@ -56,7 +56,7 @@ What `comments.py` never touches:
 
 ## Step 3: Check the YAML
 
-The sources of truth are `.agents/instructions/*.md`, `CLAUDE.md`, and `add-app`'s templates plus its **Common mistakes** list. Don't restate those rules. Apply them. Check:
+The sources of truth are `.agents/instructions/*.md`, `docs/content/reference/conventions/*.md`, `CLAUDE.md`, and `add-app`'s templates plus its **Common mistakes** list. Don't restate those rules. Apply them. Check:
 
 **Every file**
 

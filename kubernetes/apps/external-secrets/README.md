@@ -1,6 +1,6 @@
 # external-secrets
 
-Where every runtime secret in the cluster comes from. The External Secrets Operator turns `ExternalSecret` resources into Kubernetes Secrets, reading the 1Password `homelab` vault through a 1Password Connect server that runs next to it. Apps reach it through one `ClusterSecretStore`, `onepassword`; [external-secrets.instructions.md](../../../.agents/instructions/external-secrets.instructions.md) says how to write an `ExternalSecret` against it.
+Where every runtime secret in the cluster comes from. The External Secrets Operator turns `ExternalSecret` resources into Kubernetes Secrets, reading the 1Password `homelab` vault through a 1Password Connect server that runs next to it. Apps reach it through one `ClusterSecretStore`, `onepassword`; [ExternalSecret conventions](../../../docs/content/reference/conventions/external-secrets.md) says how to write an `ExternalSecret` against it.
 
 ## Apps
 

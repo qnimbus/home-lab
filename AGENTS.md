@@ -3,7 +3,7 @@
 @.agents/instructions/helm-sources.instructions.md
 @.agents/instructions/helm-crds.instructions.md
 @.agents/instructions/helm-values.instructions.md
-@.agents/instructions/external-secrets.instructions.md
+@docs/content/reference/conventions/external-secrets.md
 @.agents/instructions/renovate.instructions.md
 @.agents/instructions/mise.instructions.md
 @.agents/instructions/yaml-schemas.instructions.md

@@ -132,7 +132,8 @@ jobs:
             for a folder that has moved to the docs site, its page under
             `docs/content/` (the README then just points there).
             Read `CLAUDE.md`, `AGENTS.md` and every file under
-            `.agents/instructions/` for the repository's conventions. The PR
+            `.agents/instructions/` and `docs/content/reference/conventions/`
+            for the repository's conventions. The PR
             branch is already checked out in the current working directory.
             Merging to `main` is the deploy: there is no later step that
             catches a mistake.
@@ -196,7 +197,8 @@ jobs:
             - Security problems (plaintext secrets, overly broad RBAC, new
               externally exposed routes or public DNS names, weakened
               securityContext)
-            - Breaches of the conventions in `.agents/instructions/` that
+            - Breaches of the conventions in `.agents/instructions/` and
+              `docs/content/reference/conventions/` that
               change behaviour (a `dependsOn` the rules forbid, a restated
               chart default, a wrong DNS zone, a timezone the rules don't
               allow)
