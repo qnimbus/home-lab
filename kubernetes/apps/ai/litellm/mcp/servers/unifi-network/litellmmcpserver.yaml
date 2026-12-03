@@ -11,6 +11,7 @@ spec:
     name: unifi-network-mcp-secret
   authType: bearer_token
   params:
+    available_on_public_internet: false
     description: >-
       The home network's UniFi gateway: devices, clients, networks, WiFi,
       firewall, port forwards, routing and VPN. Reads, and changes what its

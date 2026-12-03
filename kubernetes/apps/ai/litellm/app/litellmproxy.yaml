@@ -69,6 +69,12 @@ spec:
     auto_redirect_ui_login_to_sso: true
     disable_env_credential_login: true
     disable_password_login_when_sso_enabled: true
+    mcp_internal_ip_ranges:
+      - 10.10.0.0/24
+      - 10.42.0.0/16
+    mcp_trusted_proxy_ranges:
+      - 10.42.0.0/16
+    mcp_xff_num_trusted_hops: 1
     store_model_in_db: false
     trusted_proxy_ranges:
       - 10.42.0.0/16

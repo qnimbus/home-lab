@@ -13,4 +13,5 @@ resources:
   - ./models/openai.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./httproute.yaml
+  - ./prometheusrule.yaml
   - ./servicemonitor.yaml

@@ -48,7 +48,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 - **The pod gets no service account token** (`automountServiceAccountToken: false`): it never talks to the Kubernetes API, so a compromised image can't either.
 - **`LITELLM_OFFLINE_MODE`** makes LiteLLM use its bundled model cost map and skip every fetch of its own (cost map, Admin UI news and release check, HIBP, tokenizers). **`CHECKPOINT_DISABLE`** stops the Prisma CLI's version check and telemetry at startup. With both, the proxy only ever connects to what its config names, which is what the egress policy relies on.
 - **The Admin UI logs in through Pocket ID only.** See [Admin UI login](#admin-ui-login).
-- **`trusted_proxy_ranges`** is the pod network: Envoy appends the client's address to `X-Forwarded-For`, and the Admin UI's login throttle uses it.
+- **`trusted_proxy_ranges`** is the pod network: Envoy appends the client's address to `X-Forwarded-For`, and the Admin UI's login throttle uses it. MCP has its own copy of the setting, `mcp_trusted_proxy_ranges`; see [Who may call the servers that act](#who-may-call-the-servers-that-act).
 
 ## Models
 
@@ -209,6 +209,7 @@ What limits the damage:
 
 - **Nothing can be sent out from the cluster.** Every server pod has an egress policy, and the proxy's egress is an allowlist, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. The Hermes pod needs the same before it gets its key. `unifi_network` can change the rules outside the cluster, though: the gateway's firewall, port forwards and VPN are open to it until their [gates](#unifi-policy-gates) are closed.
 - **The cluster can't be rewritten.** The `flux_operate` admission policies hold for every request, injected or not; `kubectl` only reads.
+- **Only the LAN and the cluster reach the servers that act.** A team key used from anywhere else doesn't see them; see [Who may call the servers that act](#who-may-call-the-servers-that-act).
 - **Home Assistant is as safe as its user.** The token's user decides what an injected instruction can reach: an ordinary user keeps the configuration out of reach, though devices still answer.
 
 Hermes adds risks of its own, to settle when it is deployed:
@@ -219,6 +220,18 @@ Hermes adds risks of its own, to settle when it is deployed:
 - **A second, read-only key for it protects little** while the key it uses for its work can control Home Assistant and the network: an injection steers the agent, not the key.
 
 To close it rather than limit it, give a team that acts no server that brings in outside text (drop `kagi`, `kubesearch` and `context7` from `hermes`), or give it a read-only Home Assistant (`READ_ONLY_MODE=true`, a second server as `flux` and `flux_operate` are) and close the UniFi gates that reach past the house.
+
+### Who may call the servers that act
+
+`flux_operate`, `home_assistant` and `unifi_network` have `available_on_public_internet: false` (in `params`). LiteLLM then serves them only to a caller whose address is in `mcp_internal_ip_ranges`, on top of the team check: a caller from anywhere else gets the team's other servers, and these three are left out of its tool list rather than refused.
+
+- **`mcp_internal_ip_ranges`** is `10.10.0.0/24` (the LAN, where Claude Code runs) and `10.42.0.0/16` (the pod network). It replaces LiteLLM's default, every private range, so the IoT, guest and other VLANs are outside it.
+- **The tailnet arrives as the pod network.** The Tailscale `subnet-router` Connector rewrites the source of what it forwards to its own pod address, so a workstation on the tailnet passes as `10.42.x`. So does every pod in the cluster, Hermes included, which calls the proxy's Service directly.
+- **The client address comes from `X-Forwarded-For`, counted from the right.** A LAN client reaches the proxy through `envoy-internal`, which keeps the client's own address (its access log shows `downstream_remote_address` as e.g. `10.10.0.80`) and appends it to the header. `mcp_trusted_proxy_ranges` (the pod network, where Envoy runs) makes LiteLLM trust the header, and `mcp_xff_num_trusted_hops: 1` takes its last entry, the one Envoy wrote: an address a client puts in the header itself is ignored.
+- **Without `mcp_trusted_proxy_ranges`, every caller counts as outside**, because `use_x_forwarded_for` is on and LiteLLM won't trust a header from an unknown peer. Remove it and the three servers disappear for everyone.
+- **A server is reachable from anywhere by default.** A new server that acts gets `available_on_public_internet: false` too; one that only reads doesn't need it.
+
+To let another network in, add its range to `mcp_internal_ip_ranges`; a client that reaches the proxy through something other than Envoy also needs that hop's range in `mcp_trusted_proxy_ranges`.
 
 ### Using them
 
@@ -235,7 +248,7 @@ claude mcp add --scope user --transport http litellm https://litellm.cluster.vwn
 
 1. A folder under `litellm/mcp/servers/<name>/` with its `LiteLLMMCPServer`, plus its ExternalSecret, RBAC and egress policy when it needs them, and the folder in `litellm/mcp/kustomization.yaml`.
 2. **A hosted server:** its host as a `toFQDNs` entry in `litellm-egress`. **A server the operator runs:** port 3000, which `litellm-egress` already allows, and its own policy like `flux-mcp`'s: in only from the proxy, out only to what it needs. Add it to the [network policies](../network-policies.md) page.
-3. Its alias in the `mcpServers` of each team that should get it. Write tools need more than a read-only server: a narrow role and an admission policy that limits which fields it may change.
+3. Its alias in the `mcpServers` of each team that should get it. Write tools need more than a read-only server: a narrow role and an admission policy that limits which fields it may change, and `available_on_public_internet: false` ([Who may call the servers that act](#who-may-call-the-servers-that-act)).
 
 ## Admin UI login
 
@@ -263,6 +276,15 @@ The `prometheus` callback (`litellmSettings.callbacks`) exposes request, token, 
     If the key was created first, the user gets an ordinary role and the scrape fails with a 401: set the role with `/user/update` instead (same body without `auto_create_key`).
 
 - **When the key and the ServiceMonitor are created together** (a fresh bootstrap, a recreated key), the Prometheus Operator can see the ServiceMonitor before the `litellm-prometheus` Secret exists. It rejects it (an `InvalidConfiguration` event on the ServiceMonitor) and doesn't look again when the Secret appears, only at its next sync. To force one: `kubectl -n observability rollout restart deploy/kube-prometheus-stack-operator`.
+
+### Alerts
+
+`litellm-rules` (`app/prometheusrule.yaml`) alerts through Alertmanager, as the rest of the cluster does. LiteLLM's own e-mail alerts are off: it mails only a user's own address, and the operator's keys belong to users without one, so they would send next to nothing.
+
+- **`LiteLLMModelFailing`**: at least 3 failed calls to one model in 30 minutes, and none succeeded. Errors the caller causes (`400`, `404`, `422`) don't count; an expired or out-of-credit provider key (`401`, `403`, `429`) and an outage do.
+- **`LiteLLMTeamBudgetLow`** and **`LiteLLMKeyBudgetLow`**: less than 20% of a team's or key's `maxBudget` left, for 15 minutes.
+
+LiteLLM sets the budget gauges when a request from that team or key comes in, so a team appears only once it has spent something, and after a restart only once it is used again. The gauge also keeps its last value until the next request: an alert can stay firing after the budget period has reset, until the team or key is used again.
 
 ## Provider keys
 

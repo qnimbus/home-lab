@@ -7,6 +7,7 @@ metadata:
 spec:
   alias: home_assistant
   params:
+    available_on_public_internet: false
     description: >-
       The home's Home Assistant: entities and their states, history, devices,
       areas, automations, scripts and dashboards. Can control devices and
