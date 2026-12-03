@@ -9,6 +9,7 @@ spec:
     - --maxmemory=$(MAX_MEMORY)Mi
     - --proactor_threads=2
     - --cluster_mode=emulated
+    - --version_check=false
   env:
     - name: MAX_MEMORY
       valueFrom:
