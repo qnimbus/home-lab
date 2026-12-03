@@ -13,6 +13,7 @@ spec:
           role: system
         - index: -1
           location: message
+      cache_read_input_token_cost: 0.000000015
       extra_body:
         reasoning_split: true
     apiBase: https://api.minimax.io/v1

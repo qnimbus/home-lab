@@ -5,6 +5,8 @@ kind: LiteLLMModel
 metadata:
   name: openai-gpt-6-luna
 spec:
+  info:
+    maxInputTokens: 272000
   modelName: openai/gpt-6-luna
   params:
     additional:

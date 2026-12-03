@@ -101,6 +101,7 @@ spec:
     limits:
       memory: 2Gi
   routerSettings:
+    enable_pre_call_checks: true
     num_retries: 3
     redis_host: ${APP}-dragonfly
     redis_password: os.environ/LITELLM_DRAGONFLY_PASSWORD
