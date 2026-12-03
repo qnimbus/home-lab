@@ -118,7 +118,7 @@ A policy also limits ingress only where a server without authentication of its o
 
 Every policy, and every pod in a class that doesn't have one yet, is listed on the docs site's [network policies](docs/content/kubernetes/network-policies.md) page, which also has how to write and test one. Don't add a policy outside these classes, or a namespace-wide default-deny, unless the user asks; a policy for a pod in a class is still proposed to the user first, not added unasked.
 
-- **A policy is a `CiliumNetworkPolicy`** in a `ciliumnetworkpolicy.yaml` next to the pod's other manifests, named `<app>-egress` when it limits egress only and `<app>` when it limits both directions.
+- **A policy is a `CiliumNetworkPolicy`** in a `ciliumnetworkpolicy.yaml` next to the pod's other manifests, named `<app>-egress` when it limits egress only, `<app>-ingress` when it limits ingress only, and `<app>` when it limits both directions.
 - **Once a policy selects a pod, all other traffic in that direction is dropped.** `CiliumEgressPolicyDenied` and `CiliumIngressPolicyDenied` fire on every drop and name both ends, so a missing rule shows up as an alert, not only as a timeout.
 - **Hostname rules (`toFQDNs`) need the DNS rule** (`rules: dns: [{matchPattern: "*"}]`) on the policy's CoreDNS entry, and CoreDNS without `autopath`, which is why it has none.
 

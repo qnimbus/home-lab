@@ -29,6 +29,8 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `ai/kubectl-mcp`         | the `kubectl` MCP server         | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/kubesearch-mcp`      | the `kubesearch` MCP server      | both           | In: the LiteLLM proxy. Out: CoreDNS, GitHub                                                  | LLM         |
 | `ai/unifi-network-mcp`   | the `unifi_network` MCP server   | both           | In: the LiteLLM proxy. Out: CoreDNS, the UniFi gateway                                       | LLM, Credentials |
+| `observability/kguardian-broker-ingress` | kguardian's broker, which holds everything it recorded | ingress | kguardian's web UI and llm-bridge, and its controllers, which run on the host network (`host`, `remote-node`, `kube-apiserver`) | LLM |
+| `observability/kguardian-frontend-ingress` | kguardian's web UI | ingress | `envoy-internal`, which signs users in through Pocket ID, and the kubelet's probes | LLM |
 | `observability/kguardian-llm-bridge` | kguardian's AI assistant and `kguardian` MCP server | both | In: the LiteLLM proxy, kguardian's web UI. Out: CoreDNS, kguardian's broker, the LiteLLM proxy | LLM |
 | `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com` | Internet, Credentials |
 | `actions-runner-system/workflow-dispatch-egress` | the `workflow-dispatch` CronJobs | egress | CoreDNS, `api.github.com` | Credentials |
@@ -72,7 +74,7 @@ Ingress is a warning: the server being protected is not the one misbehaving, and
 
 ## Writing one
 
-- **A `CiliumNetworkPolicy`** in a `ciliumnetworkpolicy.yaml` next to the pod's other manifests, in the folder's `kustomization.yaml`. Named `<app>-egress` when it limits egress only, `<app>` when it limits both directions.
+- **A `CiliumNetworkPolicy`** in a `ciliumnetworkpolicy.yaml` next to the pod's other manifests, in the folder's `kustomization.yaml`. Named `<app>-egress` when it limits egress only, `<app>-ingress` when it limits ingress only, `<app>` when it limits both directions.
 - **Select on labels that survive a rollout:** `app.kubernetes.io/name` and `app.kubernetes.io/instance`, never `pod-template-hash`.
 - **Egress, one rule per kind of destination:**
     - CoreDNS: `toEndpoints` on `io.kubernetes.pod.namespace: kube-system`, `k8s-app: kube-dns`, port 53 `ANY`. A pod that only talks to the Kubernetes API by its Service address doesn't need it.
