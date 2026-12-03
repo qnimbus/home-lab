@@ -13,7 +13,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 | App                | What it does                                                                                       | Notes                                              |
 | ------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `litellm-operator` | The operator and its CRDs (`LiteLLMProxy`, `LiteLLMModel`, `LiteLLMVirtualKey`, ...)               | Chart defaults only                                |
-| `litellm`          | The `LiteLLMProxy`, its models, its egress policy, its route, its Postgres ([postgres](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/README.md)) and its token volume ([kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)) | `dependsOn` `litellm-operator` for the CRDs, `rook-ceph-cluster` for the volume |
+| `litellm`          | The `LiteLLMProxy`, its models, its egress policy, its route, its Postgres ([postgres](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/README.md)), its Dragonfly ([dragonfly](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/dragonfly/README.md)) and its token volume ([kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)) | `dependsOn` `litellm-operator` for the CRDs, `rook-ceph-cluster` for the volume |
 | `litellm-mcp`      | The [MCP servers](#mcp-servers), the teams that may use them, and the `claude-code` key. A second Kustomization in `litellm/ks.yaml`, path `litellm/mcp` | `dependsOn` `litellm-operator` for the CRDs |
 
 - **In the cluster:** `http://litellm.ai.svc.cluster.local:4000/v1`.
@@ -23,7 +23,8 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 
 - **The operator renders the proxy.** It turns the `LiteLLMProxy` and every `LiteLLMModel` in the namespace into a ConfigMap (`config.yaml`), a Deployment and a Service, all named `litellm`. A config change rolls the pod through a hash annotation. The route is our own `httproute.yaml`, not the CR's `route` field, like every other app. **It must not be named `litellm`:** with `route` unset, the operator deletes any HTTPRoute named after the proxy on every reconcile, whoever created it, so ours is `litellm-internal`. Homepage finds a route's pods by its name, so the route sets `gethomepage.dev/pod-selector` to the proxy's labels.
 - **Models are file-backed** (`store_model_in_db: false`): Git is the only source, and a model added in the Admin UI is gone after the next reconcile.
-- **Postgres holds keys, users, teams and spend.** The operator reaches the proxy's admin API with the master key (`apiAccess`) to manage `LiteLLMVirtualKey`s. There is no Dragonfly: one replica needs no shared router state.
+- **Postgres holds keys, users, teams and spend.** The operator reaches the proxy's admin API with the master key (`apiAccess`) to manage `LiteLLMVirtualKey`s.
+- **Dragonfly (`litellm-dragonfly`) is the response cache and the router's state.** `cache: true` answers a request identical to an earlier one (same model, messages and parameters) from the cache, without calling the model or counting spend; a client skips it per request with `cache: {"no-cache": true}`. The router keeps its rate-limit, cooldown and usage counters there too, so they outlive a proxy restart. The cache holds prompts and answers, and the cluster has no default-deny, so the instance has a password (the component's `authentication`): `DRAGONFLY_PASSWORD`, which the `litellm-dragonfly` ExternalSecret hands to Dragonfly as `litellm-dragonfly-secret` and the proxy reads from `litellm-secret`. Dragonfly serves `/metrics` without it, so its PodMonitor needs none.
 - **`litellm-secret`** comes from the 1Password item `litellm`, every field prefixed with `LITELLM_`:
 
     | Field               | Secret key                  | For                                     |
@@ -35,6 +36,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
     | `OPENAI_API_KEY`    | `LITELLM_OPENAI_API_KEY`    | `openai/` models                        |
     | `CONTEXT7_API_KEY`  | `LITELLM_CONTEXT7_API_KEY`  | The `context7` MCP server               |
     | `KAGI_API_KEY`      | `LITELLM_KAGI_API_KEY`      | The `kagi` MCP server                   |
+    | `DRAGONFLY_PASSWORD` | `LITELLM_DRAGONFLY_PASSWORD` | `litellm-dragonfly`'s password; also `password` in `litellm-dragonfly-secret` |
     | `OIDC_CLIENT_ID`    | `LITELLM_OIDC_CLIENT_ID`    | The Admin UI's [Pocket ID login](#admin-ui-login) |
     | `OIDC_CLIENT_SECRET` | `LITELLM_OIDC_CLIENT_SECRET` | The same                              |
 
@@ -86,6 +88,7 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
 | --------------------- | -------- | ------------------------------------------------ |
 | CoreDNS (`kube-dns`)  | 53       | Name lookups                                     |
 | `litellm-postgres`    | 5432     | Its database                                     |
+| `litellm-dragonfly`   | 6379     | Its response cache and router state              |
 | `10.10.2.100/32`      | 443      | Traefik on the NAS, in front of llama.cpp        |
 | `api.anthropic.com`   | 443      | `anthropic/`                                     |
 | `api.minimax.io`      | 443      | `minimax/`                                       |

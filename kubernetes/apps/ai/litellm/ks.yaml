@@ -7,6 +7,8 @@ metadata:
 spec:
   targetNamespace: ai
   components:
+    - ../../../../components/dragonfly
+    - ../../../../components/dragonfly/authentication
     - ../../../../components/kopiur/backup
     - ../../../../components/postgres
   dependsOn:
@@ -18,6 +20,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      DRAGONFLY_PASSWORD_SECRET: litellm-dragonfly-secret
       KOPIUR_CAPACITY: 1Gi
       KOPIUR_MOVER_GID: "65532"
       KOPIUR_MOVER_UID: "65532"

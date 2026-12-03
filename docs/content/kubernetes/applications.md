@@ -30,7 +30,7 @@ until the page is up to date and every app has a purpose.
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
-| [litellm](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm) | OpenAI-compatible gateway to the language models | internal | backup, postgres |
+| [litellm](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm) | OpenAI-compatible gateway to the language models | internal | backup, dragonfly, postgres |
 | [litellm-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm-operator) | Runs LiteLLM from LiteLLMProxy and LiteLLMModel resources | — | — |
 
 ## [`automation`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation)

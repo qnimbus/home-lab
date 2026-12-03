@@ -19,6 +19,14 @@ spec:
               - matchPattern: "*"
     - toEndpoints:
         - matchLabels:
+            app: litellm-dragonfly
+            app.kubernetes.io/name: dragonfly
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             cnpg.io/cluster: litellm-postgres
       toPorts:
         - ports:

@@ -74,6 +74,12 @@ spec:
     use_x_forwarded_for: true
   image: docker.io/litellm/litellm:1.111.0@sha256:ce00096d012719d58c52cecfa373f7c6256dd1b0ff08f6fa607e10e9628f1f46
   litellmSettings:
+    cache: true
+    cache_params:
+      host: ${APP}-dragonfly
+      password: os.environ/LITELLM_DRAGONFLY_PASSWORD
+      port: 6379
+      type: redis
     callbacks:
       - prometheus
     drop_params: true
@@ -87,6 +93,10 @@ spec:
       cpu: 100m
     limits:
       memory: 2Gi
+  routerSettings:
+    redis_host: ${APP}-dragonfly
+    redis_password: os.environ/LITELLM_DRAGONFLY_PASSWORD
+    redis_port: 6379
   securityContext:
     allowPrivilegeEscalation: false
     readOnlyRootFilesystem: true

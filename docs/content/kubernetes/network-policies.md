@@ -22,7 +22,7 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 
 | Policy                   | Selects                          | Limits         | Allows                                                                                       | Class       |
 | ------------------------ | -------------------------------- | -------------- | -------------------------------------------------------------------------------------------- | ----------- |
-| `ai/litellm-egress`      | the LiteLLM proxy                | egress         | CoreDNS, its Postgres, Traefik on the NAS, the model providers, `mcp.context7.com` and `mcp.kagi.com` by name, the MCP server pods, the `envoy-external` pods (Pocket ID) | Credentials |
+| `ai/litellm-egress`      | the LiteLLM proxy                | egress         | CoreDNS, its Postgres, its Dragonfly, Traefik on the NAS, the model providers, `mcp.context7.com` and `mcp.kagi.com` by name, the MCP server pods, the `envoy-external` pods (Pocket ID) | Credentials |
 | `ai/flux-mcp`            | the `flux` MCP server            | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/flux-operate-mcp`    | the `flux_operate` MCP server    | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/home-assistant-mcp`  | the `home_assistant` MCP server  | both           | In: the LiteLLM proxy. Out: Home Assistant's port 8123                                       | LLM, Credentials |
