@@ -182,11 +182,11 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
     | Policy                          | On                                  | Only this may change                                                                 |
     | ------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
     | `flux-operate-mcp-flux-objects` | Flux Kustomizations, HelmReleases and sources | `spec.suspend` and the `reconcile.fluxcd.io/*` annotations (reconcile, force, reset) |
-    | `flux-operate-mcp-workloads`    | Deployments and StatefulSets        | `spec.replicas` and the pod template's `kubectl.kubernetes.io/restartedAt` annotation (a rollout restart) |
+    | `flux-operate-mcp-workloads`    | Deployments and StatefulSets        | `spec.replicas`, only downward, and the pod template's `kubectl.kubernetes.io/restartedAt` annotation (a rollout restart) |
 
     Labels, owner references and finalizers stay as they are. Both match on the service account's user name, `system:serviceaccount:ai:flux-operate-mcp`, so nothing else is affected, and both fail closed.
 
-So the server can reconcile, suspend and resume, scale and restart, and delete a stuck pod for its controller to recreate. Anything more is refused by the API server, and the refusal names the policy. A tool that needs more belongs in Git, not in a wider role.
+So the server can reconcile, suspend and resume, scale down and restart, and delete a stuck pod for its controller to recreate. Anything more is refused by the API server, and the refusal names the policy. A tool that needs more belongs in Git, not in a wider role.
 
 Check the policies with server-side dry runs as the service account; admission runs on a dry run too:
 
@@ -201,6 +201,7 @@ kubectl -n default patch deployment homepage --as=$SA --dry-run=server --type me
 kubectl -n default patch kustomization homepage --as=$SA --dry-run=server --type merge -p '{"spec":{"path":"./x"}}'
 kubectl -n default patch deployment homepage --as=$SA --dry-run=server --type json \
   -p '[{"op":"replace","path":"/spec/template/spec/containers/0/image","value":"busybox"}]'
+kubectl -n default patch deployment homepage --as=$SA --dry-run=server --type merge -p '{"spec":{"replicas":5}}'
 ```
 
 ### Prompt injection
@@ -209,7 +210,7 @@ Some servers return text nobody here wrote, and others act on the house and the 
 
 | Brings in outside text                                    | Acts                                                          |
 | --------------------------------------------------------- | ------------------------------------------------------------- |
-| `kagi` (web pages), `kubesearch` (other people's repositories), `context7` (third-party library docs) | `home_assistant` (devices and configuration), `unifi_network` (the network's configuration, firewall and port forwards included), `flux_operate` (reconcile, suspend, scale, restart, delete a pod) |
+| `kagi` (web pages), `kubesearch` (other people's repositories), `context7` (third-party library docs) | `home_assistant` (devices and configuration), `unifi_network` (the network's configuration, firewall and port forwards included), `flux_operate` (reconcile, suspend, scale down, restart, delete a pod) |
 
 Both teams have both kinds, deliberately:
 

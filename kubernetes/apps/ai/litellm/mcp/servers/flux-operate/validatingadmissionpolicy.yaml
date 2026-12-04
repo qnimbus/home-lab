@@ -82,6 +82,10 @@ spec:
         (has(object.spec.template.metadata.labels) ? object.spec.template.metadata.labels : {}) == (has(oldObject.spec.template.metadata.labels) ? oldObject.spec.template.metadata.labels : {}))
       message: only spec.replicas and the pod template's restartedAt annotation may change
     - expression: >-
+        request.operation != "UPDATE" ||
+        (has(object.spec.replicas) ? object.spec.replicas : 1) <= (has(oldObject.spec.replicas) ? oldObject.spec.replicas : 1)
+      message: spec.replicas may only go down
+    - expression: >-
         request.operation != "UPDATE" || (
         variables.newTemplateAnnotations.all(k, k == "kubectl.kubernetes.io/restartedAt" || (k in variables.oldTemplateAnnotations && variables.oldTemplateAnnotations[k] == variables.newTemplateAnnotations[k])) &&
         variables.oldTemplateAnnotations.all(k, k == "kubectl.kubernetes.io/restartedAt" || k in variables.newTemplateAnnotations))
