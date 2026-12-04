@@ -114,7 +114,7 @@ spec:
       # renovate: datasource=custom.litellm-models depName=chatgpt/luna versioning=regex:^chatgpt/gpt-(?<major>\d+)(\.(?<minor>\d+))?-luna$
       chatgpt/luna: chatgpt/gpt-6-luna
       # renovate: datasource=custom.litellm-models depName=chatgpt/sol versioning=regex:^chatgpt/gpt-(?<major>\d+)(\.(?<minor>\d+))?-sol$
-      chatgpt/sol: chatgpt/gpt-6.1-sol
+      chatgpt/sol: chatgpt/gpt-6.2-sol
       # renovate: datasource=custom.litellm-models depName=gemini/carbon versioning=regex:^gemini/gemini-(?<major>\d+)(\.(?<minor>\d+))?-carbon$
       gemini/carbon: gemini/gemini-4-carbon
       # renovate: datasource=custom.litellm-models depName=gemini/neon versioning=regex:^gemini/gemini-(?<major>\d+)(\.(?<minor>\d+))?-neon$
