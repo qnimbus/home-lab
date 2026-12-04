@@ -129,6 +129,8 @@ spec:
       openai/luna: openai/gpt-6-luna
       # renovate: datasource=custom.litellm-models depName=openai/sol versioning=regex:^openai/gpt-(?<major>\d+)(\.(?<minor>\d+))?-sol$
       openai/sol: openai/gpt-6.2-sol
+      # renovate: datasource=custom.litellm-models depName=typesafe/jev versioning=regex:^typesafe/jev-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
+      typesafe/jev: typesafe/jev-1.14.0
     num_retries: 3
     redis_host: ${APP}-dragonfly
     redis_password: os.environ/LITELLM_DRAGONFLY_PASSWORD

@@ -4,7 +4,7 @@ description: LiteLLM, the gateway that apps use to call language models, and the
 
 # ai
 
-[LiteLLM](https://github.com/BerriAI/litellm), an OpenAI-compatible gateway in front of the language models, run by home-operations' [litellm-operator](https://github.com/home-operations/litellm-operator). It fronts the llama.cpp servers on the NAS (`docker/nas/10-llama`) and five hosted providers: Anthropic, OpenAI, Google (Gemini), MiniMax and a ChatGPT subscription. It is also the one endpoint for the cluster's [MCP servers](#mcp-servers).
+[LiteLLM](https://github.com/BerriAI/litellm), an OpenAI-compatible gateway in front of the language models, run by home-operations' [litellm-operator](https://github.com/home-operations/litellm-operator). It fronts the llama.cpp servers on the NAS (`docker/nas/10-llama`) and five hosted providers: Anthropic, OpenAI, Google (Gemini), MiniMax and a ChatGPT subscription, plus TypeSafe's [decision model](#decision-model) Jev. It is also the one endpoint for the cluster's [MCP servers](#mcp-servers).
 
 Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai).
 
@@ -36,6 +36,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
     | `MINIMAX_API_KEY`   | `LITELLM_MINIMAX_API_KEY`   | `minimax/` models                       |
     | `OPENAI_API_KEY`    | `LITELLM_OPENAI_API_KEY`    | `openai/` models                        |
     | `GEMINI_API_KEY`    | `LITELLM_GEMINI_API_KEY`    | `gemini/` models: a Google AI Studio key on a Cloud project with billing |
+    | `TYPESAFE_API_KEY`  | `LITELLM_TYPESAFE_API_KEY`  | `typesafe/` models                      |
     | `CONTEXT7_API_KEY`  | `LITELLM_CONTEXT7_API_KEY`  | The `context7` MCP server               |
     | `KAGI_API_KEY`      | `LITELLM_KAGI_API_KEY`      | The `kagi` MCP server                   |
     | `DRAGONFLY_PASSWORD` | `LITELLM_DRAGONFLY_PASSWORD` | `litellm-dragonfly`'s password; also `password` in `litellm-dragonfly-secret` |
@@ -53,7 +54,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 
 ## Models
 
-One folder per provider in [`app/models`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm/app/models) (`anthropic`, `chatgpt`, `minimax`, `nas`, `openai`), one file per model, each model named `<provider>/<model>`.
+One folder per provider in [`app/models`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm/app/models) (`anthropic`, `chatgpt`, `gemini`, `minimax`, `nas`, `openai`, `typesafe`), one file per model, each model named `<provider>/<model>`.
 
 ### NAS
 
@@ -102,6 +103,14 @@ The `gemini/` models use the Gemini Developer API (`generativelanguage.googleapi
 
 Gemini 4 has no long-context price tier, so the models have no `maxInputTokens` cap.
 
+### Decision model
+
+`typesafe/jev-1.14.0` is TypeSafe's Jev, a "System One" model: it writes no text, but answers typed questions about an input (yes or no, a choice, a score) with calibrated probabilities. TypeSafe's API (`api.typesafe.ai`) bills it per input token; the output is free.
+
+- **It isn't a chat model.** A client calls `POST /v1/systemone` (TypeSafe's format: a `state` and named `questions`) or `POST /v1/decisions` (OpenAI's style), not `/chat/completions`. Images need the header `TypeSafe-Danger-Zone-Images: true`; without it the proxy refuses the request before TypeSafe sees it.
+- **The model is pinned, and the alias is `typesafe/jev`.** Its answers are probabilities, so a new version can shift any threshold set on them. `jev-latest` would move without a commit; the alias moves through a Renovate pull request like the others.
+- **No `info`:** the bundled model map has it (`mode: evaluation`, 65,536 input tokens, its price).
+
 ### Aliases
 
 Each hosted model family has a version-less alias that points at its newest model we run, so a client set to `openai/astra` moves on when the alias does. They're `model_group_alias` in the `LiteLLMProxy`'s `routerSettings`:
@@ -113,6 +122,7 @@ Each hosted model family has a version-less alias that points at its newest mode
 | `chatgpt/astra`, `chatgpt/luna`, `chatgpt/sol` | the same, through the ChatGPT subscription      |
 | `gemini/carbon`, `gemini/neon`                 | `gemini-4-carbon`, `gemini-4-neon`              |
 | `minimax/minimax`, `minimax/minimax-flash`     | `MiniMax-M4`, `MiniMax-M3.1-Flash`              |
+| `typesafe/jev`                                 | `jev-1.14.0`                                    |
 
 - **A version-less provider ID isn't an alias for the newest model.** OpenAI's `gpt-6-astra` is GPT-6 Astra itself (it tracks that model's snapshots), not 6.2.
 - **A key lists the alias, not the model.** A key or team whose `models` names only `openai/astra` may call the alias but not `openai/gpt-6.2-astra` or any other version. A client that has to stay on one model, for its budget or its behaviour, lists that model instead: `hermes` names `MiniMax-M3`, which costs less than `MiniMax-M4`.
@@ -132,6 +142,7 @@ Each hosted model family has a version-less alias that points at its newest mode
 | `api.anthropic.com`   | 443      | `anthropic/`                                     |
 | `api.minimax.io`      | 443      | `minimax/`                                       |
 | `api.openai.com`      | 443      | `openai/`                                        |
+| `api.typesafe.ai`     | 443      | `typesafe/`                                      |
 | `chatgpt.com`         | 443      | `chatgpt/`: the Codex backend                    |
 | `generativelanguage.googleapis.com` | 443 | `gemini/`                          |
 | `auth.openai.com`     | 443      | `chatgpt/`: the device login and token refreshes |

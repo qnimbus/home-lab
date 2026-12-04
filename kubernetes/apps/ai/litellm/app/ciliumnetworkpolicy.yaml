@@ -67,6 +67,7 @@ spec:
         - matchName: api.anthropic.com
         - matchName: api.minimax.io
         - matchName: api.openai.com
+        - matchName: api.typesafe.ai
         - matchName: auth.openai.com
         - matchName: chatgpt.com
         - matchName: generativelanguage.googleapis.com
