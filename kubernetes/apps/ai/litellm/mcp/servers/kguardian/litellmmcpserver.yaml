@@ -7,6 +7,7 @@ metadata:
 spec:
   alias: kguardian
   params:
+    available_on_public_internet: false
     description: >-
       Observed pod traffic and syscalls in the home-lab cluster, read-only:
       flows per pod and namespace, audit verdicts, and least-privilege

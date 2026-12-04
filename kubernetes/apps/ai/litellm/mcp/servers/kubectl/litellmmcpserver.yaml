@@ -7,6 +7,7 @@ metadata:
 spec:
   alias: kubectl
   params:
+    available_on_public_internet: false
     description: >-
       Read-only Kubernetes access to the home-lab cluster: resources, logs,
       events, metrics, CRDs, certificates, Cilium policies and pod
