@@ -11,6 +11,9 @@
 #    LiteLLM yet, so a model picked in the dashboard survives restarts.
 # 3. Named profiles never read credentials from the pod's environment, so they
 #    get the key from the mounted Secret through a secrets.command.
+# 4. Signal for HERMES_SIGNAL_PROFILE: the daemon's URL and the numbers from
+#    the hermes-signal Secret go into that profile's .env, never the pod's
+#    environment, where the default profile would pick them up too.
 #
 # ${LITELLM_API_KEY} and $(cat ...) are written into the profiles literally,
 # for Hermes to expand; Flux doesn't substitute this file.
@@ -19,6 +22,9 @@ set -eu
 : "${HERMES_PROFILES:=}"
 # IANA zone name, set in the HelmRelease
 : "${TIMEZONE:?}"
+# Signal (step 4): the owning profile from the HelmRelease, the rest from the
+# optional hermes-signal Secret
+: "${HERMES_SIGNAL_PROFILE:=}" "${SIGNAL_ACCOUNT:=}" "${SIGNAL_ALLOWED_USERS:=}" "${SIGNAL_HOME_CHANNEL:=}"
 
 if [ -f /opt/data/config.yaml ]; then
   /opt/hermes/.venv/bin/python /opt/hermes/scripts/docker_config_migrate.py
@@ -86,3 +92,19 @@ for profile in default $HERMES_PROFILES; do
     set_key model.context_length 272000
   fi
 done
+
+# Signal, for one profile only: a number belongs to one profile, and that
+# profile's cron jobs deliver to its home channel. UPPER_SNAKE keys go to the
+# profile's .env. Skipped until hermes-signal holds a number (E.164, +31...)
+case "$SIGNAL_ACCOUNT" in
+  +*)
+    if [ -n "$HERMES_SIGNAL_PROFILE" ]; then
+      profile=$HERMES_SIGNAL_PROFILE
+      set_key SIGNAL_HTTP_URL http://signal-cli.ai.svc.cluster.local:8080
+      set_key SIGNAL_ACCOUNT "$SIGNAL_ACCOUNT"
+      set_key SIGNAL_ALLOWED_USERS "$SIGNAL_ALLOWED_USERS"
+      set_key SIGNAL_HOME_CHANNEL "$SIGNAL_HOME_CHANNEL"
+    fi
+    ;;
+  *) echo "signal: skipped (no number in hermes-signal)" ;;
+esac

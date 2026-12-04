@@ -15,6 +15,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 | `hermes`           | [Hermes](#hermes), an agent that runs all the time: chat, scheduled jobs, memory and a shell, on LiteLLM's models and MCP servers | `dependsOn` `litellm-operator` for its key's CRD, `rook-ceph-cluster` for its volume ([kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)) |
 | `litellm-operator` | The operator and its CRDs (`LiteLLMProxy`, `LiteLLMModel`, `LiteLLMVirtualKey`, ...)               | Chart defaults only                                |
 | `litellm`          | The `LiteLLMProxy`, its models, its egress policy, its route, its Postgres ([postgres](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/README.md)), its Dragonfly ([dragonfly](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/dragonfly/README.md)) and its token volume ([kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)) | `dependsOn` `litellm-operator` for the CRDs, `rook-ceph-cluster` for the volume |
+| `signal-cli`       | The [Signal](#signal) daemon Hermes chats through, with Hermes' own number                         | `dependsOn` `rook-ceph-cluster` for its volume ([kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)), which holds the account's keys |
 | `litellm-mcp`      | The [MCP servers](#mcp-servers), the teams that may use them, and the `claude-code` key. A second Kustomization in `litellm/ks.yaml`, path `litellm/mcp` | `dependsOn` `litellm-operator` for the CRDs |
 
 - **In the cluster:** `http://litellm.ai.svc.cluster.local:4000/v1`.
@@ -263,7 +264,7 @@ Both teams have both kinds, deliberately:
 
 What limits the damage:
 
-- **Little can be sent out from the cluster.** Every server pod has an egress policy, and so do the proxy and the Hermes pod, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. Hermes' one wide exception is GitHub (see [Hermes](#hermes)). `unifi_network` can change the rules outside the cluster, though: the gateway's firewall, port forwards and VPN are open to it until their [gates](#unifi-policy-gates) are closed.
+- **Little can be sent out from the cluster.** Every server pod has an egress policy, and so do the proxy and the Hermes pod, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. Hermes' wide exceptions are GitHub and sending Signal messages through `signal-cli` (see [Hermes](#hermes)). `unifi_network` can change the rules outside the cluster, though: the gateway's firewall, port forwards and VPN are open to it until their [gates](#unifi-policy-gates) are closed.
 - **The cluster can't be rewritten.** The `flux_operate` admission policies hold for every request, injected or not; `kubectl` only reads.
 - **Only the LAN, the tailnet and the cluster reach the servers that act**, or any server that reveals more than public data. A team key used from anywhere else doesn't see them; see [Who may call which servers](#who-may-call-which-servers).
 - **Home Assistant is as safe as its user.** The token's user decides what an injected instruction can reach: an ordinary user keeps the configuration out of reach, though devices still answer.
@@ -354,6 +355,7 @@ Both are on `envoy-internal` only, and both sign in through Pocket ID with Herme
 | ----------- | ---- | --- |
 | CoreDNS | 53 | Name lookups, through Cilium's DNS proxy for the names below |
 | The LiteLLM proxy | 4000 | Models and MCP servers |
+| `signal-cli` | 8080 | [Signal](#signal) messages, through the daemon's JSON-RPC API and event stream |
 | `envoy-external` pods | 10443 | Pocket ID: discovery, tokens and keys for the sign-in |
 | `models.dev` | 443 | Model metadata, fetched at start and in the background, with no off switch |
 | `github.com`, `api.github.com`, `*.githubusercontent.com`, `mise-versions.jdx.dev`, `tuf-repo-cdn.sigstore.dev` | 443 | mise: release downloads, version lists, and Sigstore's trust root to verify GitHub's attestations (without it an install hangs) |
@@ -361,6 +363,37 @@ Both are on `envoy-internal` only, and both sign in through Pocket ID with Herme
 So tools from GitHub releases and the aqua registry install, and nothing from other hosts. Skill hub installs, `pip` and direct web fetches fail; web search goes through `kagi`. Hermes has no GitHub token; one an injection brings could push data to GitHub, which was accepted for mise. mise calls GitHub's API without a token, which allows 60 requests an hour.
 
 Fetches Hermes makes on its own are off, or each would fire `CiliumEgressPolicyDenied`: the model catalog (`model_catalog.enabled: false`), the update check (`updates.check: false`), telemetry, lazy installs of tool dependencies (`HERMES_DISABLE_LAZY_INSTALLS`) and boto3's probe of the EC2 metadata address (`AWS_EC2_METADATA_DISABLED`). Opening the plugin catalog in the dashboard or searching the skill hub still tries the internet; a drop from those is expected.
+
+### Signal
+
+The `ops` profile chats over Signal, with a number of its own, through the [signal-cli](https://github.com/AsamK/signal-cli) daemon in the `signal-cli` app. Hermes doesn't talk to Signal itself: it reads messages from the daemon's event stream and sends through its JSON-RPC API (`http://signal-cli.ai.svc.cluster.local:8080`). Only the daemon reaches Signal's servers, so the Hermes pod keeps no internet access for it.
+
+- **Only you may message it**, by number and by Signal account UUID (`SIGNAL_ALLOWED_USERS`). Hermes checks one identifier per message: the number when Signal includes it, which it only does once you've shared it with Hermes' number, and the UUID otherwise. The UUID isn't shown in the Signal apps; a dropped message logs it (`Dropped a message from unrecognized signal user …` in `profiles/ops/logs/gateway.log`).
+- **Scheduled jobs report to you** with `--deliver signal`: `SIGNAL_HOME_CHANNEL` is your UUID, which works whatever your number's privacy settings are.
+- **The settings go into the `ops` profile's `.env`**, written by `setup.sh` (`HERMES_SIGNAL_PROFILE`), not the pod's environment, where the default profile would pick Signal up too. One number belongs to one profile. They come from the `hermes-signal` Secret, built from three fields of the `hermes` 1Password item: `SIGNAL_ACCOUNT_NUMBER` (Hermes' number, `+31…`), `SIGNAL_OWNER_NUMBER` and `SIGNAL_OWNER_UUID` (yours). Until the number is there, `setup.sh` skips Signal. Removing the fields later leaves the settings in the profile's `.env`; delete them there.
+- **The daemon runs in multi-account mode** (`daemon --http`, no `--account`): it starts before a number is registered, registration goes through its API, and Hermes names the account in every call. One pod only (`Recreate`, the chart's default here): two daemons would fight over the same keys.
+- **Its API has no authentication** and can send, read and register as the account, so the `signal-cli` policy admits only the Hermes pod and the kubelet's probes, and lets the daemon reach only `**.signal.org` (`**`, since the chat connection is `grpc.chat.signal.org`, two labels below `signal.org`).
+- **That API is also a way out.** The shell in the Hermes pod can make the daemon send a message to any number as Hermes, so an injected instruction could send what Hermes read to a stranger's phone. Accepted with the rest of Hermes' risks.
+- **Its volume holds the account's keys**, backed up by kopiur. Losing it means registering the number again, and your contacts see a safety-number change.
+- **Hermes has its own number.** Linking it as a device to your personal account would hand it every conversation on that account. Keep the number: a lapsed number can be registered by someone else.
+
+**Registering the number**, from the Hermes pod (the only one the policy lets in), once both apps run:
+
+1. Solve the captcha at [signalcaptchas.org/registration/generate.html](https://signalcaptchas.org/registration/generate.html) and copy the `signalcaptcha://…` link it opens.
+2. Request the code by SMS (`"voice": false`). A number that can't receive SMS: wait a minute, then request again with `"voice": true`.
+3. Verify the code, set a profile name, and set a PIN (registration lock), so nobody can take the number over by registering it again.
+
+```sh
+kubectl -n ai exec -it deploy/hermes -c app -- sh
+rpc() { curl -s http://signal-cli.ai.svc.cluster.local:8080/api/v1/rpc \
+  -H 'content-type: application/json' -d "$1"; echo; }
+rpc '{"jsonrpc":"2.0","id":1,"method":"register","params":{"account":"+31…","captcha":"signalcaptcha://…","voice":false}}'
+rpc '{"jsonrpc":"2.0","id":2,"method":"verify","params":{"account":"+31…","verificationCode":"123456"}}'
+rpc '{"jsonrpc":"2.0","id":3,"method":"updateProfile","params":{"account":"+31…","givenName":"Hermes"}}'
+rpc '{"jsonrpc":"2.0","id":4,"method":"setPin","params":{"account":"+31…","pin":"…"}}'
+```
+
+Then add the three fields to the `hermes` item. Reloader restarts Hermes when `hermes-signal` changes, and `setup.sh` switches Signal on for `ops`.
 
 ### Gotchas
 

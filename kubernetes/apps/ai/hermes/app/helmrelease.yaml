@@ -31,8 +31,13 @@ spec:
               - /scripts/setup.sh
             env:
               HERMES_PROFILES: ops
+              HERMES_SIGNAL_PROFILE: ops
               HOME: /opt/data
               TIMEZONE: ${CLUSTER_TIMEZONE}
+            envFrom:
+              - secretRef:
+                  name: hermes-signal
+                  optional: true
             resources:
               requests:
                 cpu: 10m

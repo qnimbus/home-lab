@@ -28,6 +28,15 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            app.kubernetes.io/instance: signal-cli
+            app.kubernetes.io/name: signal-cli
+            io.kubernetes.pod.namespace: ai
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             gateway.envoyproxy.io/owning-gateway-name: envoy-external
             io.kubernetes.pod.namespace: network
       toPorts:
