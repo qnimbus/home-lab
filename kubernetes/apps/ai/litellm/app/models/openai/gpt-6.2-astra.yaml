@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openai-gpt-6.2-astra
+spec:
+  info:
+    maxInputTokens: 272000
+    maxOutputTokens: 128000
+    mode: chat
+    supportsFunctionCalling: true
+    supportsPromptCaching: true
+    supportsVision: true
+  modelName: openai/gpt-6.2-astra
+  params:
+    additional:
+      additional_drop_params:
+        - temperature
+      cache_read_input_token_cost: 0.0000004
+      input_cost_per_token: 0.000008
+      output_cost_per_token: 0.00004
+    apiKeyRef:
+      key: LITELLM_OPENAI_API_KEY
+      name: litellm-secret
+    model: openai/gpt-6.2-astra

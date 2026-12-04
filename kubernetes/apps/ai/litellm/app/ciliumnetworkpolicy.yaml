@@ -69,6 +69,7 @@ spec:
         - matchName: api.openai.com
         - matchName: auth.openai.com
         - matchName: chatgpt.com
+        - matchName: generativelanguage.googleapis.com
         - matchName: mcp.context7.com
         - matchName: mcp.kagi.com
       toPorts:

@@ -4,7 +4,7 @@ description: LiteLLM, the gateway that apps use to call language models, and the
 
 # ai
 
-[LiteLLM](https://github.com/BerriAI/litellm), an OpenAI-compatible gateway in front of the language models, run by home-operations' [litellm-operator](https://github.com/home-operations/litellm-operator). It fronts the llama.cpp servers on the NAS (`docker/nas/10-llama`) and four hosted providers: Anthropic, OpenAI, MiniMax and a ChatGPT subscription. It is also the one endpoint for the cluster's [MCP servers](#mcp-servers).
+[LiteLLM](https://github.com/BerriAI/litellm), an OpenAI-compatible gateway in front of the language models, run by home-operations' [litellm-operator](https://github.com/home-operations/litellm-operator). It fronts the llama.cpp servers on the NAS (`docker/nas/10-llama`) and five hosted providers: Anthropic, OpenAI, Google (Gemini), MiniMax and a ChatGPT subscription. It is also the one endpoint for the cluster's [MCP servers](#mcp-servers).
 
 Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai).
 
@@ -35,6 +35,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
     | `ANTHROPIC_API_KEY` | `LITELLM_ANTHROPIC_API_KEY` | `anthropic/` models                     |
     | `MINIMAX_API_KEY`   | `LITELLM_MINIMAX_API_KEY`   | `minimax/` models                       |
     | `OPENAI_API_KEY`    | `LITELLM_OPENAI_API_KEY`    | `openai/` models                        |
+    | `GEMINI_API_KEY`    | `LITELLM_GEMINI_API_KEY`    | `gemini/` models: a Google AI Studio key on a Cloud project with billing |
     | `CONTEXT7_API_KEY`  | `LITELLM_CONTEXT7_API_KEY`  | The `context7` MCP server               |
     | `KAGI_API_KEY`      | `LITELLM_KAGI_API_KEY`      | The `kagi` MCP server                   |
     | `DRAGONFLY_PASSWORD` | `LITELLM_DRAGONFLY_PASSWORD` | `litellm-dragonfly`'s password; also `password` in `litellm-dragonfly-secret` |
@@ -76,18 +77,30 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
 | Model                                                                  | Billed to                | Notes                                                                 |
 | ---------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------- |
 | `anthropic/claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`   | Anthropic API, per token |                                                                       |
-| `openai/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`                      | OpenAI API, per token    | `temperature` dropped: the GPT-6 models reject it                     |
+| `openai/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`     | OpenAI API, per token    | `temperature` dropped: the GPT-6 models reject it                     |
 | `openai/text-embedding-3-small`                                        | OpenAI API, per token    | Embeddings                                                            |
-| `minimax/MiniMax-M3`, `MiniMax-M3.1-Flash`                             | MiniMax API, per token   | `reasoning_split`; cache points on the system prompt and last message |
-| `chatgpt/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`                     | ChatGPT subscription     | Logged as $0; counts against the plan's usage limits                  |
+| `minimax/MiniMax-M4`, `MiniMax-M3`, `MiniMax-M3.1-Flash`               | MiniMax API, per token   | `reasoning_split`; cache points on the system prompt and last message |
+| `gemini/gemini-4-carbon`, `gemini-4-neon`                              | Gemini API, per token    | Prompts aren't used to train Google's models: see [Gemini](#gemini) |
+| `chatgpt/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`    | ChatGPT subscription     | Logged as $0; counts against the plan's usage limits                  |
 
 - **A hosted model's `info` holds only what LiteLLM's bundled model map gets wrong or lacks.** The map (`litellm/model_prices_and_context_window_backup.json` in the image) fills in every field left out, prices included, and the Admin UI's spend comes from it. Check a value at the provider before adding it, and check the map before adding a price. A model the map doesn't know at all needs its `info` and prices set by hand, as the NAS models do.
-    - **`maxInputTokens` caps a model below the provider's long-context price tier.** `anthropic/claude-haiku-5-5` stops at 100,000 tokens, where Anthropic's price goes up 5×. `openai/gpt-6-*` stop at 272,000, where OpenAI starts billing the whole prompt at double the input rate (its limit is 922,000). `minimax/MiniMax-M3` stops at 512,000, where MiniMax doubles its prices. A longer request fails with `ContextWindowExceededError` and never reaches the provider. To allow a longer context for one model, raise its `maxInputTokens` to the provider's limit; the map already has the higher tier's prices. Sonnet, Opus, `MiniMax-M3.1-Flash` and `chatgpt/` have no such tier, so they have no cap.
+    - **`maxInputTokens` caps a model below the provider's long-context price tier.** `anthropic/claude-haiku-5-5` stops at 100,000 tokens, where Anthropic's price goes up 5×. `openai/gpt-6*` stop at 272,000, where OpenAI starts billing the whole prompt at double the input rate (its limit is 922,000). `minimax/MiniMax-M3` stops at 512,000, where MiniMax doubles its prices. A longer request fails with `ContextWindowExceededError` and never reaches the provider. To allow a longer context for one model, raise its `maxInputTokens` to the provider's limit; the map already has the higher tier's prices. Sonnet, Opus, `MiniMax-M4`, `MiniMax-M3.1-Flash`, the Gemini models and `chatgpt/` have no such tier, so they have no cap.
 - **The router refuses a request longer than the model's `maxInputTokens`** (`enable_pre_call_checks`). Before sending, it counts the messages, the Responses API's input and instructions, the tool definitions and Anthropic's `system` block. Without the setting, `maxInputTokens` is only a label and LiteLLM sends the request anyway.
     - **The count is an estimate.** LiteLLM uses its own tokenizer for each model family, not the provider's, so a request just under a cap can still land just over the provider's threshold.
     - **For the NAS models it catches only a prompt over `ctx-size`.** `ctx-size` holds the prompt and the reply together, so a prompt close to it still gets a reply cut short by llama.cpp.
 - **A GPT-6 chat request goes through the Responses API when it needs to.** LiteLLM decides per request: a request with tools and reasoning on, a reasoning summary or tool search goes through `/v1/responses`, and anything else through Chat Completions. OpenAI's Luna and Sol only call tools while reasoning through the Responses API. `mode: responses` in `info` would send every request that way; it isn't set. `chatgpt/` always uses the Responses API.
+- **Models LiteLLM's map doesn't know yet carry their own `info` and prices:** `MiniMax-M4`, `gemini-4-neon` and `gpt-6.2-astra` (both routes), from the providers' model and pricing pages. Remove them once a LiteLLM release lists the model. `gemini-4-carbon` is in the map, but with the wrong prices ($2/$10 per 1M instead of Google's $4/$20) and the long-decode output limit (1,048,576) instead of the usual 65,536, so it sets those.
 - **`openai/` and `chatgpt/` reach the same models through different doors.** `openai/` is OpenAI's API, paid per token with an API key. `chatgpt/` is the ChatGPT subscription, through the Codex backend at `chatgpt.com` that OpenAI's Codex CLI uses: a flat monthly fee with rolling and weekly limits instead of a bill. The prefix decides which one pays. The Codex backend adds its own system prompt, ignores `response_format` and output-token limits, and has no embeddings, so an app that needs structured output, embeddings or predictable limits uses `openai/`.
+
+### Gemini
+
+The `gemini/` models use the Gemini Developer API (`generativelanguage.googleapis.com`) with a key from [Google AI Studio](https://aistudio.google.com/apikey), stored as `GEMINI_API_KEY` in the `litellm` item. Google's [Gemini API terms](https://aistudio.google.com/docs/terms) split use into paid and unpaid:
+
+- **Unpaid:** Google may use prompts and answers to improve its products, and people may read them.
+- **Paid:** a key on a Cloud project with an active billing account. Prompts and answers aren't used to improve Google's products. Google logs them for a limited time, only to detect abuse.
+- **From the EEA, Switzerland and the UK, the paid terms apply to unpaid use too.** Keep the key's project on billing anyway, so the data terms don't depend on where a request comes from.
+
+Gemini 4 has no long-context price tier, so the models have no `maxInputTokens` cap.
 
 ## Network
 
@@ -103,6 +116,7 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
 | `api.minimax.io`      | 443      | `minimax/`                                       |
 | `api.openai.com`      | 443      | `openai/`                                        |
 | `chatgpt.com`         | 443      | `chatgpt/`: the Codex backend                    |
+| `generativelanguage.googleapis.com` | 443 | `gemini/`                          |
 | `auth.openai.com`     | 443      | `chatgpt/`: the device login and token refreshes |
 | MCP server pods       | 3000     | The operator-run [MCP servers](#mcp-servers) (`app.kubernetes.io/component: mcp-server`) |
 | `kguardian-llm-bridge` | 8080    | The `kguardian` MCP server, in `observability`   |

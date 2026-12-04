@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./m3.1-flash.yaml
   - ./m3.yaml
+  - ./m4.yaml

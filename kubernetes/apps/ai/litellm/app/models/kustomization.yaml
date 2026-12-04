@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./anthropic
   - ./chatgpt
+  - ./gemini
   - ./minimax
   - ./nas
   - ./openai
