@@ -5,6 +5,8 @@ kind: LiteLLMModel
 metadata:
   name: anthropic-claude-haiku-5-5
 spec:
+  info:
+    maxInputTokens: 100000
   modelName: anthropic/claude-haiku-5-5
   params:
     apiKeyRef:
