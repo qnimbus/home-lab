@@ -13,10 +13,13 @@ spec:
     - flux_operate
     - home_assistant
     - kagi
+    - kguardian
     - kubectl
     - kubesearch
     - unifi_network
   models:
+    - chatgpt/luna
+    - chatgpt/sol
     - minimax/MiniMax-M3
     - minimax/MiniMax-M3.1-Flash
   proxyRef: litellm
