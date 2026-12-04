@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: paperless
+spec:
+  keyAlias: paperless
+  models:
+    - nas/harrier-oss-v1-0.6b
+    - nas/Qwen3.6-35B-A3B
+  proxyNamespace: ai
+  proxyRef: litellm
+  secretKey: api-key
+  secretName: paperless-litellm
+  userID: paperless

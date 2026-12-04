@@ -16,6 +16,8 @@ spec:
       namespace: rook-ceph
     - name: csi-driver-smb
       namespace: system
+    - name: litellm-operator
+      namespace: ai
   interval: 1h
   path: ./kubernetes/apps/default/paperless/app
   postBuild:
