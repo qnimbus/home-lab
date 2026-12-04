@@ -74,14 +74,14 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
 
 ### Hosted
 
-| Model                                                                  | Billed to                | Notes                                                                 |
-| ---------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------- |
-| `anthropic/claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`   | Anthropic API, per token |                                                                       |
-| `openai/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`     | OpenAI API, per token    | `temperature` dropped: the GPT-6 models reject it                     |
-| `openai/text-embedding-3-small`                                        | OpenAI API, per token    | Embeddings                                                            |
-| `minimax/MiniMax-M4`, `MiniMax-M3`, `MiniMax-M3.1-Flash`               | MiniMax API, per token   | `reasoning_split`; cache points on the system prompt and last message |
-| `gemini/gemini-4-carbon`, `gemini-4-neon`                              | Gemini API, per token    | Prompts aren't used to train Google's models: see [Gemini](#gemini) |
-| `chatgpt/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`    | ChatGPT subscription     | Logged as $0; counts against the plan's usage limits                  |
+| Model                                                                              | Billed to                | Notes                                                                 |
+| ---------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------- |
+| `anthropic/claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`               | Anthropic API, per token |                                                                       |
+| `openai/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`  | OpenAI API, per token    | `temperature` dropped: the GPT-6 models reject it                     |
+| `openai/text-embedding-3-small`                                                    | OpenAI API, per token    | Embeddings                                                            |
+| `minimax/MiniMax-M4`, `MiniMax-M3`, `MiniMax-M3.1-Flash`                           | MiniMax API, per token   | `reasoning_split`; cache points on the system prompt and last message |
+| `gemini/gemini-4-carbon`, `gemini-4-neon`                                          | Gemini API, per token    | Prompts aren't used to train Google's models: see [Gemini](#gemini)   |
+| `chatgpt/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol` | ChatGPT subscription     | Logged as $0; counts against the plan's usage limits                  |
 
 - **A hosted model's `info` holds only what LiteLLM's bundled model map gets wrong or lacks.** The map (`litellm/model_prices_and_context_window_backup.json` in the image) fills in every field left out, prices included, and the Admin UI's spend comes from it. Check a value at the provider before adding it, and check the map before adding a price. A model the map doesn't know at all needs its `info` and prices set by hand, as the NAS models do.
     - **`maxInputTokens` caps a model below the provider's long-context price tier.** `anthropic/claude-haiku-5-5` stops at 100,000 tokens, where Anthropic's price goes up 5×. `openai/gpt-6*` stop at 272,000, where OpenAI starts billing the whole prompt at double the input rate (its limit is 922,000). `minimax/MiniMax-M3` stops at 512,000, where MiniMax doubles its prices. A longer request fails with `ContextWindowExceededError` and never reaches the provider. To allow a longer context for one model, raise its `maxInputTokens` to the provider's limit; the map already has the higher tier's prices. Sonnet, Opus, `MiniMax-M4`, `MiniMax-M3.1-Flash`, the Gemini models and `chatgpt/` have no such tier, so they have no cap.
@@ -89,7 +89,7 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
     - **The count is an estimate.** LiteLLM uses its own tokenizer for each model family, not the provider's, so a request just under a cap can still land just over the provider's threshold.
     - **For the NAS models it catches only a prompt over `ctx-size`.** `ctx-size` holds the prompt and the reply together, so a prompt close to it still gets a reply cut short by llama.cpp.
 - **A GPT-6 chat request goes through the Responses API when it needs to.** LiteLLM decides per request: a request with tools and reasoning on, a reasoning summary or tool search goes through `/v1/responses`, and anything else through Chat Completions. OpenAI's Luna and Sol only call tools while reasoning through the Responses API. `mode: responses` in `info` would send every request that way; it isn't set. `chatgpt/` always uses the Responses API.
-- **Models LiteLLM's map doesn't know yet carry their own `info` and prices:** `MiniMax-M4`, `gemini-4-neon` and `gpt-6.2-astra` (both routes), from the providers' model and pricing pages. Remove them once a LiteLLM release lists the model. `gemini-4-carbon` is in the map, but with the wrong prices ($2/$10 per 1M instead of Google's $4/$20) and the long-decode output limit (1,048,576) instead of the usual 65,536, so it sets those.
+- **Models LiteLLM's map doesn't know yet carry their own `info` and prices:** `MiniMax-M4`, from MiniMax's model and pricing pages. Remove them once a LiteLLM release lists the model. `gemini-4-carbon` is in the map, but with the wrong prices ($2/$10 per 1M instead of Google's $4/$20) and the long-decode output limit (1,048,576) instead of the usual 65,536, so it sets those. `gemini-4-neon` has the same output limit in the map, so it sets `maxOutputTokens` too.
 - **`openai/` and `chatgpt/` reach the same models through different doors.** `openai/` is OpenAI's API, paid per token with an API key. `chatgpt/` is the ChatGPT subscription, through the Codex backend at `chatgpt.com` that OpenAI's Codex CLI uses: a flat monthly fee with rolling and weekly limits instead of a bill. The prefix decides which one pays. The Codex backend adds its own system prompt, ignores `response_format` and output-token limits, and has no embeddings, so an app that needs structured output, embeddings or predictable limits uses `openai/`.
 
 ### Gemini
@@ -109,7 +109,7 @@ Each hosted model family has a version-less alias that points at its newest mode
 | Alias                                          | Points at                                       |
 | ---------------------------------------------- | ----------------------------------------------- |
 | `anthropic/opus`, `anthropic/sonnet`, `anthropic/haiku` | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` |
-| `openai/astra`, `openai/luna`, `openai/sol`    | `gpt-6.2-astra`, `gpt-6-luna`, `gpt-6.1-sol`    |
+| `openai/astra`, `openai/luna`, `openai/sol`    | `gpt-6.2-astra`, `gpt-6-luna`, `gpt-6.2-sol`    |
 | `chatgpt/astra`, `chatgpt/luna`, `chatgpt/sol` | the same, through the ChatGPT subscription      |
 | `gemini/carbon`, `gemini/neon`                 | `gemini-4-carbon`, `gemini-4-neon`              |
 | `minimax/minimax`, `minimax/minimax-flash`     | `MiniMax-M4`, `MiniMax-M3.1-Flash`              |

@@ -6,18 +6,9 @@ metadata:
   name: gemini-gemini-4-neon
 spec:
   info:
-    maxInputTokens: 1048576
     maxOutputTokens: 65536
-    mode: chat
-    supportsFunctionCalling: true
-    supportsPromptCaching: true
-    supportsVision: true
   modelName: gemini/gemini-4-neon
   params:
-    additional:
-      cache_read_input_token_cost: 0.00000015
-      input_cost_per_token: 0.000003
-      output_cost_per_token: 0.000015
     apiKeyRef:
       key: LITELLM_GEMINI_API_KEY
       name: litellm-secret

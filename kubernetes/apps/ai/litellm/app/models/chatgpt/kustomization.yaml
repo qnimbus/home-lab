@@ -7,3 +7,4 @@ resources:
   - ./gpt-6-luna.yaml
   - ./gpt-6.1-sol.yaml
   - ./gpt-6.2-astra.yaml
+  - ./gpt-6.2-sol.yaml
