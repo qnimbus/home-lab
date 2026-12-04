@@ -17,6 +17,8 @@
 set -eu
 # Space-separated, set in the HelmRelease; empty means the default profile only
 : "${HERMES_PROFILES:=}"
+# IANA zone name, set in the HelmRelease
+: "${TIMEZONE:?}"
 
 if [ -f /opt/data/config.yaml ]; then
   /opt/hermes/.venv/bin/python /opt/hermes/scripts/docker_config_migrate.py
@@ -61,6 +63,10 @@ for profile in default $HERMES_PROFILES; do
   set_key providers.litellm.api http://litellm.ai.svc.cluster.local:4000/v1
   set_key providers.litellm.key_env LITELLM_API_KEY
   set_key providers.litellm.discover_models true
+  # The agent's clock and its cron schedules. Under the multiplexed gateway
+  # HERMES_TIMEZONE only reaches the default profile, so every profile gets
+  # its own key
+  set_key timezone "$TIMEZONE"
   set_key mcp_servers.litellm.url http://litellm.ai.svc.cluster.local:4000/mcp/
   # A cold tool list through LiteLLM can take longer than Hermes' default of
   # 30 s, and the gateway then starts without any MCP tools
