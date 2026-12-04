@@ -102,6 +102,33 @@ spec:
       memory: 2Gi
   routerSettings:
     enable_pre_call_checks: true
+    model_group_alias:
+      # renovate: datasource=custom.litellm-models depName=anthropic/haiku versioning=regex:^anthropic/claude-haiku-(?<major>\d+)(-(?<minor>\d+))?$
+      anthropic/haiku: anthropic/claude-haiku-5-5
+      # renovate: datasource=custom.litellm-models depName=anthropic/opus versioning=regex:^anthropic/claude-opus-(?<major>\d+)(-(?<minor>\d+))?$
+      anthropic/opus: anthropic/claude-opus-5-5
+      # renovate: datasource=custom.litellm-models depName=anthropic/sonnet versioning=regex:^anthropic/claude-sonnet-(?<major>\d+)(-(?<minor>\d+))?$
+      anthropic/sonnet: anthropic/claude-sonnet-5-5
+      # renovate: datasource=custom.litellm-models depName=chatgpt/astra versioning=regex:^chatgpt/gpt-(?<major>\d+)(\.(?<minor>\d+))?-astra$
+      chatgpt/astra: chatgpt/gpt-6.2-astra
+      # renovate: datasource=custom.litellm-models depName=chatgpt/luna versioning=regex:^chatgpt/gpt-(?<major>\d+)(\.(?<minor>\d+))?-luna$
+      chatgpt/luna: chatgpt/gpt-6-luna
+      # renovate: datasource=custom.litellm-models depName=chatgpt/sol versioning=regex:^chatgpt/gpt-(?<major>\d+)(\.(?<minor>\d+))?-sol$
+      chatgpt/sol: chatgpt/gpt-6.1-sol
+      # renovate: datasource=custom.litellm-models depName=gemini/carbon versioning=regex:^gemini/gemini-(?<major>\d+)(\.(?<minor>\d+))?-carbon$
+      gemini/carbon: gemini/gemini-4-carbon
+      # renovate: datasource=custom.litellm-models depName=gemini/neon versioning=regex:^gemini/gemini-(?<major>\d+)(\.(?<minor>\d+))?-neon$
+      gemini/neon: gemini/gemini-4-neon
+      # renovate: datasource=custom.litellm-models depName=minimax/minimax versioning=regex:^minimax/MiniMax-M(?<major>\d+)(\.(?<minor>\d+))?$
+      minimax/minimax: minimax/MiniMax-M4
+      # renovate: datasource=custom.litellm-models depName=minimax/minimax-flash versioning=regex:^minimax/MiniMax-M(?<major>\d+)(\.(?<minor>\d+))?-Flash$
+      minimax/minimax-flash: minimax/MiniMax-M3.1-Flash
+      # renovate: datasource=custom.litellm-models depName=openai/astra versioning=regex:^openai/gpt-(?<major>\d+)(\.(?<minor>\d+))?-astra$
+      openai/astra: openai/gpt-6.2-astra
+      # renovate: datasource=custom.litellm-models depName=openai/luna versioning=regex:^openai/gpt-(?<major>\d+)(\.(?<minor>\d+))?-luna$
+      openai/luna: openai/gpt-6-luna
+      # renovate: datasource=custom.litellm-models depName=openai/sol versioning=regex:^openai/gpt-(?<major>\d+)(\.(?<minor>\d+))?-sol$
+      openai/sol: openai/gpt-6.1-sol
     num_retries: 3
     redis_host: ${APP}-dragonfly
     redis_password: os.environ/LITELLM_DRAGONFLY_PASSWORD

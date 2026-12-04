@@ -40,5 +40,11 @@ Use the existing format, on the line above the value:
 The regex manager that matches it is not defined in this repo. It comes from
 the `home-operations/renovate-presets` that `.renovaterc.json5` extends.
 
+One exception carries a third field, `versioning=<regex>`: the LiteLLM model
+aliases in `kubernetes/apps/ai/litellm/app/litellmproxy.yaml`, where a model
+ID is the version and each family needs its own regex. A manager in
+`.renovaterc.json5` matches only that file. Don't drop the field to fit the
+format above.
+
 If unsure whether a manager covers a field, check
 `docs.renovatebot.com/modules/manager/<name>/` before adding a comment.

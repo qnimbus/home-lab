@@ -33,6 +33,32 @@
   // set here are added to those, never replace them. To narrow what a manager
   // scans, use ignorePaths
   //
+  // ── LLM model releases ──────────────────────────────────────────────
+  // LiteLLM's model aliases (routerSettings.model_group_alias) follow the newest
+  // model of each family. Releases come from LiteLLM's public model map, each
+  // key as <provider>/<model>; a comment's versioning regex picks its family
+  customDatasources: {
+    "litellm-models": {
+      defaultRegistryUrlTemplate: "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+      transformTemplates: [
+        '{"releases": $distinct($keys($$)[$ != "sample_spec"].($contains($, "/") ? $ : $lookup($$, $).litellm_provider & "/" & $)).{"version": $}}',
+      ],
+    },
+  },
+  customManagers: [
+    {
+      // Unlike the preset's `# renovate:` comment, this one carries its own
+      // versioning, so the preset's regex manager doesn't match it
+      customType: "regex",
+      description: "LiteLLM model aliases",
+      managerFilePatterns: ["/^kubernetes/apps/ai/litellm/app/litellmproxy\\.yaml$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) versioning=(?<versioning>\\S+)\\n\\s+\\S+: (?<currentValue>\\S+)",
+      ],
+      versioningTemplate: "{{{versioning}}}",
+    },
+  ],
+  //
   // ── Package rule overrides ──────────────────────────────────────────
   packageRules: [
     //
@@ -220,6 +246,17 @@
       automerge: true,
       automergeType: "branch",
       ignoreTests: true,
+    },
+    {
+      // A bumped alias points at a model LiteLLM doesn't serve yet: requests to
+      // the alias fail until the model's LiteLLMModel is added
+      description: "LLM model releases",
+      matchDatasources: ["custom.litellm-models"],
+      addLabels: ["renovate/llm-model"],
+      commitMessageTopic: "LiteLLM alias {{depName}}",
+      prBodyNotes: [
+        "**Before merging:** add a `LiteLLMModel` for `{{{newValue}}}` under `kubernetes/apps/ai/litellm/app/models/`, with its limits and prices from the provider, and compare its price with `{{{currentValue}}}`'s. Until it exists, every request to `{{{depName}}}` fails.",
+      ],
     },
     {
       description: "Auto-merge Renovate Presets",

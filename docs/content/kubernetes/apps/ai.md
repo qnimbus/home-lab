@@ -102,6 +102,23 @@ The `gemini/` models use the Gemini Developer API (`generativelanguage.googleapi
 
 Gemini 4 has no long-context price tier, so the models have no `maxInputTokens` cap.
 
+### Aliases
+
+Each hosted model family has a version-less alias that points at its newest model we run, so a client set to `openai/astra` moves on when the alias does. They're `model_group_alias` in the `LiteLLMProxy`'s `routerSettings`:
+
+| Alias                                          | Points at                                       |
+| ---------------------------------------------- | ----------------------------------------------- |
+| `anthropic/opus`, `anthropic/sonnet`, `anthropic/haiku` | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` |
+| `openai/astra`, `openai/luna`, `openai/sol`    | `gpt-6.2-astra`, `gpt-6-luna`, `gpt-6.1-sol`    |
+| `chatgpt/astra`, `chatgpt/luna`, `chatgpt/sol` | the same, through the ChatGPT subscription      |
+| `gemini/carbon`, `gemini/neon`                 | `gemini-4-carbon`, `gemini-4-neon`              |
+| `minimax/minimax`, `minimax/minimax-flash`     | `MiniMax-M4`, `MiniMax-M3.1-Flash`              |
+
+- **A version-less provider ID isn't an alias for the newest model.** OpenAI's `gpt-6-astra` is GPT-6 Astra itself (it tracks that model's snapshots), not 6.2.
+- **A key lists the alias, not the model.** A key or team whose `models` names only `openai/astra` may call the alias but not `openai/gpt-6.2-astra` or any other version. A client that has to stay on one model, for its budget or its behaviour, lists that model instead: `hermes` names `MiniMax-M3`, which costs less than `MiniMax-M4`.
+- **Renovate opens a pull request when a newer model of a family appears** in [LiteLLM's model map](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json) (the `custom.litellm-models` datasource in `.renovaterc.json5`). Each alias carries a `# renovate:` comment with a versioning regex that matches only its family and provider. The pull request only moves the alias. Before merging it, add the new model's `LiteLLMModel` with its limits and prices, and compare its price with the old one: newer isn't always cheaper (`MiniMax-M4` costs more than `MiniMax-M3`). Until the model exists, every request to the alias fails.
+- **A model the map doesn't list yet gets no pull request.** MiniMax-M4 isn't in it, so `minimax/minimax` was moved by hand.
+
 ## Network
 
 `litellm-egress` is the proxy's egress allowlist (see [network policies](../network-policies.md)). It is egress-only: the gateway, Prometheus and the operator still reach the proxy. The proxy may connect to:
