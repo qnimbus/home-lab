@@ -12,6 +12,7 @@ Manifests: [`kubernetes/apps/ai`](https://github.com/qnimbus/home-lab/tree/main/
 
 | App                | What it does                                                                                       | Notes                                              |
 | ------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `hermes`           | [Hermes](#hermes), an agent that runs all the time: chat, scheduled jobs, memory and a shell, on LiteLLM's models and MCP servers | `dependsOn` `litellm-operator` for its key's CRD, `rook-ceph-cluster` for its volume ([kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)) |
 | `litellm-operator` | The operator and its CRDs (`LiteLLMProxy`, `LiteLLMModel`, `LiteLLMVirtualKey`, ...)               | Chart defaults only                                |
 | `litellm`          | The `LiteLLMProxy`, its models, its egress policy, its route, its Postgres ([postgres](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/README.md)), its Dragonfly ([dragonfly](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/dragonfly/README.md)) and its token volume ([kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)) | `dependsOn` `litellm-operator` for the CRDs, `rook-ceph-cluster` for the volume |
 | `litellm-mcp`      | The [MCP servers](#mcp-servers), the teams that may use them, and the `claude-code` key. A second Kustomization in `litellm/ks.yaml`, path `litellm/mcp` | `dependsOn` `litellm-operator` for the CRDs |
@@ -179,7 +180,7 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
     | Team          | Servers                          | Models                                       | Key                                                       |
     | ------------- | -------------------------------- | -------------------------------------------- | --------------------------------------------------------- |
     | `claude-code` | `context7`, `flux`, `home_assistant`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | none (`no-default-models`)                   | `claude-code`, Secret `claude-code-litellm` (`api-key`)   |
-    | `hermes`      | `context7`, `flux_operate`, `home_assistant`, `kagi`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | `chatgpt/luna`, `chatgpt/sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days | none yet: it goes with the Hermes app, in its own folder |
+    | `hermes`      | `context7`, `flux_operate`, `home_assistant`, `kagi`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | `chatgpt/luna`, `chatgpt/sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days | `hermes`, Secret `hermes-litellm` (`api-key`), in the [Hermes](#hermes) app's folder |
 
     `claude-code` gets no `kagi`, which is paid per search while Claude Code has a web search of its own, and no `flux_operate`. `hermes` gets `flux_operate` instead of `flux`: the same reading, so one would only duplicate the other's tools. Its `chatgpt/` aliases are meant as Hermes' default and MiniMax as its fallback, set in Hermes' own model configuration (the team only lists what it may call): the subscription is logged as $0, so it leaves the budget to MiniMax, but it shares the plan's usage limits with everyone else on it.
 
@@ -262,15 +263,17 @@ Both teams have both kinds, deliberately:
 
 What limits the damage:
 
-- **Nothing can be sent out from the cluster.** Every server pod has an egress policy, and the proxy's egress is an allowlist, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. The Hermes pod needs the same before it gets its key. `unifi_network` can change the rules outside the cluster, though: the gateway's firewall, port forwards and VPN are open to it until their [gates](#unifi-policy-gates) are closed.
+- **Little can be sent out from the cluster.** Every server pod has an egress policy, and so do the proxy and the Hermes pod, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. Hermes' one wide exception is GitHub (see [Hermes](#hermes)). `unifi_network` can change the rules outside the cluster, though: the gateway's firewall, port forwards and VPN are open to it until their [gates](#unifi-policy-gates) are closed.
 - **The cluster can't be rewritten.** The `flux_operate` admission policies hold for every request, injected or not; `kubectl` only reads.
 - **Only the LAN, the tailnet and the cluster reach the servers that act**, or any server that reveals more than public data. A team key used from anywhere else doesn't see them; see [Who may call which servers](#who-may-call-which-servers).
 - **Home Assistant is as safe as its user.** The token's user decides what an injected instruction can reach: an ordinary user keeps the configuration out of reach, though devices still answer.
 
-Hermes adds risks of its own, to settle when it is deployed:
+**The `hermes` team keeps both kinds, and the risk is accepted:** an injected instruction in what `kagi`, `kubesearch` or `context7` return can make Hermes act on the house, the network or the cluster, with nobody approving the step. It is accepted for an agent that needs to look things up to do ops work. What limits it is the list above; the ways to close it are below.
 
-- **It has a shell in its own pod.** Injected text can run commands there, not only call tools, so its egress allowlist is what holds: LiteLLM and what the agent needs, no direct web access. Every exception widens it. A host that serves downloads, such as GitHub for installing tools, is also a place an injection that brings its own token could push data to.
-- **Its LiteLLM key is readable from that shell** once anything needs it as a file. The key reaches only the proxy, which is on `envoy-internal`, not the internet.
+Hermes adds risks of its own, accepted with it:
+
+- **It has a shell in its own pod.** Injected text can run commands there, not only call tools, so `hermes-egress` is what holds: LiteLLM, Pocket ID, `models.dev`, and GitHub for installing tools with mise, no other web access. GitHub is also a place an injection that brings its own token could push data to.
+- **Its LiteLLM key is readable from that shell**: the named profiles read it as a file. The key reaches only the proxy, which is on `envoy-internal`, not the internet.
 - **Whoever signs in to its UI gets the whole agent**, shell and key included. Its Pocket ID client goes to the admin group only.
 - **A second, read-only key for it protects little** while the key it uses for its work can control Home Assistant and the network: an injection steers the agent, not the key.
 
@@ -312,6 +315,60 @@ claude mcp add --scope user --transport http litellm https://litellm.cluster.vwn
 2. **A hosted server:** its host as a `toFQDNs` entry in `litellm-egress`. **A server the operator runs:** port 3000, which `litellm-egress` already allows, and its own policy like `flux-mcp`'s: in only from the proxy, out only to what it needs. Add it to the [network policies](../network-policies.md) page.
 3. Its alias in the `mcpServers` of each team that should get it. Write tools need more than a read-only server: a narrow role and an admission policy that limits which fields it may change.
 4. `available_on_public_internet: false`, unless it only returns public data, and a row in the table under [Who may call which servers](#who-may-call-which-servers).
+
+## Hermes
+
+[Hermes](https://github.com/NousResearch/hermes-agent) is an agent that runs all the time: chat from a browser or an app, scheduled jobs, memory, skills and a shell in its own pod. It is the agent for ops work on the cluster, the network and Home Assistant, and calls models and MCP servers only through the proxy's Service, with the `hermes` key (team `hermes`). Its address is in the pod network, so it gets the internal MCP servers ([Who may call which servers](#who-may-call-which-servers)).
+
+| Address                                | Serves                                                              |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| `https://hermes.${DOMAIN_CLUSTER}`       | The web app (port 9120), and the address Hermes Desktop and the mobile apps connect to |
+| `https://hermes-admin.${DOMAIN_CLUSTER}` | The admin dashboard (port 9119)                                     |
+
+Both are on `envoy-internal` only, and both sign in through Pocket ID with Hermes' own OIDC login, not at the gateway.
+
+### Setup
+
+- **Sign-in.** One confidential Pocket ID client, `hermes`, serves both addresses, restricted to the admin group: everyone it admits gets the whole agent, shell included. Callback URLs: `https://hermes.${DOMAIN_CLUSTER}/auth/callback`, `https://hermes.${DOMAIN_CLUSTER}/api/auth/oidc/callback` and `https://hermes-admin.${DOMAIN_CLUSTER}/auth/callback`. Its ID and secret are `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in the 1Password item `hermes`, which `hermes-secret` hands to the pod as `HERMES_DASHBOARD_OIDC_CLIENT_ID` and `HERMES_DASHBOARD_OIDC_CLIENT_SECRET`. Create the client and the item before the first deploy: without them the pod never starts.
+- **`/etc/hermes/config.yaml`** (`app/resources/config.yaml`) is a read-only overlay that wins over every profile: sign-in, addresses, the terminal and the switched-off fetches. Everything else lives on the `hermes` volume at `/opt/data`, backed up hourly by kopiur.
+- **Providers and MCP servers live in each profile**, never in the overlay: declared there, every save in the dashboard strips them from the profile. So the `setup` init container (`app/resources/setup.sh`) runs the image's config migration, which its own boot hook can't as non-root, creates the profiles in `HERMES_PROFILES` (`ops`) that don't exist yet, and points the default profile and those at LiteLLM with `hermes config set`:
+
+    | Setting | When |
+    | ------- | ---- |
+    | `providers.litellm` (the proxy's `/v1`, `key_env: LITELLM_API_KEY`) and `mcp_servers.litellm` (`/mcp/`, the key as `x-litellm-api-key`, `connect_timeout: 120`, since a cold tool list can pass the default 30 seconds) | Every start: Git wins over the dashboard |
+    | `secrets.command` (named profiles only): reads the key from `/mnt/secrets/litellm/api-key` | Every start |
+    | `model.provider: custom:litellm`, `model.default: chatgpt/sol`, `model.context_length: 272000` | Only while the profile doesn't use LiteLLM yet, so a model picked in the dashboard survives restarts. Set `model.provider` to anything else and restart to start over |
+
+    `model.context_length` is the LiteLLM model's `maxInputTokens`, which Hermes can't read from the proxy.
+- **The default profile reads the key from the pod's environment** (`LITELLM_API_KEY`); named profiles never do, so they get the same key as a file from `hermes-litellm`. The terminal only gets the variables in `terminal.env_passthrough` (none), but it runs as the same user and can read the file.
+- **Add a profile** by adding its name to `HERMES_PROFILES`. Its persona goes in `/opt/data/profiles/<name>/SOUL.md`, and its scheduled jobs with `hermes -p <name> cron create ...`. Removing a name leaves the profile in place: `hermes profile delete <name>`.
+- **Scheduled jobs run in local time** (`TZ` is `${CLUSTER_TIMEZONE}`), since they are set by a person on the wall clock.
+- **mise installs CLI tools for the shell.** Its binary comes from the `ghcr.io/jdx/mise` image, mounted as an image volume at `/opt/mise`; the tools, shims and global config live on the volume, at fixed `MISE_*` paths so every profile shares one install. Its self-update check is off (`MISE_DISABLE_UPDATE_WARNING`).
+- **The probes read the gateway's cron heartbeat** (`/opt/data/cron/ticker_heartbeat`, written every 60 seconds) rather than a port, so a stalled scheduler restarts the pod.
+
+### Its egress
+
+`hermes-egress` allows only:
+
+| Destination | Port | Why |
+| ----------- | ---- | --- |
+| CoreDNS | 53 | Name lookups, through Cilium's DNS proxy for the names below |
+| The LiteLLM proxy | 4000 | Models and MCP servers |
+| `envoy-external` pods | 10443 | Pocket ID: discovery, tokens and keys for the sign-in |
+| `models.dev` | 443 | Model metadata, fetched at start and in the background, with no off switch |
+| `github.com`, `api.github.com`, `*.githubusercontent.com`, `mise-versions.jdx.dev`, `tuf-repo-cdn.sigstore.dev` | 443 | mise: release downloads, version lists, and Sigstore's trust root to verify GitHub's attestations (without it an install hangs) |
+
+So tools from GitHub releases and the aqua registry install, and nothing from other hosts. Skill hub installs, `pip` and direct web fetches fail; web search goes through `kagi`. Hermes has no GitHub token; one an injection brings could push data to GitHub, which was accepted for mise. mise calls GitHub's API without a token, which allows 60 requests an hour.
+
+Fetches Hermes makes on its own are off, or each would fire `CiliumEgressPolicyDenied`: the model catalog (`model_catalog.enabled: false`), the update check (`updates.check: false`), telemetry, lazy installs of tool dependencies (`HERMES_DISABLE_LAZY_INSTALLS`) and boto3's probe of the EC2 metadata address (`AWS_EC2_METADATA_DISABLED`). Opening the plugin catalog in the dashboard or searching the skill hub still tries the internet; a drop from those is expected.
+
+### Gotchas
+
+- **The image has older date tags** (`v2026.9.24`) that sort above the `v0.x` releases, so Renovate is kept on `v0.x`, and holds each release for three days.
+- **An upgrade migrates its databases.** Rolling back the image doesn't undo that; restore the kopiur snapshot of the `hermes` volume (`just k8s kopiur snapshots ai`) instead, and check the last one is recent before merging an update.
+- **s6 needs `S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES`** to start on the `/run` emptyDir.
+- **`setup.sh` writes `${LITELLM_API_KEY}` into the profiles literally**, for Hermes to expand, so its ConfigMap (`hermes-scripts`) has Flux's substitution off. The overlay's ConfigMap keeps it, for `${DOMAIN_ID}` and `${DOMAIN_CLUSTER}`.
+- **`hermes mcp test litellm`** lists the tools Hermes gets through the proxy (in the pod, with `HOME` set to `/opt/data`; add `-p ops` for the named profile).
 
 ## Admin UI login
 
@@ -367,7 +424,8 @@ The proxy holds keys that cost money when stolen.
     ```
 
 - **Don't remove the egress policy, its alert or the release hold without a replacement.**
-- **A team that gets both outside text and a server that acts can be steered by that text.** See [Prompt injection](#prompt-injection) before adding a server to a team, and before Hermes gets its key.
+- **A team that gets both outside text and a server that acts can be steered by that text.** See [Prompt injection](#prompt-injection) before adding a server to a team, or a destination to `hermes-egress`.
+- **Back up Hermes before merging its update.** Renovate holds its releases for three days. An upgrade migrates its databases, which rolling back the image doesn't undo: restore the kopiur snapshot of the `hermes` volume instead.
 
 ## Operating
 

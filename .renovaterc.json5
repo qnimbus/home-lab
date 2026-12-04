@@ -85,6 +85,14 @@
       allowedVersions: "<=1.1.0",
     },
     {
+      // The image also carries older date tags (v2026.9.24) that sort above
+      // the current v0.x releases
+      description: "Keep Hermes on v0.x releases",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["docker.io/nousresearch/hermes-agent"],
+      allowedVersions: "/^v0\\.\\d+\\.\\d+$/",
+    },
+    {
       description: "Keep PostgreSQL on version 18.x",
       matchDatasources: ["docker"],
       matchPackageNames: ["/postgresql/"],
@@ -412,6 +420,14 @@
       description: "Hold LiteLLM releases for three days",
       matchDatasources: ["docker"],
       matchPackageNames: ["docker.io/litellm/litellm"],
+      minimumReleaseAge: "3 days",
+    },
+    {
+      // An agent with a shell and a key that acts on the house and the
+      // cluster; its upgrades also migrate databases that a rollback can't undo
+      description: "Hold Hermes releases for three days",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["docker.io/nousresearch/hermes-agent"],
       minimumReleaseAge: "3 days",
     },
     {

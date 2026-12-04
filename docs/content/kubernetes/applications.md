@@ -30,6 +30,7 @@ until the page is up to date and every app has a purpose.
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
+| [hermes](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/hermes) | Always-on agent for ops work, with chat, scheduled jobs and a shell, on LiteLLM's models and MCP servers | internal | backup |
 | [litellm](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm) | OpenAI-compatible gateway to the language models | internal | backup, dragonfly, postgres |
 | [litellm-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm-operator) | Runs LiteLLM from LiteLLMProxy and LiteLLMModel resources | — | — |
 
