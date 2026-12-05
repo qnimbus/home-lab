@@ -7,6 +7,7 @@ metadata:
 spec:
   alias: claude-code
   mcpServers:
+    - alertmanager
     - context7
     - flux
     - home_assistant

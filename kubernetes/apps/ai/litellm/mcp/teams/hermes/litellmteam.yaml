@@ -9,6 +9,7 @@ spec:
   budgetDuration: 30d
   maxBudget: "10"
   mcpServers:
+    - alertmanager
     - context7
     - flux_operate
     - home_assistant

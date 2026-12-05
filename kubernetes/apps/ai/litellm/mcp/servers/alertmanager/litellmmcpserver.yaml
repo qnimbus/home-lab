@@ -1,0 +1,57 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: alertmanager-mcp
+spec:
+  alias: alertmanager
+  params:
+    allowed_tools:
+      - get_alert_groups
+      - get_alerts
+      - get_receivers
+      - get_silence
+      - get_silences
+      - get_status
+    available_on_public_internet: false
+    description: >-
+      The home-lab cluster's Alertmanager, read-only: the alerts firing now,
+      which of them are silenced or inhibited, alert groups, silences and
+      receivers.
+  proxyRef: litellm
+  transport: http
+  workload:
+    image: ghcr.io/ntk148v/alertmanager-mcp-server:1.4.0@sha256:b963498630d43516a45b8148ee29e4d4392000a7434f184387e223e9545a9a40
+    automountServiceAccountToken: false
+    env:
+      - name: ALERTMANAGER_URL
+        value: http://kube-prometheus-stack-alertmanager.observability.svc.cluster.local:9093
+      - name: MCP_HOST
+        value: 0.0.0.0
+      - name: MCP_PORT
+        value: "3000"
+      - name: MCP_TRANSPORT
+        value: http
+    path: /mcp/
+    podSecurityContext:
+      runAsGroup: 999
+      runAsNonRoot: true
+      runAsUser: 999
+    port: 3000
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 256Mi
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    volumeMounts:
+      - name: tmp
+        mountPath: /tmp
+    volumes:
+      - name: tmp
+        emptyDir: {}
