@@ -367,6 +367,11 @@ So tools from GitHub releases and the aqua registry install, and nothing from ot
 
 Fetches Hermes makes on its own are off, or each would fire `CiliumEgressPolicyDenied`: the model catalog (`model_catalog.enabled: false`), the update check (`updates.check: false`), telemetry, and boto3's probe of the EC2 metadata address (`AWS_EC2_METADATA_DISABLED`). Lazy installs of tool dependencies and default plugins are off too (`HERMES_DISABLE_LAZY_INSTALLS` on both containers, `security.allow_lazy_installs: false` in the overlay), so Hermes reads its catalogs but installs nothing from them. Only installing a skill from the hub, or a plugin from the dashboard, still tries hosts outside the list; a drop from those is expected.
 
+Two of Hermes' built-in toolsets are off for every profile and platform (`agent.disabled_toolsets` in the overlay, which Hermes applies last, tool by tool):
+
+- **`web`** (`web_search`, `web_extract`). With no backend configured they fall back to the anonymous free tiers of Exa, Parallel, Firecrawl and Keenable, which `hermes-egress` drops: each call would wait 30 to 60 seconds for a timeout and fire `CiliumEgressPolicyDenied`. With the toolset off the model only sees `kagi`. `web.keyless_fallback` stays at its default: nothing calls it.
+- **`connections`**, Nous' hosted connectors (a Nous Portal feature we don't use). On, it logs `Connector search failed (D32)` whenever the model searches for one.
+
 ### Signal
 
 The `ops` profile chats over Signal, with a number of its own, through the [signal-cli](https://github.com/AsamK/signal-cli) daemon in the `signal-cli` app. Hermes doesn't talk to Signal itself: it reads messages from the daemon's event stream and sends through its JSON-RPC API (`http://signal-cli.ai.svc.cluster.local:8080`). Only the daemon reaches Signal's servers, so the Hermes pod keeps no internet access for it.

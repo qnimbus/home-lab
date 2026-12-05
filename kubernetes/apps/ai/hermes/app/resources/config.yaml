@@ -2,6 +2,11 @@
 # Managed overlay at /etc/hermes/config.yaml: wins over every profile's own
 # config.yaml. Providers, MCP servers, secret sources and skills stay out of it
 # (see docs/content/kubernetes/apps/ai.md#hermes)
+agent:
+  disabled_toolsets:
+    - connections
+    - web
+
 dashboard:
   oauth:
     provider: self-hosted
