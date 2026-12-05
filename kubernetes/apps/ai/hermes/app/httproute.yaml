@@ -4,6 +4,14 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: hermes
+  annotations:
+    gethomepage.dev/description: "Chat with the ops agent"
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: "Development"
+    gethomepage.dev/href: "https://hermes.${DOMAIN_CLUSTER}/?profile=ops"
+    gethomepage.dev/icon: "sh-hermes-agent.svg"
+    gethomepage.dev/name: "Hermes"
+    gethomepage.dev/pod-selector: "app.kubernetes.io/name=hermes,app.kubernetes.io/instance=hermes"
 spec:
   hostnames:
     - "hermes.${DOMAIN_CLUSTER}"
@@ -23,6 +31,14 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: hermes-admin
+  annotations:
+    gethomepage.dev/description: "Agent settings, sessions and cron jobs"
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: "Development"
+    gethomepage.dev/href: "https://hermes-admin.${DOMAIN_CLUSTER}/?profile=ops"
+    gethomepage.dev/icon: "sh-hermes-agent.svg"
+    gethomepage.dev/name: "Hermes Admin"
+    gethomepage.dev/pod-selector: "app.kubernetes.io/name=hermes,app.kubernetes.io/instance=hermes"
 spec:
   hostnames:
     - "hermes-admin.${DOMAIN_CLUSTER}"
