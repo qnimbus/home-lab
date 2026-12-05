@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.4.0
+version: 1.4.1
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -82,8 +82,8 @@ repo) or about the network and Home Assistant (their own tools).
 - `Unknown` only while a reconcile is running. `Unknown` for more than two
   intervals is as bad as `False`.
 - **Suspended is not broken.** Check `spec.suspend` before reporting an object
-  that isn't Ready. A full check still lists the suspended objects in one
-  line, so a suspension nobody lifted doesn't go unnoticed.
+  that isn't Ready. A full check still lists the suspended objects, if any,
+  in one line, so a suspension nobody lifted doesn't go unnoticed.
 - A HelmRelease in the middle of an upgrade isn't failed yet: check its
   `status.lastAttemptedRevision` against `status.lastAppliedRevision` and the
   time of the last condition.
@@ -123,19 +123,27 @@ repo) or about the network and Home Assistant (their own tools).
   - Findings: a schedule that isn't suspended and has no `Succeeded`
     snapshot within twice its interval (most are hourly: two hours), whose
     `lastSchedule.at` is older than that, or with `consecutiveFailures`
-    above 0; and any `Failed` snapshot.
+    above 0; and a `Failed` snapshot with no `Succeeded` one of the same
+    schedule after it. Kopiur keeps up to ten failed snapshots per schedule,
+    so an old failure followed by successes is history, not a finding.
   - `status.lastSuccessfulSchedule` stays empty even when snapshots succeed:
     don't read it as "never backed up".
 - CloudNativePG databases (no alert covers their backups):
   - `Cluster`s (`clusters.postgresql.cnpg.io`): `status.phase` must be
     `Cluster in healthy state`, and the `ContinuousArchiving` condition
     `True` (WAL reaches the backup store).
+  - `ScheduledBackup`s (`scheduledbackups.postgresql.cnpg.io`): namespace,
+    `spec.cluster.name`, `spec.schedule`, `status.lastScheduleTime`,
+    `status.nextScheduleTime`. Schedules differ (most daily, some weekly),
+    so don't assume an age: each cluster's newest `completed` backup must
+    have finished after its `lastScheduleTime` (a run that started under
+    an hour ago may still be going). A `nextScheduleTime` more than an hour
+    in the past means the schedule stopped firing.
   - `Backup`s (`backups.postgresql.cnpg.io`): namespace, `spec.cluster.name`,
-    `status.phase`, `status.stoppedAt`. Every cluster needs a `completed`
-    backup younger than 26 hours (they run daily, at night); a `failed`
-    one is a finding. A `ScheduledBackup`'s `lastScheduleTime` only says the
-    backup started, and the `Cluster`'s `status.lastSuccessfulBackup` stays
-    empty: don't use either as proof.
+    `status.phase`, `status.stoppedAt`. A `failed` backup is a finding only
+    when no `completed` one of the same cluster came after it.
+  - The `Cluster`'s `status.lastSuccessfulBackup` stays empty here: don't
+    read it as "never backed up".
 - cert-manager `Certificate`s that aren't Ready, or expire within 14 days.
 - `ExternalSecret`s and `PushSecret`s that aren't Ready.
 
