@@ -20,6 +20,9 @@ gateway:
 
 model_catalog:
   enabled: false
+  excluded_providers:
+    - nous
+    - openrouter
 
 security:
   allow_lazy_installs: false
