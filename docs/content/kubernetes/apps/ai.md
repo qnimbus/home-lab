@@ -362,7 +362,7 @@ Both are on `envoy-internal` only, and both sign in through Pocket ID with Herme
 
 So tools from GitHub releases and the aqua registry install, and nothing from other hosts. Skill hub installs, `pip` and direct web fetches fail; web search goes through `kagi`. Hermes has no GitHub token; one an injection brings could push data to GitHub, which was accepted for mise. mise calls GitHub's API without a token, which allows 60 requests an hour.
 
-Fetches Hermes makes on its own are off, or each would fire `CiliumEgressPolicyDenied`: the model catalog (`model_catalog.enabled: false`), the update check (`updates.check: false`), telemetry, lazy installs of tool dependencies (`HERMES_DISABLE_LAZY_INSTALLS`) and boto3's probe of the EC2 metadata address (`AWS_EC2_METADATA_DISABLED`). Opening the plugin catalog in the dashboard or searching the skill hub still tries the internet; a drop from those is expected.
+Fetches Hermes makes on its own are off, or each would fire `CiliumEgressPolicyDenied`: the model catalog (`model_catalog.enabled: false`), the update check (`updates.check: false`), telemetry, lazy installs of tool dependencies and default plugins (`HERMES_DISABLE_LAZY_INSTALLS` on both containers, and `security.allow_lazy_installs: false` in the overlay; every `hermes` command in `setup.sh` is a CLI start, and without the variable they fetched the live plugin catalog (outside an hour-to-a-week backoff after each failure) from `hermes-agent.nousresearch.com`) and boto3's probe of the EC2 metadata address (`AWS_EC2_METADATA_DISABLED`). Opening the plugin catalog in the dashboard or searching the skill hub still tries the internet; a drop from those is expected.
 
 ### Signal
 

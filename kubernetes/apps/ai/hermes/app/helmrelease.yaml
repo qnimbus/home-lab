@@ -30,6 +30,7 @@ spec:
               - /bin/sh
               - /scripts/setup.sh
             env:
+              HERMES_DISABLE_LAZY_INSTALLS: "true"
               HERMES_PROFILES: ops
               HERMES_SIGNAL_PROFILE: ops
               HOME: /opt/data
