@@ -273,7 +273,7 @@ What limits the damage:
 
 Hermes adds risks of its own, accepted with it:
 
-- **It has a shell in its own pod.** Injected text can run commands there, not only call tools, so `hermes-egress` is what holds: LiteLLM, Pocket ID, `models.dev`, and GitHub for installing tools with mise, no other web access. GitHub is also a place an injection that brings its own token could push data to.
+- **It has a shell in its own pod.** Injected text can run commands there, not only call tools, so `hermes-egress` is what holds: LiteLLM, Pocket ID, `models.dev`, Hermes' catalogs, and GitHub for installing tools with mise, no other web access. GitHub is also a place an injection that brings its own token could push data to.
 - **Its LiteLLM key is readable from that shell**: the named profiles read it as a file. The key reaches only the proxy, which is on `envoy-internal`, not the internet.
 - **Whoever signs in to its UI gets the whole agent**, shell and key included. Its Pocket ID client goes to the admin group only.
 - **A second, read-only key for it protects little** while the key it uses for its work can control Home Assistant and the network: an injection steers the agent, not the key.
@@ -358,11 +358,12 @@ Both are on `envoy-internal` only, and both sign in through Pocket ID with Herme
 | `signal-cli` | 8080 | [Signal](#signal) messages, through the daemon's JSON-RPC API and event stream |
 | `envoy-external` pods | 10443 | Pocket ID: discovery, tokens and keys for the sign-in |
 | `models.dev` | 443 | Model metadata, fetched at start and in the background, with no off switch |
+| `hermes-agent.nousresearch.com` | 443 | Hermes' published plugin catalog and skill hub index, read-only JSON; several code paths fetch the plugin catalog whatever the lazy-install switches say |
 | `github.com`, `api.github.com`, `*.githubusercontent.com`, `mise-versions.jdx.dev`, `tuf-repo-cdn.sigstore.dev` | 443 | mise: release downloads, version lists, and Sigstore's trust root to verify GitHub's attestations (without it an install hangs) |
 
 So tools from GitHub releases and the aqua registry install, and nothing from other hosts. Skill hub installs, `pip` and direct web fetches fail; web search goes through `kagi`. Hermes has no GitHub token; one an injection brings could push data to GitHub, which was accepted for mise. mise calls GitHub's API without a token, which allows 60 requests an hour.
 
-Fetches Hermes makes on its own are off, or each would fire `CiliumEgressPolicyDenied`: the model catalog (`model_catalog.enabled: false`), the update check (`updates.check: false`), telemetry, lazy installs of tool dependencies and default plugins (`HERMES_DISABLE_LAZY_INSTALLS` on both containers, and `security.allow_lazy_installs: false` in the overlay; every `hermes` command in `setup.sh` is a CLI start, and without the variable they fetched the live plugin catalog (outside an hour-to-a-week backoff after each failure) from `hermes-agent.nousresearch.com`) and boto3's probe of the EC2 metadata address (`AWS_EC2_METADATA_DISABLED`). Opening the plugin catalog in the dashboard or searching the skill hub still tries the internet; a drop from those is expected.
+Fetches Hermes makes on its own are off, or each would fire `CiliumEgressPolicyDenied`: the model catalog (`model_catalog.enabled: false`), the update check (`updates.check: false`), telemetry, and boto3's probe of the EC2 metadata address (`AWS_EC2_METADATA_DISABLED`). Lazy installs of tool dependencies and default plugins are off too (`HERMES_DISABLE_LAZY_INSTALLS` on both containers, `security.allow_lazy_installs: false` in the overlay), so Hermes reads its catalogs but installs nothing from them. Only installing a skill from the hub, or a plugin from the dashboard, still tries hosts outside the list; a drop from those is expected.
 
 ### Signal
 

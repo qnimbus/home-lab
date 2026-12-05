@@ -46,6 +46,7 @@ spec:
     - toFQDNs:
         - matchName: api.github.com
         - matchName: github.com
+        - matchName: hermes-agent.nousresearch.com
         - matchName: mise-versions.jdx.dev
         - matchName: models.dev
         - matchName: tuf-repo-cdn.sigstore.dev
