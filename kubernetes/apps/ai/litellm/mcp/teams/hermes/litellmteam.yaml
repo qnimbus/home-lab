@@ -21,6 +21,8 @@ spec:
   models:
     - chatgpt/luna
     - chatgpt/sol
+    - minimax/minimax
     - minimax/MiniMax-M3
+    - minimax/minimax-flash
     - minimax/MiniMax-M3.1-Flash
   proxyRef: litellm
