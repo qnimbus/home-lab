@@ -75,6 +75,8 @@ Hubble exports one metric, `hubble_drop_total`, labelled with both ends of each 
 
 Ingress is a warning: the server being protected is not the one misbehaving, and the drop has already protected it. The caller it names is the pod to look at.
 
+**A request an HTTP rule refuses counts as a drop too, under another reason.** Cilium's Envoy answers it with `403 Access denied`, and Hubble counts it with `protocol="HTTP"` and `reason="DROP_REASON_UNKNOWN"`, not `POLICY_DENIED`. `CiliumEgressPolicyDenied` matches both, so a write `ai/alertmanager-mcp` tries fires it like any other blocked egress. It counts requests rather than packets, and names the destination pod, not the path.
+
 ## Writing one
 
 - **A `CiliumNetworkPolicy`** in a `ciliumnetworkpolicy.yaml` next to the pod's other manifests, in the folder's `kustomization.yaml`. Named `<app>-egress` when it limits egress only, `<app>-ingress` when it limits ingress only, `<app>` when it limits both directions.
