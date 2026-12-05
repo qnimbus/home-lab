@@ -9,12 +9,16 @@
 # is skipped (catch_up: false): the next one is at most two hours away.
 - name: daily-check
   schedule: "30 7 * * *"
+  continuity: true
   deliver: signal
   model: chatgpt/sol
   skills: [homelab-health]
   prompt: >-
     Morning check: run the homelab-health skill over the whole cluster and
-    report, also when everything is healthy. If a part of the cluster couldn't
+    report, also when everything is healthy. Check everything again rather
+    than trusting your previous report, then compare: mark each finding as
+    new or as still open since that report, and list what it named that has
+    resolved. If a part of the cluster couldn't
     be read, follow the skill's Verification section: [CRON_FAILURE] first,
     then the report of what you did check.
 - name: alert-watch

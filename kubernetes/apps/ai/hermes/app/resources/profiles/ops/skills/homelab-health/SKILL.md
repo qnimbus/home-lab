@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.4.1
+version: 1.5.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -156,6 +156,15 @@ a word ("Ceph WARN: rook upgrade running"). Nothing wrong: say so, and don't
 make up findings to justify the run.
 
 ## Pitfalls
+
+- **A setting that looks wrong may be a decision.** Before reporting a
+  schedule, size, limit or retention as a mistake, look for its reason in
+  the repo: the folder's `README.md` (its Gotchas) or its page under
+  `docs/content/`. In a scheduled run the shell is blocked, so instead of
+  the clone use kubesearch: `repo_clone` with
+  `https://github.com/qnimbus/home-lab`, then `repo_grep` and
+  `repo_read_file` on the handle it returns. Documented: not a finding (a word at most, with the
+  file). Not documented: a question for the owner, not a fault.
 
 Warning events that fire on every run of something healthy. Report them only
 when the condition named after "finding" holds.
