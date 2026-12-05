@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.2.0
+version: 1.3.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -39,6 +39,11 @@ repo) or about the network and Home Assistant (their own tools).
 - Ask narrow questions: one kind across all namespaces, filtered to what
   isn't healthy, rather than full objects. Stop digging once the cause is
   clear.
+- Field selectors only work on a few fields: `metadata.name` and
+  `metadata.namespace` everywhere, `status.phase` on Pods but not on PVCs.
+  When one is refused, list just the columns you need
+  (`-o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,PHASE:.status.phase`)
+  and pick out the rows yourself.
 - In a scheduled run nobody can approve anything, so `execute_code` and shell
   scripts are blocked. Don't write code to filter tool output: narrow the
   call itself (namespace, label or field selector, the fields you need).
@@ -79,7 +84,8 @@ repo) or about the network and Home Assistant (their own tools).
   Completed`, is not an incident.
 - A Deployment with both `Available` and `Progressing` `True` is a normal
   rollout state, not stuck.
-- PVCs that aren't `Bound`.
+- PVCs that aren't `Bound`: list namespace, name and phase of every claim
+  (no field selector exists for the phase).
 
 ### 4. Nodes and Ceph
 
@@ -91,9 +97,22 @@ repo) or about the network and Home Assistant (their own tools).
 
 ### 5. Backups, certificates, secrets
 
-- Kopiur `Snapshot`s (`snapshots.kopiur.home-operations.com`): a `Failed`
-  phase is a finding, and so is an app whose newest `Succeeded` snapshot is
-  older than its schedule allows (most run hourly).
+- Kopiur backups: start from the schedules, not the snapshots, so a schedule
+  that stopped producing snapshots shows up too.
+  - `SnapshotSchedule`s (`snapshotschedules.kopiur.home-operations.com`):
+    namespace, name, `spec.schedule.cron`, `spec.schedule.suspend`,
+    `status.lastSchedule.at`, `status.consecutiveFailures`. A suspended
+    schedule is known: mention it in a word.
+  - Scheduled `Snapshot`s (`snapshots.kopiur.home-operations.com`, label
+    `kopiur.home-operations.com/origin=scheduled`): namespace, the label
+    `kopiur.home-operations.com/schedule`, `status.phase` and creation time.
+    That label ties a snapshot to its schedule.
+  - Findings: a schedule that isn't suspended and has no `Succeeded`
+    snapshot within twice its interval (most are hourly: two hours), whose
+    `lastSchedule.at` is older than that, or with `consecutiveFailures`
+    above 0; and any `Failed` snapshot.
+  - `status.lastSuccessfulSchedule` stays empty even when snapshots succeed:
+    don't read it as "never backed up".
 - cert-manager `Certificate`s that aren't Ready, or expire within 14 days.
 - `ExternalSecret`s and `PushSecret`s that aren't Ready.
 
