@@ -56,6 +56,15 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+          serverNames:
+            - api.github.com
+            - github.com
+            - hermes-agent.nousresearch.com
+            - mise-versions.jdx.dev
+            - models.dev
+            - nousresearch.github.io
+            - tuf-repo-cdn.sigstore.dev
+            - "*.githubusercontent.com"
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: hermes

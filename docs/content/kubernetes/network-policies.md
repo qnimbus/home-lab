@@ -77,6 +77,8 @@ Ingress is a warning: the server being protected is not the one misbehaving, and
 
 **A request an HTTP rule refuses counts as a drop too, under another reason.** Cilium's Envoy answers it with `403 Access denied`, and Hubble counts it with `protocol="HTTP"` and `reason="DROP_REASON_UNKNOWN"`, not `POLICY_DENIED`. `CiliumEgressPolicyDenied` matches both, so a write `ai/alertmanager-mcp` tries fires it like any other blocked egress. It counts requests rather than packets, and names the destination pod, not the path.
 
+**So does a TLS connection a `serverNames` rule refuses**, with `protocol="Unknown L7"` and the same reason; the alert matches that too. Its `destination` is the allowed name the address belongs to, not the name that was refused.
+
 ## Writing one
 
 - **A `CiliumNetworkPolicy`** in a `ciliumnetworkpolicy.yaml` next to the pod's other manifests, in the folder's `kustomization.yaml`. Named `<app>-egress` when it limits egress only, `<app>-ingress` when it limits ingress only, `<app>` when it limits both directions.
@@ -86,6 +88,7 @@ Ingress is a warning: the server being protected is not the one misbehaving, and
     - In the cluster: `toEndpoints` on the target's labels (add `io.kubernetes.pod.namespace` for another namespace), or `toEntities: [kube-apiserver]` on port 6443 for the API.
     - The LAN: `toCIDR` with the address. Mounts and scrape targets are on IPs anyway.
     - The internet: `toFQDNs` with `matchName`. This needs `rules: dns: [{matchPattern: "*"}]` on the CoreDNS entry, which sends the pod's lookups through Cilium's DNS proxy so it learns the addresses. CoreDNS runs without `autopath` for this (see [`kube-system`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)).
+- **A TLS name rule** (`serverNames` under the `toPorts` of a `toFQDNs` rule on 443, listing the same names) where the pod runs an agent. `toFQDNs` allows addresses, not names, and a CDN such as Cloudflare or GitHub Pages serves many sites from one address, so without it the pod reaches every site that shares an address with an allowed name. Cilium's Envoy then reads the name each TLS handshake asks for and resets the connection when it isn't listed; wildcards work as in `matchPattern`. `ai/hermes-egress` has one.
 - **An HTTP method or path rule** (`rules: http: [{method: GET, path: ...}]` under `toPorts`) where the port alone would allow too much: a server without a login of its own that also takes writes, as `ai/alertmanager-mcp` reads Alertmanager. Cilium's Envoy then handles that port and answers a refused request with `403 Access denied`. Only for plain HTTP: it can't see inside TLS.
 - **Ingress**, where it applies: `fromEndpoints` on the front's labels, on the server's port. Nothing else reaches the pod after that, Prometheus and `kubectl port-forward` included.
 - **Find out what the pod talks to first**, with `just k8s cilium flows <namespace> <app>` running while you use every feature of the app, and the app's docs for anything it does only now and then (update checks, telemetry, token refreshes). Turn off what it doesn't need rather than allowing it.

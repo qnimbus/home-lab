@@ -16,19 +16,19 @@ spec:
               (hubble_drop_total{reason="POLICY_DENIED",traffic_direction="egress"}
                 unless hubble_drop_total{reason="POLICY_DENIED",traffic_direction="egress"} offset 10m)
               or
-              increase(hubble_drop_total{protocol="HTTP",reason="DROP_REASON_UNKNOWN",traffic_direction="egress"}[10m]) > 0
+              increase(hubble_drop_total{protocol=~"HTTP|Unknown L7",reason="DROP_REASON_UNKNOWN",traffic_direction="egress"}[10m]) > 0
               or
-              (hubble_drop_total{protocol="HTTP",reason="DROP_REASON_UNKNOWN",traffic_direction="egress"}
-                unless hubble_drop_total{protocol="HTTP",reason="DROP_REASON_UNKNOWN",traffic_direction="egress"} offset 10m)
+              (hubble_drop_total{protocol=~"HTTP|Unknown L7",reason="DROP_REASON_UNKNOWN",traffic_direction="egress"}
+                unless hubble_drop_total{protocol=~"HTTP|Unknown L7",reason="DROP_REASON_UNKNOWN",traffic_direction="egress"} offset 10m)
             ) > 0
           labels:
             severity: critical
           annotations:
             summary: "{{ $labels.source_namespace }}/{{ $labels.source_workload }} tried to reach {{ $labels.destination }}, outside its egress allowlist."
             description: >-
-              {{ printf "%.0f" $value }} packets or HTTP requests dropped on {{ $labels.node }} in the last 10 minutes:
-              a missing rule in the egress policy, a request its HTTP rules refuse (method or path), or the pod doing
-              something it shouldn't.
+              {{ printf "%.0f" $value }} packets, HTTP requests or TLS connections dropped on {{ $labels.node }} in the
+              last 10 minutes: a missing rule in the egress policy, a request its HTTP rules refuse (method or path), a
+              TLS name its serverNames don't list, or the pod doing something it shouldn't.
         - alert: CiliumIngressPolicyDenied
           expr: >-
             sum by (node, source_namespace, source_workload, destination_namespace, destination_workload) (
