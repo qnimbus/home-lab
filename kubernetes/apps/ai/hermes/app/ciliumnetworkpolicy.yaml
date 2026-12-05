@@ -49,6 +49,7 @@ spec:
         - matchName: hermes-agent.nousresearch.com
         - matchName: mise-versions.jdx.dev
         - matchName: models.dev
+        - matchName: nousresearch.github.io
         - matchName: tuf-repo-cdn.sigstore.dev
         - matchPattern: "*.githubusercontent.com"
       toPorts:

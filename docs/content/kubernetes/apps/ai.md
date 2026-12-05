@@ -362,7 +362,7 @@ Both are on `envoy-internal` only, and both sign in through Pocket ID with Herme
 | `signal-cli` | 8080 | [Signal](#signal) messages, through the daemon's JSON-RPC API and event stream |
 | `envoy-external` pods | 10443 | Pocket ID: discovery, tokens and keys for the sign-in |
 | `models.dev` | 443 | Model metadata, fetched at start and in the background, with no off switch |
-| `hermes-agent.nousresearch.com` | 443 | Hermes' published plugin catalog and skill hub index, read-only JSON; several code paths fetch the plugin catalog whatever the lazy-install switches say |
+| `hermes-agent.nousresearch.com`, `nousresearch.github.io` | 443 | Hermes' published plugin catalog and skill hub index, read-only JSON. The catalog's address redirects to GitHub Pages, so it only loads with both. It also lists the plugins Nous has withdrawn, which Hermes then refuses; several code paths fetch it whatever the lazy-install switches say |
 | `github.com`, `api.github.com`, `*.githubusercontent.com`, `mise-versions.jdx.dev`, `tuf-repo-cdn.sigstore.dev` | 443 | mise: release downloads, version lists, and Sigstore's trust root to verify GitHub's attestations (without it an install hangs) |
 
 So tools from GitHub releases and the aqua registry install, and nothing from other hosts. Skill hub installs, `pip` and direct web fetches fail; web search goes through `kagi`. Hermes has no GitHub token; one an injection brings could push data to GitHub, which was accepted for mise. mise calls GitHub's API without a token, which allows 60 requests an hour.
