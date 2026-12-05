@@ -17,16 +17,21 @@
 # 5. A profile's files from the hermes-profiles ConfigMap, mounted at
 #    /profiles (Git wins over edits in the dashboard or by the agent):
 #    - <profile>.SOUL.md becomes its SOUL.md;
-#    - <profile>.skill.<name>.md becomes skills/homelab/<name>/SKILL.md, and a
-#      skill in that category that isn't in Git is removed;
+#    - <profile>.skill.<name>.md becomes skills/homelab/<name>/SKILL.md, locked
+#      against the agent's own edits (curator lock); a skill in that category
+#      that isn't in Git is removed;
 #    - <profile>.cron.yaml creates or updates its cron jobs by name
 #      (cron-sync.py); a job removed from the file stays until removed by hand.
+#      Its scheduled runs lose the toolsets in CRON_DISABLED_TOOLSETS: code
+#      and scripts need an approval nobody gives in a cron run, and the rest
+#      only add tool definitions to every run's prompt.
 #    When the persona or a skill changed, its continuing sessions rebuild
 #    their system prompt on their next turn.
 #
 # ${LITELLM_API_KEY} and $(cat ...) are written into the profiles literally,
 # for Hermes to expand; Flux doesn't substitute this file.
 set -eu
+CRON_DISABLED_TOOLSETS="browser code_execution computer_use delegation image_gen tts vision"
 # Space-separated, set in the HelmRelease; empty means the default profile only
 : "${HERMES_PROFILES:=}"
 # IANA zone name, set in the HelmRelease
@@ -139,11 +144,14 @@ for profile in default $HERMES_PROFILES; do
     [ -f "$skill" ] || continue
     name=${skill#/profiles/"$profile".skill.}
     name=${name%.md}
-    cmp -s "$skill" "$skills/$name/SKILL.md" && continue
-    mkdir -p "$skills/$name"
-    cp "$skill" "$skills/$name/SKILL.md"
-    echo "$profile: updated skill $name"
-    changed=1
+    if ! cmp -s "$skill" "$skills/$name/SKILL.md"; then
+      mkdir -p "$skills/$name"
+      cp "$skill" "$skills/$name/SKILL.md"
+      echo "$profile: updated skill $name"
+      changed=1
+    fi
+    hermes "$@" curator lock "$name" >/dev/null 2>&1 \
+      || echo "$profile: failed to lock skill $name"
   done
   for skill in "$skills"/*/; do
     [ -d "$skill" ] || continue
@@ -156,6 +164,9 @@ for profile in default $HERMES_PROFILES; do
 
   if [ -f "/profiles/$profile.cron.yaml" ]; then
     /opt/hermes/.venv/bin/python /scripts/cron-sync.py "$profile" "/profiles/$profile.cron.yaml"
+    # shellcheck disable=SC2086 # a list of toolset names
+    hermes "$@" tools disable --platform cron $CRON_DISABLED_TOOLSETS >/dev/null 2>&1 \
+      || echo "$profile: failed to disable toolsets for cron"
   fi
 
   # A failed refresh only delays the change until the next session

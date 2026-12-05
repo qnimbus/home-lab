@@ -14,7 +14,9 @@
   skills: [homelab-health]
   prompt: >-
     Morning check: run the homelab-health skill over the whole cluster and
-    report, also when everything is healthy.
+    report, also when everything is healthy. If a part of the cluster couldn't
+    be read, follow the skill's Verification section: [CRON_FAILURE] first,
+    then the report of what you did check.
 - name: alert-watch
   schedule: "0 9-21/2 * * *"
   catch_up: false
@@ -28,4 +30,6 @@
     sources that aren't Ready. If nothing is new, changed or resolved since
     your previous run, respond with exactly [SILENT]. Otherwise report only
     what is new, changed or resolved, and look into a new problem as far as
-    the homelab-health skill takes it.
+    the homelab-health skill takes it. If Alertmanager or Flux couldn't be
+    read, nothing is known: start with [CRON_FAILURE] on its own line and say
+    what failed, never [SILENT].
