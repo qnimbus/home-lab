@@ -160,6 +160,14 @@ spec:
             setup:
               - path: /scripts
                 readOnly: true
+      souls:
+        type: configMap
+        name: hermes-souls
+        advancedMounts:
+          hermes:
+            setup:
+              - path: /souls
+                readOnly: true
       tmp:
         type: emptyDir
         globalMounts:

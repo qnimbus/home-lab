@@ -19,5 +19,8 @@ configMapGenerator:
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled
+  - name: hermes-souls
+    files:
+      - ops.md=./resources/souls/ops.md
 generatorOptions:
   disableNameSuffixHash: true

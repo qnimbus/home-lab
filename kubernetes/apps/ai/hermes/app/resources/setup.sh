@@ -14,6 +14,9 @@
 # 4. Signal for HERMES_SIGNAL_PROFILE: the daemon's URL and the numbers from
 #    the hermes-signal Secret go into that profile's .env, never the pod's
 #    environment, where the default profile would pick them up too.
+# 5. A profile with a persona in /souls (<profile>.md, from the hermes-souls
+#    ConfigMap) gets it as its SOUL.md (Git wins over dashboard edits), and
+#    its continuing sessions rebuild their system prompt on their next turn.
 #
 # ${LITELLM_API_KEY} and $(cat ...) are written into the profiles literally,
 # for Hermes to expand; Flux doesn't substitute this file.
@@ -108,3 +111,21 @@ case "$SIGNAL_ACCOUNT" in
     ;;
   *) echo "signal: skipped (no number in hermes-signal)" ;;
 esac
+
+for profile in default $HERMES_PROFILES; do
+  soul=/souls/$profile.md
+  [ -f "$soul" ] || continue
+  if [ "$profile" = default ]; then
+    dir=/opt/data
+    set --
+  else
+    dir=/opt/data/profiles/$profile
+    set -- -p "$profile"
+  fi
+  cmp -s "$soul" "$dir/SOUL.md" && continue
+  cp "$soul" "$dir/SOUL.md"
+  echo "$profile: updated SOUL.md"
+  # A failed refresh only delays the new persona until the next session
+  hermes "$@" sessions refresh-prompts >/dev/null 2>&1 \
+    || echo "$profile: failed to refresh session prompts"
+done
