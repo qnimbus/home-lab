@@ -152,6 +152,14 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /run
+      profiles:
+        type: configMap
+        name: hermes-profiles
+        advancedMounts:
+          hermes:
+            setup:
+              - path: /profiles
+                readOnly: true
       scripts:
         type: configMap
         name: hermes-scripts
@@ -159,14 +167,6 @@ spec:
           hermes:
             setup:
               - path: /scripts
-                readOnly: true
-      souls:
-        type: configMap
-        name: hermes-souls
-        advancedMounts:
-          hermes:
-            setup:
-              - path: /souls
                 readOnly: true
       tmp:
         type: emptyDir

@@ -14,9 +14,15 @@
 # 4. Signal for HERMES_SIGNAL_PROFILE: the daemon's URL and the numbers from
 #    the hermes-signal Secret go into that profile's .env, never the pod's
 #    environment, where the default profile would pick them up too.
-# 5. A profile with a persona in /souls (<profile>.md, from the hermes-souls
-#    ConfigMap) gets it as its SOUL.md (Git wins over dashboard edits), and
-#    its continuing sessions rebuild their system prompt on their next turn.
+# 5. A profile's files from the hermes-profiles ConfigMap, mounted at
+#    /profiles (Git wins over edits in the dashboard or by the agent):
+#    - <profile>.SOUL.md becomes its SOUL.md;
+#    - <profile>.skill.<name>.md becomes skills/homelab/<name>/SKILL.md, and a
+#      skill in that category that isn't in Git is removed;
+#    - <profile>.cron.yaml creates or updates its cron jobs by name
+#      (cron-sync.py); a job removed from the file stays until removed by hand.
+#    When the persona or a skill changed, its continuing sessions rebuild
+#    their system prompt on their next turn.
 #
 # ${LITELLM_API_KEY} and $(cat ...) are written into the profiles literally,
 # for Hermes to expand; Flux doesn't substitute this file.
@@ -113,8 +119,6 @@ case "$SIGNAL_ACCOUNT" in
 esac
 
 for profile in default $HERMES_PROFILES; do
-  soul=/souls/$profile.md
-  [ -f "$soul" ] || continue
   if [ "$profile" = default ]; then
     dir=/opt/data
     set --
@@ -122,10 +126,41 @@ for profile in default $HERMES_PROFILES; do
     dir=/opt/data/profiles/$profile
     set -- -p "$profile"
   fi
-  cmp -s "$soul" "$dir/SOUL.md" && continue
-  cp "$soul" "$dir/SOUL.md"
-  echo "$profile: updated SOUL.md"
-  # A failed refresh only delays the new persona until the next session
-  hermes "$@" sessions refresh-prompts >/dev/null 2>&1 \
-    || echo "$profile: failed to refresh session prompts"
+  changed=
+
+  if [ -f "/profiles/$profile.SOUL.md" ] && ! cmp -s "/profiles/$profile.SOUL.md" "$dir/SOUL.md"; then
+    cp "/profiles/$profile.SOUL.md" "$dir/SOUL.md"
+    echo "$profile: updated SOUL.md"
+    changed=1
+  fi
+
+  skills=$dir/skills/homelab
+  for skill in "/profiles/$profile.skill."*.md; do
+    [ -f "$skill" ] || continue
+    name=${skill#/profiles/"$profile".skill.}
+    name=${name%.md}
+    cmp -s "$skill" "$skills/$name/SKILL.md" && continue
+    mkdir -p "$skills/$name"
+    cp "$skill" "$skills/$name/SKILL.md"
+    echo "$profile: updated skill $name"
+    changed=1
+  done
+  for skill in "$skills"/*/; do
+    [ -d "$skill" ] || continue
+    name=$(basename "$skill")
+    [ -f "/profiles/$profile.skill.$name.md" ] && continue
+    rm -r "$skill"
+    echo "$profile: removed skill $name"
+    changed=1
+  done
+
+  if [ -f "/profiles/$profile.cron.yaml" ]; then
+    /opt/hermes/.venv/bin/python /scripts/cron-sync.py "$profile" "/profiles/$profile.cron.yaml"
+  fi
+
+  # A failed refresh only delays the change until the next session
+  if [ -n "$changed" ]; then
+    hermes "$@" sessions refresh-prompts >/dev/null 2>&1 \
+      || echo "$profile: failed to refresh session prompts"
+  fi
 done

@@ -15,12 +15,15 @@ configMapGenerator:
       - config.yaml=./resources/config.yaml
   - name: hermes-scripts
     files:
+      - cron-sync.py=./resources/cron-sync.py
       - setup.sh=./resources/setup.sh
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled
-  - name: hermes-souls
+  - name: hermes-profiles
     files:
-      - ops.md=./resources/souls/ops.md
+      - ops.SOUL.md=./resources/profiles/ops/SOUL.md
+      - ops.cron.yaml=./resources/profiles/ops/cron.yaml
+      - ops.skill.homelab-health.md=./resources/profiles/ops/skills/homelab-health/SKILL.md
 generatorOptions:
   disableNameSuffixHash: true
