@@ -26,7 +26,7 @@
   skills: [homelab-health]
   prompt: >-
     Quick watch, not a full check: look at the firing alerts that are neither
-    silenced nor inhibited, and the Flux Kustomizations, HelmReleases and
+    silenced nor inhibited (and that Watchdog still fires), and the Flux Kustomizations, HelmReleases and
     sources that aren't Ready. If nothing is new, changed or resolved since
     your previous run, respond with exactly [SILENT]. Otherwise report only
     what is new, changed or resolved, and look into a new problem as far as

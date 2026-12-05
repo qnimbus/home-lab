@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.3.0
+version: 1.4.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -39,6 +39,11 @@ repo) or about the network and Home Assistant (their own tools).
 - Ask narrow questions: one kind across all namespaces, filtered to what
   isn't healthy, rather than full objects. Stop digging once the cause is
   clear.
+- Flux objects: give `mcp__litellm__flux_operate_get_kubernetes_resources`
+  a `fields` list, or every object comes back whole (tens of thousands of
+  characters per kind): `status.conditions[?(@.type=='Ready')].status`,
+  `status.conditions[?(@.type=='Ready')].message` and `spec.suspend` are
+  enough to find what isn't Ready.
 - Field selectors only work on a few fields: `metadata.name` and
   `metadata.namespace` everywhere, `status.phase` on Pods but not on PVCs.
   When one is refused, list just the columns you need
@@ -54,6 +59,9 @@ repo) or about the network and Home Assistant (their own tools).
 
 ### 1. Alerts first
 
+- `Watchdog` always fires: it proves Prometheus and Alertmanager work. Don't
+  report it. If it is missing, alerting is broken and an empty alert list
+  means nothing: that is a finding of its own, at the top of the report.
 - What fires now. An alert that is silenced or inhibited is known; one that
   isn't is a finding.
 - The active silences and their comments. A silence's comment says why the
@@ -61,6 +69,10 @@ repo) or about the network and Home Assistant (their own tools).
   silence expires within a day.
 - An alert often names the broken thing already. Follow it into the steps
   below instead of running all of them blind.
+- The steps below are the backstop for an alert that didn't fire. Many have
+  one (`KopiurBackupStale`, `CertManagerCertExpirySoon`, `CephHealthWarning`,
+  `KubePersistentVolumeFillingUp`, `KubeJobFailed`): a problem that an alert
+  already reports is one finding, not two.
 
 ### 2. Flux
 
@@ -70,7 +82,8 @@ repo) or about the network and Home Assistant (their own tools).
 - `Unknown` only while a reconcile is running. `Unknown` for more than two
   intervals is as bad as `False`.
 - **Suspended is not broken.** Check `spec.suspend` before reporting an object
-  that isn't Ready.
+  that isn't Ready. A full check still lists the suspended objects in one
+  line, so a suspension nobody lifted doesn't go unnoticed.
 - A HelmRelease in the middle of an upgrade isn't failed yet: check its
   `status.lastAttemptedRevision` against `status.lastAppliedRevision` and the
   time of the last condition.
@@ -113,6 +126,16 @@ repo) or about the network and Home Assistant (their own tools).
     above 0; and any `Failed` snapshot.
   - `status.lastSuccessfulSchedule` stays empty even when snapshots succeed:
     don't read it as "never backed up".
+- CloudNativePG databases (no alert covers their backups):
+  - `Cluster`s (`clusters.postgresql.cnpg.io`): `status.phase` must be
+    `Cluster in healthy state`, and the `ContinuousArchiving` condition
+    `True` (WAL reaches the backup store).
+  - `Backup`s (`backups.postgresql.cnpg.io`): namespace, `spec.cluster.name`,
+    `status.phase`, `status.stoppedAt`. Every cluster needs a `completed`
+    backup younger than 26 hours (they run daily, at night); a `failed`
+    one is a finding. A `ScheduledBackup`'s `lastScheduleTime` only says the
+    backup started, and the `Cluster`'s `status.lastSuccessfulBackup` stays
+    empty: don't use either as proof.
 - cert-manager `Certificate`s that aren't Ready, or expire within 14 days.
 - `ExternalSecret`s and `PushSecret`s that aren't Ready.
 
