@@ -7,7 +7,7 @@ metadata:
   annotations:
     gethomepage.dev/description: "Chat with the ops agent"
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: "Development"
+    gethomepage.dev/group: "AI"
     gethomepage.dev/href: "https://hermes.${DOMAIN_CLUSTER}/?profile=ops"
     gethomepage.dev/icon: "sh-hermes-agent.svg"
     gethomepage.dev/name: "Hermes"
@@ -34,7 +34,7 @@ metadata:
   annotations:
     gethomepage.dev/description: "Agent settings, sessions and cron jobs"
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: "Development"
+    gethomepage.dev/group: "AI"
     gethomepage.dev/href: "https://hermes-admin.${DOMAIN_CLUSTER}/?profile=ops"
     gethomepage.dev/icon: "sh-hermes-agent.svg"
     gethomepage.dev/name: "Hermes Admin"
