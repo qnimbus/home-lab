@@ -6,7 +6,8 @@ name (Git wins); jobs not in the file are left alone, so removing one from the
 file doesn't remove it from Hermes.
 
 Keys per job: name, schedule, prompt (required); deliver (default local),
-skills, model (on the LiteLLM provider), continuity (default false). Output is
+skills, model (on the LiteLLM provider), continuity (default false),
+catch_up (default: Hermes' cron.catch_up_missed, which is on). Output is
 delivered raw, without Hermes' cron header and footer.
 """
 
@@ -34,6 +35,8 @@ for job in YAML(typ="safe").load(spec):
     skills = [arg for skill in job.get("skills", []) for arg in ("--skill", skill)]
     model = job.get("model", "")
     common = ["--deliver", job.get("deliver", "local"), "--no-wrap-response"]
+    if "catch_up" in job:
+        common += ["--catch-up", "on" if job["catch_up"] else "off"]
     if name in existing:
         args = ["cron", "edit", existing[name], "--schedule", job["schedule"], "--prompt", job["prompt"]]
         args += common + (skills or ["--clear-skills"])

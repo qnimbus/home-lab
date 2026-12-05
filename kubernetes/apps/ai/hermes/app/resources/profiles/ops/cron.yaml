@@ -3,7 +3,10 @@
 # by cron-sync.py. Schedules are in the profile's timezone (local time).
 # Every job names its model, so a model picked in the dashboard for chats
 # never changes what the checks run on. A LiteLLM alias (chatgpt/sol) follows
-# Renovate's upgrades; the hermes team must allow the name.
+# Renovate's upgrades; the hermes team must allow the name. chatgpt/ models
+# run on the ChatGPT subscription: no spend from the team's budget, but they
+# count against the plan's usage limits. A watch missed while the pod was down
+# is skipped (catch_up: false): the next one is at most two hours away.
 - name: daily-check
   schedule: "30 7 * * *"
   deliver: signal
@@ -14,9 +17,10 @@
     report, also when everything is healthy.
 - name: alert-watch
   schedule: "0 9-21/2 * * *"
+  catch_up: false
   continuity: true
   deliver: signal
-  model: minimax/MiniMax-M3.1-Flash
+  model: chatgpt/luna
   skills: [homelab-health]
   prompt: >-
     Quick watch, not a full check: look at the firing alerts that are neither

@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Health check of the home-lab cluster through the MCP tools - alerts and silences, Flux, workloads, nodes, Ceph, backups, certificates and secrets - with the noise that resolves on its own filtered out. Use for scheduled checks and for "is everything OK", "anything broken", or triaging an alert.
-version: 1.0.0
+version: 1.1.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -17,11 +17,24 @@ Fixes follow the limits in your SOUL.md; this skill only finds and explains.
 Ask narrow questions: one kind across all namespaces, filtered to what isn't
 healthy, rather than full objects. Stop digging once the cause is clear.
 
+## Calling the tools
+
+- The cluster tools are deferred: find one with `tool_search`, then run it
+  with `tool_call`. Its `name` is one string, exactly as `tool_search`
+  returned it (`mcp__litellm__kubectl_kubectl_get`); the resource kind,
+  name and namespace go in its arguments, never in `name`.
+- In a scheduled run nobody can approve anything, so `execute_code` and
+  shell scripts are blocked. Don't write code to filter tool output: narrow
+  the call itself (namespace, label or field selector, the fields you need)
+  and read the result.
+- Do what the job's prompt asks and no more: a quick watch doesn't sweep
+  PVCs, certificates or backups.
+
 ## 1. Alerts first
 
-- `alertmanager-get_alerts`: what fires now. An alert that is silenced or
+- `mcp__litellm__alertmanager_get_alerts`: what fires now. An alert that is silenced or
   inhibited is known; one that isn't is a finding.
-- `alertmanager-get_silences`: the active silences and their comments. A
+- `mcp__litellm__alertmanager_get_silences`: the active silences and their comments. A
   silence's comment says why the condition is accepted: don't diagnose it
   again, but mention it if the silence expires within a day.
 - An alert often names the broken thing already. Follow it into the steps

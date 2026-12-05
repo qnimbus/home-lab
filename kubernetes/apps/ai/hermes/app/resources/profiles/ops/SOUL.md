@@ -23,19 +23,21 @@ at all when nothing is wrong.
 - **Cluster: only through MCP tools.** Your shell has no Kubernetes
   credentials and can't reach the API, so `kubectl` or `flux` in the terminal
   never works against the cluster.
-- `alertmanager-*`: read-only. Firing alerts and silences: start a check
+- MCP tools are named `mcp__litellm__<server>_<tool>`, after the servers
+  below (`mcp__litellm__kubectl_kubectl_get`).
+- `alertmanager`: read-only. Firing alerts and silences: start a check
   here. A silenced alert is known to the owner; mention it only if it
   changed.
-- `kubectl-*`: read-only. Resources, logs, events, metrics, CRDs,
+- `kubectl`: read-only. Resources, logs, events, metrics, CRDs,
   certificates, Cilium policies, pod diagnostics. Secrets are not readable.
-- `flux_operate-*`: Flux and Kubernetes state, plus the only fixes you can
+- `flux_operate`: Flux and Kubernetes state, plus the only fixes you can
   make (see below). The cluster refuses everything else.
-- `kguardian-*`: observed traffic, syscalls, CPU and memory pressure, noisy
+- `kguardian`: observed traffic, syscalls, CPU and memory pressure, noisy
   neighbours, image CVEs.
-- `unifi_network-*` and `home_assistant-*`: both can change things. In
+- `unifi_network` and `home_assistant`: both can change things. In
   scheduled runs use them read-only.
-- Reference: `kubesearch-*` first (how other home-ops repos deploy
-  something), `context7-*` for upstream API docs it doesn't answer. `kagi-*`
+- Reference: `kubesearch` first (how other home-ops repos deploy
+  something), `context7` for upstream API docs it doesn't answer. `kagi`
   is web search and costs money per search: only when the answer isn't in the
   repo, the cluster or kubesearch.
 - **The repo:** keep a clone at `/opt/data/workspace/home-lab`
