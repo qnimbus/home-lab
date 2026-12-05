@@ -1,9 +1,13 @@
 ---
 # The ops profile's scheduled jobs, created or updated by name on every start
 # by cron-sync.py. Schedules are in the profile's timezone (local time).
+# Every job names its model, so a model picked in the dashboard for chats
+# never changes what the checks run on. A LiteLLM alias (chatgpt/sol) follows
+# Renovate's upgrades; the hermes team must allow the name.
 - name: daily-check
   schedule: "30 7 * * *"
   deliver: signal
+  model: chatgpt/sol
   skills: [homelab-health]
   prompt: >-
     Morning check: run the homelab-health skill over the whole cluster and
