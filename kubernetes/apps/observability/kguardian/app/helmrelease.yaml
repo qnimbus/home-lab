@@ -25,6 +25,12 @@ spec:
       auth:
         enabled: true
         existingSecret: kguardian-broker-auth
+      supplychain:
+        tiers:
+          unknownExposureAsExposed: false
+    controller:
+      runtimeInventory:
+        mode: full
     database:
       databaseName: kguardian
       enabled: false
