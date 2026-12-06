@@ -66,10 +66,16 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app.kubernetes.io/instance: kguardian
+            app.kubernetes.io/name: kguardian-evaluator
+        - matchLabels:
+            app.kubernetes.io/instance: kguardian
             app.kubernetes.io/name: kguardian-frontend
         - matchLabels:
             app.kubernetes.io/instance: kguardian
             app.kubernetes.io/name: kguardian-llm-bridge
+        - matchLabels:
+            app.kubernetes.io/instance: kguardian
+            app.kubernetes.io/name: kguardian-supplychain
       toPorts:
         - ports:
             - port: "9090"

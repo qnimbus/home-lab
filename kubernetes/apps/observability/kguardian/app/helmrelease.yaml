@@ -21,6 +21,10 @@ spec:
       model: minimax/MiniMax-M3
       provider: openai
       secret: kguardian-litellm
+    broker:
+      auth:
+        enabled: true
+        existingSecret: kguardian-broker-auth
     database:
       databaseName: kguardian
       enabled: false
@@ -33,5 +37,20 @@ spec:
         - kguardian.${DOMAIN_CLUSTER}
     llmBridge:
       replicaCount: 1
+    nodeCatalog:
+      enabled: true
+    supplychain:
+      enabled: true
+      brokerIngest:
+        enabled: true
+      grype:
+        enabled: true
+        persistence:
+          enabled: true
+      signatureDiscovery:
+        enabled: true
+      sources:
+        trivyOperator:
+          enabled: false
     telemetry:
       enabled: false
