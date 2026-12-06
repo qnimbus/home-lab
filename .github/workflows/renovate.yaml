@@ -85,5 +85,5 @@ jobs:
           RENOVATE_PLATFORM_COMMIT: enabled # commits via the API, signed as the App
           RENOVATE_REPOSITORIES: ${{ github.repository }}
         with:
-          renovate-version: 45.15.6
+          renovate-version: 45.16.0
           token: ${{ steps.app-token.outputs.token }}
