@@ -10,3 +10,8 @@ resources:
   - ./httproute.yaml
   - ./securitypolicy.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./cronjob.yaml
+configMapGenerator:
+  - name: kguardian-prune-jobs
+    files:
+      - prune-jobs.sql=./resources/prune-jobs.sql

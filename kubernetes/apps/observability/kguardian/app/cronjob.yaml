@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: kguardian-prune-jobs
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          containers:
+            - name: psql
+              image: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:642f8994614f9cd395c59d29092d2c4b6e8d36694b27c76f16a3a5fecfb0343d
+              command:
+                - /bin/sh
+                - -c
+                - exec psql "$DATABASE_URL" --no-psqlrc --file=/sql/prune-jobs.sql
+              env:
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      key: uri
+                      name: kguardian-postgres-app
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: sql
+                  mountPath: /sql
+                  readOnly: true
+          restartPolicy: Never
+          securityContext:
+            runAsGroup: 26
+            runAsNonRoot: true
+            runAsUser: 26
+          volumes:
+            - name: sql
+              configMap:
+                name: kguardian-prune-jobs
+  schedule: "*/30 * * * *"
+  successfulJobsHistoryLimit: 1
