@@ -93,9 +93,11 @@
       allowedVersions: "/^v0\\.\\d+\\.\\d+$/",
     },
     {
+      // postgres-backup-local's tag is the PostgreSQL major its pg_dump
+      // comes from: a newer one writes dumps the clusters can't restore
       description: "Keep PostgreSQL on version 18.x",
       matchDatasources: ["docker"],
-      matchPackageNames: ["/postgresql/"],
+      matchPackageNames: ["/postgresql/", "docker.io/prodrigestivill/postgres-backup-local"],
       allowedVersions: "<19",
     },
     {
