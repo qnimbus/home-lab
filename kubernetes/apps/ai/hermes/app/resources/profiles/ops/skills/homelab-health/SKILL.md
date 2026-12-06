@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.5.0
+version: 1.6.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -154,6 +154,15 @@ name, the status message or event as it reads, and the file in the repo that
 would fix it when you know it. Mention a known or expected condition only in
 a word ("Ceph WARN: rook upgrade running"). Nothing wrong: say so, and don't
 make up findings to justify the run.
+
+- **Number the findings** `1.`, `2.`, … in the order the owner should look
+  at them, the worst first, each starting with `<namespace>/<name>`. The
+  owner answers a report with "investigate 2"; the numbers only have to hold
+  within this one report.
+- **Triage, not a deep dive.** Stop at what is wrong, the evidence and the
+  likely cause. When the cause isn't clear from the steps above, say what
+  you would check next in one line: the owner runs the
+  `homelab-investigate` skill for that.
 
 ## Pitfalls
 
