@@ -12,7 +12,7 @@ spec:
     - alertmanager
     - context7
     - flux_operate
-    - home_assistant
+    - home_assistant_read
     - kagi
     - kguardian
     - kubectl

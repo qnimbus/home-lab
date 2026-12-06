@@ -1,0 +1,65 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: home-assistant-read-mcp
+spec:
+  alias: home_assistant_read
+  params:
+    available_on_public_internet: false
+    description: >-
+      The home's Home Assistant: entities and their states, history, devices,
+      areas, automations, scripts and dashboards. Read-only: every tool that
+      controls a device or changes the configuration is hidden and blocked.
+  proxyRef: litellm
+  transport: http
+  workload:
+    image: ghcr.io/homeassistant-ai/ha-mcp:9.4.0@sha256:c06b7797a4d2901de84b70a4fca73d8ae585346e2c90b825749108a13a730291
+    args:
+      - ha-mcp-web
+    automountServiceAccountToken: false
+    env:
+      - name: FASTMCP_CHECK_FOR_UPDATES
+        value: "off"
+      - name: HA_MCP_DISABLE_SETTINGS_UI
+        value: "true"
+      - name: HA_MCP_DISABLE_UPDATE_CHECK
+        value: "true"
+      - name: HOMEASSISTANT_URL
+        value: "http://${HOME_ASSISTANT_LAN_HOST}:8123"
+      - name: MCP_PORT
+        value: "3000"
+      - name: READ_ONLY_MODE
+        value: "true"
+    envFrom:
+      - secretRef:
+          name: home-assistant-mcp-secret
+    path: /mcp
+    podSecurityContext:
+      fsGroup: 999
+      fsGroupChangePolicy: OnRootMismatch
+      runAsGroup: 999
+      runAsNonRoot: true
+      runAsUser: 999
+    port: 3000
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 512Mi
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    volumeMounts:
+      - name: state
+        mountPath: /home/mcpuser/.ha-mcp
+      - name: tmp
+        mountPath: /tmp
+    volumes:
+      - name: state
+        emptyDir: {}
+      - name: tmp
+        emptyDir: {}

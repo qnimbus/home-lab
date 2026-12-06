@@ -8,6 +8,7 @@ resources:
   - ./servers/flux
   - ./servers/flux-operate
   - ./servers/home-assistant
+  - ./servers/home-assistant-read
   - ./servers/kagi
   - ./servers/kguardian
   - ./servers/kubectl

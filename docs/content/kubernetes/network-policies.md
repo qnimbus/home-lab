@@ -29,6 +29,7 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `ai/hermes-egress`       | Hermes                           | egress         | CoreDNS, the LiteLLM proxy, `signal-cli`, the `envoy-external` pods (Pocket ID), `models.dev`, Hermes' catalogs, and GitHub, `mise-versions.jdx.dev` and Sigstore's trust root for mise | LLM         |
 | `ai/signal-cli`          | the Signal daemon Hermes chats through | both     | In: Hermes, the kubelet's probes. Out: CoreDNS, `**.signal.org`                              | LLM, Credentials |
 | `ai/home-assistant-mcp`  | the `home_assistant` MCP server  | both           | In: the LiteLLM proxy. Out: Home Assistant's port 8123                                       | LLM, Credentials |
+| `ai/home-assistant-read-mcp` | the `home_assistant_read` MCP server | both   | In: the LiteLLM proxy. Out: Home Assistant's port 8123                                       | LLM, Credentials |
 | `ai/kubectl-mcp`         | the `kubectl` MCP server         | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/kubesearch-mcp`      | the `kubesearch` MCP server      | both           | In: the LiteLLM proxy. Out: CoreDNS, GitHub                                                  | LLM         |
 | `ai/unifi-network-mcp`   | the `unifi_network` MCP server   | both           | In: the LiteLLM proxy. Out: CoreDNS, the UniFi gateway                                       | LLM, Credentials |

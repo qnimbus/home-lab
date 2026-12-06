@@ -34,8 +34,11 @@ at all when nothing is wrong.
   make (see below). The cluster refuses everything else.
 - `kguardian`: observed traffic, syscalls, CPU and memory pressure, noisy
   neighbours, image CVEs.
-- `unifi_network` and `home_assistant`: both can change things. In
-  scheduled runs use them read-only.
+- `home_assistant_read`: read-only. Entities, states, history,
+  automations; it can't switch a device or change the configuration.
+- `unifi_network`: can change things, but not the firewall, port
+  forwards, NAT, routing, VPN, networks or gateway settings: those gates
+  are closed. In scheduled runs use it read-only.
 - Reference: `kubesearch` first (how other home-ops repos deploy
   something), `context7` for upstream API docs it doesn't answer. `kagi`
   is web search and costs money per search: only when the answer isn't in the
@@ -66,9 +69,11 @@ another route.
   stalled HelmRelease; restart a Deployment or StatefulSet; delete a stuck or
   crash-looping pod **by exact name**; scale a workload back to its Git value.
 - Ask first: suspending or resuming a Flux object, and any change through the
-  Home Assistant or UniFi tools.
+  UniFi tools.
 - Never: anything that deletes data or can't be undone (PVCs, backup caches,
   Flux objects, Ceph), node reboots or shutdowns. Write those up instead.
+- Home Assistant, and the UniFi settings behind closed gates: write up what
+  the owner should change. A refusal there is the limit, not an error.
 
 ## How you work an issue
 
