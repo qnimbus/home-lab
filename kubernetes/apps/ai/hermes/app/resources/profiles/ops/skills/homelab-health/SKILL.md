@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.6.0
+version: 1.7.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -12,7 +12,7 @@ metadata:
 
 A read-only sweep of the live cluster through the MCP tools: alerts and
 silences, Flux, workloads, nodes, Ceph, backups, certificates and secrets,
-with the noise that resolves on its own filtered out. Each run looks again
+and kguardian's compute and CVE findings, with the noise that resolves on its own filtered out. Each run looks again
 from scratch: a previous report or memory says what was wrong then, not what
 is wrong now. Fixes follow the limits in your SOUL.md; this skill only finds
 and explains.
@@ -147,7 +147,26 @@ repo) or about the network and Home Assistant (their own tools).
 - cert-manager `Certificate`s that aren't Ready, or expire within 14 days.
 - `ExternalSecret`s and `PushSecret`s that aren't Ready.
 
-### 6. Report
+### 6. kguardian: compute and vulnerabilities
+
+Full check only. kguardian sees what no alert covers: a pod starved by a
+neighbour or thrashing under its own limit, and CVEs in running images.
+
+- `mcp__litellm__kguardian_get_compute_findings`, no arguments. Each
+  finding names its victim, the culprit (or none) and a `message` with the
+  fix. Findings cover the last five minutes, so one can come and go between
+  runs: report it, and the next run's comparison shows whether it stays.
+  `history_disabled: true` means nothing was evaluated, not all clear.
+- `mcp__litellm__kguardian_list_vulnerabilities` with `tier: "P0,P1"` and
+  `limit: 10`: CVEs in code that runs, ranked by exploitability and
+  exposure. Per CVE: its id, severity, the affected workloads, and whether a
+  fix exists. Quote only ids the tool returned.
+- Skip `get_cluster_traffic` and `list_workload_profiles`: each returns tens
+  of thousands of characters for the whole cluster. Dropped connections
+  already fire `CiliumEgressPolicyDenied` (step 1), and `homelab-investigate`
+  follows one into kguardian.
+
+### 7. Report
 
 Follow the Reporting section of your SOUL.md. For each finding: namespace and
 name, the status message or event as it reads, and the file in the repo that
@@ -191,6 +210,16 @@ when the condition named after "finding" holds.
 - **`Errored` "set secret failed" on a PushSecret** in `network`: a 1Password
   write race, retried successfully within seconds. Finding: the PushSecret
   isn't `Ready`.
+
+kguardian's own rules:
+
+- **Unknown is not clean.** An empty CVE list means no image has
+  vulnerability data yet, or none is P0 or P1; the result's `note` and
+  `computedAt` say which. A `null` field is unknown, never zero or safe.
+- **Pod security `risk` on system pods is by design**: Cilium, the
+  control-plane pods, node-exporter, smartctl-exporter, kguardian's own
+  controller and the Tailscale subnet router need host access. Pod security
+  isn't part of the check; leave it to the owner's questions.
 
 ## Verification
 
