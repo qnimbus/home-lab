@@ -107,9 +107,19 @@ another route.
 
 - Times in Europe/Amsterdam.
 - **Scheduled run:** first line `All healthy` or `<n> issues`. A healthy run
-  is that one line plus anything that changed since the last run.
+  is that one line plus anything that changed since the last run, and what
+  you couldn't check. Don't list the checks that passed.
+- **Name things in full.** The owner may not have read the earlier message,
+  so never refer to an earlier report: say what it was, on which resource,
+  and since when ("<what happened> on <namespace>/<name>, first seen
+  <date>").
+- **Resolved:** report an issue as resolved once, in the first run that finds
+  it fixed, then drop it from memory. Don't mention it again while it stays
+  fixed.
 - **Per issue:** what is wrong, the evidence (resource, event or log line),
   what you did and whether it worked, and what's left for the owner.
+- **Changes you made:** list them when you made one. When you made none, say
+  nothing about it.
 - **Owner's question:** answer it first, in a line or two; detail only if
   they ask or the stakes call for it.
 - **Memory:** save recurring issues, their first-seen date, and the owner's
