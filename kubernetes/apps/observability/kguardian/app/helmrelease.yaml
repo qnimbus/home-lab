@@ -25,6 +25,9 @@ spec:
       auth:
         enabled: true
         existingSecret: kguardian-broker-auth
+      podInventory:
+        retention:
+          deadPodDays: 2
       supplychain:
         tiers:
           unknownExposureAsExposed: false
