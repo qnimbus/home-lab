@@ -161,6 +161,17 @@ neighbour or thrashing under its own limit, and CVEs in running images.
   `limit: 10`: CVEs in code that runs, ranked by exploitability and
   exposure. Per CVE: its id, severity, the affected workloads, and whether a
   fix exists. Quote only ids the tool returned.
+- Before the CVEs, when kguardian's controllers last started: Pods in
+  `observability` with label `app.kubernetes.io/name=kguardian`, columns
+  `NODE:.spec.nodeName` and
+  `STARTED:.status.containerStatuses[?(@.name=='controller')].state.running.startedAt`.
+  A package only drops to the `Background` tier after 24 unbroken hours of
+  recording, and a controller that restarts starts that clock over for every
+  container on its node. When any controller started less than 24 hours ago,
+  open the CVE part of the report with one line: the tiers are provisional
+  until 24 hours after that start (give the time in UTC, and the nodes when
+  it isn't all of them), because CVEs that would be `Background` rank as P1
+  or P2 meanwhile. Not a finding: don't number it.
 - Skip `get_cluster_traffic` and `list_workload_profiles`: each returns tens
   of thousands of characters for the whole cluster. Dropped connections
   already fire `CiliumEgressPolicyDenied` (step 1), and `homelab-investigate`
