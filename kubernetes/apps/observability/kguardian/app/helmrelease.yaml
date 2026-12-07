@@ -45,6 +45,10 @@ spec:
       replicaCount: 1
     nodeCatalog:
       enabled: true
+      worker:
+        resources:
+          limits:
+            cpu: null
     supplychain:
       enabled: true
       brokerIngest:
