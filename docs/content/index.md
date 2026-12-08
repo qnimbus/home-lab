@@ -19,6 +19,8 @@ is a short pointer to its page here.
 - [App Notes](kubernetes/app-notes.md): per-app settings and gotchas the
   manifests don't show.
 - Namespaces: [cert-manager](kubernetes/apps/cert-manager.md).
+- [Operations](operations/index.md): runbooks, alerting, troubleshooting and
+  the history of incidents and migrations.
 - [Just recipes](reference/just-recipes.md): every operational command, by
   module, generated from the justfiles.
 

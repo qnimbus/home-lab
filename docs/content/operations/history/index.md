@@ -1,0 +1,24 @@
+---
+description: Incidents and major migrations, and what changed because of them
+---
+
+# History
+
+Incidents and major migrations, written up once they are over. This is the
+only place in the repository for history: the READMEs and the other pages on
+this site describe the current state, and leave the past to Git.
+
+No write-ups yet.
+
+## Writing one
+
+A page is `history/YYYY-MM-<short-name>.md`, and gets a line in the list above
+and in the `nav` of `docs/zensical.toml`, under Incidents or Migrations.
+
+- **An incident:** what broke and how it was noticed, a timeline in UTC, the
+  cause, the fix, and what changed so it doesn't happen again.
+- **A migration:** what moved from what to what, and why; the steps as they
+  were run; what went wrong; what is left over.
+
+Link the pull requests. A write-up isn't updated when things change later: the
+current state is on the other pages.

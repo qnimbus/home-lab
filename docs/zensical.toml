@@ -26,6 +26,22 @@ nav = [
     ] },
   ] },
   { "Secrets" = "secrets.md" },
+  { "Operations" = [
+    "operations/index.md",
+    { "Runbooks" = [
+      "operations/runbooks/index.md",
+      { "Adding an app" = "operations/runbooks/adding-an-app.md" },
+      { "Adding a NAS app" = "operations/runbooks/adding-a-nas-app.md" },
+      { "Health check" = "operations/runbooks/health-check.md" },
+    ] },
+    { "Alerting" = "operations/alerting.md" },
+    { "Troubleshooting" = [
+      "operations/troubleshooting/index.md",
+      { "Known noise" = "operations/troubleshooting/known-noise.md" },
+      { "Knowledge base" = "operations/troubleshooting/kb/index.md" },
+    ] },
+    { "History" = "operations/history/index.md" },
+  ] },
   { "Reference" = [
     { "Just recipes" = "reference/just-recipes.md" },
     { "Tooling & validation" = "reference/tooling.md" },
