@@ -489,11 +489,26 @@ curl -s -H "Authorization: Bearer $KEY" https://litellm.cluster.vwn.io/v1/models
 - **Admin UI:** `https://litellm.${DOMAIN_CLUSTER}/ui`, through Pocket ID ([Admin UI login](#admin-ui-login)).
 - **After changing `litellm-secret`**, delete the pod once the ExternalSecret has refreshed: the operator doesn't roll the Deployment on Secret changes. `kubectl -n ai delete pod -l app.kubernetes.io/name=litellm`.
 - **Add a model:** a `LiteLLMModel` in its own file in `app/models/<provider>/`, listed in that folder's `kustomization.yaml`. A new provider is a new folder, listed in `app/models/kustomization.yaml`. A new host needs a rule in `litellm-egress` first, and a new provider's key a field in the `litellm` item.
-- **Log in to ChatGPT** the first time, and again when the logs say `ChatGPT refresh token failed, re-login required`. Until then `chatgpt/` requests fail with `There are no healthy deployments`. The device login runs in the proxy pod and writes `auth.json` straight to the volume:
+- **Check the ChatGPT login** with one request through the proxy. A reply means it works; a `401` with `token_expired`, or `There are no healthy deployments`, means it doesn't:
 
     ```bash
+    kubectl -n ai exec deploy/litellm -- python -c '
+    import json, os, urllib.error, urllib.request
+    body = {"model": "chatgpt/luna", "messages": [{"role": "user", "content": "Reply with OK"}]}
+    req = urllib.request.Request("http://localhost:4000/v1/chat/completions", json.dumps(body).encode(),
+        {"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"], "Content-Type": "application/json"})
+    try: print(json.load(urllib.request.urlopen(req, timeout=90))["choices"][0]["message"]["content"])
+    except urllib.error.HTTPError as e: print(e.code, e.read().decode()[:300])'
+    ```
+
+    The image has no `curl`. Past failures are in the logs: `kubectl -n ai logs deploy/litellm --since=24h | grep -iE "ChatgptException|re-login required"`.
+
+- **Log in to ChatGPT** the first time, again when the logs say `ChatGPT refresh token failed, re-login required`, and when requests fail with `401` and `token_expired`. The last happens when OpenAI rejects a token before its `expires_at` in `auth.json`, as after the subscription lapses and is renewed: the proxy only refreshes once that time has passed, so until then it keeps sending the rejected token. Until the login, `chatgpt/` requests fail. The device login only starts when `auth.json` has neither a token that is still valid by its `expires_at` nor a refresh token that works: otherwise the command below uses those and prints nothing. So move the file aside first:
+
+    ```bash
+    kubectl -n ai exec deploy/litellm -- mv /app/tokens/chatgpt/auth.json /app/tokens/chatgpt/auth.json.old
     kubectl -n ai exec -it deploy/litellm -- python -c \
       "from litellm.llms.chatgpt.authenticator import Authenticator; Authenticator().get_access_token()"
     ```
 
-    It prints a URL and a code: open the URL, sign in to the ChatGPT account and enter the code. The proxy reads the file on the next request.
+    It prints a URL and a code: open the URL, sign in to the ChatGPT account and enter the code. The proxy reads the file on the next request. Then delete `auth.json.old`.
