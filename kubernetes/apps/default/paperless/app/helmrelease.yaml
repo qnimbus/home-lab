@@ -26,6 +26,29 @@ spec:
       paperless:
         annotations:
           reloader.stakater.com/auto: "true"
+        initContainers:
+          tessdata:
+            image:
+              repository: docker.io/curlimages/curl
+              tag: 8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+            command:
+              - /bin/sh
+              - -c
+              - >-
+                curl -fsSL --retry 3 -o /tessdata/nld.traineddata
+                https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/nld.traineddata &&
+                echo "ced0e5e046a84c908a6aa7accbef9a232c4a5d9a8276691b81c6ee64d02963f6  /tessdata/nld.traineddata"
+                | sha256sum -c -
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
         containers:
           app:
             image:
@@ -74,7 +97,6 @@ spec:
               PAPERLESS_LOGOUT_REDIRECT_URL: "https://${DOMAIN_ID}/api/oidc/end-session"
               PAPERLESS_MEDIA_ROOT: &mediaPath /mnt/archive/media
               PAPERLESS_OCR_LANGUAGE: nld+eng
-              PAPERLESS_OCR_LANGUAGES: nld
               PAPERLESS_OCR_MODE: auto
               PAPERLESS_PORT: &port 8000
               PAPERLESS_REDIRECT_LOGIN_TO_SSO: "true"
@@ -178,6 +200,16 @@ spec:
         globalMounts:
           - path: /mnt/backups
             subPath: Apps/Paperless
+      tessdata:
+        type: emptyDir
+        advancedMounts:
+          paperless:
+            app:
+              - path: /usr/share/tesseract-ocr/5/tessdata/nld.traineddata
+                subPath: nld.traineddata
+                readOnly: true
+            tessdata:
+              - path: /tessdata
       tmpfs:
         type: emptyDir
         globalMounts:
