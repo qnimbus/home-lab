@@ -24,13 +24,18 @@ spec:
         limits:
           memory: 256Mi
     image:
+      repository: us-docker.pkg.dev/fairwinds-ops/oss/goldilocks
       tag: v4.16.5@sha256:87bda72af34f87feae3a3c5893c17f486c7609576dd463f0f5034b7516374fc2
     vpa:
       enabled: true
       admissionController:
         enabled: false
       recommender:
+        extraArgs:
+          pod-recommendation-min-cpu-millicores: 10
+          pod-recommendation-min-memory-mb: 32
         image:
+          repository: registry.k8s.io/autoscaling/vpa-recommender
           tag: 1.7.1@sha256:89cea705535f9d8df6e62d5084916ec447e85d64369cfff2f7c6ac9d1cc5cd1e
         resources:
           limits:
