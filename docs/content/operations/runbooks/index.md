@@ -1,11 +1,12 @@
 ---
-description: Step-by-step procedures for changing and checking the cluster and the NAS
+description: Repeatable operational procedures
+icon: material/book-open-variant
 ---
 
 # Runbooks
 
-Step-by-step procedures. Each one is short and links to the agent skill or
-page with the details.
+Step-by-step procedures for recurring and disaster-recovery operations.
+Each one is short and links to the agent skill or page with the details.
 
 - [Bootstrap](bootstrap.md): bring the cluster or the NAS up from nothing.
   _To be written._
@@ -24,6 +25,14 @@ page with the details.
   backup. _To be written._
 - [Domains](domains.md): add, rename or remove a hostname or DNS record. _To
   be written._
+
+!!! tip "Prerequisites for every runbook"
+
+    - `mise install` has been run, so every tool is on the pinned version.
+    - `op` is signed in.
+    - `talosconfig` and `kubeconfig` are at the repo root. mise sets
+      `TALOSCONFIG` and `KUBECONFIG` to point at them. On a new machine,
+      `just bootstrap restore-configs` restores both from 1Password.
 
 ## Writing one
 
