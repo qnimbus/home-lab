@@ -20,7 +20,7 @@ More information per area:
   playbooks is resolved at apply time.
 - For the cluster: a valid `talosconfig` at the repo root (mise points `TALOSCONFIG` there). On a
   new machine, `just bootstrap restore-configs` fetches it and the `kubeconfig` from the 1Password
-  item `homelab/cluster`; `just talos gen-talosconfig` mints a new one if that copy is lost too.
+  item `homelab-restricted/cluster`; `just talos gen-talosconfig` mints a new one if that copy is lost too.
   The justfile derives the controller endpoint and node list from `talosctl config info`, so
   nothing is hardcoded here.
 - `just bootstrap cluster` ends by storing the new `kubeconfig` and `talosconfig` in that item

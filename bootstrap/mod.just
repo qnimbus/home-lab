@@ -19,14 +19,14 @@ cluster: nodes k8s (kubeconfig "node") base apps kubeconfig store-configs
 nas:
     ansible-playbook -i "{{ source_directory() }}/../ansible/inventory.yaml" "{{ source_directory() }}/docker/nas/bootstrap.yaml"
 
-[doc('Restore kubeconfig and talosconfig at the repository root from the 1Password item homelab/cluster, asking before overwriting a local copy that differs; needs no cluster access')]
+[doc('Restore kubeconfig and talosconfig at the repository root from the 1Password item homelab-restricted/cluster, asking before overwriting a local copy that differs; needs no cluster access')]
 restore-configs:
     tmpdir="$(mktemp -d)"
     trap '/bin/rm -rf "$tmpdir"' EXIT
     for f in {{ configs }}; do
         tmp="${tmpdir}/${f}"
         section="$(just bootstrap config-section "$f")"
-        if ! op read -f -o "$tmp" "op://homelab/cluster/${section}/${f}" >/dev/null; then
+        if ! op read -f -o "$tmp" "op://homelab-restricted/cluster/${section}/${f}" >/dev/null; then
             just log fatal "Failed to read from 1Password" "stage" "{{ recipe_name() }}" "file" "$f"
         fi
         dest="{{ justfile_dir() }}/${f}"
@@ -43,13 +43,13 @@ restore-configs:
         just log info "Restored from 1Password" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$(just bootstrap cert-expiry "$f" "$dest")"
     done
 
-[doc('Store kubeconfig and talosconfig (or only the files given) from the repository root in the 1Password item homelab/cluster, creating it if missing, with each client certificate expiry and the earliest as next expiry, which 1Password alerts on')]
+[doc('Store kubeconfig and talosconfig (or only the files given) from the repository root in the 1Password item homelab-restricted/cluster, creating it if missing, with each client certificate expiry and the earliest as next expiry, which 1Password alerts on')]
 store-configs *files=configs:
-    if ! op item get cluster --vault homelab >/dev/null 2>&1; then
-        if ! op item template get "Secure Note" | op item create --vault homelab --title cluster - >/dev/null; then
-            just log fatal "Failed to create the 1Password item" "stage" "{{ recipe_name() }}" "item" "homelab/cluster"
+    if ! op item get cluster --vault homelab-restricted >/dev/null 2>&1; then
+        if ! op item template get "Secure Note" | op item create --vault homelab-restricted --title cluster - >/dev/null; then
+            just log fatal "Failed to create the 1Password item" "stage" "{{ recipe_name() }}" "item" "homelab-restricted/cluster"
         fi
-        just log info "Created the 1Password item" "stage" "{{ recipe_name() }}" "item" "homelab/cluster"
+        just log info "Created the 1Password item" "stage" "{{ recipe_name() }}" "item" "homelab-restricted/cluster"
     fi
     for f in {{ files }}; do
         src="{{ justfile_dir() }}/${f}"
@@ -59,23 +59,27 @@ store-configs *files=configs:
         section="$(just bootstrap config-section "$f")"
         expires="$(just bootstrap cert-expiry "$f" "$src")"
         # Date fields read back as a Unix timestamp, so compare the local date
-        stored="$(op read "op://homelab/cluster/${section}/expires" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
-        if [[ "$stored" == "$expires" ]] && cmp -s "$src" <(op read "op://homelab/cluster/${section}/${f}" 2>/dev/null); then
+        stored="$(op read "op://homelab-restricted/cluster/${section}/expires" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
+        if [[ "$stored" == "$expires" ]] && cmp -s "$src" <(op read "op://homelab-restricted/cluster/${section}/${f}" 2>/dev/null); then
             just log info "Already up to date" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$expires"
             continue
         fi
-        if ! op item edit cluster --vault homelab "${section}.${f}[file]=${src}" "${section}.expires[date]=${expires}" >/dev/null; then
+        # Without a terminal on stdin, `op item edit` reads stdin as the item's JSON template, so
+        # pipe it the item itself; the assignments then apply on top of it, as they would interactively
+        if ! op item get cluster --vault homelab-restricted --format json \
+            | op item edit cluster --vault homelab-restricted "${section}.${f}[file]=${src}" "${section}.expires[date]=${expires}" >/dev/null; then
             just log fatal "Failed to store in 1Password" "stage" "{{ recipe_name() }}" "file" "$f"
         fi
         just log info "Stored in 1Password" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$expires"
     done
     # 1Password allows one expiry alert per item, so `next expiry` holds the earliest section date
-    next="$(for f in {{ configs }}; do op read "op://homelab/cluster/$(just bootstrap config-section "$f")/expires" 2>/dev/null || true; done \
+    next="$(for f in {{ configs }}; do op read "op://homelab-restricted/cluster/$(just bootstrap config-section "$f")/expires" 2>/dev/null || true; done \
         | jq -rRs 'split("\n") | map(tonumber?) | min | if . then localtime | strftime("%Y-%m-%d") else empty end')"
-    current="$(op read "op://homelab/cluster/next expiry" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
+    current="$(op read "op://homelab-restricted/cluster/next expiry" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
     if [[ -z "$next" || "$next" == "$current" ]]; then
         just log info "Next expiry already up to date" "stage" "{{ recipe_name() }}" "expires" "${current:-none}"
-    elif ! op item edit cluster --vault homelab "next expiry[date]=${next}" >/dev/null; then
+    elif ! op item get cluster --vault homelab-restricted --format json \
+        | op item edit cluster --vault homelab-restricted "next expiry[date]=${next}" >/dev/null; then
         just log fatal "Failed to store next expiry in 1Password" "stage" "{{ recipe_name() }}"
     else
         just log info "Stored next expiry in 1Password" "stage" "{{ recipe_name() }}" "expires" "$next"
@@ -170,7 +174,7 @@ cert-expiry file path:
             ;;
     esac
 
-# Print the section of the 1Password item homelab/cluster that holds a config file and its expiry date
+# Print the section of the 1Password item homelab-restricted/cluster that holds a config file and its expiry date
 [private]
 config-section file:
     case "{{ file }}" in

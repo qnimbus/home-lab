@@ -24,8 +24,8 @@ Bring the cluster and the NAS up from nothing. Source: [`bootstrap/mod.just`](ht
 | --- | --- |
 | `just bootstrap cluster` | Bring the cluster up end to end: apply Talos config to every node, bootstrap Kubernetes, fetch the kubeconfig, apply the base manifests and CRDs, install the apps with helmfile, then store kubeconfig and talosconfig in 1Password. *Asks first.* |
 | `just bootstrap nas` | Deploy doco-cd on TrueNAS with Ansible: write the secret files it reads at startup, and start it when it is not running. *Asks first.* |
-| `just bootstrap restore-configs` | Restore kubeconfig and talosconfig at the repository root from the 1Password item homelab/cluster, asking before overwriting a local copy that differs; needs no cluster access. |
-| `just bootstrap store-configs [files...]` | Store kubeconfig and talosconfig (or only the files given) from the repository root in the 1Password item homelab/cluster, creating it if missing, with each client certificate expiry and the earliest as next expiry, which 1Password alerts on. |
+| `just bootstrap restore-configs` | Restore kubeconfig and talosconfig at the repository root from the 1Password item homelab-restricted/cluster, asking before overwriting a local copy that differs; needs no cluster access. |
+| `just bootstrap store-configs [files...]` | Store kubeconfig and talosconfig (or only the files given) from the repository root in the 1Password item homelab-restricted/cluster, creating it if missing, with each client certificate expiry and the earliest as next expiry, which 1Password alerts on. |
 
 ## `just docker`
 

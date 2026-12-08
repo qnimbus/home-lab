@@ -10,7 +10,7 @@ No secret is in Git. Every one lives in 1Password and is read from there by what
 | ------------------- | ------------------------------------------------------- | --------- | ----------------------------------------------------------- |
 | The cluster         | External Secrets, through 1Password Connect             | `homelab` | Connect's credentials file and access token, from bootstrap |
 | The NAS             | doco-cd, at deploy time                                 | `homelab` | A service account token, from `just bootstrap nas`          |
-| The workstation     | `op inject`, for bootstrap and Talos configs            | `homelab` | The signed-in `op` session                                  |
+| The workstation     | `op inject`, for bootstrap and Talos configs; the admin credentials | `homelab`, `homelab-restricted` | The signed-in `op` session                                  |
 | GitHub Actions      | `1password/load-secrets-action`                         | `GitHub`  | A service account token, the repository secret `OP_SERVICE_ACCOUNT_TOKEN` |
 
 An item is found by its title on every path. Titles have to differ in more than case: see [ExternalSecret conventions](reference/conventions/external-secrets.md#item-titles-differ-in-more-than-case).
@@ -51,6 +51,8 @@ The map is shared by every stack, so the variable name carries the app's prefix 
 ## The workstation: `op inject`
 
 The Talos machine configs (`kubernetes/talos/*.j2`) and the bootstrap Secrets contain `op://` references that `op` resolves locally. The root `.justfile`'s `template` recipe renders a template and pipes it through `op inject`; `just talos` and `just bootstrap` use it, and both need a signed-in `op`.
+
+The cluster's admin credentials, `kubeconfig` and `talosconfig`, are kept in the item `cluster` of a vault of their own, `homelab-restricted`: `just bootstrap store-configs` writes them, with their certificates' expiry dates, and `just bootstrap restore-configs` fetches them onto a new machine. Whoever holds them controls every node and every workload, so the vault is not shared with Connect, doco-cd or any service account: a compromised pod or NAS container that can read `homelab` must not be able to read these. Don't grant one access to it, and don't move the item into `homelab`.
 
 ## GitHub Actions
 
