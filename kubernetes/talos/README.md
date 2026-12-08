@@ -58,9 +58,10 @@ render/apply workflow below.
 
 **Its client certificate expires**, a year after it was minted; so does the one in the
 `kubeconfig`. Both files, with their expiry dates, are kept in the 1Password item
-`homelab-restricted/cluster`, whose `next expiry` date makes 1Password warn in time: `just bootstrap
-store-configs` writes them, `just bootstrap restore-configs` fetches them onto a new machine. Run
-`store-configs` after replacing either file.
+`homelab-restricted/cluster`, whose `next expiry` date carries an expiry alert set in the
+1Password app: `just bootstrap store-configs` writes them, `just bootstrap restore-configs` fetches
+them onto a new machine. Run `store-configs` after replacing either file, then set the alert again:
+changing the item removes it (see `bootstrap/README.md`).
 
 If it's lost everywhere or has expired:
 

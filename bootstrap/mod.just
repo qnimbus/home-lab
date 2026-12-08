@@ -43,13 +43,17 @@ restore-configs:
         just log info "Restored from 1Password" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$(just bootstrap cert-expiry "$f" "$dest")"
     done
 
-[doc('Store kubeconfig and talosconfig (or only the files given) from the repository root in the 1Password item homelab-restricted/cluster, creating it if missing, with each client certificate expiry and the earliest as next expiry, which 1Password alerts on')]
+[doc('Store kubeconfig and talosconfig (or only the files given) from the repository root in the 1Password item homelab-restricted/cluster, creating it if missing, with each client certificate expiry and the earliest as next expiry; any change drops the expiry alert, which has to be set again in the 1Password app')]
 store-configs *files=configs:
+    # 1Password keeps an expiry alert outside the item's fields, and `op` can neither set it nor
+    # keep it: every edit below drops the one set in the app, so count them and say so at the end
+    changed=0
     if ! op item get cluster --vault homelab-restricted >/dev/null 2>&1; then
         if ! op item template get "Secure Note" | op item create --vault homelab-restricted --title cluster - >/dev/null; then
             just log fatal "Failed to create the 1Password item" "stage" "{{ recipe_name() }}" "item" "homelab-restricted/cluster"
         fi
         just log info "Created the 1Password item" "stage" "{{ recipe_name() }}" "item" "homelab-restricted/cluster"
+        changed=1
     fi
     for f in {{ files }}; do
         src="{{ justfile_dir() }}/${f}"
@@ -71,6 +75,7 @@ store-configs *files=configs:
             just log fatal "Failed to store in 1Password" "stage" "{{ recipe_name() }}" "file" "$f"
         fi
         just log info "Stored in 1Password" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$expires"
+        changed=1
     done
     # 1Password allows one expiry alert per item, so `next expiry` holds the earliest section date
     next="$(for f in {{ configs }}; do op read "op://homelab-restricted/cluster/$(just bootstrap config-section "$f")/expires" 2>/dev/null || true; done \
@@ -83,6 +88,10 @@ store-configs *files=configs:
         just log fatal "Failed to store next expiry in 1Password" "stage" "{{ recipe_name() }}"
     else
         just log info "Stored next expiry in 1Password" "stage" "{{ recipe_name() }}" "expires" "$next"
+        changed=1
+    fi
+    if (( changed )); then
+        just log warn "Set the expiry alert on 'next expiry' again in the 1Password app: changing the item removed it" "stage" "{{ recipe_name() }}" "item" "homelab-restricted/cluster"
     fi
 
 [private]

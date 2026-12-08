@@ -25,7 +25,9 @@ More information per area:
   nothing is hardcoded here.
 - `just bootstrap cluster` ends by storing the new `kubeconfig` and `talosconfig` in that item
   (`just bootstrap store-configs`), with each client certificate's expiry date. Its `next expiry`
-  date field holds the earlier of the two, so 1Password warns before either runs out. Run
+  date field holds the earlier of the two and carries the item's expiry alert (60 days before),
+  which 1Password only lets you set in the app: `op` can neither set it nor keep it, so every
+  `store-configs` run that changes the item removes it, and says so. Set it again then. Run
   `store-configs` again whenever either file is replaced.
 - For the NAS: SSH access as `truenas_admin` to the host in `ansible/inventory.yaml`.
 
