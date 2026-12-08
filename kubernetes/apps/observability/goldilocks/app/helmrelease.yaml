@@ -12,6 +12,7 @@ spec:
   values:
     controller:
       flags:
+        ignore-controller-kind: Job
         on-by-default: true
       resources:
         limits:
