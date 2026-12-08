@@ -36,6 +36,7 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `observability/kguardian-broker-ingress` | kguardian's broker, which holds everything it recorded | ingress | kguardian's web UI, llm-bridge, evaluator and supply-chain scanner, and its controllers, which run on the host network (`host`, `remote-node`, `kube-apiserver`) | LLM |
 | `observability/kguardian-frontend-ingress` | kguardian's web UI | ingress | `envoy-internal`, which signs users in through Pocket ID, and the kubelet's probes | LLM |
 | `observability/kguardian-llm-bridge` | kguardian's AI assistant and `kguardian` MCP server | both | In: the LiteLLM proxy, kguardian's web UI. Out: CoreDNS, kguardian's broker, the LiteLLM proxy | LLM |
+| `default/paperless-egress` | paperless, with its Gotenberg and Tika sidecars | egress | CoreDNS, its Postgres, its Dragonfly, the LiteLLM proxy, the `envoy-external` pods (Pocket ID), `raw.githubusercontent.com` (the Dutch OCR model, at startup), `imap.gmail.com` on 993 (mail fetching). Not `api.github.com`: the update check is off | LLM |
 | `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com` | Internet, Credentials |
 | `actions-runner-system/workflow-dispatch-egress` | the `workflow-dispatch` CronJobs | egress | CoreDNS, `api.github.com` | Credentials |
 
@@ -51,7 +52,7 @@ Pods in a class that have no policy, roughly in the order to do them. Each gets 
 | ------------------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------- |
 | `flux-system/konflate`                                 | Credentials, Internet | Its own GitHub App key (checks and PR comments only). Pulls charts and images from many registries, so "public addresses on 443, not the LAN or the cluster" is the practical allowlist |
 | `external-secrets/onepassword-connect`                 | Credentials           | Reads every item in the `homelab` vault                                                                 |
-| `default/paperless-gpt`, `default/paperless`           | LLM                   | Act on what the NAS models return                                                                       |
+| `default/paperless-gpt`                                | LLM                   | Acts on what the NAS models return                                                                      |
 | `flux-system/flux-receiver` (notification-controller)  | Internet, Credentials | GitHub token                                                                                            |
 | `observability/kromgo`                                 | Internet              | Only needs Prometheus                                                                                   |
 | `default/whoami`                                       | Internet              | Needs nothing                                                                                           |
