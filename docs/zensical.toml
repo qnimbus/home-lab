@@ -30,9 +30,15 @@ nav = [
     "operations/index.md",
     { "Runbooks" = [
       "operations/runbooks/index.md",
+      { "Bootstrap" = "operations/runbooks/bootstrap.md" },
+      { "Upgrades" = "operations/runbooks/upgrades.md" },
+      { "Health check" = "operations/runbooks/health-check.md" },
+      { "New database" = "operations/runbooks/new-database.md" },
       { "Adding an app" = "operations/runbooks/adding-an-app.md" },
       { "Adding a NAS app" = "operations/runbooks/adding-a-nas-app.md" },
-      { "Health check" = "operations/runbooks/health-check.md" },
+      { "Retiring an app" = "operations/runbooks/retiring-an-app.md" },
+      { "Restoring a volume" = "operations/runbooks/restoring-a-volume.md" },
+      { "Domains" = "operations/runbooks/domains.md" },
     ] },
     { "Alerting" = "operations/alerting.md" },
     { "Troubleshooting" = [

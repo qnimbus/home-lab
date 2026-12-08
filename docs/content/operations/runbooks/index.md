@@ -7,11 +7,23 @@ description: Step-by-step procedures for changing and checking the cluster and t
 Step-by-step procedures. Each one is short and links to the agent skill or
 page with the details.
 
+- [Bootstrap](bootstrap.md): bring the cluster or the NAS up from nothing.
+  _To be written._
+- [Upgrades](upgrades.md): Talos, Kubernetes, Flux and the charts, and
+  reviewing a Renovate pull request. _To be written._
+- [Health check](health-check.md): check the cluster after a change, or when
+  something seems wrong.
+- [New database](new-database.md): give an app its own Postgres or Dragonfly.
+  _To be written._
 - [Adding an app](adding-an-app.md): deploy a new application to the cluster.
 - [Adding a NAS app](adding-a-nas-app.md): deploy a new Docker Compose stack
   to the NAS.
-- [Health check](health-check.md): check the cluster after a change, or when
-  something seems wrong.
+- [Retiring an app](retiring-an-app.md): remove an app without losing data by
+  accident. _To be written._
+- [Restoring a volume](restoring-a-volume.md): restore a PVC from its kopiur
+  backup. _To be written._
+- [Domains](domains.md): add, rename or remove a hostname or DNS record. _To
+  be written._
 
 ## Writing one
 
