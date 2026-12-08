@@ -5,6 +5,8 @@ description: Use when deploying a new application to the NAS as a Docker Compose
 
 # Add a Docker Compose App to the NAS
 
+**Changing this skill?** Its short version for people is the runbook `docs/content/operations/runbooks/adding-a-nas-app.md`. When a step, command or common mistake here changes, change the runbook in the same commit.
+
 Scaffolds `docker/nas/NN-<app>/docker-compose.yaml`. doco-cd runs on TrueNAS, polls this repo's `main` every hour and deploys every directory one level under `docker/nas/` as a stack (config: `docker/nas/.doco-cd.yaml`). **Merging to `main` is the deploy.**
 
 For an app that belongs in the cluster, use `add-app` instead. The NAS is for what must run next to the storage or keep working when the cluster is down. If the user hasn't said which, ask.

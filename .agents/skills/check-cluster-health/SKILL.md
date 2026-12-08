@@ -6,6 +6,11 @@ context: fork
 
 # Check cluster health
 
+**Changing this skill?** Its short version for people is the runbook
+`docs/content/operations/runbooks/health-check.md`, and its routine noise is listed on
+`docs/content/operations/troubleshooting/known-noise.md`. When a step, command, noise filter or
+common mistake here changes, change those pages in the same commit.
+
 A live, read-only triage sweep. Each run re-inspects the live cluster from scratch — it doesn't
 persist findings or state between runs, so always re-check rather than trusting a prior report.
 

@@ -21,5 +21,7 @@ page with the details.
 - **Link, don't copy.** Templates and rules live in the skill or the
   [conventions](../../reference/conventions/index.md); the runbook says which
   step needs them.
+- **A runbook with a skill** is named in that skill's opening lines, which
+  ask whoever changes the skill to change the runbook in the same commit.
 - **A new page** goes in the list above and in the `nav` of
   `docs/zensical.toml`.

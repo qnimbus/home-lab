@@ -5,6 +5,8 @@ description: Use when deploying a new application to the cluster — scaffolding
 
 # Add a New Application
 
+**Changing this skill?** Its short version for people is the runbook `docs/content/operations/runbooks/adding-an-app.md`. When a step, command or common mistake here changes, change the runbook in the same commit.
+
 Scaffolds `kubernetes/apps/<namespace>/<app>/` with a Flux Kustomization (`ks.yaml`) and an app-template HelmRelease. Every value below comes from current repo conventions — when in doubt, mirror a recent real app instead of inventing structure:
 
 | Reference app                       | Shows                                                                 |
