@@ -3,50 +3,51 @@
 lockfile_version = 5
 
 [[tools."aqua:cilium/hubble"]]
-version = "1.20.4"
+version = "1.20.5"
 backend = "aqua:cilium/hubble"
-specifiers = ["1.20.4"]
+specifiers = ["1.20.5"]
 
 [tools."aqua:cilium/hubble"."platforms.linux-arm64"]
-checksum = "sha256:cccecf20e204c0bcbb2635c5efc9672fea0e33a58d01f04e94324caddb572250"
+checksum = "sha256:6fbc624ae32749d2e9f7021ffbc2c1ea3fb08c308c26f64e901e044285c03bf4"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589132"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009814"
 
 [tools."aqua:cilium/hubble"."platforms.linux-arm64-musl"]
-checksum = "sha256:cccecf20e204c0bcbb2635c5efc9672fea0e33a58d01f04e94324caddb572250"
+checksum = "sha256:6fbc624ae32749d2e9f7021ffbc2c1ea3fb08c308c26f64e901e044285c03bf4"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589132"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009814"
 
 [tools."aqua:cilium/hubble"."platforms.linux-x64"]
-checksum = "sha256:78ed68bd56d244bf2691ae4ba186d78e87e6814df58573d6de6089d0e5d7ddd8"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589147"
+checksum = "sha256:d69b44afe87cb66d10c6e45b03c0c8e2996d78f1c41b7b968d7d96c03ea4b12f"
+checksum_source = "mise-versions"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009817"
 
 [tools."aqua:cilium/hubble"."platforms.linux-x64-musl"]
-checksum = "sha256:78ed68bd56d244bf2691ae4ba186d78e87e6814df58573d6de6089d0e5d7ddd8"
+checksum = "sha256:d69b44afe87cb66d10c6e45b03c0c8e2996d78f1c41b7b968d7d96c03ea4b12f"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589147"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009817"
 
 [tools."aqua:cilium/hubble"."platforms.macos-arm64"]
-checksum = "sha256:f84c46cf861804b4269e5cc4b6aaf138c742c5bc09b06e49840fc99b58b72e25"
+checksum = "sha256:956323d39eabd372b836c9648250fd44341082ccd0aebb12177b6fb222cad9be"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589140"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009815"
 
 [tools."aqua:cilium/hubble"."platforms.macos-x64"]
-checksum = "sha256:c921ac12e36efaaa87c47c48a01c3532ff34520d6c04671971e59d491009b42b"
+checksum = "sha256:0e46db9a5dd407548f21b22b4db249f8fec35e6ef18a72becf79f614adb82c0e"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-darwin-amd64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589145"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-darwin-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009812"
 
 [tools."aqua:cilium/hubble"."platforms.windows-x64"]
-checksum = "sha256:edf1dd07944b472c83a428439c018901485d2f27c59587bda13da803dc4fa2af"
+checksum = "sha256:335e4b5897a9e07becbb1940d465fe4b8ce7a077fb87cd27fcbc3d9784f12507"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.4/hubble-windows-amd64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/718589168"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-windows-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009805"
 
 [[tools.cloudflared]]
 version = "2026.12.0"
@@ -183,97 +184,97 @@ url = "https://github.com/etcd-io/etcd/releases/download/v3.6.14/etcd-v3.6.14-wi
 url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/487552231"
 
 [[tools.flux-operator]]
-version = "0.64.0"
+version = "0.64.1"
 backend = "aqua:controlplaneio-fluxcd/flux-operator"
-specifiers = ["0.64.0"]
+specifiers = ["0.64.1"]
 
 [tools.flux-operator."platforms.linux-arm64"]
-checksum = "sha256:0eccc9ea5f889b6581c3ec5878f74df1345e111b68e5e0ab8642d68319d1e61e"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator_0.64.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873610"
+checksum = "sha256:32dc3cda1ecaa8a74121cf61d0261a951fd8ccbbefbb45e63b9e11bc72cb0f8c"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator_0.64.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235029"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.linux-arm64-musl"]
-checksum = "sha256:0eccc9ea5f889b6581c3ec5878f74df1345e111b68e5e0ab8642d68319d1e61e"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator_0.64.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873610"
+checksum = "sha256:32dc3cda1ecaa8a74121cf61d0261a951fd8ccbbefbb45e63b9e11bc72cb0f8c"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator_0.64.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235029"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.linux-x64"]
-checksum = "sha256:003ea10201e5151f9e8df42bf78738bf3ef14f9afaa1e357417b024d0b6cc8ae"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator_0.64.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873604"
+checksum = "sha256:39aad05fe29c29eb6b3aed2a63a9b213c88d38a261c797ec49af23b85264ae5e"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator_0.64.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235043"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.linux-x64-musl"]
-checksum = "sha256:003ea10201e5151f9e8df42bf78738bf3ef14f9afaa1e357417b024d0b6cc8ae"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator_0.64.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873604"
+checksum = "sha256:39aad05fe29c29eb6b3aed2a63a9b213c88d38a261c797ec49af23b85264ae5e"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator_0.64.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235043"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.macos-arm64"]
-checksum = "sha256:47de2e99c199c7922a8d14a4ea5ff7f3227b94617b7bf188c6143b31e87680d2"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator_0.64.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873609"
+checksum = "sha256:5bd0eade16e7288ef1d334546318ca8480597791caae59bfd22f8ac37ee48985"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator_0.64.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235028"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.macos-x64"]
-checksum = "sha256:a2ddbd890d9acedf83d5932bc9796bbce521391e0b1478bc8b09d68e3c1f579d"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator_0.64.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873608"
+checksum = "sha256:6d878fe83b725e4e4843ce483fc00d67aa1d17e6e13fe072c90920a36bf90307"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator_0.64.1_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235032"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.windows-x64"]
-checksum = "sha256:ae5f915a1685ae21be7455d43c9875b2c6d3c459c5d275a793d438689ed24ff0"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator_0.64.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873771"
+checksum = "sha256:8a036aa239f4cbc75d7e9505f902e14b4ee2e198af1a7092a7c69811e5b2044f"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator_0.64.1_windows_amd64.zip"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235355"
 provenance = "github-attestations"
 
 [[tools.flux-operator-mcp]]
-version = "0.64.0"
+version = "0.64.1"
 backend = "aqua:controlplaneio-fluxcd/flux-operator/flux-operator-mcp"
-specifiers = ["0.64.0"]
+specifiers = ["0.64.1"]
 
 [tools.flux-operator-mcp."platforms.linux-arm64"]
-checksum = "sha256:a015f82107ddf05f0d8b2d191fa14f5af6b9d219e347182d3e5e2d258e02f791"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator-mcp_0.64.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873690"
+checksum = "sha256:d8dee046b6f2bf323405f2bf59cd33e5a320274d40b7af1a0a8bd3243038f1db"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator-mcp_0.64.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235204"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.linux-arm64-musl"]
-checksum = "sha256:a015f82107ddf05f0d8b2d191fa14f5af6b9d219e347182d3e5e2d258e02f791"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator-mcp_0.64.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873690"
+checksum = "sha256:d8dee046b6f2bf323405f2bf59cd33e5a320274d40b7af1a0a8bd3243038f1db"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator-mcp_0.64.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235204"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.linux-x64"]
-checksum = "sha256:7d5ec2ccdcef3d421a68df3db8695a0621c0ed7811bb233200e2f4df1e9d7968"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator-mcp_0.64.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873691"
+checksum = "sha256:4fa731195ffd3ef801d326f16113916a38ed32b870c423a0edb4b2ff28f1d7ec"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator-mcp_0.64.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235202"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.linux-x64-musl"]
-checksum = "sha256:7d5ec2ccdcef3d421a68df3db8695a0621c0ed7811bb233200e2f4df1e9d7968"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator-mcp_0.64.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873691"
+checksum = "sha256:4fa731195ffd3ef801d326f16113916a38ed32b870c423a0edb4b2ff28f1d7ec"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator-mcp_0.64.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235202"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.macos-arm64"]
-checksum = "sha256:d7b1eea92d0901ce839c729463a121f9c5bc301b881f4d4eefe25fe3a57d8b06"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator-mcp_0.64.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873705"
+checksum = "sha256:21844523e8bf85498c2e8d3d272f34ecd0a545cb9bc7e29f88a8442084fcb056"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator-mcp_0.64.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235181"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.macos-x64"]
-checksum = "sha256:d2eed42598fd943c34860f85b2defb55b6eb86b809e2c8fc75990d85dbecb76c"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator-mcp_0.64.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873702"
+checksum = "sha256:dfaf34d89edba17d9cbb470409a7bb0abc51ca39920e4860bd52cb555e52fcf5"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator-mcp_0.64.1_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235207"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.windows-x64"]
-checksum = "sha256:02d2c957da74a4844d772f3f2c8738565b3023199a219f416979410bd23a9d7b"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.0/flux-operator-mcp_0.64.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/795873770"
+checksum = "sha256:dc46efd16362f8347226364c58cdf624983b39a529333eb6ca9d7ee92439ea64"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/flux-operator-mcp_0.64.1_windows_amd64.zip"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/846235392"
 provenance = "github-attestations"
 
 [[tools.flux2]]
@@ -418,50 +419,50 @@ url = "https://github.com/elsesiy/kubectl-view-secret/releases/download/v0.17.0/
 url_api = "https://api.github.com/repos/elsesiy/kubectl-view-secret/releases/assets/726481614"
 
 [[tools."github:fluxcd/flux-schema"]]
-version = "0.18.0"
+version = "0.18.1"
 backend = "github:fluxcd/flux-schema"
-specifiers = ["v0.18.0"]
+specifiers = ["v0.18.1"]
 
 [tools."github:fluxcd/flux-schema"."platforms.linux-arm64"]
-checksum = "sha256:eb8993c39b2556a71ed80bc3c2bf771f2d537dec3a8148e518d2e760c94c24f3"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772097980"
+checksum = "sha256:62b0de83f3814454b0707461caca4f182c91eca2b18d7cb8d299cebd9a82e93b"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932394"
 provenance = "github-attestations"
 
 [tools."github:fluxcd/flux-schema"."platforms.linux-arm64-musl"]
-checksum = "sha256:eb8993c39b2556a71ed80bc3c2bf771f2d537dec3a8148e518d2e760c94c24f3"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772097980"
+checksum = "sha256:62b0de83f3814454b0707461caca4f182c91eca2b18d7cb8d299cebd9a82e93b"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932394"
 provenance = "github-attestations"
 
 [tools."github:fluxcd/flux-schema"."platforms.linux-x64"]
-checksum = "sha256:6a5d509ae993ae75ae5a3c3b636ba7c6479d81e517b15c96a83b06ff3c84e6e8"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772097982"
+checksum = "sha256:35cc7d9f48defb6f433af6583604ee426a25572aedbb9614cbc6b40856f58057"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932392"
 provenance = "github-attestations"
 
 [tools."github:fluxcd/flux-schema"."platforms.linux-x64-musl"]
-checksum = "sha256:6a5d509ae993ae75ae5a3c3b636ba7c6479d81e517b15c96a83b06ff3c84e6e8"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772097982"
+checksum = "sha256:35cc7d9f48defb6f433af6583604ee426a25572aedbb9614cbc6b40856f58057"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932392"
 provenance = "github-attestations"
 
 [tools."github:fluxcd/flux-schema"."platforms.macos-arm64"]
-checksum = "sha256:511a405dcad1d599dc4d89fb8d4fbff9559e4173286d604cedff103fe4605dd4"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772097977"
+checksum = "sha256:0c369947ccfa080e989f25898aa8302ec0e551e6d3d0a58dfa89a8735c02e848"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932395"
 provenance = "github-attestations"
 
 [tools."github:fluxcd/flux-schema"."platforms.macos-x64"]
-checksum = "sha256:25773f0221b830936a443b12ab8204b2e6e818836062634de66c2884d9dacf6b"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772097983"
+checksum = "sha256:d3d2ae67cb79f7bc9e9453fcb4739f40536fec866de5e477713f281e94917d87"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932393"
 provenance = "github-attestations"
 
 [tools."github:fluxcd/flux-schema"."platforms.windows-x64"]
-checksum = "sha256:b7b132b6e24be657d497c310ff4f7ae20f893b77e9a2b84cf5de2ab33770ad68"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772098091"
+checksum = "sha256:50ee503227b84d4b698e206deed9516b0e28ea6c2f4f9233cf36f9c4fc9e4f50"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_windows_amd64.zip"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932518"
 provenance = "github-attestations"
 
 [[tools."github:home-operations/flate"]]
@@ -686,82 +687,82 @@ url_api = "https://api.github.com/repos/charmbracelet/gum/releases/assets/585508
 provenance = "cosign"
 
 [[tools.helm]]
-version = "4.3.2"
+version = "4.3.3"
 backend = "aqua:helm/helm"
-specifiers = ["4.3.2"]
+specifiers = ["4.3.3"]
 
 [tools.helm."platforms.linux-arm64"]
-checksum = "sha256:df31cb61680ef728f82c770e5280dd565617bee6b039d37e85c677288be4bbb0"
-url = "https://get.helm.sh/helm-v4.3.2-linux-arm64.tar.gz"
+checksum = "sha256:4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637"
+url = "https://get.helm.sh/helm-v4.3.3-linux-arm64.tar.gz"
 
 [tools.helm."platforms.linux-arm64-musl"]
-checksum = "sha256:df31cb61680ef728f82c770e5280dd565617bee6b039d37e85c677288be4bbb0"
-url = "https://get.helm.sh/helm-v4.3.2-linux-arm64.tar.gz"
+checksum = "sha256:4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637"
+url = "https://get.helm.sh/helm-v4.3.3-linux-arm64.tar.gz"
 
 [tools.helm."platforms.linux-x64"]
-checksum = "sha256:d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983"
-url = "https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz"
+checksum = "sha256:6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
+url = "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz"
 
 [tools.helm."platforms.linux-x64-musl"]
-checksum = "sha256:d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983"
-url = "https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz"
+checksum = "sha256:6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
+url = "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz"
 
 [tools.helm."platforms.macos-arm64"]
-checksum = "sha256:6f3421de3a8cc2ac578c8cfb33b8edde290dde2871bc1bab12e24f2e5caeaa90"
-url = "https://get.helm.sh/helm-v4.3.2-darwin-arm64.tar.gz"
+checksum = "sha256:f9159afca8952e25e7fd4f9b74b07cb402b11a6c38c5366f930cfd2ef27f5462"
+url = "https://get.helm.sh/helm-v4.3.3-darwin-arm64.tar.gz"
 
 [tools.helm."platforms.macos-x64"]
-checksum = "sha256:9e0068e9ae18c441d27388190ee7f53ae65eba44bfe910b40bdac44c4b51fa71"
-url = "https://get.helm.sh/helm-v4.3.2-darwin-amd64.tar.gz"
+checksum = "sha256:5507653dc84c6df03802241446486777b421737ea15cf16f5bc59db8b31244fe"
+url = "https://get.helm.sh/helm-v4.3.3-darwin-amd64.tar.gz"
 
 [tools.helm."platforms.windows-x64"]
-checksum = "sha256:03af0db72f7ba1108065365a21e2a9e581a6fdf9fd8191156373e17aab75e4dc"
-url = "https://get.helm.sh/helm-v4.3.2-windows-amd64.tar.gz"
+checksum = "sha256:b2cba65f8ec3de4f35ce499a1ea09774568cf8bca1b61569ef52bc67c5b8f011"
+url = "https://get.helm.sh/helm-v4.3.3-windows-amd64.tar.gz"
 
 [[tools.helmfile]]
-version = "1.8.6"
+version = "1.8.7"
 backend = "packslip:github.com/helmfile/helmfile"
-specifiers = ["1.8.6"]
+specifiers = ["1.8.7"]
 
 [tools.helmfile."platforms.linux-arm64"]
-checksum = "sha256:99badd01aeff4e0478e925f2d10c3307a4e9ce0630033c4a77629bdcaf27760d"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_arm64.tar.gz"
+checksum = "sha256:fe86044ea1499d1b2b4650ec73f8929371db162897c04b37263b3000e645bdd9"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.linux-arm64-musl"]
-checksum = "sha256:99badd01aeff4e0478e925f2d10c3307a4e9ce0630033c4a77629bdcaf27760d"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_arm64.tar.gz"
+checksum = "sha256:fe86044ea1499d1b2b4650ec73f8929371db162897c04b37263b3000e645bdd9"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.linux-x64"]
-checksum = "sha256:2018c1c2a9a5f113f298565ad65199bde2a9c8f9b417a5237d998e55a8fd157b"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz"
+checksum = "sha256:33ce9d7507fb631a59361fb78878e48050932326f26b8a1e3946d774b6623bc2"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.linux-x64-musl"]
-checksum = "sha256:2018c1c2a9a5f113f298565ad65199bde2a9c8f9b417a5237d998e55a8fd157b"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz"
+checksum = "sha256:33ce9d7507fb631a59361fb78878e48050932326f26b8a1e3946d774b6623bc2"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.macos-arm64"]
-checksum = "sha256:1f36688ab92407f2eaf0fdd2f2daeefadc202d62790e56f629c833c794c751e8"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_darwin_arm64.tar.gz"
+checksum = "sha256:221b3a8b169514e75510f378d1658571dec4f1e3742baadbb8e3661f8f19399e"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_darwin_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.macos-x64"]
-checksum = "sha256:78bc66043b6706675b23facc0cfb36d9a2930d63ac0368e9664c49a199c5bdb0"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_darwin_amd64.tar.gz"
+checksum = "sha256:11a5be75c8be7dc0d36e41a6b4f6bd2aa97ff899459f9b74888284abf689cd97"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_darwin_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.windows-x64"]
-checksum = "sha256:14ee9efcb0b7ae431d40ea5cdbe52a45975ed5035c968c6f57ae55ddfd21049c"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_windows_amd64.tar.gz"
+checksum = "sha256:d828af1d5ab46a34a2d7712837584d1032e53022fdda8acd99a86b43761a2f0a"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_windows_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
@@ -1060,50 +1061,50 @@ url = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/
 url_api = "https://api.github.com/repos/kubernetes-sigs/kustomize/releases/assets/621661357"
 
 [[tools.lefthook]]
-version = "2.3.1"
+version = "2.3.2"
 backend = "aqua:evilmartians/lefthook"
-specifiers = ["2.3.1"]
+specifiers = ["2.3.2"]
 
 [tools.lefthook."platforms.linux-arm64"]
-checksum = "sha256:18b6075bbab71155da7f4c06d579b81a1611d5327d5381f4978071c966bdac0e"
-url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_aarch64.gz"
-url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/834070588"
+checksum = "sha256:41dc054445228747dacbac5f49ff37348e393a8cedfb75b293f3dc42d6d76765"
+url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.2/lefthook_2.3.2_Linux_aarch64.gz"
+url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/846505082"
 provenance = "github-attestations"
 
 [tools.lefthook."platforms.linux-arm64-musl"]
-checksum = "sha256:18b6075bbab71155da7f4c06d579b81a1611d5327d5381f4978071c966bdac0e"
-url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_aarch64.gz"
-url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/834070588"
+checksum = "sha256:41dc054445228747dacbac5f49ff37348e393a8cedfb75b293f3dc42d6d76765"
+url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.2/lefthook_2.3.2_Linux_aarch64.gz"
+url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/846505082"
 provenance = "github-attestations"
 
 [tools.lefthook."platforms.linux-x64"]
-checksum = "sha256:985c0bfedb3f9b255dae7fa89fdccadd1983c7bf90a9f0f878bf43e235e3ea31"
-url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_x86_64.gz"
-url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/834070486"
+checksum = "sha256:19fe5263ed5f1139f68c43b7d36427e087f2284f8cec5ae7860acce9cbf0e64f"
+url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.2/lefthook_2.3.2_Linux_x86_64.gz"
+url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/846504938"
 provenance = "github-attestations"
 
 [tools.lefthook."platforms.linux-x64-musl"]
-checksum = "sha256:985c0bfedb3f9b255dae7fa89fdccadd1983c7bf90a9f0f878bf43e235e3ea31"
-url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_x86_64.gz"
-url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/834070486"
+checksum = "sha256:19fe5263ed5f1139f68c43b7d36427e087f2284f8cec5ae7860acce9cbf0e64f"
+url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.2/lefthook_2.3.2_Linux_x86_64.gz"
+url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/846504938"
 provenance = "github-attestations"
 
 [tools.lefthook."platforms.macos-arm64"]
-checksum = "sha256:d90048211aa0ae4a4ecd54bf29fe9fb62c6ee2998c6de3e7f933e4e65246b7f0"
-url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_MacOS_arm64.gz"
-url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/834070540"
+checksum = "sha256:bb45e1f599b36e84d113de71661fc46842748f858f7185a180f93b22058e9ddf"
+url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.2/lefthook_2.3.2_MacOS_arm64.gz"
+url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/846504973"
 provenance = "github-attestations"
 
 [tools.lefthook."platforms.macos-x64"]
-checksum = "sha256:819b7a533fa9881e9db71792314413cbd87ebe2abd107e2d48cc8b14e0e28714"
-url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_MacOS_x86_64.gz"
-url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/834070526"
+checksum = "sha256:f9c32985bb5220cd48ec804c4e848c9b79ca833dde7fb9c39bbd3ee451ad0928"
+url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.2/lefthook_2.3.2_MacOS_x86_64.gz"
+url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/846504987"
 provenance = "github-attestations"
 
 [tools.lefthook."platforms.windows-x64"]
-checksum = "sha256:225c7190f3fac81498603f73e5d5b203cf65bebc210db5d804a51863532c1ccd"
-url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Windows_x86_64.gz"
-url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/834070536"
+checksum = "sha256:70b6be4a1ce7548b3299393a99584c6198b496ec29af36f2f761a1e15d1829c5"
+url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.2/lefthook_2.3.2_Windows_x86_64.gz"
+url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/846504933"
 provenance = "github-attestations"
 
 [[tools.node]]
