@@ -139,6 +139,7 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [blackbox-exporter](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/blackbox-exporter) | TCP and ICMP probes | — | — |
 | [fluent-bit](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/fluent-bit) | Ships container logs to VictoriaLogs | — | — |
+| [goldilocks](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/goldilocks) | Resource request and limit recommendations per container, from the VPA recommender | internal | — |
 | [grafana-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/grafana-operator) | Grafana operator and the Grafana it runs | internal | — |
 | [kguardian](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kguardian) | Network policies and seccomp profiles generated from observed pod traffic (eBPF) | internal | postgres |
 | [kromgo](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kromgo) | Prometheus query results as public badges | external | — |
