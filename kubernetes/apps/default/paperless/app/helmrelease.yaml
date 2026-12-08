@@ -184,22 +184,28 @@ spec:
     persistence:
       config:
         existingClaim: "${KOPIUR_CLAIM:=${APP}}"
-        globalMounts:
-          - path: *dataPath
+        advancedMounts:
+          paperless:
+            app:
+              - path: *dataPath
       archive:
         existingClaim: "paperless-smb-archive"
-        globalMounts:
-          - path: *consumePath
-            subPath: consume
-          - path: *exportPath
-            subPath: export
-          - path: *mediaPath
-            subPath: media
+        advancedMounts:
+          paperless:
+            app:
+              - path: *consumePath
+                subPath: consume
+              - path: *exportPath
+                subPath: export
+              - path: *mediaPath
+                subPath: media
       backups:
         existingClaim: "paperless-smb-backup"
-        globalMounts:
-          - path: /mnt/backups
-            subPath: Apps/Paperless
+        advancedMounts:
+          paperless:
+            app:
+              - path: /mnt/backups
+                subPath: Apps/Paperless
       tessdata:
         type: emptyDir
         advancedMounts:
@@ -212,11 +218,13 @@ spec:
               - path: /tessdata
       tmpfs:
         type: emptyDir
-        globalMounts:
-          - path: /tmp
-            subPath: tmp
-          - path: /usr/src/paperless/data/log
-            subPath: log
+        advancedMounts:
+          paperless:
+            app:
+              - path: /tmp
+                subPath: tmp
+              - path: /usr/src/paperless/data/log
+                subPath: log
     service:
       app:
         ports:
