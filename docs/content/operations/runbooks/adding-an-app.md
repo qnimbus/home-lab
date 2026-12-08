@@ -6,9 +6,7 @@ description: Deploy a new application to the cluster as a Flux Kustomization and
 
 The short version. The full one, with every file's template, is the
 [`add-app`](https://github.com/qnimbus/home-lab/blob/main/.agents/skills/add-app/SKILL.md)
-skill, which agents follow too. For an app that must run next to the storage,
-or keep working while the cluster is down, see
-[Adding a NAS app](adding-a-nas-app.md) instead.
+skill, which agents follow too. This page is the short version.
 
 ## Reference apps
 
