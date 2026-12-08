@@ -3,7 +3,7 @@
 version: v1alpha1
 machine:
   ca:
-    crt: op://homelab/talos/MACHINE_CA_CRT
+    crt: op://homelab-restricted/talos/MACHINE_CA_CRT
   certSANs:
     - 127.0.0.1
     - "10.60.0.2"
@@ -47,10 +47,10 @@ machine:
         memory: "500Mi"
   nodeLabels:
     topology.kubernetes.io/region: homelab
-  token: op://homelab/talos/MACHINE_TOKEN
+  token: op://homelab-restricted/talos/MACHINE_TOKEN
 cluster:
   ca:
-    crt: op://homelab/talos/CLUSTER_CA_CRT
+    crt: op://homelab-restricted/talos/CLUSTER_CA_CRT
   clusterName: kubernetes
   controlPlane:
     endpoint: https://10.60.0.2:6443
@@ -71,7 +71,7 @@ cluster:
       - 10.42.0.0/16
     serviceSubnets:
       - 10.43.0.0/16
-  token: op://homelab/talos/CLUSTER_TOKEN
+  token: op://homelab-restricted/talos/CLUSTER_TOKEN
 ---
 apiVersion: v1alpha1
 kind: ResolverConfig
@@ -97,8 +97,8 @@ endpoint: https://discovery.talos.dev/
 ---
 apiVersion: v1alpha1
 kind: DiscoveryIdentityConfig
-clusterID: op://homelab/talos/CLUSTER_ID
-clusterSecret: op://homelab/talos/CLUSTER_SECRET
+clusterID: op://homelab-restricted/talos/CLUSTER_ID
+clusterSecret: op://homelab-restricted/talos/CLUSTER_SECRET
 ---
 # install.grubUseUKICmdline (currently true live) has no new-style equivalent
 # and no legacy-coexistence path either (machine.install wholesale-conflicts

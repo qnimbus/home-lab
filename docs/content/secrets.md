@@ -52,7 +52,12 @@ The map is shared by every stack, so the variable name carries the app's prefix 
 
 The Talos machine configs (`kubernetes/talos/*.j2`) and the bootstrap Secrets contain `op://` references that `op` resolves locally. The root `.justfile`'s `template` recipe renders a template and pipes it through `op inject`; `just talos` and `just bootstrap` use it, and both need a signed-in `op`.
 
-The cluster's admin credentials, `kubeconfig` and `talosconfig`, are kept in the item `cluster` of a vault of their own, `homelab-restricted`: `just bootstrap store-configs` writes them, with their certificates' expiry dates, and `just bootstrap restore-configs` fetches them onto a new machine. Whoever holds them controls every node and every workload, so the vault is not shared with Connect, doco-cd or any service account: a compromised pod or NAS container that can read `homelab` must not be able to read these. Don't grant one access to it, and don't move the item into `homelab`.
+The cluster's root of trust is kept in a vault of its own, `homelab-restricted`, in two items:
+
+- **`talos`**: the cluster's certificate authorities, tokens and keys, which the Talos templates read. Anyone holding the machine CA key can mint admin credentials at will.
+- **`cluster`**: the admin credentials themselves, `kubeconfig` and `talosconfig`. `just bootstrap store-configs` writes them, with their certificates' expiry dates, and `just bootstrap restore-configs` fetches them onto a new machine.
+
+Whoever holds either controls every node and every workload, so the vault is not shared with Connect, doco-cd or any service account: a compromised pod or NAS container that can read `homelab` must not be able to read these. Don't grant one access to it, and don't move either item into `homelab`.
 
 ## GitHub Actions
 

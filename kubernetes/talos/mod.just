@@ -68,7 +68,7 @@ gen-talosconfig:
     SECRETS=$(mktemp)
     trap 'shred -u "$SECRETS" 2>/dev/null || rm -f "$SECRETS"' EXIT
     chmod 600 "$SECRETS"
-    r() { op read "op://homelab/talos/$1"; }
+    r() { op read "op://homelab-restricted/talos/$1"; }
     export CLUSTER_ID="$(r CLUSTER_ID)" CLUSTER_SECRET="$(r CLUSTER_SECRET)"
     export CLUSTER_TOKEN="$(r CLUSTER_TOKEN)" SECRETBOX="$(r CLUSTER_SECRETBOXENCRYPTIONSECRET)"
     export MACHINE_TOKEN="$(r MACHINE_TOKEN)"

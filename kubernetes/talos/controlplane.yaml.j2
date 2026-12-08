@@ -5,29 +5,29 @@
 machine:
   type: controlplane
   ca:
-    crt: op://homelab/talos/MACHINE_CA_CRT
-    key: op://homelab/talos/MACHINE_CA_KEY
+    crt: op://homelab-restricted/talos/MACHINE_CA_CRT
+    key: op://homelab-restricted/talos/MACHINE_CA_KEY
 cluster:
   ca:
-    crt: op://homelab/talos/CLUSTER_CA_CRT
-    key: op://homelab/talos/CLUSTER_CA_KEY
+    crt: op://homelab-restricted/talos/CLUSTER_CA_CRT
+    key: op://homelab-restricted/talos/CLUSTER_CA_KEY
   aggregatorCA:
-    crt: op://homelab/talos/CLUSTER_AGGREGATORCA_CRT
-    key: op://homelab/talos/CLUSTER_AGGREGATORCA_KEY
+    crt: op://homelab-restricted/talos/CLUSTER_AGGREGATORCA_CRT
+    key: op://homelab-restricted/talos/CLUSTER_AGGREGATORCA_KEY
   etcd:
     ca:
-      crt: op://homelab/talos/CLUSTER_ETCD_CA_CRT
-      key: op://homelab/talos/CLUSTER_ETCD_CA_KEY
+      crt: op://homelab-restricted/talos/CLUSTER_ETCD_CA_CRT
+      key: op://homelab-restricted/talos/CLUSTER_ETCD_CA_KEY
     extraArgs:
       listen-metrics-urls: http://0.0.0.0:2381
     advertisedSubnets:
       - 10.60.0.0/24
   serviceAccount:
-    key: op://homelab/talos/CLUSTER_SERVICEACCOUNT_KEY
+    key: op://homelab-restricted/talos/CLUSTER_SERVICEACCOUNT_KEY
   # Legacy field, kept as-is: confirmed live on the cluster today (no
   # KubeEtcdEncryptionConfig document in use) — do not switch kinds without
   # first verifying Talos v1.14 treats them as equivalent.
-  secretboxEncryptionSecret: op://homelab/talos/CLUSTER_SECRETBOXENCRYPTIONSECRET
+  secretboxEncryptionSecret: op://homelab-restricted/talos/CLUSTER_SECRETBOXENCRYPTIONSECRET
   # No new-style equivalent exists anywhere (checked KubeNodeConfig and
   # KubeClusterConfig's complete field lists). Verified live (real
   # apply-config --dry-run against a CP node, not just local `machineconfig

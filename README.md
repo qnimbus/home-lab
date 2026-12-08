@@ -285,16 +285,16 @@ Talos cluster secrets are **not stored in Git**, encrypted or otherwise. The rep
 
 The Talos templates contain `op://` references which are resolved through the [1Password CLI](https://developer.1password.com/docs/cli/) at render time.
 
-The primary Talos secret material is stored in the `homelab` 1Password vault.
+The primary Talos secret material is stored in the `homelab-restricted` 1Password vault, which no service account can read.
 
 This includes the cluster and machine certificate authorities, bootstrap tokens, service-account signing material and other Talos/Kubernetes bootstrap secrets.
 
 For example:
 
 ```text
-op://homelab/talos/MACHINE_CA_CRT
-op://homelab/talos/MACHINE_CA_KEY
-op://homelab/talos/CLUSTER_CA_CRT
+op://homelab-restricted/talos/MACHINE_CA_CRT
+op://homelab-restricted/talos/MACHINE_CA_KEY
+op://homelab-restricted/talos/CLUSTER_CA_CRT
 ...
 ```
 

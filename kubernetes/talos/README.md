@@ -23,8 +23,8 @@ address nodes by IP.
 
 ## Secrets (1Password)
 
-All sensitive values are `op://homelab/talos/...` references resolved at render time — nothing
-sensitive is ever checked into this repo. Item `talos` (Secure Note) in the `homelab` vault:
+All sensitive values are `op://homelab-restricted/talos/...` references resolved at render time — nothing
+sensitive is ever checked into this repo. Item `talos` (Secure Note) in the `homelab-restricted` vault, next to `cluster` (see `docs/content/secrets.md` for why that vault is kept apart):
 
 | Field                               | Meaning                                                 |
 | ----------------------------------- | ------------------------------------------------------- |
@@ -43,7 +43,7 @@ different source fields (`trustdinfo.token` vs. `secrets.bootstraptoken`) for tw
 purposes (trustd join vs. etcd bootstrap). Mixing them up is a real, easy-to-make mistake.
 
 When verifying secrets (e.g. after editing the 1Password item), compare by **SHA-256 hash**, never
-by printing raw values — `op read op://homelab/talos/FIELD | sha256sum`.
+by printing raw values — `op read op://homelab-restricted/talos/FIELD | sha256sum`.
 
 These secrets are re-expressions of the cluster's existing CA/tokens, not new material — never
 regenerate them (`talosctl gen secrets`) against a live cluster; that re-bootstraps it.
