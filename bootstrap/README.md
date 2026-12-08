@@ -18,9 +18,15 @@ More information per area:
 - A signed-in 1Password CLI (`op`) with access to the `homelab` vault. Machine secrets never live in
   this repo; every `op://` reference in the Talos templates, bootstrap manifests and Ansible
   playbooks is resolved at apply time.
-- For the cluster: a valid `talosconfig` at the repo root (mise points `TALOSCONFIG` there; see
-  `just talos gen-talosconfig` to recreate it from 1Password). The justfile derives the controller
-  endpoint and node list from `talosctl config info`, so nothing is hardcoded here.
+- For the cluster: a valid `talosconfig` at the repo root (mise points `TALOSCONFIG` there). On a
+  new machine, `just bootstrap restore-configs` fetches it and the `kubeconfig` from the 1Password
+  item `homelab/cluster`; `just talos gen-talosconfig` mints a new one if that copy is lost too.
+  The justfile derives the controller endpoint and node list from `talosctl config info`, so
+  nothing is hardcoded here.
+- `just bootstrap cluster` ends by storing the new `kubeconfig` and `talosconfig` in that item
+  (`just bootstrap store-configs`), with each client certificate's expiry date. Its `next expiry`
+  date field holds the earlier of the two, so 1Password warns before either runs out. Run
+  `store-configs` again whenever either file is replaced.
 - For the NAS: SSH access as `truenas_admin` to the host in `ansible/inventory.yaml`.
 
 ## Kubernetes API endpoint

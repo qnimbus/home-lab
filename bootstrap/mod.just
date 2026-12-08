@@ -1,5 +1,6 @@
 set default-list
 set default-script
+set lazy
 set no-exit-message
 set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
@@ -7,15 +8,78 @@ set shell := ['bash', '-euo', 'pipefail', '-c']
 
 controller := `talosctl config info -o yaml | yq -r -e '.endpoints[0]'`
 nodes := `talosctl config info -o yaml | yq -r -e '.nodes | join (" ")'`
+configs := "kubeconfig talosconfig"
 
 [confirm('Bootstrap cluster? [y|N]')]
-[doc('Bring the cluster up end to end: apply Talos config to every node, bootstrap Kubernetes, fetch the kubeconfig, apply the base manifests and CRDs, then install the apps with helmfile')]
-cluster: nodes k8s (kubeconfig "node") base apps kubeconfig
+[doc('Bring the cluster up end to end: apply Talos config to every node, bootstrap Kubernetes, fetch the kubeconfig, apply the base manifests and CRDs, install the apps with helmfile, then store kubeconfig and talosconfig in 1Password')]
+cluster: nodes k8s (kubeconfig "node") base apps kubeconfig store-configs
 
 [confirm('Bootstrap TrueNAS? [y|N]')]
 [doc('Deploy doco-cd on TrueNAS with Ansible: write the secret files it reads at startup, and start it when it is not running')]
 nas:
     ansible-playbook -i "{{ source_directory() }}/../ansible/inventory.yaml" "{{ source_directory() }}/docker/nas/bootstrap.yaml"
+
+[doc('Restore kubeconfig and talosconfig at the repository root from the 1Password item homelab/cluster, asking before overwriting a local copy that differs; needs no cluster access')]
+restore-configs:
+    tmpdir="$(mktemp -d)"
+    trap '/bin/rm -rf "$tmpdir"' EXIT
+    for f in {{ configs }}; do
+        tmp="${tmpdir}/${f}"
+        section="$(just bootstrap config-section "$f")"
+        if ! op read -f -o "$tmp" "op://homelab/cluster/${section}/${f}" >/dev/null; then
+            just log fatal "Failed to read from 1Password" "stage" "{{ recipe_name() }}" "file" "$f"
+        fi
+        dest="{{ justfile_dir() }}/${f}"
+        if cmp -s "$tmp" "$dest"; then
+            just log info "Already up to date" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$(just bootstrap cert-expiry "$f" "$dest")"
+            continue
+        fi
+        if [[ -f "$dest" ]] && ! gum confirm "Overwrite the local ${f} with the copy from 1Password?"; then
+            just log warn "Kept the local copy" "stage" "{{ recipe_name() }}" "file" "$f"
+            continue
+        fi
+        chmod 600 "$tmp"
+        /bin/mv -f "$tmp" "$dest"
+        just log info "Restored from 1Password" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$(just bootstrap cert-expiry "$f" "$dest")"
+    done
+
+[doc('Store kubeconfig and talosconfig (or only the files given) from the repository root in the 1Password item homelab/cluster, creating it if missing, with each client certificate expiry and the earliest as next expiry, which 1Password alerts on')]
+store-configs *files=configs:
+    if ! op item get cluster --vault homelab >/dev/null 2>&1; then
+        if ! op item template get "Secure Note" | op item create --vault homelab --title cluster - >/dev/null; then
+            just log fatal "Failed to create the 1Password item" "stage" "{{ recipe_name() }}" "item" "homelab/cluster"
+        fi
+        just log info "Created the 1Password item" "stage" "{{ recipe_name() }}" "item" "homelab/cluster"
+    fi
+    for f in {{ files }}; do
+        src="{{ justfile_dir() }}/${f}"
+        if [[ ! -f "$src" ]]; then
+            just log fatal "Local file missing" "stage" "{{ recipe_name() }}" "file" "$f"
+        fi
+        section="$(just bootstrap config-section "$f")"
+        expires="$(just bootstrap cert-expiry "$f" "$src")"
+        # Date fields read back as a Unix timestamp, so compare the local date
+        stored="$(op read "op://homelab/cluster/${section}/expires" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
+        if [[ "$stored" == "$expires" ]] && cmp -s "$src" <(op read "op://homelab/cluster/${section}/${f}" 2>/dev/null); then
+            just log info "Already up to date" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$expires"
+            continue
+        fi
+        if ! op item edit cluster --vault homelab "${section}.${f}[file]=${src}" "${section}.expires[date]=${expires}" >/dev/null; then
+            just log fatal "Failed to store in 1Password" "stage" "{{ recipe_name() }}" "file" "$f"
+        fi
+        just log info "Stored in 1Password" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$expires"
+    done
+    # 1Password allows one expiry alert per item, so `next expiry` holds the earliest section date
+    next="$(for f in {{ configs }}; do op read "op://homelab/cluster/$(just bootstrap config-section "$f")/expires" 2>/dev/null || true; done \
+        | jq -rRs 'split("\n") | map(tonumber?) | min | if . then localtime | strftime("%Y-%m-%d") else empty end')"
+    current="$(op read "op://homelab/cluster/next expiry" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
+    if [[ -z "$next" || "$next" == "$current" ]]; then
+        just log info "Next expiry already up to date" "stage" "{{ recipe_name() }}" "expires" "${current:-none}"
+    elif ! op item edit cluster --vault homelab "next expiry[date]=${next}" >/dev/null; then
+        just log fatal "Failed to store next expiry in 1Password" "stage" "{{ recipe_name() }}"
+    else
+        just log info "Stored next expiry in 1Password" "stage" "{{ recipe_name() }}" "expires" "$next"
+    fi
 
 [private]
 nodes:
@@ -88,3 +152,29 @@ nodes-ready:
             sleep 5
         done
     fi
+
+# Print the expiry date (YYYY-MM-DD, UTC) of the client certificate in a kubeconfig or talosconfig
+[private]
+cert-expiry file path:
+    case "{{ file }}" in
+        kubeconfig)
+            user="$(yq -r '.current-context as $ctx | .contexts[] | select(.name == $ctx) | .context.user' "{{ path }}")"
+            end="$(USER_NAME="$user" yq -r '.users[] | select(.name == strenv(USER_NAME)) | .user.client-certificate-data' "{{ path }}" | base64 -d | openssl x509 -noout -enddate | cut -d= -f2)"
+            python3 -c 'import sys, datetime; print(datetime.datetime.strptime(sys.argv[1], "%b %d %H:%M:%S %Y %Z").date())' "$end"
+            ;;
+        talosconfig)
+            talosctl --talosconfig "{{ path }}" config info -o yaml | yq -r '.certNotAfter'
+            ;;
+        *)
+            just log fatal "Unknown config file" "file" "{{ file }}"
+            ;;
+    esac
+
+# Print the section of the 1Password item homelab/cluster that holds a config file and its expiry date
+[private]
+config-section file:
+    case "{{ file }}" in
+        kubeconfig) echo Kubernetes ;;
+        talosconfig) echo Talos ;;
+        *) just log fatal "Unknown config file" "file" "{{ file }}" ;;
+    esac

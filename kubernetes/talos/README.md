@@ -53,11 +53,16 @@ regenerate them (`talosctl gen secrets`) against a live cluster; that re-bootstr
 **Lives at the repo root** (`mise` sets `TALOSCONFIG` there — see `.mise/config.toml`), not in
 this directory. It's `talosctl`'s equivalent of a kubeconfig: a client certificate signed by the
 machine CA, plus the endpoint/node list, letting `talosctl` authenticate to every node's `apid`.
-Every bare `talosctl` call in `mod.just` relies on that env var. It predates this pipeline and is
-**never** touched by the render/apply workflow below — it should keep working indefinitely as long
-as the machine CA in 1Password doesn't change.
+Every bare `talosctl` call in `mod.just` relies on that env var. It is **never** touched by the
+render/apply workflow below.
 
-If it's ever lost or needs replacing:
+**Its client certificate expires**, a year after it was minted; so does the one in the
+`kubeconfig`. Both files, with their expiry dates, are kept in the 1Password item
+`homelab/cluster`, whose `next expiry` date makes 1Password warn in time: `just bootstrap
+store-configs` writes them, `just bootstrap restore-configs` fetches them onto a new machine. Run
+`store-configs` after replacing either file.
+
+If it's lost everywhere or has expired:
 
 ```sh
 just talos gen-talosconfig
