@@ -15,7 +15,7 @@ directory is not used again until the next rebuild.
 
 ```mermaid
 graph LR
-    nodes --> k8s --> kubeconfig --> base --> apps
+    nodes --> k8s --> kubeconfig --> base --> apps --> store-configs
 ```
 
 1. **nodes** - Renders each node's Talos config (`kubernetes/talos/*.j2` templates
@@ -54,6 +54,10 @@ graph LR
    (IP pools, BGP, L2 announcements), and onepassword-connect applies the
    `onepassword` ClusterSecretStore. Once `flux-instance` is healthy, Flux
    reconciles `kubernetes/` and manages these same releases from then on.
+
+6. **store-configs** - Stores the `kubeconfig` and `talosconfig` in the
+   1Password item `homelab-restricted/cluster`, with their certificates'
+   expiry dates (see [the bootstrap README](../README.md)).
 
 > [!TIP]
 > Every stage is safe to re-run. If bootstrap fails partway, fix the issue

@@ -8,8 +8,8 @@ icon: material/book-open-variant
 Step-by-step procedures for recurring and disaster-recovery operations.
 Each one is short and links to the agent skill or page with the details.
 
-- [Bootstrap](bootstrap.md): bring the cluster or the NAS up from nothing.
-  _To be written._
+- [Bootstrap](bootstrap.md): set up a workstation, bring the cluster or the
+  NAS up from nothing, and renew the cluster's admin credentials.
 - [Upgrades](upgrades.md): Talos, Kubernetes, Flux and the charts, and
   reviewing a Renovate pull request. _To be written._
 - [Health check](health-check.md): check the cluster after a change, or when

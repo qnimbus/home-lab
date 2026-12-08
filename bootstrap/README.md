@@ -15,7 +15,7 @@ More information per area:
   [activated](https://mise.jdx.dev/getting-started.html#activate-mise) in your shell.
 - Tools pinned in `.mise/config.toml` installed via `mise install` (its `postinstall` hook also
   installs the Ansible collections from `ansible/requirements.yaml`).
-- A signed-in 1Password CLI (`op`) with access to the `homelab` vault. Machine secrets never live in
+- A signed-in 1Password CLI (`op`) with access to the `homelab` and `homelab-restricted` vaults. Machine secrets never live in
   this repo; every `op://` reference in the Talos templates, bootstrap manifests and Ansible
   playbooks is resolved at apply time.
 - For the cluster: a valid `talosconfig` at the repo root (mise points `TALOSCONFIG` there). On a
