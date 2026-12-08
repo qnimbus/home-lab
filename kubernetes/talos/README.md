@@ -60,19 +60,24 @@ render/apply workflow below.
 `kubeconfig`. Both files, with their expiry dates, are kept in the 1Password item
 `homelab-restricted/cluster`, whose `next expiry` date carries an expiry alert set in the
 1Password app: `just bootstrap store-configs` writes them, `just bootstrap restore-configs` fetches
-them onto a new machine. Run `store-configs` after replacing either file, then set the alert again:
-changing the item removes it (see `bootstrap/README.md`).
+them onto a new machine. Changing the item removes the alert, so set it again after every
+change (see `bootstrap/README.md`).
 
-If it's lost everywhere or has expired:
+To renew both before they expire, or to replace a talosconfig lost everywhere:
 
 ```sh
 just talos gen-talosconfig
+just talos gen-kubeconfig
 ```
 
-Rebuilds one entirely from 1Password: reconstructs a Talos-native `secrets.yaml` from the fields
-above, runs `talosctl gen config --with-secrets` to mint a new client cert signed by the same CA,
-and injects the fleet's endpoints/nodes. Writes to `<repo root>/talosconfig.new` for review — the
-existing file is never overwritten automatically.
+`gen-talosconfig` needs no working credential: it rebuilds a Talos-native `secrets.yaml` from the
+fields above and runs `talosctl gen config --with-secrets` to mint a new client certificate signed
+by the same CA, with the control-plane nodes as endpoints and every node under `nodes/` as nodes.
+`gen-kubeconfig` needs that talosconfig: it fetches a kubeconfig with a new certificate from a
+control-plane node. Each checks the new file against the cluster (and asks before keeping one the
+cluster rejects), replaces the file at the repo root and runs `store-configs` for it. Neither
+certificate can be revoked, so the old ones keep working until they expire. The steps, with the
+expiry alert, are in the Bootstrap runbook on the docs site.
 
 ## Rendering & applying
 
@@ -100,7 +105,8 @@ just talos apply-node <node>           # render and apply (talosctl apply-config
 just talos upgrade-node <node>         # upgrade Talos using the node's schematic image
 just talos upgrade-k8s <version>       # upgrade Kubernetes across the cluster
 just talos download-image <version>    # fetch a metal ISO from the Image Factory
-just talos gen-talosconfig             # regenerate the talosctl admin credential
+just talos gen-talosconfig             # mint a new talosctl admin credential and store it
+just talos gen-kubeconfig              # fetch a new kubeconfig and store it
 just talos health / nodes / disks      # cluster status
 ```
 

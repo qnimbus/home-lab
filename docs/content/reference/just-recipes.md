@@ -123,7 +123,8 @@ The Talos nodes: their config, upgrades, power and recovery. Source: [`kubernete
 | `just talos apply-node <node> [args...]` | Render a node's Talos config and apply it; extra arguments go to talosctl apply-config (--insecure for a node in maintenance mode). *Asks first.* |
 | `just talos disks` | Show disk inventory for all nodes. |
 | `just talos download-image <version> [node]` | Download the Talos ISO of a version from the Image Factory, built from the node's schematic or the cluster's, into kubernetes/talos. |
-| `just talos gen-talosconfig` | Generate a new talosconfig from the cluster secrets in 1Password, as talosconfig.new at the repository root, for when the old one is lost. *Asks first.* |
+| `just talos gen-kubeconfig` | Fetch a kubeconfig with a new client certificate from a control-plane node, check it against the API server, then replace the one at the repository root and store it in 1Password; needs a working talosconfig, and renews the kubeconfig before its certificate expires. *Asks first.* |
+| `just talos gen-talosconfig` | Mint a talosconfig with a new admin client certificate from the cluster CA in 1Password, check it against a control-plane node, then replace the one at the repository root and store it in 1Password; renews it before its certificate expires, and recovers when every copy is lost. *Asks first.* |
 | `just talos health` | Run talosctl health against every control-plane and worker node. |
 | `just talos nodes` | Show node overview: role, IP, Talos version, Kubernetes version. |
 | `just talos reboot-node <node>` | Power-cycle a node. *Asks first.* |

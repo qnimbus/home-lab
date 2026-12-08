@@ -60,14 +60,33 @@ upgrade-node node *args:
 talos-version:
     yq eval '.talos_version' "{{ source_directory() }}/version.yaml"
 
-[confirm('Generate a fresh talosconfig from 1Password secrets? This mints a new admin client credential (existing talosconfig at the repo root is never touched). [y|N]')]
-[doc('Generate a new talosconfig from the cluster secrets in 1Password, as talosconfig.new at the repository root, for when the old one is lost')]
+[confirm('Generate a new kubeconfig, replace the one at the repository root and store it in 1Password? [y|N]')]
+[doc('Fetch a kubeconfig with a new client certificate from a control-plane node, check it against the API server, then replace the one at the repository root and store it in 1Password; needs a working talosconfig, and renews the kubeconfig before its certificate expires')]
+gen-kubeconfig:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmpdir="$(mktemp -d)"
+    trap '/bin/rm -rf "$tmpdir"' EXIT
+    controller="$(talosctl config info -o yaml | yq -r -e '.endpoints[0]')"
+    if ! talosctl kubeconfig -n "$controller" "$tmpdir" >/dev/null; then
+        just log fatal "Failed to fetch a kubeconfig" "node" "$controller"
+    fi
+    if ! kubectl --kubeconfig "${tmpdir}/kubeconfig" get --raw /livez >/dev/null 2>&1; then
+        gum confirm "The API server rejected the new kubeconfig or is unreachable. Keep it anyway?" || exit 1
+    fi
+    install -m 600 "${tmpdir}/kubeconfig" "{{ justfile_directory() }}/kubeconfig"
+    just log info "Generated kubeconfig" "expires" "$(just bootstrap cert-expiry kubeconfig "{{ justfile_directory() }}/kubeconfig")"
+    just bootstrap store-configs kubeconfig
+
+[confirm('Generate a new talosconfig, replace the one at the repository root and store it in 1Password? [y|N]')]
+[doc('Mint a talosconfig with a new admin client certificate from the cluster CA in 1Password, check it against a control-plane node, then replace the one at the repository root and store it in 1Password; renews it before its certificate expires, and recovers when every copy is lost')]
 gen-talosconfig:
     #!/usr/bin/env bash
     set -euo pipefail
-    SECRETS=$(mktemp)
-    trap 'shred -u "$SECRETS" 2>/dev/null || rm -f "$SECRETS"' EXIT
-    chmod 600 "$SECRETS"
+    tmpdir="$(mktemp -d)"
+    chmod 700 "$tmpdir"
+    SECRETS="${tmpdir}/secrets.yaml"
+    trap 'shred -u "$SECRETS" 2>/dev/null; /bin/rm -rf "$tmpdir"' EXIT
     r() { op read "op://homelab-restricted/talos/$1"; }
     export CLUSTER_ID="$(r CLUSTER_ID)" CLUSTER_SECRET="$(r CLUSTER_SECRET)"
     export CLUSTER_TOKEN="$(r CLUSTER_TOKEN)" SECRETBOX="$(r CLUSTER_SECRETBOXENCRYPTIONSECRET)"
@@ -89,16 +108,24 @@ gen-talosconfig:
       .certs.k8sserviceaccount.key = strenv(SA_KEY) |
       .certs.os.crt = strenv(OS_CRT) | .certs.os.key = strenv(OS_KEY)
     ' > "$SECRETS"
-    # mise sets TALOSCONFIG to {{ justfile_directory() }}/talosconfig (repo root) —
-    # that is the ONE location every bare talosctl call in this file reads from.
-    OUT="{{ justfile_directory() }}/talosconfig.new"
-    rm -f "$OUT"
-    talosctl gen config kubernetes https://10.60.0.2:6443 --with-secrets "$SECRETS" -t talosconfig -o "$OUT" --force
-    yq -i '.contexts.kubernetes.endpoints = ["10.60.0.201", "10.60.0.202", "10.60.0.203"]
-      | .contexts.kubernetes.nodes = ["10.60.0.204", "10.60.0.205", "10.60.0.201", "10.60.0.202", "10.60.0.203"]' "$OUT"
-    chmod 600 "$OUT"
-    just log info "Generated" file "$OUT"
-    just log info "Review it, then 'mv $OUT {{ justfile_directory() }}/talosconfig' to replace the existing one — not done automatically."
+    # Endpoints are the control-plane nodes, which proxy to the workers; nodes are all of them
+    controllers=()
+    nodes=()
+    while IFS=, read -r role ip; do
+        nodes+=("$ip")
+        [[ "$role" == "controlplane" ]] && controllers+=("$ip")
+    done < <(just talos node-ips)
+    OUT="${tmpdir}/talosconfig"
+    talosctl gen config kubernetes https://10.60.0.2:6443 --with-secrets "$SECRETS" -t talosconfig -o "$OUT" >/dev/null
+    talosctl --talosconfig "$OUT" config endpoint "${controllers[@]}"
+    talosctl --talosconfig "$OUT" config node "${nodes[@]}"
+    if ! talosctl --talosconfig "$OUT" -n "${controllers[0]}" version --short >/dev/null 2>&1; then
+        gum confirm "${controllers[0]} rejected the new talosconfig or is unreachable. Keep it anyway?" || exit 1
+    fi
+    # mise points TALOSCONFIG here: every bare talosctl call reads this file
+    install -m 600 "$OUT" "{{ justfile_directory() }}/talosconfig"
+    just log info "Generated talosconfig" "expires" "$(just bootstrap cert-expiry talosconfig "{{ justfile_directory() }}/talosconfig")"
+    just bootstrap store-configs talosconfig
 
 [doc('Run talosctl health against every control-plane and worker node')]
 health:
