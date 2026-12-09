@@ -1,5 +1,6 @@
 ---
 description: How the Talos/Kubernetes cluster is laid out, deployed by Flux and validated
+icon: material/kubernetes
 ---
 
 # Kubernetes

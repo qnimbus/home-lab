@@ -1,5 +1,6 @@
 ---
 description: The rules every manifest and change in the repository follows, for people and agents alike
+icon: material/format-list-checks
 ---
 
 # Conventions

@@ -1,5 +1,6 @@
 ---
 description: Problems already solved, one page each, with the symptom, the cause and the fix
+icon: material/lightbulb-on-outline
 ---
 
 # Knowledge base

@@ -1,5 +1,6 @@
 ---
 description: What this site covers and how it is kept up to date
+icon: material/home
 ---
 
 # Home Lab
