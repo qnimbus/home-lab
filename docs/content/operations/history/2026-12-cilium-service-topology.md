@@ -8,7 +8,8 @@ On 2026-12-09 Cilium's `loadBalancer.serviceTopology` was turned on. Since
 Spegel 0.8, image pulls were meant to stay on the node that makes them, but
 Cilium spread them over every node's Spegel pod. Nothing was broken: pulls
 worked, with an extra hop to another node. This page has what changed, how it
-was found and how to check it.
+was found and how to check it. The change is
+[#580](https://github.com/qnimbus/home-lab/pull/580).
 
 ## What moved
 
