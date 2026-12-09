@@ -82,7 +82,7 @@ Day-2 operations on the cluster. Source: [`kubernetes/mod.just`](https://github.
 | `just k8s pss-violations [files]` | List the Pod Security baseline violations in the kube-apiserver audit logs, the newest &lt;files&gt; per control-plane node (each covers 10-20 minutes), to find what fired PodSecurityBaselineViolation. |
 | `just k8s sync <hr|ks|gitrepo|ocirepo|es>` | Force every HelmRelease, Kustomization, GitRepository, OCIRepository or ExternalSecret in every namespace to reconcile now. |
 | `just k8s sync-es <ns> <name>` | Force one ExternalSecret to sync from 1Password now. |
-| `just k8s sync-hr <ns> <name>` | Force one Flux HelmRelease to reconcile now. |
+| `just k8s sync-hr <ns> <name>` | Force one Flux HelmRelease to reconcile and run a Helm upgrade now, even with nothing changed (flux reconcile hr --force); also gets a release stalled on MissingRollbackTarget moving again. |
 | `just k8s sync-ks <ns> <name>` | Force one Flux Kustomization to reconcile now. |
 | `just k8s toolbox` | Open a shell in the Rook Ceph toolbox pod, for the ceph and rbd commands. |
 | `just k8s view-secret <ns> [secret]` | Print the decoded values of a Secret; without a name, pick one from the namespace. |

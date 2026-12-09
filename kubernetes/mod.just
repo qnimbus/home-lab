@@ -164,16 +164,19 @@ pss-violations files="3":
 [arg('resource', pattern='hr|ks|gitrepo|ocirepo|es')]
 [doc('Force every HelmRelease, Kustomization, GitRepository, OCIRepository or ExternalSecret in every namespace to reconcile now')]
 sync resource:
+    # One token for all three: Flux only forces when forceAt equals requestedAt
+    token="$(date +%s)"
     kubectl get {{ resource }} --no-headers -A | while read -r ns name _; do
         kubectl -n "$ns" annotate --field-manager flux-client-side-apply --overwrite {{ resource }} "$name" \
-            "force-sync=$(date +%s)" \
-            "reconcile.fluxcd.io/requestedAt=$(date +%s)" \
-            "reconcile.fluxcd.io/forceAt=$(date +%s)"
+            "force-sync=$token" \
+            "reconcile.fluxcd.io/requestedAt=$token" \
+            "reconcile.fluxcd.io/forceAt=$token"
     done
 
-[doc('Force one Flux HelmRelease to reconcile now')]
+[doc('Force one Flux HelmRelease to reconcile and run a Helm upgrade now, even with nothing changed (flux reconcile hr --force); also gets a release stalled on MissingRollbackTarget moving again')]
 sync-hr ns name:
-    kubectl -n "{{ ns }}" annotate --field-manager flux-client-side-apply --overwrite hr "{{ name }}" reconcile.fluxcd.io/requestedAt="$(date +%s)" reconcile.fluxcd.io/forceAt="$(date +%s)"; \
+    token="$(date +%s)"
+    kubectl -n "{{ ns }}" annotate --field-manager flux-client-side-apply --overwrite hr "{{ name }}" reconcile.fluxcd.io/requestedAt="$token" reconcile.fluxcd.io/forceAt="$token"
 
 [doc('Force one Flux Kustomization to reconcile now')]
 sync-ks ns name:
