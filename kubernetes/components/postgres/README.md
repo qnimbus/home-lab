@@ -16,6 +16,7 @@ grep -rl components/postgres kubernetes/apps --include=ks.yaml
 | `ExternalSecret`  | `${APP}-postgres`              | S3 credentials from the `cloudnative-pg` 1Password item                           |
 | `HelmRelease`     | `${APP}-postgres-backup-local` | CronJob that `pg_dump`s the database to the NAS ([backup-local](./backup-local/)) |
 | `PrometheusRule`  | `${APP}-postgres-backup-local` | `PostgresDumpMissed`: no successful dump in 25 hours                              |
+| `PodMonitor`      | `${APP}-postgres-metrics`      | Scrapes each instance's `metrics` port                                            |
 | _(patch)_         | every `HelmRelease`            | Appends `dependsOn: database/cloudnative-pg`, so the app waits for the operator   |
 
 ## Usage
@@ -79,6 +80,8 @@ The default is one instance rather than a fixed three instances with one sync re
 | ≥ 2                  | `false`               | Primary evicted without a switchover; brief unplanned failover |
 
 A single instance can't survive a drain either way: `openebs-hostpath` is node-local, so the recreated pod waits for its node to return.
+
+The PodMonitor is the component's own, not the operator's: CNPG deprecates `spec.monitoring.enablePodMonitor`, and says to leave it `false` and create the PodMonitor yourself. It's named `${APP}-postgres-metrics` rather than the operator's `${APP}-postgres`, because the operator's PodMonitor is owned by the `Cluster`, and taking it over under the same name could have the operator delete it. Its name is the `job` label on every `cnpg_*` series.
 
 The PostgreSQL image is the same for every consumer and written as a plain `repo:tag@digest`, so Renovate's `cnpg` preset tracks it natively. Don't wrap it in `${VAR:=…}`: the preset would read that prefix as part of the image name.
 
