@@ -39,6 +39,89 @@ db-backup ns app:
     spec: { cluster: { name: {{ app }}-postgres }, method: plugin, pluginConfiguration: { name: barman-cloud.cloudnative-pg.io } }
     EOF
 
+[confirm('Delete every row in the ' + app + '-postgres database in ' + ns + ' and start it empty [y|N] ?')]
+[doc('Wipe the <app>-postgres CNPG cluster and start it empty: suspends the <app> Flux Kustomization and its HelmReleases, scales their workloads to 0, recreates the cluster with initdb instead of a restore (its PVCs and app Secret are deleted and regenerated), takes a base backup, then resumes everything; NAS dumps and older S3 backups are kept until their retention')]
+db-reset ns app:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    NS="{{ ns }}"
+    APP="{{ app }}"
+    CLUSTER="${APP}-postgres"
+    work=$(mktemp -d)
+
+    kubectl -n "$NS" get ks "$APP" >/dev/null
+    kubectl -n "$NS" get cluster "$CLUSTER" -o json >"$work/cluster.json"
+    mapfile -t hrs < <(kubectl -n "$NS" get hr -l "kustomize.toolkit.fluxcd.io/name=$APP" -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}')
+    hr_selector="helm.toolkit.fluxcd.io/name in ($(IFS=,; echo "${hrs[*]}"))"
+
+    # Stops Flux recreating the Cluster from Git, whose bootstrap restores the old data from S3.
+    just log info "Suspending Flux" ks "$APP" hr "${hrs[*]}"
+    flux suspend ks "$APP" -n "$NS"
+    for hr in "${hrs[@]}"; do flux suspend hr "$hr" -n "$NS"; done
+    resume_hint() {
+        just log warn "Stopped part-way: workloads may be scaled down and Flux is suspended" \
+            replicas "$work/replicas.txt" cronjobs "$work/cronjobs.txt" \
+            resume "flux resume hr <name> -n $NS; flux resume ks $APP -n $NS"
+    }
+    trap resume_hint ERR
+
+    # The app Secret gets a new password, so nothing may keep the old one open.
+    kubectl -n "$NS" get deploy,sts -l "$hr_selector" \
+        -o jsonpath='{range .items[*]}{.kind} {.metadata.name} {.spec.replicas}{"\n"}{end}' >"$work/replicas.txt"
+    kubectl -n "$NS" get cronjob -l "$hr_selector" \
+        -o jsonpath='{range .items[*]}{.metadata.name} {.spec.suspend}{"\n"}{end}' >"$work/cronjobs.txt"
+    while read -r kind name _; do
+        kubectl -n "$NS" scale "$kind" "$name" --replicas=0
+    done <"$work/replicas.txt"
+    while read -r name _; do
+        kubectl -n "$NS" patch cronjob "$name" --type merge -p '{"spec":{"suspend":true}}'
+    done <"$work/cronjobs.txt"
+    if [ -n "$(kubectl -n "$NS" get pod -l "$hr_selector" -o name)" ]; then
+        kubectl -n "$NS" wait pod -l "$hr_selector" --for=delete --timeout=5m
+    fi
+
+    # Same spec, but initdb instead of recovery: database and owner from whichever bootstrap it had.
+    jq '{apiVersion, kind,
+         metadata: (.metadata | {name, namespace, labels, annotations}),
+         spec: (.spec
+           | .bootstrap = {initdb: {
+               database: (.bootstrap.recovery.database // .bootstrap.initdb.database),
+               owner: (.bootstrap.recovery.owner // .bootstrap.initdb.owner)}}
+           | del(.externalClusters))}' "$work/cluster.json" >"$work/cluster-initdb.json"
+
+    just log info "Deleting the cluster and its volumes" cluster "$CLUSTER"
+    kubectl -n "$NS" delete cluster "$CLUSTER" --wait=true --timeout=10m
+    if [ -n "$(kubectl -n "$NS" get pvc -l "cnpg.io/cluster=$CLUSTER" -o name)" ]; then
+        kubectl -n "$NS" wait pvc -l "cnpg.io/cluster=$CLUSTER" --for=delete --timeout=5m
+    fi
+
+    just log info "Creating an empty cluster" cluster "$CLUSTER"
+    kubectl apply --server-side --field-manager=kustomize-controller -f "$work/cluster-initdb.json"
+    kubectl -n "$NS" wait cluster "$CLUSTER" --for=condition=Ready --timeout=15m
+
+    # Until a new base backup exists, a rebuild from S3 would restore the old database.
+    backup="${CLUSTER}-reset-$(date -u +%Y%m%d%H%M%S)"
+    kubectl apply -f - <<EOF
+    apiVersion: postgresql.cnpg.io/v1
+    kind: Backup
+    metadata: { name: ${backup}, namespace: ${NS} }
+    spec: { cluster: { name: ${CLUSTER} }, method: plugin, pluginConfiguration: { name: barman-cloud.cloudnative-pg.io } }
+    EOF
+    kubectl -n "$NS" wait backup "$backup" --for=jsonpath='{.status.phase}'=completed --timeout=15m
+
+    just log info "Resuming" ks "$APP" hr "${hrs[*]}"
+    while read -r name suspended; do
+        kubectl -n "$NS" patch cronjob "$name" --type merge -p "{\"spec\":{\"suspend\":${suspended:-false}}}"
+    done <"$work/cronjobs.txt"
+    while read -r kind name replicas; do
+        kubectl -n "$NS" scale "$kind" "$name" --replicas="$replicas"
+    done <"$work/replicas.txt"
+    for hr in "${hrs[@]}"; do flux resume hr "$hr" -n "$NS"; done
+    flux resume ks "$APP" -n "$NS"
+    trap - ERR
+    rm -rf "$work"
+    just log info "Done: $CLUSTER is empty, backed up as $backup"
+
 [doc('Open a root shell on a node in an Alpine debug pod (sysadmin profile, host filesystem at /host); the pod is deleted on exit')]
 debug-node node:
     trap 'kubectl delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug --field-selector spec.nodeName={{ node }} --ignore-not-found --wait=false' EXIT

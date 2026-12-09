@@ -90,6 +90,17 @@ A **brand-new database** has nothing to recover from, and `recovery` fails with 
 
 **Remove the label once the first backup exists.** It's harmless day to day (bootstrap only runs when the cluster is created), but left in place it turns a future rebuild into an empty `initdb` instead of a restore. To get a backup right away, run `just k8s db-backup <namespace> <app>`.
 
+## Starting over with an empty database
+
+To throw an app's data away and start empty, run `just k8s db-reset <namespace> <app>` ([Just recipes](https://docs.clustrs.dev/reference/just-recipes/)). Deleting the `Cluster` by hand isn't enough: Flux recreates it from Git, whose `recovery` bootstrap restores the same data from S3. The `init` label doesn't help here either, because `cluster-apps` reads it from Git while building the Kustomizations, never from the live object.
+
+The recipe suspends the app's Flux Kustomization and HelmReleases, scales their Deployments and StatefulSets to 0 and suspends their CronJobs, then deletes the `Cluster` (its PVCs and the `${APP}-postgres-app` Secret go with it). It creates the same `Cluster` with `initdb`, takes a base backup, and puts everything back as it was. Flux re-applies `bootstrap: recovery` on resume, which CNPG accepts and ignores, since it reads `bootstrap` only when a cluster is created.
+
+- **The app has to create its own schema on start**, as most do. One that expects a restored database won't come up.
+- **A DaemonSet keeps running.** It can't be scaled to 0; it has to tolerate the database disappearing for a few minutes.
+- **The old backups stay** until `POSTGRES_BACKUP_RETENTION` and the NAS dump retention remove them. The new base backup is newer, so a rebuild from S3 restores the empty database.
+- **If it stops part-way**, it logs the replica counts it saved and the `flux resume` commands, and leaves Flux suspended. Resuming before the new `Cluster` exists recreates the old one from S3.
+
 ## Renaming an app
 
 Every name, including the S3 path, derives from `${APP}`, so a rename creates a new, empty cluster and the data moves by dump and restore:

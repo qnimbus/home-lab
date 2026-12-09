@@ -75,6 +75,7 @@ Day-2 operations on the cluster. Source: [`kubernetes/mod.just`](https://github.
 | `just k8s browse-pvc <ns> <claim>` | Open a shell in a throwaway Alpine pod with a PVC mounted at /mnt; the pod is deleted on exit. |
 | `just k8s cron-minute <name>` | Derive a stable minute (0-59) from a name, to spread cron schedules over the hour. |
 | `just k8s db-backup <ns> <app>` | Take a manual barman-cloud backup of the &lt;app&gt;-postgres CNPG cluster. |
+| `just k8s db-reset <ns> <app>` | Wipe the &lt;app&gt;-postgres CNPG cluster and start it empty: suspends the &lt;app&gt; Flux Kustomization and its HelmReleases, scales their workloads to 0, recreates the cluster with initdb instead of a restore (its PVCs and app Secret are deleted and regenerated), takes a base backup, then resumes everything; NAS dumps and older S3 backups are kept until their retention. *Asks first.* |
 | `just k8s debug-node <node>` | Open a root shell on a node in an Alpine debug pod (sysadmin profile, host filesystem at /host); the pod is deleted on exit. |
 | `just k8s delete-ks <ns> <ks>` | Render a Flux Kustomization from this checkout with flate and delete what it renders; in a worktree, run it through `mise exec --`. |
 | `just k8s prune-pods [--jobs]` | Delete every Failed, Pending and Succeeded pod in every namespace (--jobs: also every Complete or Failed Job first). |
