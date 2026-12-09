@@ -269,6 +269,19 @@
       ],
     },
     {
+      // The job mounts Talos's etcd client certificate on the host network, where
+      // no network policy reaches it: a bad image is cluster-admin. Never
+      // automerge it, and say so on every PR
+      description: "etcd-defrag holds the etcd key",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/ahrtr/etcd-defrag"],
+      addLabels: ["renovate/etcd-key"],
+      automerge: false,
+      prBodyNotes: [
+        "**Before merging:** this image runs with Talos's etcd certificate and key, which can read and write all of etcd. Read the release notes and the upstream diff (https://github.com/ahrtr/etcd-defrag/compare/{{{currentVersion}}}...{{{newVersion}}}) first.",
+      ],
+    },
+    {
       description: "Auto-merge Renovate Presets",
       matchManagers: ["renovate-config"],
       matchUpdateTypes: ["minor", "patch"],

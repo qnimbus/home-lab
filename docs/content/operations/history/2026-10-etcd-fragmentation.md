@@ -90,6 +90,24 @@ actions-runner-controller (3, 3.2 MiB), cert-manager (5, 3.0 MiB).
   reached all three members and would have defragmented each, every one
   holding about 140 MB free. How to run it by hand is in
   [Defragmenting etcd](https://github.com/qnimbus/home-lab/blob/main/kubernetes/talos/README.md#defragmenting-etcd).
+- **The leftover Helm revisions deleted by hand**, on 2026-12-09. The cap
+  only prunes a release at its next upgrade, so 22 releases still kept 4 or 5
+  revisions: 36 Secrets beyond the newest 3, all `superseded` or `failed`,
+  7.6 MiB. They were deleted with `kubectl delete secret`, which is what
+  Helm's own pruning would have done; no release was upgraded and no pod
+  restarted. Afterwards: 241 release Secrets, 51 MiB, at most 3 per release,
+  every HelmRelease still Ready. That is about 6% of live data, so the cap was
+  never going to bring live data under the floor on its own.
+- **The job's image is trusted with cluster-admin, on purpose.** Talos's etcd
+  accepts any certificate its CA signed with full access, so the key the job
+  mounts can write any object, and on the host network no network policy
+  applies. Secret values stay encrypted with the API server's secretbox key,
+  which isn't mounted. Accepted as bykaj did, with guardrails: the image is
+  pinned by digest, it is by SIG-etcd's tech lead, and a Renovate rule never
+  automerges it and labels its PRs `renovate/etcd-key`. Running it through
+  the Talos API with `os:operator` was considered and rejected: that role can
+  still snapshot all of etcd and reboot nodes, can't hand over leadership,
+  and needed a Talos config change and a custom image.
 - **The alert's floor stays at 100 MiB.** The README says to look at the
   biggest Secrets and CRDs when live data creeps back above it, not to raise
   the floor.
@@ -133,16 +151,5 @@ where bykaj's follows Amsterdam time.
 
 ## Left open
 
-- **Whether the cap reaches its full effect.** The 22 releases with more than
-  3 revisions shrink at their next upgrade. Their revisions beyond the newest
-  3 are 36 Secrets, 7.6 MiB: about 6% of live data, so the cap was never going
-  to bring live data under the floor on its own. Recheck the release Secrets
-  once they have all been upgraded:
-
-    ```sh
-    kubectl get secrets -A --field-selector type=helm.sh/release.v1 -o json \
-      | jq '{count: (.items | length), mib: ([.items[].data.release | length] | add / 1048576)}'
-    ```
-
-- **What else makes up live data.** Helm history is about 59 of 126 MB; the
-  rest hasn't been broken down by resource kind.
+- **What else makes up live data.** Helm history is 51 MiB of about 110 MB;
+  the rest hasn't been broken down by resource kind.

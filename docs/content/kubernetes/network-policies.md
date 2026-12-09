@@ -67,6 +67,14 @@ Pods in a class that have no policy, roughly in the order to do them. Each gets 
 
 A new app in a class gets its policy in the same change that adds it.
 
+### Can't be covered
+
+A pod on the host network is outside Cilium's policies, and Talos's firewall only filters what comes in, so nothing can limit what it sends. Each one here is an accepted exception, decided by the user:
+
+| Pod                       | Class       | Notes |
+| ------------------------- | ----------- | ----- |
+| `kube-system/etcd-defrag` | Credentials | Talos's etcd certificate and key, which read and write all of etcd: a compromised image is cluster-admin. Accepted because the image is pinned by digest, Renovate never automerges it and labels its PRs `renovate/etcd-key`, and its author is SIG-etcd's tech lead. See [kube-system](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md) |
+
 ## Alerts
 
 Hubble exports one metric, `hubble_drop_total`, labelled with both ends of each dropped flow (namespace and workload, and the destination's DNS name or IP). Two rules in [`cilium/app/prometheusrule.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/cilium/app/prometheusrule.yaml) fire on policy drops:
