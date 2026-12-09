@@ -292,7 +292,7 @@ To close it rather than limit it, give a team that acts no server that brings in
 | `flux_operate`, `home_assistant`, `unifi_network` | Internal only            | They act on the cluster, the house and the network                                 |
 | `home_assistant_read`                             | Internal only            | Who is home, when, and what every device is doing                                  |
 | `flux`, `kubectl`                                 | Internal only            | Pod logs, ConfigMaps, environment values and every workload: a map of the cluster  |
-| `kguardian`                                       | Internal only            | Who talks to whom, each pod's syscalls, the CVEs in each image                     |
+| `kguardian`                                       | Internal only            | Who talks to whom, and each pod's syscalls                                         |
 | `alertmanager`                                    | Internal only            | What is broken right now, and what has been silenced                               |
 | `context7`, `kagi`, `kubesearch`                  | Anywhere the key is used | Public data only: library docs, web search, public repositories and kubesearch.dev |
 

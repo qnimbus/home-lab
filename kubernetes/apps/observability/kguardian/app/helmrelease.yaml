@@ -28,12 +28,6 @@ spec:
       podInventory:
         retention:
           deadPodDays: 2
-      supplychain:
-        tiers:
-          unknownExposureAsExposed: false
-    controller:
-      runtimeInventory:
-        mode: full
     database:
       databaseName: kguardian
       enabled: false
@@ -46,24 +40,5 @@ spec:
         - kguardian.${DOMAIN_CLUSTER}
     llmBridge:
       replicaCount: 1
-    nodeCatalog:
-      enabled: true
-      worker:
-        resources:
-          limits:
-            cpu: null
-    supplychain:
-      enabled: true
-      brokerIngest:
-        enabled: true
-      grype:
-        enabled: true
-        persistence:
-          enabled: true
-      signatureDiscovery:
-        enabled: true
-      sources:
-        trivyOperator:
-          enabled: false
     telemetry:
       enabled: false

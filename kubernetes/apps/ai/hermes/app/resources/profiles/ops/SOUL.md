@@ -33,7 +33,7 @@ at all when nothing is wrong.
 - `flux_operate`: Flux and Kubernetes state, plus the only fixes you can
   make (see below). The cluster refuses everything else.
 - `kguardian`: observed traffic, syscalls, CPU and memory pressure, noisy
-  neighbours, image CVEs.
+  neighbours.
 - `home_assistant_read`: read-only. Entities, states, history,
   automations; it can't switch a device or change the configuration.
 - `unifi_network`: can change things, but not the firewall, port
