@@ -46,7 +46,12 @@ nav = [
       { "Known noise" = "operations/troubleshooting/known-noise.md" },
       { "Knowledge base" = "operations/troubleshooting/kb/index.md" },
     ] },
-    { "History" = "operations/history/index.md" },
+    { "History" = [
+      "operations/history/index.md",
+      { "Incidents" = [
+        { "kguardian supply-chain scanning" = "operations/history/2026-12-kguardian-supply-chain.md" },
+      ] },
+    ] },
   ] },
   { "Reference" = [
     { "Just recipes" = "reference/just-recipes.md" },

@@ -8,7 +8,11 @@ Incidents and major migrations, written up once they are over. This is the
 only place in the repository for history: the READMEs and the other pages on
 this site describe the current state, and leave the past to Git.
 
-No write-ups yet.
+### Incidents
+
+- [kguardian supply-chain scanning](2026-12-kguardian-supply-chain.md)
+  (2026-12): image vulnerability scanning turned off again after kguardian's
+  broker kept running out of memory.
 
 ## Writing one
 
