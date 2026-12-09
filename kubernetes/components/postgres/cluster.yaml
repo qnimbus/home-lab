@@ -12,7 +12,7 @@ spec:
       database: ${POSTGRES_DATABASE:=${APP}}
       owner: ${POSTGRES_USERNAME:=${APP}}
       source: &archive ${APP}-backup-archive
-  enablePDB: ${POSTGRES_ENABLE_PDB:=false}
+  enablePDB: ${POSTGRES_ENABLE_PDB:=true}
   enableSuperuserAccess: true
   externalClusters:
     - name: *archive
@@ -23,8 +23,8 @@ spec:
           serverName: ${APP}
   imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:642f8994614f9cd395c59d29092d2c4b6e8d36694b27c76f16a3a5fecfb0343d
   instances: ${POSTGRES_INSTANCES:=3}
-  maxSyncReplicas: ${POSTGRES_SYNC_REPLICAS:=0}
-  minSyncReplicas: ${POSTGRES_SYNC_REPLICAS:=0}
+  maxSyncReplicas: ${POSTGRES_SYNC_REPLICAS:=1}
+  minSyncReplicas: ${POSTGRES_SYNC_REPLICAS:=1}
   monitoring:
     enablePodMonitor: true
   plugins:
