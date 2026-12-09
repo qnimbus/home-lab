@@ -34,7 +34,13 @@ spec:
             Alert description not available
               {{- end }}
               {{- if gt (len .Labels.SortedPairs) 0 }}
-            <small>{{ range .Labels.SortedPairs }}{{ if and (ne .Name "alertname") (ne .Name "prometheus") }}<b>{{ .Name }}:</b> {{ .Value }} {{ end }}{{ end }}</small>
+            <small>
+              {{- range .Labels.SortedPairs }}
+                {{- if and (ne .Name "alertname") (ne .Name "prometheus") }}
+            <b>{{ .Name }}:</b> {{ .Value }}
+                {{- end }}
+              {{- end }}
+            </small>
               {{- end }}
             {{- end }}
           priority: '{{ if eq .Status "firing" }}1{{ else }}0{{ end }}'
@@ -70,7 +76,13 @@ spec:
             Alert description not available
               {{- end }}
               {{- if gt (len .Labels.SortedPairs) 0 }}
-            <small>{{ range .Labels.SortedPairs }}{{ if and (ne .Name "alertname") (ne .Name "prometheus") }}<b>{{ .Name }}:</b> {{ .Value }} {{ end }}{{ end }}</small>
+            <small>
+              {{- range .Labels.SortedPairs }}
+                {{- if and (ne .Name "alertname") (ne .Name "prometheus") }}
+            <b>{{ .Name }}:</b> {{ .Value }}
+                {{- end }}
+              {{- end }}
+            </small>
               {{- end }}
             {{- end }}
           priority: '{{ if eq .Status "firing" }}2{{ else }}0{{ end }}'

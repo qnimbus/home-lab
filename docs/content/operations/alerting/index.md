@@ -44,7 +44,7 @@ Its UI is at `alertmanager.cluster.vwn.io`.
   The message lists the group's alerts in that status only, so a resolved
   alert doesn't show up in a FIRING message: each one's `description` (or
   `summary`, or `message`), then its labels except `alertname` and
-  `prometheus`. Pushover cuts a message at 1024 characters, so a
+  `prometheus`, one per line. Pushover cuts a message at 1024 characters, so a
   `description` starts with what broke and where.
 
 ## Rule sources
