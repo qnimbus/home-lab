@@ -10,7 +10,7 @@ repo_url = "https://github.com/qnimbus/home-lab"
 repo_name = "qnimbus/home-lab"
 docs_dir = "content"
 edit_uri = "edit/main/docs/content/"
-copyright = "Copyright &copy; 2027 Bas van Wetten - <super>*</super>Uptime: 99.9% <br/><i><super>*</super>See: Murphy's Law</i>"
+copyright = "Copyright &copy; 2027 Bas van Wetten :: Uptime: 99.9%<super>*</super> <br/><i><super>*</super> See: <a href='https://en.wikipedia.org/wiki/Murphy's_law'>Murphy's Law</a></i>"
 
 nav = [
   { "Home" = "index.md" },
