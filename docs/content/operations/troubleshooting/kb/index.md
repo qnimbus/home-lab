@@ -7,11 +7,24 @@ icon: material/lightbulb-on-outline
 
 Problems that have happened before, one entry each, laid out as symptom, cause
 and fix. To find one from what you see, start at [Don't panic](../index.md#dont-panic),
-the symptom ladder.
+the symptom ladder. An entry adapted from another cluster's knowledge base says
+so at the top, and whether it has been seen here.
 
-| KB                                     | Title                           |
-| -------------------------------------- | ------------------------------- |
-| [001](001-hermes-missing-mcp-tools.md) | Hermes can't find its MCP tools |
+| KB                                                   | Title                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| [001](001-hermes-missing-mcp-tools.md)               | Hermes can't find its MCP tools                         |
+| [002](002-flux-empty-object-null.md)                 | Flux applies `{}` as `null`                             |
+| [003](003-helmrelease-missing-rollback-target.md)    | HelmRelease stalled with `MissingRollbackTarget`        |
+| [004](004-bootstrap-helm-field-manager-leftovers.md) | Leftover fields on bootstrap-installed releases         |
+| [005](005-tofqdns-timeouts.md)                       | `toFQDNs` egress rule times out                         |
+| [006](006-kopiur-mover-uid-change.md)                | Kopiur backups fail after a mover UID change            |
+| [007](007-certificate-retry-backoff.md)              | Certificate stuck after a failed issuance               |
+| [008](008-nut-exporter-access-denied.md)             | nut-exporter crash loops with `ACCESS-DENIED`           |
+| [009](009-renovate-mise-safe-mode.md)                | Renovate fails to update the mise lockfile              |
+| [010](010-renovate-release-age-holds-forever.md)     | Renovate never updates an image with a release-age rule |
+| [011](011-oxfmt-dash-comment-trailing-space.md)      | yamllint fails on a trailing space after `-`            |
+| [012](012-charts-mirror-chart-pruned.md)             | Chart pull `DENIED` from the charts mirror              |
+| [013](013-talos-drain-cnpg-shutdown-hang.md)         | Talos upgrade fails on a Postgres pod that won't stop   |
 
 ## Adding an entry
 
