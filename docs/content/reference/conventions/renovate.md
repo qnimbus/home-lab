@@ -61,3 +61,18 @@ with a comment saying why:
 - `minimumReleaseAge` when each new minor starts as a beta and is promoted
   on a schedule (n8n, `7 days`). It needs release timestamps, so the image
   comes from a registry that gives them: Docker Hub does, GHCR doesn't.
+
+## A source that stops publishing is silent
+
+When a registry stops publishing a dependency, Renovate finds nothing newer
+and opens no PR. Nothing in the Dependency Dashboard says so. bykaj's Cilium
+stayed on 1.18.6 this way when `charts-mirror` stopped carrying it.
+`abandonmentThreshold` doesn't catch it: it needs release timestamps, and
+GHCR, where the mirror lives, gives none.
+
+- **A chart on `ghcr.io/home-operations/charts-mirror` is the likely case.**
+  When upstream starts publishing an OCI chart itself, move to it (see
+  [Helm chart sources](helm-sources.md)).
+- **When a core component (Cilium, Flux, Rook, cert-manager, a CSI driver)
+  hasn't had a PR in a few months**, compare its pinned version with
+  upstream's latest release before assuming none came out.
