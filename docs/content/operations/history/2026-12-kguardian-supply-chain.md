@@ -63,7 +63,10 @@ All times UTC.
   [What stays](#what-stays)).
 - **2026-12-09 02:43–10:06** The broker is OOM-killed 7 times at its 1Gi
   limit.
-- **2026-12-09** Investigated, then supply-chain scanning turned off.
+- **2026-12-09** Investigated, then supply-chain scanning turned off. After
+  the rollout the supply-chain tables were emptied and the data of 5,167
+  finished Jobs deleted by hand: the database went from 1,332 to 857 MB, and
+  the next snapshot rebuilt 552 profiles instead of 5,715.
 
 ## What went wrong
 
@@ -128,12 +131,41 @@ older than 120 hours as too old.
 - [#1723](https://github.com/kguardian-dev/kguardian/pull/1723) measured
   the broker climbing to 400–1040 MiB "once supplychain data arrived", and
   fixed that cause (`MALLOC_ARENA_MAX=2`, in our broker image too).
-- No issue covers `workload_syscalls` never being pruned, or broker memory
-  growing with the number of workloads.
+- [#1484](https://github.com/kguardian-dev/kguardian/issues/1484) (open
+  since 2026-09-07, no answer): retention doesn't cover `pod_syscalls`, one
+  row per pod name, kept for good. It calls `workload_syscalls` "genuinely
+  bounded" because its key is the workload's name, which doesn't hold for
+  Jobs named per run.
+- The documentation's Data Retention section says "`pod_syscalls` is
+  retained indefinitely". It doesn't mention `workload_syscalls`, the
+  workload profiles or their versions, which are kept for good as well: a
+  profile expires 90 days after its last rebuild, and the snapshot rebuilds
+  every profile that has syscall data.
+- No issue covers broker memory growing with the number of workloads.
 - The upstream README sizes the broker of its reference cluster at 512Mi
   request and 2Gi limit, twice the chart's default limit. The documentation
   says nothing about the broker's memory with supply-chain scanning on.
 - The project has merged nothing but dependency updates since 2026-11-01.
+
+## Other clusters
+
+[kubesearch](https://kubesearch.dev/hr/ghcr.io-kguardian-dev-charts-kguardian)
+listed 24 public repositories running kguardian on 2026-12-09:
+
+- **One turns on supply-chain scanning**:
+  [perryhuynh/homelab](https://github.com/perryhuynh/homelab/blob/main/kubernetes/apps/kguardian/kguardian/app/helmrelease.yaml),
+  since 2026-11-25. Only signature discovery and image trust: no Grype
+  matcher, no node catalog, no runtime inventory. It also leaves out the
+  `kguardian`, `kube-system` and `media` namespaces and turns compute
+  history off.
+- **None sets `nodeCatalog` or `controller.runtimeInventory`.** No other
+  public cluster ran the combination that ran here.
+- **Six give the broker a 2Gi memory limit**, none of them with
+  supply-chain scanning on: bjw-s-labs, auricom, bykaj, stevewm,
+  GiorgioAresu and duhio. Two set it lower (512Mi and 640Mi), the rest keep
+  the chart's 1Gi.
+- **None prunes kguardian's tables.** A GitHub code search finds no
+  repository outside kguardian's own that deletes from them.
 
 ## What changed
 
