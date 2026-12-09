@@ -141,7 +141,23 @@ revisions (`maxHistory` in
 above 100 MiB, the alert fires after every such wave; check the biggest Secrets and CRDs first
 rather than raising the alert's floor.
 
-Defragmenting blocks that member for a second or so, so do one node at a time, the leader last:
+**The `kube-system/etcd-defrag` CronJob defragments every day at 03:00 UTC**
+([ahrtr/etcd-defrag](https://github.com/ahrtr/etcd-defrag), see
+[kube-system](../apps/kube-system/README.md)). It checks each member against
+`dbQuotaUsage > 0.5 || dbSizeFree > 100*1024*1024` and skips one with less than 100 MiB free
+and under half of the 2 GiB quota, so most nights it does nothing. When it does defragment, it takes the followers first, hands
+leadership to another member before the leader, and waits 30 s between members. Each defrag
+blocks its member for a second or so. The alert can still fire after a wave of upgrades: the job
+clears it by the next morning.
+
+To run it now, after a wave of upgrades or when the alert fires:
+
+```sh
+kubectl -n kube-system create job etcd-defrag-manual-$(date +%s) --from=cronjob/etcd-defrag
+kubectl -n kube-system logs -f job/<that job>   # "[Before defragmentation]" lines per member
+```
+
+By hand, when the job can't run, one node at a time, the leader last:
 
 ```sh
 talosctl -n 10.60.0.201,10.60.0.202,10.60.0.203 etcd status   # DB SIZE vs IN USE; note the LEADER
@@ -151,8 +167,8 @@ talosctl -n <leader> etcd defrag
 talosctl -n 10.60.0.201,10.60.0.202,10.60.0.203 etcd status   # IN USE ~100%, same RAFT TERM
 ```
 
-An unchanged `RAFT TERM` means no leader election happened. Not automated: with live data under
-the alert's floor it's rarely needed, and the alert says when.
+An unchanged `RAFT TERM` means no leader election happened. The job's `--move-leader` does
+change the leader, and so the term; that is a planned handover, not an election after a failure.
 
 ## Gotchas
 

@@ -104,6 +104,7 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [cilium](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/cilium) | CNI, kube-proxy replacement and LoadBalancer addresses (BGP, L2) | — | — |
 | [coredns](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/coredns) | Cluster DNS | — | — |
+| [etcd-defrag](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/etcd-defrag) | Defragments etcd daily when a member's file is mostly free space | — | — |
 | [metrics-server](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/metrics-server) | Resource metrics API (`kubectl top`, HPA) | — | — |
 | [spegel](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/spegel) | Peer-to-peer registry mirror between nodes | — | — |
 

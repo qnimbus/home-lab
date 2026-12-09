@@ -1,5 +1,5 @@
 ---
-description: etcdDatabaseHighFragmentationRatio firing after waves of Helm upgrades, the manual defrags and the Helm history cap, compared with bykaj's mitigations
+description: etcdDatabaseHighFragmentationRatio firing after waves of Helm upgrades; manual defrags, a Helm history cap and a daily defrag CronJob, compared with bykaj's mitigations
 ---
 
 # etcd fragmentation
@@ -8,10 +8,11 @@ From October 2026 `etcdDatabaseHighFragmentationRatio` fired now and then,
 always within an hour or so of a wave of Renovate merges. Nothing broke: the
 API stayed up, and each member's database file was far below etcd's 2 GiB
 quota. etcd was defragmented by hand twice, and on 2026-11-30 every
-HelmRelease was capped at 3 revisions. The alert still comes back, because
-live data sits right at the alert's 100 MiB floor. This page has why, what was
-done, how it compares to bykaj's cluster, which hit the same alert, and what is
-left open.
+HelmRelease was capped at 3 revisions. The alert still came back, because
+live data sits right at the alert's 100 MiB floor, so on 2026-12-09 a daily
+defrag CronJob was added, as bykaj's cluster had done after hitting the same
+alert. This page has why, what was done, how it compares, and what is left
+open.
 
 ## Timeline
 
@@ -77,6 +78,18 @@ actions-runner-controller (3, 3.2 MiB), cert-manager (5, 3.0 MiB).
   ([Defaults patched onto every app](https://github.com/qnimbus/home-lab/blob/main/kubernetes/clusters/README.md#defaults-patched-onto-every-app)).
   Three keeps the revision upgrade remediation rolls back to, plus one more
   for a manual `helm rollback`.
+- **A daily defrag job**, `kube-system/etcd-defrag`, added on 2026-12-09 (see
+  [Other clusters](#other-clusters) for where it comes from). It runs
+  [ahrtr/etcd-defrag](https://github.com/ahrtr/etcd-defrag) v0.49.0 at
+  03:00 UTC on a control-plane node, with `hostNetwork`, against
+  `https://127.0.0.1:2379`, as UID/GID 60 with Talos's etcd certificates
+  mounted read-only. It defragments a member only when
+  `dbQuotaUsage > 0.5 || dbSizeFree > 100*1024*1024`, the followers first,
+  moves leadership off the leader before its turn, and waits 30 s between
+  members. Before merging it ran once on the cluster with `--dry-run`: it
+  reached all three members and would have defragmented each, every one
+  holding about 140 MB free. How to run it by hand is in
+  [Defragmenting etcd](https://github.com/qnimbus/home-lab/blob/main/kubernetes/talos/README.md#defragmenting-etcd).
 - **The alert's floor stays at 100 MiB.** The README says to look at the
   biggest Secrets and CRDs when live data creeps back above it, not to raise
   the floor.
@@ -90,39 +103,41 @@ files of about 410 MB with 123 MB live, Helm release Secrets 56.6 MB of it
 diagnosis matches ours. They changed two things in one PR,
 [bykaj/home-ops#2862](https://github.com/bykaj/home-ops/pull/2862):
 
-| Mitigation                       | bykaj                                                                                                                                                      | Here                                              |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Manual defrag, leader last       | Yes, with `etcd forfeit-leadership` before the leader                                                                                                      | Yes, leader last without moving leadership        |
-| Helm history cap                 | `maxHistory: 3` in `cluster-apps`                                                                                                                          | `maxHistory: 3` in `cluster-apps`, six weeks later |
-| Scheduled defrag                 | `kube-system/etcd-defrag` CronJob: [ahrtr/etcd-defrag](https://github.com/ahrtr/etcd-defrag) v0.46.0, weekly, Sunday 04:00 Europe/Amsterdam                | None: "not automated" by decision on 2026-10-27   |
-| Defrag only when needed          | `--defrag-rule 'dbQuotaUsage > 0.5 \|\| dbSizeFree > 100 MiB'`, so a member that isn't fragmented is skipped                                                | n/a                                               |
-| Leadership during defrag         | `--cluster --move-leader`, 30 s between members                                                                                                            | Leader last by hand                               |
-| Privileges                       | `hostNetwork` on the control-plane nodes against `https://127.0.0.1:2379`, as UID/GID 60 (Talos's etcd user, owner of `/system/secrets/etcd`), no root, all capabilities dropped, read-only root filesystem | n/a                                               |
-| etcd flags (quota, compaction)   | Unchanged                                                                                                                                                  | Unchanged                                         |
+| Mitigation                     | bykaj                                                                                                                         | Here                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Manual defrag, leader last     | Yes, with `etcd forfeit-leadership` before the leader                                                                         | Yes, leader last without moving leadership                             |
+| Helm history cap               | `maxHistory: 3` in `cluster-apps`                                                                                             | The same, six weeks later                                              |
+| Scheduled defrag               | `kube-system/etcd-defrag` CronJob, [ahrtr/etcd-defrag](https://github.com/ahrtr/etcd-defrag), weekly, Sunday 04:00 Europe/Amsterdam | The same CronJob since 2026-12-09, daily at 03:00 UTC                  |
+| Defrag only when needed        | `--defrag-rule 'dbQuotaUsage > 0.5 \|\| dbSizeFree > 100 MiB'`                                                                | The same rule                                                          |
+| Leadership during defrag       | `--cluster --move-leader`, 30 s between members                                                                               | The same                                                               |
+| Privileges                     | `hostNetwork`, UID/GID 60 (Talos's etcd user, owner of `/system/secrets/etcd`), no root, all capabilities dropped, read-only root filesystem | The same                                                               |
+| etcd flags (quota, compaction) | Unchanged                                                                                                                     | Unchanged                                                              |
 
 Their job is modelled on joryirving/home-ops. Their alert came back once too,
 a day after the fix, after a run of Cilium and Talos upgrades and before the
 CronJob's first run: the same pattern as ours on 2026-12-09.
 
-The one real difference is the scheduled defrag. The decision not to automate
-(2026-10-27, and on 2026-11-30 "with live data under the alert's floor it's
-rarely needed") assumed the history cap would bring live data under the floor,
-so the alert would stay quiet. It hasn't: live data is 126 MiB, and it rises with
-the cluster, not with Helm history alone. With live data above the floor,
-every wave of upgrades can fire the alert again until someone defragments.
+Until 2026-12-09 the one real difference was the scheduled defrag. The
+decision not to automate (2026-10-27, and on 2026-11-30 "with live data under
+the alert's floor it's rarely needed") assumed the history cap would bring live
+data under the floor, so the alert would stay quiet. It didn't: live data was
+126 MiB on 2026-12-09, and it rises with the cluster, not with Helm history
+alone. With live data above the floor, every wave of upgrades can fire the
+alert again until something defragments.
+
+Two things differ in the job. It runs daily, not weekly: the rule makes a run
+that finds nothing to do cost a health check, and a wave of upgrades here can
+come on any day, so the alert clears by the next morning instead of the next
+Sunday. And its schedule is in UTC, per [Timezones](../../reference/conventions/timezones.md),
+where bykaj's follows Amsterdam time.
 
 ## Left open
 
-- **A scheduled defrag**, like bykaj's: a CronJob on the control-plane nodes,
-  with ahrtr/etcd-defrag's rule so it only touches a fragmented member. Here
-  the schedule would be in UTC (see
-  [Timezones](../../reference/conventions/timezones.md)). The job needs
-  `hostNetwork` and a `hostPath` mount of the etcd certificates, which
-  `kube-system`'s `privileged` PodSecurity level allows. If it is added, the "Not automated"
-  sentence in the Talos README goes.
 - **Whether the cap reaches its full effect.** The 22 releases with more than
-  3 revisions shrink at their next upgrade. Recheck the release Secrets once
-  they have all been upgraded:
+  3 revisions shrink at their next upgrade. Their revisions beyond the newest
+  3 are 36 Secrets, 7.6 MiB: about 6% of live data, so the cap was never going
+  to bring live data under the floor on its own. Recheck the release Secrets
+  once they have all been upgraded:
 
     ```sh
     kubectl get secrets -A --field-selector type=helm.sh/release.v1 -o json \
