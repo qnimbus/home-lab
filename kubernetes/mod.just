@@ -145,6 +145,22 @@ prune-pods jobs='false':
         kubectl delete pods -A --field-selector status.phase="$phase" --ignore-not-found=true
     done
 
+# Only the control-plane nodes (talosctl's endpoints) run kube-apiserver and keep audit logs. A pod
+# created by a controller has no name yet in a metadata-level audit event; the workload object
+# (Deployment, Job, ...) is audited by name when Flux applies it
+[doc('List the Pod Security baseline violations in the kube-apiserver audit logs, the newest <files> per control-plane node (each covers 10-20 minutes), to find what fired PodSecurityBaselineViolation')]
+pss-violations files="3":
+    nodes="$(talosctl config info -o yaml | yq -r -e '.endpoints | join(" ")')"
+    for node in $nodes; do
+        logs="$(talosctl -n "$node" ls /var/log/audit/kube | awk '$NF ~ /^kube-apiserver-.*\.log$/ { print $NF }' | sort; echo kube-apiserver.log)"
+        for log in $(tail -n "{{ files }}" <<<"$logs"); do
+            talosctl -n "$node" read "/var/log/audit/kube/${log}" \
+                | grep -F 'pod-security.kubernetes.io/audit-violations' \
+                | jq -r '[.stageTimestamp[0:19], .verb, .objectRef.resource, ((.objectRef.namespace // "-") + "/" + (.objectRef.name // "(new)")), (.user.username | sub("^system:serviceaccount:"; "sa:")), .annotations["pod-security.kubernetes.io/audit-violations"]] | @tsv' \
+                || true
+        done
+    done | sort -u -t$'\t' -k3,6 | sort | column -t -s$'\t'
+
 [arg('resource', pattern='hr|ks|gitrepo|ocirepo|es')]
 [doc('Force every HelmRelease, Kustomization, GitRepository, OCIRepository or ExternalSecret in every namespace to reconcile now')]
 sync resource:

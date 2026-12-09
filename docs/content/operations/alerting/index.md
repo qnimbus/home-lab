@@ -57,7 +57,7 @@ Its UI is at `alertmanager.cluster.vwn.io`.
 | [tuppr](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/system-upgrade/tuppr/app/helm/values.yaml)                        |      9 | The chart's `prometheusRule`: failed, stuck or blocked Talos and Kubernetes upgrades. Two more of our own, below                                                                                                       |
 | [smartctl-exporter](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/smartctl-exporter/app/helm/values.yaml) |      5 | The chart's rules: disk health, media errors, spare capacity. Its temperature rule is off: the hardware rules below cover it                                                                                           |
 | [crd-schema-publisher](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/system/crd-schema-publisher/app/helmrelease.yaml)  |      2 | The chart's `prometheusRule`: a stale CRD watch, a spike in errors                                                                                                                                                     |
-| Our own                                                                                                                                 |     41 | Listed below; `PostgresDumpMissed` is loaded once per app that uses it                                                                                                                                                 |
+| Our own                                                                                                                                 |     42 | Listed below; `PostgresDumpMissed` is loaded once per app that uses it                                                                                                                                                 |
 
 Upstream rule sets change with chart upgrades. What is loaded now:
 `kubectl get prometheusrules -A`, or the Alerts page in Prometheus.
@@ -72,16 +72,17 @@ A log rule lives in
 
 ### Cluster and hardware
 
-| Alert                     | Severity | Fires when                                                                |
-| ------------------------- | -------- | ------------------------------------------------------------------------- |
-| `CpuTemperatureCritical`  | critical | A CPU is above 90°C for 2 minutes                                         |
-| `CpuTemperatureWarning`   | warning  | A CPU is above 80°C for 5 minutes (AMD's Tctl reads 10°C high)            |
-| `DockerhubRateLimitRisk`  | warning  | More than 100 running containers use Docker Hub images                    |
-| `NvmeTemperatureCritical` | critical | An NVMe drive is at the warning threshold it reports itself, for 1 minute |
-| `NvmeTemperatureWarning`  | warning  | An NVMe drive is within 2°C of that threshold for 5 minutes               |
-| `OomKilled`               | warning  | A container restarted after an OOM kill in the last 10 minutes            |
-| `ZfsPoolDegraded`         | warning  | A NAS ZFS pool is `degraded` for 5 minutes                                |
-| `ZfsPoolUnavailable`      | critical | A NAS ZFS pool is neither `online` nor `degraded` for 1 minute            |
+| Alert                          | Severity | Fires when                                                                                                             |
+| ------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `CpuTemperatureCritical`       | critical | A CPU is above 90°C for 2 minutes                                                                                      |
+| `CpuTemperatureWarning`        | warning  | A CPU is above 80°C for 5 minutes (AMD's Tctl reads 10°C high)                                                         |
+| `DockerhubRateLimitRisk`       | warning  | More than 100 running containers use Docker Hub images                                                                 |
+| `NvmeTemperatureCritical`      | critical | An NVMe drive is at the warning threshold it reports itself, for 1 minute                                              |
+| `NvmeTemperatureWarning`       | warning  | An NVMe drive is within 2°C of that threshold for 5 minutes                                                            |
+| `OomKilled`                    | warning  | A container restarted after an OOM kill in the last 10 minutes                                                         |
+| `PodSecurityBaselineViolation` | warning  | A pod in an app namespace broke the Pod Security `baseline` in the last 10 minutes; `just k8s pss-violations` finds it |
+| `ZfsPoolDegraded`              | warning  | A NAS ZFS pool is `degraded` for 5 minutes                                                                             |
+| `ZfsPoolUnavailable`           | critical | A NAS ZFS pool is neither `online` nor `degraded` for 1 minute                                                         |
 
 The temperature rules cover the NAS as well as the nodes: its node-exporter
 shares the `node-exporter` job (`instance="truenas"`).

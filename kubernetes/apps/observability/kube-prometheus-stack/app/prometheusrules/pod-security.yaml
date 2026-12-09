@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pod-security
+spec:
+  groups:
+    - name: pod-security
+      rules:
+        - alert: PodSecurityBaselineViolation
+          expr: >-
+            sum(
+              increase(pod_security_evaluations_total{decision="deny",mode="audit",policy_level="baseline"}[10m]) > 0
+              or
+              (pod_security_evaluations_total{decision="deny",mode="audit",policy_level="baseline"}
+                unless pod_security_evaluations_total{decision="deny",mode="audit",policy_level="baseline"} offset 10m)
+            ) > 0
+          labels:
+            severity: warning
+          annotations:
+            description: >-
+              {{ printf "%.0f" $value }} pod create or update request(s) in the last 10 minutes would break the Pod Security baseline, which every namespace without privileged labels is audited at. The metric has no namespace: run `just k8s pss-violations` to see which pods and why.
+            summary: A pod violates the Pod Security baseline of its namespace

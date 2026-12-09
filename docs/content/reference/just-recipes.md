@@ -79,6 +79,7 @@ Day-2 operations on the cluster. Source: [`kubernetes/mod.just`](https://github.
 | `just k8s debug-node <node>` | Open a root shell on a node in an Alpine debug pod (sysadmin profile, host filesystem at /host); the pod is deleted on exit. |
 | `just k8s delete-ks <ns> <ks>` | Render a Flux Kustomization from this checkout with flate and delete what it renders; in a worktree, run it through `mise exec --`. |
 | `just k8s prune-pods [--jobs]` | Delete every Failed, Pending and Succeeded pod in every namespace (--jobs: also every Complete or Failed Job first). |
+| `just k8s pss-violations [files]` | List the Pod Security baseline violations in the kube-apiserver audit logs, the newest &lt;files&gt; per control-plane node (each covers 10-20 minutes), to find what fired PodSecurityBaselineViolation. |
 | `just k8s sync <hr|ks|gitrepo|ocirepo|es>` | Force every HelmRelease, Kustomization, GitRepository, OCIRepository or ExternalSecret in every namespace to reconcile now. |
 | `just k8s sync-es <ns> <name>` | Force one ExternalSecret to sync from 1Password now. |
 | `just k8s sync-hr <ns> <name>` | Force one Flux HelmRelease to reconcile now. |

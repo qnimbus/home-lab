@@ -66,7 +66,7 @@ The dashboard is at `ceph.${DOMAIN_CLUSTER}`; its password comes from the 1Passw
 - **Dashboard:** `ssl: false` because the gateway terminates TLS. `prometheusEndpoint` feeds its embedded graphs, which are blank without it.
 - **`wipeDevicesFromOtherClusters`** only matters when the `CephCluster` is torn down: it lets a rebuilt cluster reuse a disk with a stale bluestore signature.
 - **The CSI ServiceMonitor can't work.** It selects Services the ceph-csi-operator never labels, so leave it off.
-- **The namespace enforces PodSecurity `privileged`**, so Ceph's privileged, host-networked pods keep being admitted if the cluster default is ever tightened.
+- **The namespace is PodSecurity `privileged` in all three modes.** `enforce` keeps Ceph's privileged, host-networked pods admitted if the cluster default is ever tightened. `audit` and `warn` keep them out of `PodSecurityBaselineViolation`, which the cluster default's `baseline` audit would otherwise fire all day.
 - **The Grafana dashboards set `allowCrossNamespaceImport`**, since Grafana runs in `observability`.
 
 ### Rotating CephX keys

@@ -6,4 +6,5 @@ resources:
   - ./dockerhub.yaml
   - ./hardware-temps.yaml
   - ./oom.yaml
+  - ./pod-security.yaml
   - ./zfs.yaml
