@@ -49,6 +49,28 @@ spec:
               readOnlyRootFilesystem: true
               capabilities:
                 drop: ["ALL"]
+          wait-mcp:
+            image: *image
+            command:
+              - /opt/hermes/.venv/bin/python
+              - -I
+              - /scripts/wait-mcp.py
+            env:
+              LITELLM_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    key: api-key
+                    name: hermes-litellm
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 128Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
         containers:
           app:
             image: *image
@@ -166,6 +188,9 @@ spec:
         advancedMounts:
           hermes:
             setup:
+              - path: /scripts
+                readOnly: true
+            wait-mcp:
               - path: /scripts
                 readOnly: true
       tmp:

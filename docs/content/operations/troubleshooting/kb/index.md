@@ -5,8 +5,9 @@ icon: material/lightbulb-on-outline
 
 # Knowledge base
 
-Problems already solved, one page each, so the next time takes minutes. No
-entries yet.
+Problems already solved, one page each, so the next time takes minutes.
+
+- [KB-001 Hermes can't find its MCP tools](001-hermes-missing-mcp-tools.md)
 
 ## Writing one
 
