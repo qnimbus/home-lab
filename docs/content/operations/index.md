@@ -1,5 +1,6 @@
 ---
 description: Running the cluster and the NAS day to day, and what to do when something breaks
+icon: material/wrench
 ---
 
 # Operations
