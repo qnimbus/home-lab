@@ -5,11 +5,12 @@
 [project]
 site_name = "Home Lab"
 site_url = "https://docs.clustrs.dev/"
-site_description = "How the home-lab cluster and NAS are put together and operated."
+site_description = "How the home-lab cluster and NAS are assembled, operated, and occasionally convinced to work."
 repo_url = "https://github.com/qnimbus/home-lab"
 repo_name = "qnimbus/home-lab"
 docs_dir = "content"
 edit_uri = "edit/main/docs/content/"
+copyright = "Copyright &copy; 2027 Bas van Wetten - <super>*</super>Uptime: 99.9% <br/><i><super>*</super>See: Murphy's Law</i>"
 
 nav = [
   { "Home" = "index.md" },
@@ -44,7 +45,10 @@ nav = [
     { "Troubleshooting" = [
       "operations/troubleshooting/index.md",
       { "Known noise" = "operations/troubleshooting/known-noise.md" },
-      { "Knowledge base" = "operations/troubleshooting/kb/index.md" },
+      { "Knowledge base" = [
+        "operations/troubleshooting/kb/index.md",
+        { "KB-001 Hermes can't find its MCP tools" = "operations/troubleshooting/kb/001-hermes-missing-mcp-tools.md" },
+      ] },
     ] },
     { "History" = [
       "operations/history/index.md",
