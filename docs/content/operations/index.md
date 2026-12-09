@@ -10,7 +10,7 @@ things are built; these describe what to do with them.
 
 - [Runbooks](runbooks/index.md): step-by-step procedures, such as adding an
   app or checking the cluster's health after a change.
-- [Alerting](alerting.md): where alerts come from, where they go, and how to
+- [Alerting](alerting/index.md): where alerts come from, where they go, and how to
   silence one.
 - [Troubleshooting](troubleshooting/index.md): known noise, and a knowledge
   base of problems already solved.

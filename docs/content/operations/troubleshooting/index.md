@@ -1,5 +1,6 @@
 ---
 description: What to rule out first when something breaks, and the problems already solved
+icon: material/stethoscope
 ---
 
 # Troubleshooting

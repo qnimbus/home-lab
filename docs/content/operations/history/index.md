@@ -1,5 +1,6 @@
 ---
 description: Incidents and major migrations, and what changed because of them
+icon: material/history
 ---
 
 # History

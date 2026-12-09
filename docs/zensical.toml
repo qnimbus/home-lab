@@ -40,7 +40,7 @@ nav = [
       { "Restoring a volume" = "operations/runbooks/restoring-a-volume.md" },
       { "Domains" = "operations/runbooks/domains.md" },
     ] },
-    { "Alerting" = "operations/alerting.md" },
+    { "Alerting" = "operations/alerting/index.md" },
     { "Troubleshooting" = [
       "operations/troubleshooting/index.md",
       { "Known noise" = "operations/troubleshooting/known-noise.md" },
