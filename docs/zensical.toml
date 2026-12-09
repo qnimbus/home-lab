@@ -45,7 +45,10 @@ nav = [
     { "Troubleshooting" = [
       "operations/troubleshooting/index.md",
       { "Known noise" = "operations/troubleshooting/known-noise.md" },
-      { "Knowledge base" = "operations/troubleshooting/kb/index.md" },
+      { "Knowledge base" = [
+        "operations/troubleshooting/kb/index.md",
+        { "KB-001 Hermes can't find its MCP tools" = "operations/troubleshooting/kb/001-hermes-missing-mcp-tools.md" },
+      ] },
     ] },
     { "History" = [
       "operations/history/index.md",

@@ -17,6 +17,7 @@ configMapGenerator:
     files:
       - cron-sync.py=./resources/cron-sync.py
       - setup.sh=./resources/setup.sh
+      - wait-mcp.py=./resources/wait-mcp.py
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled
