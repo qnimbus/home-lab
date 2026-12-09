@@ -17,7 +17,7 @@ services:
     group_add:
       - "44"
       - "107"
-    image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13024@sha256:69f081ddb9be13f4ec918b40855ddc012e68f154efb094353d1cef0a5d3a274b
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13119@sha256:3056c94574162f99d1d7e77f49366575bed481388d0ef56348e9b7409597dd4f
     labels:
       dexd.enabled: "true"
       traefik.enable: "true"
@@ -46,7 +46,7 @@ services:
     group_add:
       - "44"
       - "107"
-    image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13024@sha256:69f081ddb9be13f4ec918b40855ddc012e68f154efb094353d1cef0a5d3a274b
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13119@sha256:3056c94574162f99d1d7e77f49366575bed481388d0ef56348e9b7409597dd4f
     labels:
       cd.doco.deployment.autostart: "false"
       dexd.enabled: "true"
