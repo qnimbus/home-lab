@@ -21,24 +21,31 @@ Alertmanager's whole configuration is
 [`alertmanagerconfig.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/kube-prometheus-stack/app/alertmanagerconfig.yaml).
 Its UI is at `alertmanager.cluster.vwn.io`.
 
-| Severity       | Receiver            | Behaviour                                                                       |
-| -------------- | ------------------- | ------------------------------------------------------------------------------- |
-| `critical`     | `pushover-critical` | Emergency priority: Pushover repeats it every minute until acknowledged, 1h max |
-| `info`, `none` | `null`              | Dropped. Covers `Watchdog` and `InfoInhibitor`                                  |
-| anything else  | `pushover`          | High priority. Covers `warning`, and Flux's `error`                             |
+| Severity       | Receiver   | Behaviour                                                                        |
+| -------------- | ---------- | -------------------------------------------------------------------------------- |
+| `info`, `none` | `null`     | Dropped, but shown in the Alertmanager UI. Covers `Watchdog` and `InfoInhibitor` |
+| anything else  | `pushover` | High priority, `critical` included. Covers `warning`, and Flux's `error`         |
 
 - **A firing `critical` alert mutes the `warning`** with the same `alertname`
-  in the same namespace. An alert with both levels (`BlackboxProbeFailed`)
-  pages once at each.
-- **Alerts are grouped by `alertname` and `job`**: the first notification
-  waits 1 minute for the rest of the group, a change in the group waits 10
-  minutes, and a group still firing is sent again every 24 hours, `critical`
-  included.
-- **Resolves are sent too**, at normal priority.
+  in the same namespace. That is all that sets `critical` apart in the
+  notification: an alert with both levels (`BlackboxProbeFailed`) pages once
+  at each.
+- **`pushover-critical` is defined but unused.** It sends at emergency
+  priority, which Pushover repeats every minute until acknowledged (1h max).
+  A route from `severity: critical` to it brings that back.
+- **Alerts are grouped by `alertname`, `cluster` and `job`**: the first
+  notification waits 1 minute for the rest of the group, a change in the group
+  waits 10 minutes, and a group still firing is sent again every 24 hours. The
+  cluster has no `cluster` label yet, so it doesn't split groups.
+- **Resolves are sent too**, at normal priority. Pushover deletes a
+  notification from the phone after 24 hours (`ttl`), when a group still
+  firing has been sent again.
 - **The title is the status and the `alertname`**, with the number firing.
-  The message lists at most 3 alerts of the group: each one's `description`
-  (or `summary`, or `message`), then all its labels. Pushover cuts a message
-  at 1024 characters, so a `description` starts with what broke and where.
+  The message lists the group's alerts in that status only, so a resolved
+  alert doesn't show up in a FIRING message: each one's `description` (or
+  `summary`, or `message`), then its labels except `alertname` and
+  `prometheus`. Pushover cuts a message at 1024 characters, so a
+  `description` starts with what broke and where.
 
 ## Rule sources
 
@@ -148,9 +155,9 @@ badge counts what Alertmanager has active.
    the hardware, a `type: vlogs` group in vmalert's values when it is about
    log lines. Prometheus picks up a `PrometheusRule` anywhere, with no
    selector labels.
-2. **`critical` only for what is worth being woken for**: it pages until
-   acknowledged, day or night. Everything else is `warning`. That is why
-   `OomKilled` is a `warning`.
+2. **`critical` for what needs action, `warning` for what can wait.** A
+   `critical` alert mutes the `warning` with the same name in the same
+   namespace.
 3. **Write a `description` that says what broke, where, and what to look
    at**: it is the notification, and only its start may fit.
 4. **Check the expression against live Prometheus** (or VictoriaLogs) first,

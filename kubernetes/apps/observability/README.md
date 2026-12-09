@@ -29,17 +29,16 @@ Metrics, alerting, dashboards and logs for the cluster and the NAS. kube-prometh
 
 **Alerting.** Alertmanager's root config _is_ [alertmanagerconfig.yaml](./kube-prometheus-stack/app/alertmanagerconfig.yaml) (`alertmanagerConfiguration`), not a discovered sub-route. A discovered one would get the `OnNamespace` matcher, which only routes alerts whose `namespace` label is `observability`.
 
-| Severity       | Receiver            | Behaviour                                                                                        |
-| -------------- | ------------------- | ------------------------------------------------------------------------------------------------ |
-| `critical`     | `pushover-critical` | Emergency priority: Pushover repeats every 60s until acknowledged, for up to 1h.                 |
-| `info`, `none` | `null`              | `Watchdog`, `InfoInhibitor`, `CPUThrottlingHigh`                                                 |
-| anything else  | `pushover`          | High priority. Covers `warning`, Flux's `error` (`components/alerts`), and any unexpected value. |
+| Severity       | Receiver   | Behaviour                                                                                                    |
+| -------------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `info`, `none` | `null`     | `Watchdog`, `InfoInhibitor`, `CPUThrottlingHigh`                                                             |
+| anything else  | `pushover` | High priority. Covers `critical`, `warning`, Flux's `error` (`components/alerts`), and any unexpected value. |
 
-Both receivers send the resolve at normal priority. Alerts are grouped by `alertname` and `job`, and an unresolved group repeats every 24h, `critical` included.
+The resolve goes out at normal priority, and Pushover deletes a notification after 24h (`ttl`). Alerts are grouped by `alertname`, `cluster` and `job`, and an unresolved group repeats every 24h. Nothing sets a `cluster` label yet. `pushover-critical` (emergency priority: Pushover repeats every 60s until acknowledged, for up to 1h) is kept with no route to it; routing `severity: critical` there brings it back.
 
 **Log alerts** come from vmalert, not Prometheus. Each rule group in its values is `type: vlogs`: a LogsQL query ending in `stats`, whose rows become alerts, with the `stats by` fields as labels and the count as `{{ $value }}`. vmalert sends them to the same Alertmanager, so they route and inhibit like metric alerts. Rename `k_namespace_name` to `namespace` in the query so the inhibit rule, which matches on `namespace`, applies to it.
 
-A firing `critical` alert mutes the `warning` alert with the same `alertname` in the same namespace. Reserve `critical` for things worth being woken for; that's why `OomKilled` is a `warning`. The Pushover credentials come from the 1Password `alertmanager` item, which `system-upgrade/tuppr` also reuses.
+A firing `critical` alert mutes the `warning` alert with the same `alertname` in the same namespace. Use `critical` for what needs action and `warning` for what can wait. The Pushover credentials come from the 1Password `alertmanager` item, which `system-upgrade/tuppr` also reuses.
 
 **Dashboards.** grafana-operator owns Grafana: its Deployment, PVC and route come from [grafana.yaml](./grafana-operator/instance/grafana.yaml). Every `GrafanaDashboard` and `GrafanaDatasource` selects that Grafana by `dashboards: grafana`, the label charts' grafana-operator integrations use by default. kube-prometheus-stack renders its bundled dashboards as `GrafanaDashboard` objects (`grafana.operator` in its values). Apps in other namespaces ship their own, with `allowCrossNamespaceImport: true`. List them with `kubectl get grafanadashboards -A`.
 
@@ -70,7 +69,7 @@ A firing `critical` alert mutes the `warning` alert with the same `alertname` in
 - **`instanceSelector` is immutable.** To change a dashboard's or datasource's selector, delete the object and let Flux recreate it; for chart-rendered ones, delete them, then `flux reconcile hr <name> --force`.
 - **Keep the datasource names and uids** (`Prometheus`/`prometheus`, `Alertmanager`/`alertmanager`, `VictoriaLogs`/`victoria-logs`). Dashboards map their inputs by name, and some hard-code the uid.
 - **The VictoriaLogs Grafana plugin is bumped by hand** in [grafanadatasource.yaml](./victoria-logs/app/grafanadatasource.yaml). Its releases are `v`-prefixed but the field must not be, so Renovate can't track it.
-- **The Pushover message templates are whitespace-sensitive.** The lines that print text sit at the block's base column on purpose: YAML indentation there becomes literal text in every alert after the first. Pushover also caps a message at 1024 runes, so a message lists at most 3 alerts: each one's description, summary or message, followed by all its labels.
+- **The Pushover message templates are whitespace-sensitive.** The lines that print text sit at the block's base column on purpose: YAML indentation there becomes literal text in every alert after the first. A message lists only the group's alerts in the notification's status (`.Alerts.Firing` or `.Alerts.Resolved`), each one's description, summary or message, followed by its labels except `alertname` (in the title) and `prometheus`. Pushover cuts a message at 1024 runes, so a large group is cut off. Check a template change with `amtool template render` on sample data.
 - **Prometheus sizing:** `retentionSize` stays below the PVC size so Prometheus drops old blocks before the disk fills. Retention is 30 days so multi-week investigations keep their baseline. There's no CPU limit, to avoid throttling during scrape bursts.
 - **`crds.upgradeJob`** server-side-applies the CRDs before the operator rolls out, which multi-minor chart jumps need.
 - **node-exporter's `chip` label comes from the hwmon device path, not the kernel name**, so check `node_hwmon_sensor_label` before writing a temperature alert. [hardware-temps.yaml](./kube-prometheus-stack/app/prometheusrules/hardware-temps.yaml) keys on `platform_coretemp_0` (Intel) and `pci0000:00_0000:00:18_3` (AMD). smartctl-exporter's own temperature rule is off in favour of these.

@@ -21,33 +21,32 @@ spec:
       pushoverConfigs:
         - html: true
           message: |-
-            {{- if gt (len .Alerts) 3 }}
-            Showing 3 of {{ len .Alerts }} alerts in this group:
-            {{- end }}
-            {{- range $i, $alert := .Alerts }}
-              {{- if lt $i 3 }}
-                {{- if ne $alert.Annotations.description "" }}
-            {{ $alert.Annotations.description }}
-                {{- else if ne $alert.Annotations.summary "" }}
-            {{ $alert.Annotations.summary }}
-                {{- else if ne $alert.Annotations.message "" }}
-            {{ $alert.Annotations.message }}
-                {{- else }}
+            {{- $alerts := .Alerts.Resolved }}
+            {{- if eq .Status "firing" }}{{ $alerts = .Alerts.Firing }}{{ end }}
+            {{- range $alerts }}
+              {{- if ne .Annotations.description "" }}
+            {{ .Annotations.description }}
+              {{- else if ne .Annotations.summary "" }}
+            {{ .Annotations.summary }}
+              {{- else if ne .Annotations.message "" }}
+            {{ .Annotations.message }}
+              {{- else }}
             Alert description not available
-                {{- end }}
-                {{- if gt (len $alert.Labels.SortedPairs) 0 }}
-            <small>{{ range $alert.Labels.SortedPairs }}<b>{{ .Name }}:</b> {{ .Value }} {{ end }}</small>
-                {{- end }}
+              {{- end }}
+              {{- if gt (len .Labels.SortedPairs) 0 }}
+            <small>{{ range .Labels.SortedPairs }}{{ if and (ne .Name "alertname") (ne .Name "prometheus") }}<b>{{ .Name }}:</b> {{ .Value }} {{ end }}{{ end }}</small>
               {{- end }}
             {{- end }}
           priority: '{{ if eq .Status "firing" }}1{{ else }}0{{ end }}'
           sendResolved: true
+          sound: gamelan
           title: >-
             [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}]
             {{ .CommonLabels.alertname }}
           token:
             key: PUSHOVER_TOKEN
             name: alertmanager-secret
+          ttl: 24h
           url: "https://alertmanager.${DOMAIN_CLUSTER}"
           urlTitle: View in Alertmanager
           userKey:
@@ -58,23 +57,20 @@ spec:
         - expire: 1h
           html: true
           message: |-
-            {{- if gt (len .Alerts) 3 }}
-            Showing 3 of {{ len .Alerts }} alerts in this group:
-            {{- end }}
-            {{- range $i, $alert := .Alerts }}
-              {{- if lt $i 3 }}
-                {{- if ne $alert.Annotations.description "" }}
-            {{ $alert.Annotations.description }}
-                {{- else if ne $alert.Annotations.summary "" }}
-            {{ $alert.Annotations.summary }}
-                {{- else if ne $alert.Annotations.message "" }}
-            {{ $alert.Annotations.message }}
-                {{- else }}
+            {{- $alerts := .Alerts.Resolved }}
+            {{- if eq .Status "firing" }}{{ $alerts = .Alerts.Firing }}{{ end }}
+            {{- range $alerts }}
+              {{- if ne .Annotations.description "" }}
+            {{ .Annotations.description }}
+              {{- else if ne .Annotations.summary "" }}
+            {{ .Annotations.summary }}
+              {{- else if ne .Annotations.message "" }}
+            {{ .Annotations.message }}
+              {{- else }}
             Alert description not available
-                {{- end }}
-                {{- if gt (len $alert.Labels.SortedPairs) 0 }}
-            <small>{{ range $alert.Labels.SortedPairs }}<b>{{ .Name }}:</b> {{ .Value }} {{ end }}</small>
-                {{- end }}
+              {{- end }}
+              {{- if gt (len .Labels.SortedPairs) 0 }}
+            <small>{{ range .Labels.SortedPairs }}{{ if and (ne .Name "alertname") (ne .Name "prometheus") }}<b>{{ .Name }}:</b> {{ .Value }} {{ end }}{{ end }}</small>
               {{- end }}
             {{- end }}
           priority: '{{ if eq .Status "firing" }}2{{ else }}0{{ end }}'
@@ -93,17 +89,12 @@ spec:
             key: PUSHOVER_USER_KEY
             name: alertmanager-secret
   route:
-    groupBy: ["alertname", "job"]
+    groupBy: ["alertname", "cluster", "job"]
     groupInterval: 10m
     groupWait: 1m
     receiver: "null"
     repeatInterval: 24h
     routes:
-      - matchers:
-          - name: severity
-            matchType: "="
-            value: critical
-        receiver: pushover-critical
       - matchers:
           - name: severity
             matchType: "!~"
