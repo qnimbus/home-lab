@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: dockerhub
+spec:
+  groups:
+    - name: dockerhub
+      rules:
+        - alert: DockerhubRateLimitRisk
+          expr: count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 30) > 100
+          labels:
+            severity: warning
+          annotations:
+            description: >-
+              {{ $value }} running containers use Docker Hub images. A rollout that pulls many of them at once can hit Docker Hub's pull rate limit: move images to another registry or mirror.
+            summary: Many containers use Docker Hub images
