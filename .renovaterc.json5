@@ -324,15 +324,21 @@
     },
     {
       // The runners sidecar must match n8n's version exactly, or the task
-      // broker rejects it — never merge one without the other
+      // broker rejects it — never merge one without the other.
+      // n8n ships each new minor as a beta (a GitHub pre-release, the `beta`
+      // tag) and promotes a patch of it to stable about a week later. The
+      // version tags don't show the difference, so the wait stands in for
+      // the promotion. Only Docker Hub gives Renovate release timestamps,
+      // so keep the images off ghcr.io/n8n-io
       description: "n8n Group",
       groupName: "n8n",
       matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/n8n-io/n8n", "ghcr.io/n8n-io/runners"],
+      matchPackageNames: ["docker.io/n8nio/n8n", "docker.io/n8nio/runners"],
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
+      minimumReleaseAge: "7 days",
     },
     {
       // Same release published twice: the container image the workflow runs

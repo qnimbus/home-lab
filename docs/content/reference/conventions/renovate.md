@@ -48,3 +48,16 @@ format above.
 
 If unsure whether a manager covers a field, check
 `docs.renovatebot.com/modules/manager/<name>/` before adding a comment.
+
+## Betas that look like releases
+
+Some projects push pre-releases to the registry under ordinary version tags,
+and mark them only on GitHub (n8n's betas, Sonarr's 5.x). Renovate can't
+tell them apart. Hold such an image back with a rule in `.renovaterc.json5`,
+with a comment saying why:
+
+- `allowedVersions` when a whole major is pre-release (Sonarr `<5`). Raise
+  it by hand once the major is stable.
+- `minimumReleaseAge` when each new minor starts as a beta and is promoted
+  on a schedule (n8n, `7 days`). It needs release timestamps, so the image
+  comes from a registry that gives them: Docker Hub does, GHCR doesn't.

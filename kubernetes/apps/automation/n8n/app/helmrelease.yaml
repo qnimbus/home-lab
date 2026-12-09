@@ -25,7 +25,7 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/n8n-io/n8n
+              repository: docker.io/n8nio/n8n
               tag: 3.5.3@sha256:73d85edc6dac487862229d38374895863f83256059500002ecda47114e498636
             env:
               DB_POSTGRESDB_DATABASE:
@@ -103,7 +103,7 @@ spec:
                 drop: ["ALL"]
           runners:
             image:
-              repository: ghcr.io/n8n-io/runners
+              repository: docker.io/n8nio/runners
               tag: 3.5.3@sha256:0501045a5898aa5aaf1eee40288b162f84c98be0eade7d1c5bdf7244d0249e9b
             env:
               GENERIC_TIMEZONE: "${CLUSTER_TIMEZONE}"
