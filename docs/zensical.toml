@@ -51,6 +51,9 @@ nav = [
       { "Incidents" = [
         { "kguardian supply-chain scanning" = "operations/history/2026-12-kguardian-supply-chain.md" },
       ] },
+      { "Migrations" = [
+        { "Cilium service topology for Spegel" = "operations/history/2026-12-cilium-service-topology.md" },
+      ] },
     ] },
   ] },
   { "Reference" = [

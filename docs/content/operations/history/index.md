@@ -15,6 +15,12 @@ this site describe the current state, and leave the past to Git.
   (2026-12): image vulnerability scanning turned off again after kguardian's
   broker kept running out of memory.
 
+### Migrations
+
+- [Cilium service topology for Spegel](2026-12-cilium-service-topology.md)
+  (2026-12): Cilium's `loadBalancer.serviceTopology` turned on, so Spegel
+  serves image pulls from the node's own pod.
+
 ## Writing one
 
 A page is `history/YYYY-MM-<short-name>.md`, and gets a line in the list above
