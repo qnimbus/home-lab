@@ -49,6 +49,7 @@ nav = [
     { "History" = [
       "operations/history/index.md",
       { "Incidents" = [
+        { "etcd fragmentation" = "operations/history/2026-10-etcd-fragmentation.md" },
         { "kguardian supply-chain scanning" = "operations/history/2026-12-kguardian-supply-chain.md" },
       ] },
       { "Migrations" = [

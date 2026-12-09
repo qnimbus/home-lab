@@ -11,6 +11,9 @@ this site describe the current state, and leave the past to Git.
 
 ### Incidents
 
+- [etcd fragmentation](2026-10-etcd-fragmentation.md) (2026-10):
+  `etcdDatabaseHighFragmentationRatio` firing after waves of Helm upgrades;
+  manual defrags and a cap of 3 Helm revisions per release.
 - [kguardian supply-chain scanning](2026-12-kguardian-supply-chain.md)
   (2026-12): image vulnerability scanning turned off again after kguardian's
   broker kept running out of memory.
