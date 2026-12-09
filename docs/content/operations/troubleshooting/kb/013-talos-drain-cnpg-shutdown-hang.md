@@ -4,7 +4,7 @@ description: 'A Talos upgrade fails to drain a node on a Postgres pod that won''
 
 # KB-013 Talos upgrade fails on a Postgres pod that won't stop
 
-From [bykaj's KB-020](https://docs.bykaj.com/operations/troubleshooting/kb/020-talos-drain-cnpg-shutdown-hang/), adapted to this repository. Not seen here yet, but nothing prevents it: see Prevention.
+From [bykaj's KB-020](https://docs.bykaj.com/operations/troubleshooting/kb/020-talos-drain-cnpg-shutdown-hang/), adapted to this repository. Not seen in this cluster yet.
 
 ## Symptom
 
@@ -44,7 +44,8 @@ minutes. tuppr stops after three failed attempts and leaves the node cordoned.
 
 ## Prevention
 
-None yet: the [postgres component](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/cluster.yaml)
-keeps CNPG's defaults (`stopDelay: 1800`, `smartShutdownTimeout: 180`).
-bykaj's component sets `stopDelay: 180` and `smartShutdownTimeout: 60`, so a
-hung pod is killed within the drain's 5 minutes. The hang itself isn't fixed.
+The [postgres component](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/cluster.yaml)
+sets `stopDelay: 180` and `smartShutdownTimeout: 60`, as bykaj's does, so a
+hung pod is killed within the drain's 5 minutes; its README says why. The
+hang itself isn't fixed, so a drain can still wait up to three minutes on a
+Postgres pod.
