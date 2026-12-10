@@ -26,6 +26,7 @@ so at the top, and whether it has been seen here.
 | [012](012-charts-mirror-chart-pruned.md)                | Chart pull `DENIED` from the charts mirror                   |
 | [013](013-talos-drain-cnpg-shutdown-hang.md)            | Talos upgrade fails on a Postgres pod that won't stop        |
 | [014](014-tailscale-operator-new-device-per-restart.md) | Tailscale operator joins as a new device after every restart |
+| [015](015-nic-receive-drops.md)                         | Packet drops on a node's NIC                                 |
 
 ## Adding an entry
 

@@ -43,6 +43,8 @@ The symptom ladder: start from what you see and follow the most likely
   `404 No order for ID`: [KB-007](kb/007-certificate-retry-backoff.md)
 - Each Tailscale operator restart adds a `tailscale-operator-N` device to the
   tailnet: [KB-014](kb/014-tailscale-operator-new-device-per-restart.md)
+- `CephNodeNetworkPacketDrops` fires, or `node_network_receive_drop_total`
+  climbs on a node's NIC: [KB-015](kb/015-nic-receive-drops.md)
 
 ### Storage, backups and upgrades
 

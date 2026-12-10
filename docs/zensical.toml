@@ -61,6 +61,7 @@ nav = [
         { "KB-012 :: Chart pull DENIED from the charts mirror" = "operations/troubleshooting/kb/012-charts-mirror-chart-pruned.md" },
         { "KB-013 :: Talos upgrade fails on a Postgres pod that won't stop" = "operations/troubleshooting/kb/013-talos-drain-cnpg-shutdown-hang.md" },
         { "KB-014 :: Tailscale operator joins as a new device after every restart" = "operations/troubleshooting/kb/014-tailscale-operator-new-device-per-restart.md" },
+        { "KB-015 :: Packet drops on a node's NIC" = "operations/troubleshooting/kb/015-nic-receive-drops.md" },
       ] },
     ] },
     { "History" = [
