@@ -49,10 +49,6 @@ apiVersion: v1alpha1
 kind: SysctlConfig
 params:
   net.ipv6.conf.eno1/30.disable_ipv6: "1"
-  # Experimental (2026-08-05) — targets recurring CephNodeNetworkPacketDrops on
-  # this node's e1000e mgmt NIC. Unconfirmed effect.
-  net.core.netdev_budget: "1000"
-  net.core.netdev_budget_usecs: "16000"
 ---
 apiVersion: v1alpha1
 kind: LinkAliasConfig

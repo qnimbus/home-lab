@@ -49,9 +49,6 @@ apiVersion: v1alpha1
 kind: SysctlConfig
 params:
   net.ipv6.conf.eno1/30.disable_ipv6: "1"
-  # Experimental — see cp-02's file.
-  net.core.netdev_budget: "1000"
-  net.core.netdev_budget_usecs: "16000"
 ---
 apiVersion: v1alpha1
 kind: LinkAliasConfig
