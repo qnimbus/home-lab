@@ -28,3 +28,9 @@ spec:
             severity: warning
           annotations:
             summary: "Mail Archiver had {{ $value | humanize }} failed sync runs in the last 6 hours."
+        - alert: MailArchiverMetricsStale
+          expr: time() - mailarchiver_metrics_refresh_timestamp_seconds > 900
+          labels:
+            severity: warning
+          annotations:
+            summary: "Mail Archiver's metrics haven't refreshed for {{ $value | humanizeDuration }}, so its sync alerts see old values."
