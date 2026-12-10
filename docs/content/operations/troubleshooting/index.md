@@ -41,6 +41,8 @@ The symptom ladder: start from what you see and follow the most likely
   [KB-005](kb/005-tofqdns-timeouts.md)
 - A `Certificate` stays not ready after the cause was fixed, or fails with
   `404 No order for ID`: [KB-007](kb/007-certificate-retry-backoff.md)
+- Each Tailscale operator restart adds a `tailscale-operator-N` device to the
+  tailnet: [KB-014](kb/014-tailscale-operator-new-device-per-restart.md)
 
 ### Storage, backups and upgrades
 
