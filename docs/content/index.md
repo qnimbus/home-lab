@@ -5,6 +5,17 @@ icon: material/home
 
 # Home Lab
 
+<div align="center">
+  <img
+    src="assets/images/clustrs-universal.svg"
+    alt="clustrs. — Infrastructure as Code"
+    width="420"
+  />
+  <p>
+    <em>One does not simply run a media server.</em>
+  </p>
+</div>
+
 Documentation for the home-lab repository: a bare-metal Talos/Kubernetes
 cluster managed by Flux, and Docker Compose stacks on a TrueNAS host managed by
 doco-cd.

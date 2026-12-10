@@ -1,0 +1,23 @@
+:root {
+  --clustrs-blue: #3975c1;
+  --clustrs-teal: #009797;
+  --clustrs-slate: #73879c;
+  --clustrs-navy: #101c30;
+  --clustrs-blue-light: #6096fa;
+  --clustrs-teal-light: #65d9c3;
+}
+
+/* Light mode */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--clustrs-blue);
+  --md-accent-fg-color: var(--clustrs-teal);
+  --md-typeset-a-color: var(--clustrs-blue);
+}
+
+/* Dark mode */
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: var(--clustrs-blue-light);
+  --md-accent-fg-color: var(--clustrs-teal-light);
+  --md-typeset-a-color: var(--clustrs-blue-light);
+  --md-hue: 215;
+}

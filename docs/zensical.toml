@@ -3,13 +3,14 @@
 # Reference: https://zensical.org/docs/setup/basics/
 
 [project]
-site_name = "Home Lab"
+site_name = "clustrs."
 site_url = "https://docs.clustrs.dev/"
 site_description = "How the home-lab cluster and NAS are assembled, operated, and occasionally convinced to work."
 repo_url = "https://github.com/qnimbus/home-lab"
 repo_name = "qnimbus/home-lab"
 docs_dir = "content"
 edit_uri = "edit/main/docs/content/"
+extra_css = ["assets/css/branding.css"]
 copyright = "Copyright &copy; 2027 Bas van Wetten<br/><em>~ Enterprise Architecture. Residential Address ~</em>"
 
 nav = [
@@ -98,6 +99,8 @@ nav = [
 
 [project.theme]
 language = "en"
+logo = "assets/images/clustrs-icon.svg"
+favicon = "assets/images/clustrs-icon.svg"
 features = [
   "content.action.edit",
   "content.action.view",
@@ -117,18 +120,24 @@ features = [
 # The toggle cycles system preference -> light -> dark -> system preference.
 [[project.theme.palette]]
 media = "(prefers-color-scheme)"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun-moon"
 toggle.name = "Switch to light mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to system preference"
 
