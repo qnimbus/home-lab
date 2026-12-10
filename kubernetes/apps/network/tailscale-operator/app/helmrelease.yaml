@@ -12,8 +12,5 @@ spec:
   values:
     fullnameOverride: *app
     installCRDs: true
-    oauthSecretVolume:
-      secret:
-        secretName: tailscale-operator
     operatorConfig:
       hostname: *app
