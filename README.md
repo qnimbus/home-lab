@@ -1,5 +1,9 @@
 <div align="center">
 
+<a href="https://docs.clustrs.dev">
+  <img src=".github/assets/qnimbus-logo.png" alt="QNimbus" width="300">
+</a>
+
 # HOME LAB
 
 _Declarative home infrastructure managed with Talos, Kubernetes, Flux, Ansible, and GitHub Actions_
