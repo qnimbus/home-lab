@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.8.0
+version: 1.9.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -225,3 +225,8 @@ A source you couldn't read is unknown, not healthy.
   refused call), start the reply with `[CRON_FAILURE]` on its own line, then
   say which source failed and the error, followed by whatever you did check.
   Never `[SILENT]` in that case.
+- Only the steps above count. A finding in your previous report that came
+  from a check this skill no longer has (a source that was switched off or
+  removed) isn't checked again and isn't a failure: list it once, under
+  "No longer tracked", with the check it came from, and leave it out of later
+  reports. Don't go looking for another source to check it with.
