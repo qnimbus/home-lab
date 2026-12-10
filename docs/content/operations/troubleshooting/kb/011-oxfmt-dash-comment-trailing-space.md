@@ -2,7 +2,7 @@
 description: 'yamllint fails with trailing-spaces on a bare - that the hook keeps putting back'
 ---
 
-# KB-011 yamllint fails on a trailing space after `-`
+# KB-011 :: yamllint fails on a trailing space after `-`
 
 From [bykaj's KB-016](https://docs.bykaj.com/operations/troubleshooting/kb/016-oxfmt-dash-comment-trailing-space/), adapted to this repository. Not seen in this cluster yet.
 

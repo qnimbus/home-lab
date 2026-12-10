@@ -2,7 +2,7 @@
 description: 'Kopiur backups fail with PermissionDenied on /var/cache/kopia after a mover UID change'
 ---
 
-# KB-006 Kopiur backups fail after a mover UID change
+# KB-006 :: Kopiur backups fail after a mover UID change
 
 From [bykaj's KB-008](https://docs.bykaj.com/operations/troubleshooting/kb/008-kopiur-mover-uid-change/), adapted to this repository. Not seen in this cluster yet.
 

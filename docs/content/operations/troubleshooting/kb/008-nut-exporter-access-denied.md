@@ -2,7 +2,7 @@
 description: 'nut-exporter crash loops with Access denied and UPS metrics stop'
 ---
 
-# KB-008 nut-exporter crash loops with `ACCESS-DENIED`
+# KB-008 :: nut-exporter crash loops with `ACCESS-DENIED`
 
 From [bykaj's KB-012](https://docs.bykaj.com/operations/troubleshooting/kb/012-nut-exporter-access-denied/), adapted to this repository. Not seen in this cluster yet.
 

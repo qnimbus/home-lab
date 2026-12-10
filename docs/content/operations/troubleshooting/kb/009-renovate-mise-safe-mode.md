@@ -2,7 +2,7 @@
 description: 'renovate/artifacts fails with installing plugins is disabled in safe mode'
 ---
 
-# KB-009 Renovate fails to update the mise lockfile
+# KB-009 :: Renovate fails to update the mise lockfile
 
 From [bykaj's KB-014](https://docs.bykaj.com/operations/troubleshooting/kb/014-renovate-mise-safe-mode/), adapted to this repository. The reason the [mise conventions](../../../reference/conventions/mise.md) ban plugins.
 

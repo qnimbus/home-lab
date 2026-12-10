@@ -2,7 +2,7 @@
 description: 'A field a chart no longer renders stays on a release that bootstrap installed'
 ---
 
-# KB-004 Leftover fields on bootstrap-installed releases
+# KB-004 :: Leftover fields on bootstrap-installed releases
 
 From [bykaj's KB-005](https://docs.bykaj.com/operations/troubleshooting/kb/005-bootstrap-helm-field-manager-leftovers/), adapted to this repository. Not seen in this cluster yet.
 

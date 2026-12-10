@@ -2,7 +2,7 @@
 description: 'Requests allowed by a toFQDNs egress rule hang until they time out'
 ---
 
-# KB-005 `toFQDNs` egress rule times out
+# KB-005 :: `toFQDNs` egress rule times out
 
 From [bykaj's KB-006](https://docs.bykaj.com/operations/troubleshooting/kb/006-tofqdns-timeouts/), adapted to this repository. The reason CoreDNS here runs without `autopath`.
 

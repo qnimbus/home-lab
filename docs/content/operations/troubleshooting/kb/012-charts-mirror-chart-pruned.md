@@ -2,7 +2,7 @@
 description: 'An OCIRepository on charts-mirror fails with DENIED: requested access to the resource is denied'
 ---
 
-# KB-012 Chart pull `DENIED` from the charts mirror
+# KB-012 :: Chart pull `DENIED` from the charts mirror
 
 From [bykaj's KB-019](https://docs.bykaj.com/operations/troubleshooting/kb/019-charts-mirror-chart-pruned/), adapted to this repository. Not seen in this cluster yet.
 

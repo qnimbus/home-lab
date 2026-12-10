@@ -2,7 +2,7 @@
 description: 'A Talos upgrade fails to drain a node on a Postgres pod that won''t stop'
 ---
 
-# KB-013 Talos upgrade fails on a Postgres pod that won't stop
+# KB-013 :: Talos upgrade fails on a Postgres pod that won't stop
 
 From [bykaj's KB-020](https://docs.bykaj.com/operations/troubleshooting/kb/020-talos-drain-cnpg-shutdown-hang/), adapted to this repository. Not seen in this cluster yet.
 

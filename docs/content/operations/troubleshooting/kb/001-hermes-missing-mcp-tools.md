@@ -2,7 +2,7 @@
 description: Hermes' scheduled checks fail with "tool discovery returned no matching tools"
 ---
 
-# KB-001 Hermes can't find its MCP tools
+# KB-001 :: Hermes can't find its MCP tools
 
 ## Symptom
 

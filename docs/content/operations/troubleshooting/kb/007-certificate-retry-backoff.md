@@ -2,7 +2,7 @@
 description: 'A Certificate stays not ready after the cause was fixed, or fails with 404 No order for ID'
 ---
 
-# KB-007 Certificate stuck after a failed issuance
+# KB-007 :: Certificate stuck after a failed issuance
 
 From [bykaj's KB-009](https://docs.bykaj.com/operations/troubleshooting/kb/009-certificate-retry-backoff/), adapted to this repository. Not seen in this cluster yet.
 

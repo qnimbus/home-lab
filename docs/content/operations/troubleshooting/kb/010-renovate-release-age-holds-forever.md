@@ -2,7 +2,7 @@
 description: 'An image with a minimumReleaseAge rule never gets an update PR'
 ---
 
-# KB-010 Renovate never updates an image with a release-age rule
+# KB-010 :: Renovate never updates an image with a release-age rule
 
 From [bykaj's KB-015](https://docs.bykaj.com/operations/troubleshooting/kb/015-renovate-release-age-holds-forever/), adapted to this repository. Not seen in this cluster yet.
 
