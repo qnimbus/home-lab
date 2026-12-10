@@ -53,3 +53,8 @@ prometheus:
             requests:
               storage: 60Gi
           storageClassName: ceph-block
+prometheus-node-exporter:
+  extraArgs:
+    - --collector.ethtool
+    - --collector.ethtool.device-include=^(eno|enp)[0-9]
+    - --collector.ethtool.metrics-include=^(rx_missed_errors|rx_no_buffer_count|rx_no_dma_resources)$
