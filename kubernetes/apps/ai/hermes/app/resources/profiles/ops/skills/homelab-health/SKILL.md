@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.9.0
+version: 1.10.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -49,6 +49,14 @@ repo) or about the network and Home Assistant (their own tools).
   When one is refused, list just the columns you need
   (`-o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,PHASE:.status.phase`)
   and pick out the rows yourself.
+- `kubectl_generic` splits its command the way a shell does, so it strips
+  unprotected quotes: `[?(@.type=='Ready')]` reaches kubectl as
+  `@.type==Ready` and fails with `unrecognized identifier Ready`. Put the
+  whole output expression in single quotes and the filter's text in double
+  quotes:
+  `-o 'custom-columns=NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status'`.
+  The `fields` list of the Flux tool isn't split, so `=='Ready'` is fine
+  there.
 - In a scheduled run nobody can approve anything, so `execute_code` and shell
   scripts are blocked. Don't write code to filter tool output: narrow the
   call itself (namespace, label or field selector, the fields you need).
