@@ -110,7 +110,7 @@ spec:
       # renovate: datasource=custom.litellm-models depName=anthropic/sonnet versioning=regex:^anthropic/claude-sonnet-(?<major>\d+)(-(?<minor>\d+))?$
       anthropic/sonnet: anthropic/claude-sonnet-5-5
       # renovate: datasource=custom.litellm-models depName=chatgpt/astra versioning=regex:^chatgpt/gpt-(?<major>\d+)(\.(?<minor>\d+))?-astra$
-      chatgpt/astra: chatgpt/gpt-6.2-astra
+      chatgpt/astra: chatgpt/gpt-6.3-astra
       # renovate: datasource=custom.litellm-models depName=chatgpt/luna versioning=regex:^chatgpt/gpt-(?<major>\d+)(\.(?<minor>\d+))?-luna$
       chatgpt/luna: chatgpt/gpt-6-luna
       # renovate: datasource=custom.litellm-models depName=chatgpt/sol versioning=regex:^chatgpt/gpt-(?<major>\d+)(\.(?<minor>\d+))?-sol$
