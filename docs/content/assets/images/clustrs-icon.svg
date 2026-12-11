@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">clustrs.</title>
+  <desc id="desc">Five interconnected hexagonal nodes, three blue and two teal.</desc>
+  <g>
+    <path d="M91 31 57 23 29 48 29 83 57 105" fill="none" stroke="#73879C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path fill="#3975C1" d="M91 16 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15Z"/>
+    <path fill="#3975C1" d="M57 8 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15Z"/>
+    <path fill="#3975C1" d="M29 33 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15Z"/>
+    <path fill="#009797" d="M29 68 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15Z"/>
+    <path fill="#009797" d="M57 90 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15Z"/>
+  </g>
+</svg>

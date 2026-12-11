@@ -3,7 +3,7 @@
 # Reference: https://zensical.org/docs/setup/basics/
 
 [project]
-site_name = "clustrs."
+site_name = "clustrs|dev"
 site_url = "https://docs.clustrs.dev/"
 site_description = "How the home-lab cluster and NAS are assembled, operated, and occasionally convinced to work."
 repo_url = "https://github.com/qnimbus/home-lab"
