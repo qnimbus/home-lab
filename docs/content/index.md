@@ -25,12 +25,14 @@ READMEs are moving into it one at a time. Until a folder has moved, its
 `README.md` in the repository is still the reference; a moved folder's README
 is a short pointer to its page here.
 
-- [Kubernetes](kubernetes/index.md): how the cluster is laid out and deployed.
-- [Applications](kubernetes/applications.md): every app Flux deploys, with how
+- [Kubernetes](platforms/kubernetes/index.md): how the cluster is laid out and deployed.
+- [Applications](platforms/kubernetes/applications.md): every app Flux deploys, with how
   it is exposed and which components it uses.
-- [App Notes](kubernetes/app-notes.md): per-app settings and gotchas the
+- [App Notes](platforms/kubernetes/app-notes.md): per-app settings and gotchas the
   manifests don't show.
-- Namespaces: [cert-manager](kubernetes/apps/cert-manager.md).
+- Namespaces: [cert-manager](platforms/kubernetes/apps/cert-manager.md).
+- [Docker](platforms/docker/index.md): the Compose stacks on the NAS, deployed
+  by doco-cd.
 - [Operations](operations/index.md): runbooks, alerting, troubleshooting and
   the history of incidents and migrations.
 - [Just recipes](reference/just-recipes.md): every operational command, by

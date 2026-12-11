@@ -106,7 +106,7 @@ Ingress is a warning: the server being protected is not the one misbehaving, and
 
 ## Testing
 
-The [`just k8s cilium`](../reference/just-recipes.md#just-k8s-cilium) recipes wrap `hubble`, which comes with mise. Each passes `-P`, which port-forwards to `hubble-relay` in `kube-system` for that one command, so it sees the flows on every node. In audit mode, what the policy would drop is let through and shown as `AUDITED`.
+The [`just k8s cilium`](../../reference/just-recipes.md#just-k8s-cilium) recipes wrap `hubble`, which comes with mise. Each passes `-P`, which port-forwards to `hubble-relay` in `kube-system` for that one command, so it sees the flows on every node. In audit mode, what the policy would drop is let through and shown as `AUDITED`.
 
 **Start `flows` or `drops` before the test, not after.** They follow the stream: each node keeps only its last 4,095 flows, which on a busy node is about 20 seconds, so looking back afterwards usually finds nothing, drops included.
 

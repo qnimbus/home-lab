@@ -15,16 +15,22 @@ copyright = "Copyright &copy; 2027 Bas van Wetten<br/><em>~ Enterprise Architect
 
 nav = [
   { "Home" = "index.md" },
-  { "Kubernetes" = [
-    "kubernetes/index.md",
-    { "Talos" = "kubernetes/talos.md" },
-    { "Components" = "kubernetes/components.md" },
-    { "Applications" = "kubernetes/applications.md" },
-    { "App Notes" = "kubernetes/app-notes.md" },
-    { "Network policies" = "kubernetes/network-policies.md" },
-    { "Namespaces" = [
-      { "ai" = "kubernetes/apps/ai.md" },
-      { "cert-manager" = "kubernetes/apps/cert-manager.md" },
+  { "Platforms" = [
+    "platforms/index.md",
+    { "Kubernetes" = [
+      "platforms/kubernetes/index.md",
+      { "Talos" = "platforms/kubernetes/talos.md" },
+      { "Components" = "platforms/kubernetes/components.md" },
+      { "Applications" = "platforms/kubernetes/applications.md" },
+      { "App Notes" = "platforms/kubernetes/app-notes.md" },
+      { "Network policies" = "platforms/kubernetes/network-policies.md" },
+      { "Namespaces" = [
+        { "ai" = "platforms/kubernetes/apps/ai.md" },
+        { "cert-manager" = "platforms/kubernetes/apps/cert-manager.md" },
+      ] },
+    ] },
+    { "Docker" = [
+      "platforms/docker/index.md",
     ] },
   ] },
   { "Secrets" = "secrets.md" },

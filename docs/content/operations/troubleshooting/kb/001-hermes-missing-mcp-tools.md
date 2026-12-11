@@ -51,7 +51,7 @@ It delivers to Signal like a scheduled run.
 ## Prevention
 
 The `wait-mcp` init container holds the gateway back until LiteLLM reports
-every server `ok` (see [Hermes' setup](../../../kubernetes/apps/ai.md#setup)).
+every server `ok` (see [Hermes' setup](../../../platforms/kubernetes/apps/ai.md#setup)).
 It gives up after 5 minutes and starts Hermes anyway, so this can still happen
 when a server stays down that long: its log names the servers that were down.
 

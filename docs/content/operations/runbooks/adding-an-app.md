@@ -30,7 +30,7 @@ Copy the closest one instead of starting from nothing.
    `httproute.yaml` and `externalsecret.yaml` when needed.
 3. **State?** Add the `kopiur/backup` component to `ks.yaml` and mount the
    `${APP}` PVC. Set `KOPIUR_MOVER_UID` and `KOPIUR_MOVER_GID` when the pod
-   doesn't run as 1000. See [Components](../../kubernetes/components.md).
+   doesn't run as 1000. See [Components](../../platforms/kubernetes/components.md).
 4. **A database?** Add the `postgres` or `dragonfly` component. A new Postgres
    database with no backup yet gets the `components.postgres/cnpg=init` label
    on its Flux Kustomization.
@@ -42,11 +42,11 @@ Copy the closest one instead of starting from nothing.
    [gateway login](../../reference/conventions/gateway-login.md), and create
    the Pocket ID client before merging.
 7. **A network policy?** Only for a pod in one of the classes on
-   [Network policies](../../kubernetes/network-policies.md).
+   [Network policies](../../platforms/kubernetes/network-policies.md).
 8. **Enable it:** add `./<app>/ks.yaml` to
    `kubernetes/apps/<namespace>/kustomization.yaml`.
 9. **Document it:** run `just docs apps` and replace the new row's `TODO` on
-   [Applications](../../kubernetes/applications.md) with a one-line purpose.
+   [Applications](../../platforms/kubernetes/applications.md) with a one-line purpose.
    Add the app to its namespace's page or README.
 10. **Validate:**
 

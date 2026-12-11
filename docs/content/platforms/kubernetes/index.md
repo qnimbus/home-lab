@@ -36,7 +36,7 @@ kubernetes/apps/<namespace>/
     Until then, see
     [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/main/CLAUDE.md)
     and
-    [flux-kustomization conventions](../reference/conventions/flux-kustomization.md).
+    [flux-kustomization conventions](../../reference/conventions/flux-kustomization.md).
 
 ## The HelmRelease
 
@@ -70,9 +70,9 @@ pods violate it all day.
 
 In the app namespaces a violation is admitted, but recorded in the API
 server's audit log, and fires `PodSecurityBaselineViolation` (see
-[Alerting](../operations/alerting/index.md#cluster-and-hardware)). Its metric
+[Alerting](../../operations/alerting/index.md#cluster-and-hardware)). Its metric
 has no namespace, so find the pod with
-[`just k8s pss-violations`](../reference/just-recipes.md#just-k8s). It means an
+[`just k8s pss-violations`](../../reference/just-recipes.md#just-k8s). It means an
 app asks for host access: check whether it needs it before admitting it for
 good.
 

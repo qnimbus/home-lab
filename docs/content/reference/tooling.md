@@ -40,7 +40,7 @@ Every tool is on a backend mise ships (a registry name, `aqua:`, `github:`, `pyp
 | `jactionlint`       | workflows                                        | `jactionlint`                                                                                          |
 | `zizmor`            | workflows and composite actions                  | `zizmor --offline`: workflow security checks                                                           |
 | `validate-renovate` | `.renovaterc.json5`                              | Renovate's own config validator, at the Renovate version pinned in the hook                            |
-| `docs-apps`         | `kubernetes/apps`, the Applications page         | Fails while the [app tables](../kubernetes/applications.md) are out of date or an app has no purpose: run `just docs apps` |
+| `docs-apps`         | `kubernetes/apps`, the Applications page         | Fails while the [app tables](../platforms/kubernetes/applications.md) are out of date or an app has no purpose: run `just docs apps` |
 | `docs-recipes`      | the justfiles, the Just recipes page             | Fails while the [recipe page](just-recipes.md) is out of date or a recipe has no `[doc]`: run `just docs recipes` |
 
 The hooks don't run during a merge or a rebase.

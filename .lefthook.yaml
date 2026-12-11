@@ -39,13 +39,13 @@ pre-commit:
         - "docs/content/**"
       stage_fixed: true
 
-    # The app tables in docs/content/kubernetes/applications.md are generated
+    # The app tables in docs/content/platforms/kubernetes/applications.md are generated
     # from kubernetes/apps; this fails until `just docs apps` has been run and
     # every app has a purpose.
     docs-apps:
       glob:
         - "kubernetes/apps/**"
-        - "docs/content/kubernetes/applications.md"
+        - "docs/content/platforms/kubernetes/applications.md"
         - "docs/scripts/applications.py"
       run: uv run --quiet --script docs/scripts/applications.py --check
 

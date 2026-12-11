@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["pyyaml>=6.0.2"]
 # ///
-"""Regenerate the app tables in docs/content/kubernetes/applications.md.
+"""Regenerate the app tables in docs/content/platforms/kubernetes/applications.md.
 
 Which apps exist, whether they are deployed, their exposure and the
 components they use are read from kubernetes/apps. Only the Purpose column
@@ -23,7 +23,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 APPS = ROOT / "kubernetes" / "apps"
 DOCS = ROOT / "docs" / "content"
-PAGE = DOCS / "kubernetes" / "applications.md"
+PAGE = DOCS / "platforms" / "kubernetes" / "applications.md"
 REPO_TREE = "https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps"
 START, END = "<!-- apps:start -->", "<!-- apps:end -->"
 TODO = "TODO"
@@ -142,7 +142,7 @@ def discover() -> tuple[dict, dict]:
 
 def ns_link(ns: str) -> str:
     """Link a namespace to its docs page once migrated, else to its README."""
-    page = DOCS / "kubernetes" / "apps" / f"{ns}.md"
+    page = DOCS / "platforms" / "kubernetes" / "apps" / f"{ns}.md"
     if page.exists():
         return f"[`{ns}`](apps/{ns}.md)"
     return f"[`{ns}`]({REPO_TREE}/{ns})"

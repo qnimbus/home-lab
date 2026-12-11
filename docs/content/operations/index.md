@@ -6,7 +6,7 @@ icon: material/wrench
 # Operations
 
 Running the cluster and the NAS day to day, and what to do when something
-breaks. The pages under [Kubernetes](../kubernetes/index.md) describe how
+breaks. The pages under [Kubernetes](../platforms/kubernetes/index.md) describe how
 things are built; these describe what to do with them.
 
 - [Runbooks](runbooks/index.md): step-by-step procedures, such as adding an
