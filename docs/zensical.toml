@@ -15,6 +15,13 @@ copyright = "Copyright &copy; 2027 Bas van Wetten<br/><em>~ Enterprise Architect
 
 nav = [
   { "Home" = "index.md" },
+  { "Infrastructure" = [
+    "infrastructure/index.md",
+    { "Networking" = [
+      "infrastructure/networking/index.md",
+      { "Network policies" = "infrastructure/networking/network-policies.md" },
+    ] },
+  ] },
   { "Platforms" = [
     "platforms/index.md",
     { "Kubernetes" = [
@@ -24,10 +31,6 @@ nav = [
       { "Applications" = "platforms/kubernetes/applications.md" },
       { "App Notes" = "platforms/kubernetes/app-notes.md" },
       { "AI" = "platforms/kubernetes/ai.md" },
-      { "Network policies" = "platforms/kubernetes/network-policies.md" },
-      { "Namespaces" = [
-        { "cert-manager" = "platforms/kubernetes/apps/cert-manager.md" },
-      ] },
     ] },
     { "Docker" = [
       "platforms/docker/index.md",

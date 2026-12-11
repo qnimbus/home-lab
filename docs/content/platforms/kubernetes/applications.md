@@ -42,7 +42,7 @@ until the page is up to date and every app has a purpose.
 | [n8n](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/n8n) | n8n, workflow automation | internal | backup, postgres |
 | [waha](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/waha) | WAHA, a WhatsApp HTTP API | internal | backup |
 
-## [`cert-manager`](apps/cert-manager.md)
+## [`cert-manager`](app-notes.md#cert-manager)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |

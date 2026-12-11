@@ -302,7 +302,7 @@ The terminal has [mise](https://mise.jdx.dev) for installing CLI tools: its bina
 
 ## Network
 
-The proxy holds every provider key, so `litellm-egress` is its egress allowlist (see [network policies](network-policies.md)). It is egress-only: the gateway, Prometheus and the operator still reach the proxy. The proxy may connect to:
+The proxy holds every provider key, so `litellm-egress` is its egress allowlist (see [network policies](../../infrastructure/networking/network-policies.md)). It is egress-only: the gateway, Prometheus and the operator still reach the proxy. The proxy may connect to:
 
 | Destination | Port | Why |
 | --- | --- | --- |
@@ -356,7 +356,7 @@ Add a model
 :   Add a `LiteLLMModel` in its own file under `app/models/<provider>/` and to that folder's `kustomization.yaml`. A new provider is a new folder, listed in `app/models/kustomization.yaml`. A new provider host also needs a `toFQDNs` entry in `litellm-egress` first, and its API key a field in the `litellm` item. Give every new provider API key a spend limit in the provider's console before it goes into 1Password: it caps what a stolen key can cost, whatever else fails. Then add the model to the keys that should use it.
 
 Add an MCP server
-:   Add a folder under `litellm/mcp/servers/<name>/` with its `LiteLLMMCPServer`, plus its ExternalSecret, RBAC and egress policy when it needs them, and the folder to `litellm/mcp/kustomization.yaml`. A hosted server needs its host as a `toFQDNs` entry in `litellm-egress`. A server the operator runs listens on port 3000, which `litellm-egress` already allows, and gets its own policy like `flux-mcp`'s: in only from the proxy, out only to what it needs; add it to the [network policies](network-policies.md) page. Set `available_on_public_internet: false` unless it only returns public data, and add a row under [Who may call which servers](#who-may-call-which-servers). Then add its alias to the `mcpServers` of each team that should get it, after reading [Prompt injection](#prompt-injection). Write tools need more than a read-only server: a narrow role and an admission policy that limits which fields it may change.
+:   Add a folder under `litellm/mcp/servers/<name>/` with its `LiteLLMMCPServer`, plus its ExternalSecret, RBAC and egress policy when it needs them, and the folder to `litellm/mcp/kustomization.yaml`. A hosted server needs its host as a `toFQDNs` entry in `litellm-egress`. A server the operator runs listens on port 3000, which `litellm-egress` already allows, and gets its own policy like `flux-mcp`'s: in only from the proxy, out only to what it needs; add it to the [network policies](../../infrastructure/networking/network-policies.md) page. Set `available_on_public_internet: false` unless it only returns public data, and add a row under [Who may call which servers](#who-may-call-which-servers). Then add its alias to the `mcpServers` of each team that should get it, after reading [Prompt injection](#prompt-injection). Write tools need more than a read-only server: a narrow role and an admission policy that limits which fields it may change.
 
 Add a consumer app
 :   Add a `LiteLLMVirtualKey` with `proxyNamespace: ai`, `proxyRef: litellm` and only the models it needs to the app's `app/` folder, read the Secret into the app, point it at `http://litellm.ai.svc.cluster.local:4000/v1`, and add `dependsOn: litellm-operator` (namespace `ai`) to its `ks.yaml`.

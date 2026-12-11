@@ -115,7 +115,7 @@ cosign=$(grep -rl "provider: cosign" kubernetes --include=ocirepository.yaml | w
 echo "cosign verify: $cosign / $total OCIRepositories"
 
 # NetworkPolicies: only for pods in the classes in CLAUDE.md § Network policies, each listed
-# on docs/content/platforms/kubernetes/network-policies.md. One missing from that page is a deviation.
+# on docs/content/infrastructure/networking/network-policies.md. One missing from that page is a deviation.
 grep -rl "kind: NetworkPolicy\|kind: CiliumNetworkPolicy" kubernetes --include="*.yaml"
 ```
 

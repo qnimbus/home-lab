@@ -28,10 +28,12 @@ REPO_TREE = "https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps"
 START, END = "<!-- apps:start -->", "<!-- apps:end -->"
 TODO = "TODO"
 
-# Namespaces documented on a topic page instead of apps/<namespace>.md,
-# relative to the Applications page.
-TOPIC_PAGES = {
+# Namespaces whose README has moved to the docs site, and the page that
+# documents them, relative to the Applications page. A namespace's notes go
+# into App Notes; a large one can also get a topic page, as ai has AI.
+NAMESPACE_PAGES = {
     "ai": "ai.md",
+    "cert-manager": "app-notes.md#cert-manager",
 }
 
 # Component path under kubernetes/components -> label in the Uses column.
@@ -148,11 +150,8 @@ def discover() -> tuple[dict, dict]:
 
 def ns_link(ns: str) -> str:
     """Link a namespace to its docs page once migrated, else to its README."""
-    if ns in TOPIC_PAGES:
-        return f"[`{ns}`]({TOPIC_PAGES[ns]})"
-    page = DOCS / "platforms" / "kubernetes" / "apps" / f"{ns}.md"
-    if page.exists():
-        return f"[`{ns}`](apps/{ns}.md)"
+    if ns in NAMESPACE_PAGES:
+        return f"[`{ns}`]({NAMESPACE_PAGES[ns]})"
     return f"[`{ns}`]({REPO_TREE}/{ns})"
 
 

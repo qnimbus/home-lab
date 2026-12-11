@@ -65,7 +65,7 @@ them, the Secret never appears and the route stops serving until it does.
   `<app>-ingress`, that admits the gateway's pods and the kubelet's probes
   (`fromEntities: [host]`) and nothing else, as `kguardian-frontend-ingress`
   does: a server without authentication behind one that has it (see
-  [network policies](../../platforms/kubernetes/network-policies.md)). Propose it with
+  [network policies](../../infrastructure/networking/network-policies.md)). Propose it with
   the SecurityPolicy, in the same change.
 - **Only browsers.** An API client, a webhook or a mobile app gets a
   redirect to Pocket ID instead of an answer. Paths such a client uses go on

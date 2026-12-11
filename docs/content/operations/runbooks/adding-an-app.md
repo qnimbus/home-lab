@@ -42,12 +42,13 @@ Copy the closest one instead of starting from nothing.
    [gateway login](../../reference/conventions/gateway-login.md), and create
    the Pocket ID client before merging.
 7. **A network policy?** Only for a pod in one of the classes on
-   [Network policies](../../platforms/kubernetes/network-policies.md).
+   [Network policies](../../infrastructure/networking/network-policies.md).
 8. **Enable it:** add `./<app>/ks.yaml` to
    `kubernetes/apps/<namespace>/kustomization.yaml`.
 9. **Document it:** run `just docs apps` and replace the new row's `TODO` on
    [Applications](../../platforms/kubernetes/applications.md) with a one-line purpose.
-   Add the app to its namespace's page or README.
+   Add the app to its namespace's section of
+   [App Notes](../../platforms/kubernetes/app-notes.md) or its README.
 10. **Validate:**
 
     ```bash

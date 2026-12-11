@@ -38,6 +38,6 @@ The cache must list `<host>` itself.
 ## Prevention
 
 CoreDNS runs without `autopath` (see the [`kube-system` notes](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/kube-system/README.md)),
-and [Network policies](../../../platforms/kubernetes/network-policies.md) says how to
+and [Network policies](../../../infrastructure/networking/network-policies.md) says how to
 write and test a rule. After merging an egress policy, send a real request
 through it: a server-side dry run doesn't test this.

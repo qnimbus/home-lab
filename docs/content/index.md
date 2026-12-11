@@ -25,6 +25,8 @@ READMEs are moving into it one at a time. Until a folder has moved, its
 `README.md` in the repository is still the reference; a moved folder's README
 is a short pointer to its page here.
 
+- [Network policies](infrastructure/networking/network-policies.md): which pods
+  may reach what, and how to write and test a policy.
 - [Kubernetes](platforms/kubernetes/index.md): how the cluster is laid out and deployed.
 - [Applications](platforms/kubernetes/applications.md): every app Flux deploys, with how
   it is exposed and which components it uses.
@@ -32,7 +34,6 @@ is a short pointer to its page here.
   manifests don't show.
 - [AI](platforms/kubernetes/ai.md): the LiteLLM gateway, its models, keys and
   MCP servers, and the Hermes agent.
-- Namespaces: [cert-manager](platforms/kubernetes/apps/cert-manager.md).
 - [Docker](platforms/docker/index.md): the Compose stacks on the NAS, deployed
   by doco-cd.
 - [Operations](operations/index.md): runbooks, alerting, troubleshooting and

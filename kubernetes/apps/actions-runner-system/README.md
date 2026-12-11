@@ -27,7 +27,7 @@ GitHub throttles the `schedule` trigger for this repository: Renovate's hourly c
 - **The field name is case-sensitive:** the Secret needs the key `WORKFLOW_DISPATCH_TOKEN`, so the 1Password field must be `TOKEN`, not `token`. `op read` matches either, so a test with it doesn't catch this.
 - **A job that hasn't finished after 10 minutes fails** (`activeDeadlineSeconds`), and `KubeJobFailed` fires 15 minutes later. Without the deadline, a pod that can't start (a missing Secret key) waits forever, and `concurrencyPolicy: Forbid` then skips every later run of that CronJob without an alert. The alert stays until the failed Job is replaced by a later failure or deleted: `kubectl -n actions-runner-system delete job <name>`.
 - **Runs show you as the actor**, because the token is yours.
-- **Egress:** `workflow-dispatch-egress` allows only CoreDNS and `api.github.com:443`. See [network policies](../../../docs/content/platforms/kubernetes/network-policies.md).
+- **Egress:** `workflow-dispatch-egress` allows only CoreDNS and `api.github.com:443`. See [network policies](../../../docs/content/infrastructure/networking/network-policies.md).
 
 ## Operating
 

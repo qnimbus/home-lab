@@ -94,6 +94,8 @@ A pull request gets a rendered diff from konflate and the same checks in CI.
   repository.
 - [App Notes](app-notes.md): per-app settings and gotchas the manifests don't
   show.
-- [Network policies](network-policies.md): which pods have an egress
-  allowlist, why, and which still need one.
-- Namespaces: one page per namespace that has moved here from its README.
+- [AI](ai.md): the LiteLLM gateway, its models, keys and MCP servers, and the
+  Hermes agent.
+
+Which pods have a network policy, and why, is on
+[Network policies](../../infrastructure/networking/network-policies.md).
