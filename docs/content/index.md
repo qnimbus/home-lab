@@ -30,6 +30,8 @@ is a short pointer to its page here.
   it is exposed and which components it uses.
 - [App Notes](platforms/kubernetes/app-notes.md): per-app settings and gotchas the
   manifests don't show.
+- [AI](platforms/kubernetes/ai.md): the LiteLLM gateway, its models, keys and
+  MCP servers, and the Hermes agent.
 - Namespaces: [cert-manager](platforms/kubernetes/apps/cert-manager.md).
 - [Docker](platforms/docker/index.md): the Compose stacks on the NAS, deployed
   by doco-cd.
