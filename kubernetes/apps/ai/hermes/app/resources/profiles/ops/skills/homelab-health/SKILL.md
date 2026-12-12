@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.10.0
+version: 1.11.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -36,6 +36,14 @@ repo) or about the network and Home Assistant (their own tools).
   name and namespace go in its arguments, never in `name`.
 - Alerts: `mcp__litellm__alertmanager_get_alerts` and
   `mcp__litellm__alertmanager_get_silences`.
+- One `get_alerts` call with `silenced: false` and `inhibited: false` shows
+  both what fires unmuted and whether Watchdog fires: Watchdog is never
+  silenced. No separate Watchdog query.
+- `get_alerts`' `filter` is a label matcher, `alertname="Watchdog"`, never a
+  bare name. Alertmanager refuses `Watchdog`, and the tool reports any
+  refusal only as `Error executing tool get_alerts`. When a call fails,
+  check that call's own arguments before reporting Alertmanager as
+  unreadable, and say which call failed.
 - Ask narrow questions: one kind across all namespaces, filtered to what
   isn't healthy, rather than full objects. Stop digging once the cause is
   clear.
