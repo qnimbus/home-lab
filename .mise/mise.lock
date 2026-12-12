@@ -1166,10 +1166,10 @@ specifiers = ["2.22.1"]
 uv = { path = "locks/pypi-ansible-core/2.22.1", digest = "sha256:9a028b0982e15edaf0459d7ec7cbbecf601f83733a0392725760b845b7365154" }
 
 [[tools."pypi:zensical"]]
-version = "0.1.5"
+version = "0.1.6"
 backend = "pypi:zensical"
-specifiers = ["0.1.5"]
-uv = { path = "locks/pypi-zensical/0.1.5", digest = "sha256:21bc2babacbfa024b83d11c3bab18ee323463879aea7003aa5e4850bf39adb46" }
+specifiers = ["0.1.6"]
+uv = { path = "locks/pypi-zensical/0.1.6", digest = "sha256:03b111d3833c26fd3104fce626c7ec377c9e00835929f40e950642ef7ae4f6b1" }
 
 [[tools.python]]
 version = "3.14.10"
