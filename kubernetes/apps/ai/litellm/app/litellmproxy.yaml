@@ -124,7 +124,7 @@ spec:
       # renovate: datasource=custom.litellm-models depName=minimax/minimax-flash versioning=regex:^minimax/MiniMax-M(?<major>\d+)(\.(?<minor>\d+))?-Flash$
       minimax/minimax-flash: minimax/MiniMax-M3.1-Flash
       # renovate: datasource=custom.litellm-models depName=openai/astra versioning=regex:^openai/gpt-(?<major>\d+)(\.(?<minor>\d+))?-astra$
-      openai/astra: openai/gpt-6.2-astra
+      openai/astra: openai/gpt-6.3-astra
       # renovate: datasource=custom.litellm-models depName=openai/luna versioning=regex:^openai/gpt-(?<major>\d+)(\.(?<minor>\d+))?-luna$
       openai/luna: openai/gpt-6-luna
       # renovate: datasource=custom.litellm-models depName=openai/sol versioning=regex:^openai/gpt-(?<major>\d+)(\.(?<minor>\d+))?-sol$
