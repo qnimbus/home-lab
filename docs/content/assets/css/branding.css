@@ -1,3 +1,14 @@
+
+/* ==================================================
+ * CLUSTRS | DEV
+ * Brand identity and theme customization
+ * ================================================== */
+
+
+/* --------------------------------------------------
+ * 1. Brand palette
+ * -------------------------------------------------- */
+
 :root {
   --clustrs-blue: #3975c1;
   --clustrs-teal: #009797;
@@ -5,9 +16,13 @@
   --clustrs-navy: #101c30;
   --clustrs-blue-light: #6096fa;
   --clustrs-teal-light: #65d9c3;
+
+  --clustrs-heading: var(--clustrs-navy);
+  --clustrs-muted: #64748b;
 }
 
 /* Light mode */
+
 [data-md-color-scheme="default"] {
   --md-primary-fg-color: var(--clustrs-blue);
   --md-accent-fg-color: var(--clustrs-teal);
@@ -15,9 +30,328 @@
 }
 
 /* Dark mode */
+
 [data-md-color-scheme="slate"] {
   --md-primary-fg-color: var(--clustrs-blue-light);
   --md-accent-fg-color: var(--clustrs-teal-light);
   --md-typeset-a-color: var(--clustrs-blue-light);
   --md-hue: 215;
+
+  --clustrs-heading: #f0f6fc;
+  --clustrs-muted: #a5b4c7;
+}
+
+
+/* --------------------------------------------------
+ * 2. Homepage hero
+ * -------------------------------------------------- */
+
+.clustrs-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 3vw, 1.75rem);
+  padding: 1.75rem 0 1.25rem;
+  margin-bottom: 0.75rem;
+  container-type: inline-size;
+}
+
+/* Cluster symbol */
+
+.clustrs-hero__logo {
+  display: block;
+  width: clamp(80px, 17cqi, 120px);
+  height: auto;
+  flex-shrink: 0;
+}
+
+/* Wordmark and payoff */
+
+.clustrs-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.md-typeset .clustrs-hero__title {
+  margin: 0;
+  padding: 0;
+  color: var(--clustrs-heading);
+  font-size: clamp(1.5rem, 8.5cqi, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+/* Vertical separator */
+
+.clustrs-hero__title span {
+  display: inline-block;
+  width: 0.075em;
+  height: 0.77em;
+  margin: 0 0.14em;
+  background: var(--md-accent-fg-color);
+  border-radius: 0.015em;
+  color: transparent;
+  overflow: hidden;
+  vertical-align: -0.025em;
+}
+
+/* Payoff */
+
+.md-typeset .clustrs-hero__tagline {
+  margin: 0;
+  color: var(--clustrs-muted);
+  font-size: clamp(0.8rem, 3cqi, 1.05rem);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.025em;
+}
+
+/* Mobile hero */
+
+@media screen and (max-width: 600px) {
+  .clustrs-hero {
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem 0;
+  }
+
+  .clustrs-hero__logo {
+    width: 96px;
+  }
+
+  .clustrs-hero__content {
+    align-items: center;
+    text-align: center;
+  }
+
+  .md-typeset .clustrs-hero__title {
+    font-size: clamp(1.5rem, 10cqi, 2.5rem);
+  }
+}
+
+
+
+/* --------------------------------------------------
+ * 3. Homepage introduction and action buttons
+ * -------------------------------------------------- */
+
+.clustrs-intro {
+  max-width: 32rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+
+/* Introductory headline */
+
+.md-typeset .clustrs-intro__headline {
+  margin: 0 0 0.5rem;
+  color: var(--clustrs-heading);
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+
+/* Introductory description */
+
+.md-typeset .clustrs-intro > p:not(.clustrs-intro__headline) {
+  color: var(--clustrs-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+/* Action buttons */
+
+.clustrs-intro .md-button {
+  margin: 0.25rem;
+  border-radius: 0.35rem;
+}
+
+
+
+/* --------------------------------------------------
+ * 4. Homepage navigation cards
+ * -------------------------------------------------- */
+
+.md-typeset .grid.cards.clustrs-cards {
+  max-width: 48rem;
+  margin: 2rem auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Individual cards */
+
+.md-typeset .grid.cards.clustrs-cards > ul > li {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+/* Hover and keyboard interaction */
+
+.md-typeset .grid.cards.clustrs-cards > ul > li:hover,
+.md-typeset .grid.cards.clustrs-cards > ul > li:focus-within {
+  border-color: var(--md-accent-fg-color);
+  box-shadow: none;
+}
+
+/* Card icons */
+
+.md-typeset .clustrs-cards li > p:first-child .twemoji {
+  color: var(--md-typeset-a-color);
+  font-size: 1.6rem;
+  margin: 0 0 0.25rem;
+}
+
+/* Card headings */
+
+.md-typeset .clustrs-cards li > p > strong {
+  color: var(--clustrs-heading);
+  font-size: 0.95rem;
+}
+
+/* Card typography */
+
+.md-typeset .clustrs-cards li > p {
+  margin: 0.6em 0;
+}
+
+.md-typeset .clustrs-cards li > p:last-child {
+  font-size: 0.8em;
+  margin-bottom: 0;
+}
+
+/* Tablet card layout */
+
+@media screen and (max-width: 900px) {
+  .md-typeset .grid.cards.clustrs-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile card layout */
+
+@media screen and (max-width: 500px) {
+  .md-typeset .grid.cards.clustrs-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Respect reduced motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .grid.cards.clustrs-cards > ul > li {
+    transition: none;
+  }
+}
+
+
+/* --------------------------------------------------
+ * 5. Homepage technology stack
+ * -------------------------------------------------- */
+
+.md-typeset .clustrs-stack {
+  max-width: 48rem;
+  margin: 2rem auto 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+  text-align: center;
+}
+
+/* Section label */
+
+.md-typeset .clustrs-stack__label {
+  display: block;
+  margin: 0 0 1rem;
+  color: var(--clustrs-muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Technology layout */
+
+.md-typeset .clustrs-stack__technologies,
+.md-typeset .clustrs-stack__technologies > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+
+/* Technology links */
+
+.md-typeset .clustrs-stack__technologies a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--clustrs-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+/* Hover and keyboard interaction */
+
+.md-typeset .clustrs-stack__technologies a:hover,
+.md-typeset .clustrs-stack__technologies a:focus-visible {
+  color: var(--md-typeset-a-color);
+  text-decoration: none;
+}
+
+/* Technology icons */
+
+.md-typeset .clustrs-stack__technologies .twemoji {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.1rem;
+}
+
+.md-typeset .clustrs-stack__technologies .twemoji svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+/* Mobile technology layout */
+
+@media screen and (max-width: 500px) {
+  .md-typeset .clustrs-stack__technologies,
+  .md-typeset .clustrs-stack__technologies > p {
+    gap: 0.75rem 1rem;
+  }
+}
+
+/* Respect reduced motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .clustrs-stack__technologies a {
+    transition: none;
+  }
+}
+
+
+
+/* --------------------------------------------------
+ * 6. Homepage-specific overrides
+ * -------------------------------------------------- */
+
+/* Hide source and edit actions on the landing page */
+
+.md-content__inner:has(.clustrs-hero) .md-content__button {
+  display: none;
 }

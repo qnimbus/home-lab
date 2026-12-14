@@ -1,5 +1,10 @@
 ---
 description: How runtime secrets reach the cluster, the NAS, the workstation's bootstrap tooling and GitHub Actions
+hide:
+  - navigation
+  - toc
+  - footer
+  - feedback
 ---
 
 # Secrets

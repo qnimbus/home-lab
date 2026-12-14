@@ -1,46 +1,108 @@
 ---
-description: What this site covers and how it is kept up to date
+description: A self-hosted, declarative home lab built around Kubernetes, GitOps and open-source infrastructure.
 icon: material/home
+hide:
+  - navigation
+  - toc
+  - path
+  - tags
+  - footer
+  - feedback
 ---
 
-# Home Lab
-
-<div align="center">
+<section class="clustrs-hero">
   <img
-    src="assets/images/clustrs-universal.svg"
-    alt="clustrs. — Infrastructure as Code"
-    width="420"
+    class="clustrs-hero__logo"
+    src="assets/images/clustrs-icon.svg"
+    alt=""
+    aria-hidden="true"
   />
-  <p>
-    <em>One does not simply run a media server.</em>
-  </p>
+
+  <div class="clustrs-hero__content">
+    <h1 class="clustrs-hero__title">CLUSTRS<span>|</span>DEV</h1>
+    <p class="clustrs-hero__tagline">
+      Keep Calm and Reconcile.
+    </p>
+  </div>
+</section>
+
+<div class="clustrs-intro" markdown>
+
+<p class="clustrs-intro__headline">My home. My cloud. My YAML.</p>
+
+A self-hosted, declarative home lab built around Kubernetes,
+GitOps and the occasional questionable engineering decision.
+
+[Explore the cluster :lucide-arrow-right:](platforms/kubernetes/index.md){ .md-button .md-button--primary }
+[:fontawesome-brands-github: View on GitHub](https://github.com/qnimbus/home-lab){ .md-button }
+
 </div>
 
-Documentation for the home-lab repository: a bare-metal Talos/Kubernetes
-cluster managed by Flux, and Docker Compose stacks on a TrueNAS host managed by
-doco-cd.
+<div class="grid cards clustrs-cards" markdown>
 
-This site is the home for the repository's documentation, and the folder
-READMEs are moving into it one at a time. Until a folder has moved, its
-`README.md` in the repository is still the reference; a moved folder's README
-is a short pointer to its page here.
+-   :lucide-network:{ .lg .middle }
 
-- [Network policies](infrastructure/networking/network-policies.md): which pods
-  may reach what, and how to write and test a policy.
-- [Kubernetes](platforms/kubernetes/index.md): how the cluster is laid out and deployed.
-- [Applications](platforms/kubernetes/applications.md): every app Flux deploys, with how
-  it is exposed and which components it uses.
-- [App Notes](platforms/kubernetes/app-notes.md): per-app settings and gotchas the
-  manifests don't show.
-- [AI](platforms/kubernetes/ai.md): the LiteLLM gateway, its models, keys and
-  MCP servers, and the Hermes agent.
-- [Docker](platforms/docker/index.md): the Compose stacks on the NAS, deployed
-  by doco-cd.
-- [Operations](operations/index.md): runbooks, alerting, troubleshooting and
-  the history of incidents and migrations.
-- [Just recipes](reference/just-recipes.md): every operational command, by
-  module, generated from the justfiles.
+    **Infrastructure**
 
-The pages live in
-[`docs/content/`](https://github.com/qnimbus/home-lab/tree/main/docs/content)
-and change in the same pull request as the manifests they describe.
+    Hardware, networking and storage.
+
+    [Explore :lucide-arrow-right:](infrastructure/networking/network-policies.md)
+
+-   :lucide-boxes:{ .lg .middle }
+
+    **Platforms**
+
+    Kubernetes, Talos and Docker.
+
+    [Explore :lucide-arrow-right:](platforms/kubernetes/index.md)
+
+-   :lucide-layers:{ .lg .middle }
+
+    **Applications**
+
+    Self-hosted services and workloads.
+
+    [Explore :lucide-arrow-right:](platforms/kubernetes/applications.md)
+
+-   :lucide-key-round:{ .lg .middle }
+
+    **Secrets**
+
+    Identity, credentials and security.
+
+    [Explore :lucide-arrow-right:](secrets.md)
+
+-   :lucide-terminal:{ .lg .middle }
+
+    **Operations**
+
+    Runbooks and troubleshooting.
+
+    [Explore :lucide-arrow-right:](operations/index.md)
+
+-   :lucide-book-open:{ .lg .middle }
+
+    **Reference**
+
+    Tooling, commands and conventions.
+
+    [Explore :lucide-arrow-right:](reference/just-recipes.md)
+
+</div>
+
+<div class="clustrs-stack" markdown="1">
+
+<p class="clustrs-stack__label">Powered by open source</p>
+
+<div class="clustrs-stack__technologies" markdown="1">
+
+[:simple-talos: Talos](https://www.talos.dev/)
+[:simple-kubernetes: Kubernetes](https://kubernetes.io/)
+[:lucide-refresh-cw: Flux](https://fluxcd.io/)
+[:simple-cilium: Cilium](https://cilium.io/)
+[:simple-ansible: Ansible](https://www.ansible.com/)
+[:simple-truenas: TrueNAS](https://www.truenas.com/)
+
+</div>
+
+</div>
