@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.11.0
+version: 1.12.0
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -35,7 +35,9 @@ repo) or about the network and Home Assistant (their own tools).
   returned it (`mcp__litellm__kubectl_kubectl_get`); the resource kind,
   name and namespace go in its arguments, never in `name`.
 - Alerts: `mcp__litellm__alertmanager_get_alerts` and
-  `mcp__litellm__alertmanager_get_silences`.
+  `mcp__litellm__alertmanager_get_silences`. A page holds at most 25 alerts
+  and 50 silences: ask for `count: 25` and `count: 50`, and fetch the next
+  page with `offset` while `has_more` is true. A larger `count` is refused.
 - One `get_alerts` call with `silenced: false` and `inhibited: false` shows
   both what fires unmuted and whether Watchdog fires: Watchdog is never
   silenced. No separate Watchdog query.
