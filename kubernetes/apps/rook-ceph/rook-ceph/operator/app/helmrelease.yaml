@@ -31,9 +31,6 @@ spec:
       enabled: true
     image:
       repository: ghcr.io/rook/ceph
-    csi:
-      serviceMonitor:
-        enabled: false
     cephCommandsTimeoutSeconds: "20"
     monitoring:
       enabled: true
