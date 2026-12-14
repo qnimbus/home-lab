@@ -71,11 +71,11 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
 | Model | Billed to | Notes |
 | --- | --- | --- |
 | `anthropic/claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` | Anthropic API, per token | |
-| `openai/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol` | OpenAI API, per token | `temperature` dropped: the GPT-6 models reject it |
+| `openai/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.3-astra` | OpenAI API, per token | `temperature` dropped: the GPT-6 models reject it |
 | `openai/text-embedding-3-small` | OpenAI API, per token | Embeddings |
 | `minimax/MiniMax-M4`, `MiniMax-M3`, `MiniMax-M3.1-Flash` | MiniMax API, per token | `reasoning_split`; cache points on the system prompt and last message |
 | `gemini/gemini-4-carbon`, `gemini-4-neon` | Gemini API, per token | Prompts aren't used to train Google's models: see [Gemini](#gemini) |
-| `chatgpt/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol` | ChatGPT subscription | Logged as $0; counts against the plan's usage limits |
+| `chatgpt/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.3-astra` | ChatGPT subscription | Logged as $0; counts against the plan's usage limits |
 
 - **A hosted model's `info` holds only what LiteLLM's bundled model map gets wrong or lacks.** The map (`litellm/model_prices_and_context_window_backup.json` in the image) fills in every field left out, prices included, and the Admin UI's spend comes from it. Check a value at the provider before adding it, and check the map before adding a price. A model the map doesn't know at all needs its `info` and prices set by hand, as the NAS models do.
     - **`maxInputTokens` caps a model below the provider's long-context price tier.** `anthropic/claude-haiku-5-5` stops at 100,000 tokens, where Anthropic's price goes up 5×. `openai/gpt-6*` stop at 272,000, where OpenAI starts billing the whole prompt at double the input rate (its limit is 922,000). `minimax/MiniMax-M3` stops at 512,000, where MiniMax doubles its prices. A longer request fails with `ContextWindowExceededError` and never reaches the provider. To allow a longer context for one model, raise its `maxInputTokens` to the provider's limit; the map already has the higher tier's prices. Sonnet, Opus, `MiniMax-M4`, `MiniMax-M3.1-Flash`, the Gemini models and `chatgpt/` have no such tier, so they have no cap.
@@ -83,7 +83,7 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps two
     - **The count is an estimate.** LiteLLM uses its own tokenizer for each model family, not the provider's, so a request just under a cap can still land just over the provider's threshold.
     - **For the NAS models it catches only a prompt over `ctx-size`.** `ctx-size` holds the prompt and the reply together, so a prompt close to it still gets a reply cut short by llama.cpp.
 - **A GPT-6 chat request goes through the Responses API when it needs to.** LiteLLM decides per request: a request with tools and reasoning on, a reasoning summary or tool search goes through `/v1/responses`, and anything else through Chat Completions. OpenAI's Luna and Sol only call tools while reasoning through the Responses API. `mode: responses` in `info` would send every request that way; it isn't set. `chatgpt/` always uses the Responses API.
-- **Models LiteLLM's map doesn't know yet carry their own `info` and prices:** `MiniMax-M4`, from MiniMax's model and pricing pages. Remove them once a LiteLLM release lists the model. `gemini-4-carbon` is in the map, but with the wrong prices ($2/$10 per 1M instead of Google's $4/$20) and the long-decode output limit (1,048,576) instead of the usual 65,536, so it sets those. `gemini-4-neon` has the same output limit in the map, so it sets `maxOutputTokens` too.
+- **Models LiteLLM's map doesn't know yet carry their own `info` and prices:** `MiniMax-M4`, from MiniMax's model and pricing pages, and `gpt-6.3-astra` (both `openai/` and `chatgpt/`), from its entry on the `main` branch of LiteLLM's map, ahead of a release. Remove them once a LiteLLM release lists the model. `gemini-4-carbon` is in the map, but with the wrong prices ($2/$10 per 1M instead of Google's $4/$20) and the long-decode output limit (1,048,576) instead of the usual 65,536, so it sets those. `gemini-4-neon` has the same output limit in the map, so it sets `maxOutputTokens` too.
 
 ### ChatGPT subscription
 
@@ -116,15 +116,17 @@ Each hosted model family has a version-less alias that points at its newest mode
 | Alias | Points at |
 | --- | --- |
 | `anthropic/opus`, `anthropic/sonnet`, `anthropic/haiku` | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` |
-| `openai/astra`, `openai/luna`, `openai/sol` | `gpt-6.2-astra`, `gpt-6-luna`, `gpt-6.2-sol` |
+| `openai/astra`, `openai/luna`, `openai/sol` | `gpt-6.3-astra`, `gpt-6-luna`, `gpt-6.2-sol` |
 | `chatgpt/astra`, `chatgpt/luna`, `chatgpt/sol` | the same, through the ChatGPT subscription |
 | `gemini/carbon`, `gemini/neon` | `gemini-4-carbon`, `gemini-4-neon` |
 | `minimax/minimax`, `minimax/minimax-flash` | `MiniMax-M4`, `MiniMax-M3.1-Flash` |
 | `typesafe/jev` | `jev-1.14.0` |
 
-- **A version-less provider ID isn't an alias for the newest model.** OpenAI's `gpt-6-astra` is GPT-6 Astra itself (it tracks that model's snapshots), not 6.2.
-- **A key lists the alias, not the model.** A key or team whose `models` names only `openai/astra` may call the alias but not `openai/gpt-6.2-astra` or any other version. A client that has to stay on one model, for its budget or its behaviour, lists that model instead: `hermes` names `MiniMax-M3`, which costs less than `MiniMax-M4`.
+- **A version-less provider ID isn't an alias for the newest model.** OpenAI's `gpt-6-astra` is GPT-6 Astra itself (it tracks that model's snapshots), not 6.3.
+- **A key lists the alias, not the model.** A key or team whose `models` names only `openai/astra` may call the alias but not `openai/gpt-6.3-astra` or any other version. A client that has to stay on one model, for its budget or its behaviour, lists that model instead: `hermes` names `MiniMax-M3`, which costs less than `MiniMax-M4`.
 - **Renovate opens a pull request when a newer model of a family appears** in [LiteLLM's model map](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json) (the `custom.litellm-models` datasource in `.renovaterc.json5`). Each alias carries a `# renovate:` comment with a versioning regex that matches only its family and provider. The pull request only moves the alias. Before merging it, add the new model's `LiteLLMModel` with its limits and prices, and compare its price with the old one: newer isn't always cheaper (`MiniMax-M4` costs more than `MiniMax-M3`). Until the model exists, every request to the alias fails.
+    - **The map Renovate reads is on LiteLLM's `main`, ahead of the release we run.** Check whether the image's map has the model too. If it doesn't, the `LiteLLMModel` carries its own `info` and prices until a release has it, as `gpt-6.3-astra` does.
+    - **Move the `openai/` and `chatgpt/` aliases of a family together.** Renovate opens a pull request for each, and merging only one leaves the two on different models.
 - **A model the map doesn't list yet gets no pull request.** MiniMax-M4 isn't in it, so `minimax/minimax` was moved by hand.
 
 ## Keys and teams
