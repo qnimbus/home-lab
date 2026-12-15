@@ -73,6 +73,7 @@ spec:
               PAPERLESS_CONSUMER_RECURSIVE: "true"
               PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS: "true"
               PAPERLESS_CONSUMPTION_DIR: &consumePath /mnt/archive/consume
+              PAPERLESS_COOKIE_SECURE: "true"
               PAPERLESS_CSRF_TRUSTED_ORIGINS: "https://paperless.${DOMAIN_CLUSTER}"
               PAPERLESS_DATA_DIR: &dataPath /usr/src/paperless/data
               PAPERLESS_DBENGINE: postgresql
