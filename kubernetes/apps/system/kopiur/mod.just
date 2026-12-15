@@ -26,7 +26,8 @@ backup ns app:
         phase=$(kubectl get snapshots.kopiur.home-operations.com -n "{{ ns }}" "${snapshot}" -o jsonpath='{.status.phase}')
         case "${phase}" in
             Succeeded | Unchanged)
-                gum log -t rfc3339 -s -l info "Snapshot ${snapshot} ${phase,,}"
+                gum log -t rfc3339 -s -l info "Snapshot ${snapshot} ${phase,,}; it is kept until you delete it, once the upgrade has held:"
+                echo "kubectl delete snapshots.kopiur.home-operations.com -n {{ ns }} ${snapshot}"
                 exit 0
                 ;;
             Failed)

@@ -145,6 +145,11 @@ repo) or about the network and Home Assistant (their own tools).
     ones per schedule, and the schedule already says whether a later firing
     succeeded. Read a failed `Snapshot` only to quote its error for a
     finding above.
+  - Manual backups (`Snapshot`s named `<app>-manual-*`, from
+    `just k8s kopiur backup`) are pinned: retention never removes them. One
+    older than 14 days is a finding, so it doesn't stay on the NAS
+    forgotten: the owner deletes it once the upgrade it was taken for has
+    held.
 - CloudNativePG databases (no alert covers their backups):
   - `Cluster`s (`clusters.postgresql.cnpg.io`): `status.phase` must be
     `Cluster in healthy state`, and the `ContinuousArchiving` condition
