@@ -41,6 +41,12 @@ persistence:
 
 No `dependsOn` on kopiur: see the `add-app` skill.
 
+## Before a risky upgrade
+
+Backups are hourly, so an upgrade that breaks the volume loses at most the hour before it. Retention can expire the last backup from before the upgrade within hours, though, and an upgrade that rewrites the app's data (a database migration on its SQLite file) may only show its damage later. Before merging such a PR, take a backup that retention keeps with [`just k8s kopiur backup <ns> <app>`](https://docs.clustrs.dev/reference/just-recipes/#just-k8s-kopiur), and delete its `Snapshot` once the upgrade has held.
+
+kopiur's `SnapshotPolicy.spec.trigger.manual` and `readiness.mode: RunOutcome` can make Flux take that backup before every image change and wait for it. They are left off: the backup has to finish before the app rolls out, which needs each app split into a storage and an app Kustomization with the image reference in `postBuild.substitute`, out of reach of Renovate's native managers. And a failing backup would then block every change to the app, its fix included. The chart's alerts already report failing backups.
+
 ## Variables
 
 | Variable                    | Default               | Purpose                                                                                  |

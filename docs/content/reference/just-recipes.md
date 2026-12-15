@@ -114,6 +114,7 @@ kopiur backups. Source: [`kubernetes/apps/system/kopiur/mod.just`](https://githu
 
 | Recipe | Does |
 | --- | --- |
+| `just k8s kopiur backup <ns> <app>` | Back up an app's volume now and wait until it finishes, as before a risky upgrade; the snapshot is pinned so retention keeps it: delete the Snapshot once it is no longer needed, which deletes the backup too. |
 | `just k8s kopiur snapshots <ns>` | List the kopiur snapshots in a namespace, oldest first. |
 
 ## `just talos`

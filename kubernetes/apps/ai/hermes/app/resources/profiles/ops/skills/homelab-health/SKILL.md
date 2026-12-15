@@ -128,24 +128,23 @@ repo) or about the network and Home Assistant (their own tools).
 
 ### 5. Backups, certificates, secrets
 
-- Kopiur backups: start from the schedules, not the snapshots, so a schedule
-  that stopped producing snapshots shows up too.
+- Kopiur backups: read the schedules. Each one records how its last firings
+  went, so a schedule that stopped producing snapshots shows up too.
   - `SnapshotSchedule`s (`snapshotschedules.kopiur.home-operations.com`):
     namespace, name, `spec.schedule.cron`, `spec.schedule.suspend`,
-    `status.lastSchedule.at`, `status.consecutiveFailures`. A suspended
-    schedule is known: mention it in a word.
-  - Scheduled `Snapshot`s (`snapshots.kopiur.home-operations.com`, label
-    `kopiur.home-operations.com/origin=scheduled`): namespace, the label
-    `kopiur.home-operations.com/schedule`, `status.phase` and creation time.
-    That label ties a snapshot to its schedule.
-  - Findings: a schedule that isn't suspended and has no `Succeeded`
-    snapshot within twice its interval (most are hourly: two hours), whose
-    `lastSchedule.at` is older than that, or with `consecutiveFailures`
-    above 0; and a `Failed` snapshot with no `Succeeded` one of the same
-    schedule after it. Kopiur keeps up to ten failed snapshots per schedule,
-    so an old failure followed by successes is history, not a finding.
-  - `status.lastSuccessfulSchedule` stays empty even when snapshots succeed:
-    don't read it as "never backed up".
+    `status.lastSchedule.at`, `status.lastSuccessfulSchedule.at`,
+    `status.consecutiveFailures`, and the `LastRunSucceeded` condition's
+    status and message. A suspended schedule is known: mention it in a word.
+  - Findings, for a schedule that isn't suspended: `LastRunSucceeded` is
+    `False` or `consecutiveFailures` is above 0 (the condition's message
+    names the failed `Snapshot`s); `lastSuccessfulSchedule.at` is older than
+    twice its interval (most are hourly: two hours); or `lastSchedule.at`
+    is, which means it stopped firing. `LastRunSucceeded` `Unknown` is a
+    finding only when the schedule is older than one interval.
+  - Don't list `Snapshot`s to find failures: kopiur keeps up to ten failed
+    ones per schedule, and the schedule already says whether a later firing
+    succeeded. Read a failed `Snapshot` only to quote its error for a
+    finding above.
 - CloudNativePG databases (no alert covers their backups):
   - `Cluster`s (`clusters.postgresql.cnpg.io`): `status.phase` must be
     `Cluster in healthy state`, and the `ContinuousArchiving` condition
@@ -158,8 +157,11 @@ repo) or about the network and Home Assistant (their own tools).
     an hour ago may still be going). A `nextScheduleTime` more than an hour
     in the past means the schedule stopped firing.
   - `Backup`s (`backups.postgresql.cnpg.io`): namespace, `spec.cluster.name`,
-    `status.phase`, `status.stoppedAt`. A `failed` backup is a finding only
-    when no `completed` one of the same cluster came after it.
+    `status.phase`, `status.startedAt`, `status.stoppedAt` and the creation
+    time. A `failed` backup is a finding only when no `completed` one of the
+    same cluster came after it. A failed backup often has no `stoppedAt`:
+    compare its `startedAt` then, or its creation time when that is empty
+    too.
   - The `Cluster`'s `status.lastSuccessfulBackup` stays empty here: don't
     read it as "never backed up".
 - cert-manager `Certificate`s that aren't Ready, or expire within 14 days.
