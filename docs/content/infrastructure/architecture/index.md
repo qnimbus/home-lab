@@ -20,28 +20,18 @@ Manual changes happen, but they are the exception, and the resulting state goes 
 
 | Component | Role |
 | --- | --- |
-| [Talos Linux](https://www.talos.dev) | Immutable, API-driven OS for the nodes, configured from Jinja templates ([Talos](../../platforms/kubernetes/talos.md)) |
+| [Talos Linux](https://www.talos.dev) | Immutable, API-driven OS for the nodes ([Talos](../../platforms/kubernetes/talos.md)) |
 | [Cilium](https://cilium.io) | eBPF CNI, kube-proxy replacement, BGP-announced LoadBalancer IPs, [network policies](../networking/network-policies.md) |
-| [Flux](https://fluxcd.io) | Reconciles `kubernetes/` into the cluster, run by the [Flux Operator](https://fluxoperator.dev) |
-| [Envoy Gateway](https://gateway.envoyproxy.io) | Gateway API implementation (`envoy-internal`, `envoy-external`), and the OIDC login in front of apps without one |
+| [Flux](https://fluxcd.io) | Reconciles `kubernetes/` into the cluster ([GitOps](gitops.md)) |
+| [Envoy Gateway](https://gateway.envoyproxy.io) | Gateway API implementation (`envoy-internal`, `envoy-external`) |
 | [cert-manager](https://cert-manager.io) | TLS certificates for the gateways |
 | [external-dns](https://github.com/kubernetes-sigs/external-dns) | Split-horizon DNS: UniFi for private records, Cloudflare for public ones |
-| [cloudflared](https://github.com/cloudflare/cloudflared) | Cloudflare Tunnel for the apps on `envoy-external` |
-| [Tailscale operator](https://tailscale.com/kb/1236/kubernetes-operator) | Remote access to the home networks through a subnet router |
 | [External Secrets](https://external-secrets.io) | Kubernetes Secrets from 1Password, through 1Password Connect ([Secrets](secrets.md)) |
-| [Pocket ID](https://pocket-id.org) | OIDC identity provider for the apps and the gateway login |
 | [Rook](https://rook.io) / [Ceph](https://ceph.io) | Replicated block storage on the nodes' NVMe drives ([Rook-Ceph](../storage/ceph.md)) |
-| [OpenEBS](https://openebs.io) | Node-local volumes for databases and caches ([Storage](../storage/index.md#openebs)) |
-| [csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs), [csi-driver-smb](https://github.com/kubernetes-csi/csi-driver-smb) | Volumes on the NAS |
+| [csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs), [csi-driver-smb](https://github.com/kubernetes-csi/csi-driver-smb) | Volumes on the NAS ([Storage](../storage/index.md)) |
 | [Kopiur](https://github.com/home-operations/kopiur) | PVC backups to the NAS, and restores when a PVC is created ([Backups](../storage/backups.md)) |
 | [CloudNative-PG](https://cloudnative-pg.io) | A PostgreSQL cluster per app ([PostgreSQL](../storage/postgres.md)) |
-| [Dragonfly](https://www.dragonflydb.io) | A Redis-compatible cache per app |
-| [KEDA](https://keda.sh) | Scales apps to zero when the NAS shares they need stop answering |
-| [tuppr](https://github.com/home-operations/tuppr) | Talos and Kubernetes upgrades, declared in Git |
-| [Spegel](https://spegel.dev) | Peer-to-peer image mirror between the nodes |
-| [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts), [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | Metrics, logs and alerting ([Alerting](../../operations/alerting/index.md)) |
-| [actions-runner-controller](https://github.com/actions/actions-runner-controller) | Self-hosted GitHub Actions runners |
-| [konflate](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/flux-system/konflate) | Renders each pull request and posts the diff of what it would change |
+| [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts) | Metrics and alerting ([Alerting](../../operations/alerting/index.md)) |
 
 On the NAS:
 
@@ -49,9 +39,6 @@ On the NAS:
 | --- | --- |
 | [TrueNAS SCALE](https://www.truenas.com) | ZFS storage, NFS and SMB shares, the Docker host |
 | [doco-cd](https://github.com/kimdre/doco-cd) | Deploys `docker/nas/` from `main`, its own stack included |
-| [FRR](https://frrouting.org) | BGP peering with the UniFi gateway |
-| [Traefik](https://traefik.io) | TLS and routing for the NAS apps on `<app>.vwn.app` |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp) | Chat and embedding models on the NAS GPU |
 
 Every app in the cluster is listed on [Applications](../../platforms/kubernetes/applications.md), every Compose stack on [Docker](../../platforms/docker/index.md).
 
