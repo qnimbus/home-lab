@@ -242,7 +242,7 @@ app has to reach it. Manifests:
   (`/app/data/pocket-id.db`) on the `pocket-id` PVC, next to uploaded logos:
   users, passkeys, groups, OIDC clients and their secrets, and every setting
   made in its admin UI, SMTP included. None of it is in Git, so the
-  [kopiur](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md)
+  [kopiur](../../infrastructure/storage/backups.md#kopiur)
   backup is the only copy.
 - **Secrets** come from the 1Password item `pocket-id`: `ENCRYPTION_KEY`,
   which encrypts the signing keys and other secrets in the database, and

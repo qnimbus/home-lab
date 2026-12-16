@@ -43,7 +43,7 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 
 The [AI](../../platforms/kubernetes/ai.md) page, [App Notes → ai](../../platforms/kubernetes/app-notes.md#ai) and [App Notes → Pocket ID](../../platforms/kubernetes/app-notes.md#pocket-id) have each rule and why it is there.
 
-**One more policy exists that nobody wrote:** `rook-ceph/rook-ceph.rbd.csi.ceph.com-ctrlplugin`, which the ceph-csi-operator creates and recreates when deleted. It denies all ingress to the RBD controller plugin, which listens on no port. See [`rook-ceph`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/rook-ceph/README.md). Every other operator's or chart's own policy is switched off or deleted: they don't appear in Git and drop traffic nobody planned for.
+**One more policy exists that nobody wrote:** `rook-ceph/rook-ceph.rbd.csi.ceph.com-ctrlplugin`, which the ceph-csi-operator creates and recreates when deleted. It denies all ingress to the RBD controller plugin, which listens on no port. See [Rook-Ceph](../storage/ceph.md#dont-change). Every other operator's or chart's own policy is switched off or deleted: they don't appear in Git and drop traffic nobody planned for.
 
 ## Not covered yet
 

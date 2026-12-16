@@ -58,11 +58,11 @@ Manual changes happen, but they are the exception, and the resulting state goes 
 | [Tailscale operator](https://tailscale.com/kb/1236/kubernetes-operator) | Remote access to the home networks through a subnet router |
 | [External Secrets](https://external-secrets.io) | Kubernetes Secrets from 1Password, through 1Password Connect ([Secrets](secrets.md)) |
 | [Pocket ID](https://pocket-id.org) | OIDC identity provider for the apps and the gateway login |
-| [Rook](https://rook.io) / [Ceph](https://ceph.io) | Replicated block storage on the nodes' NVMe drives |
-| [OpenEBS](https://openebs.io) | Local hostpath volumes for caches |
+| [Rook](https://rook.io) / [Ceph](https://ceph.io) | Replicated block storage on the nodes' NVMe drives ([Rook-Ceph](../storage/ceph.md)) |
+| [OpenEBS](https://openebs.io) | Node-local volumes for databases and caches ([Storage](../storage/index.md#openebs)) |
 | [csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs), [csi-driver-smb](https://github.com/kubernetes-csi/csi-driver-smb) | Volumes on the NAS |
-| [Kopiur](https://github.com/home-operations/kopiur) | PVC backups to the NAS, and restores when a PVC is created |
-| [CloudNative-PG](https://cloudnative-pg.io) | A PostgreSQL cluster per app |
+| [Kopiur](https://github.com/home-operations/kopiur) | PVC backups to the NAS, and restores when a PVC is created ([Backups](../storage/backups.md)) |
+| [CloudNative-PG](https://cloudnative-pg.io) | A PostgreSQL cluster per app ([PostgreSQL](../storage/postgres.md)) |
 | [Dragonfly](https://www.dragonflydb.io) | A Redis-compatible cache per app |
 | [KEDA](https://keda.sh) | Scales apps to zero when the NAS shares they need stop answering |
 | [tuppr](https://github.com/home-operations/tuppr) | Talos and Kubernetes upgrades, declared in Git |

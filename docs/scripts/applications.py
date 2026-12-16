@@ -30,10 +30,13 @@ TODO = "TODO"
 
 # Namespaces whose README has moved to the docs site, and the page that
 # documents them, relative to the Applications page. A namespace's notes go
-# into App Notes; a large one can also get a topic page, as ai has AI.
+# into App Notes; a large one can also get a topic page, as ai has AI, or is
+# documented on the Infrastructure page that covers its subject (rook-ceph).
 NAMESPACE_PAGES = {
     "ai": "ai.md",
     "cert-manager": "app-notes.md#cert-manager",
+    "database": "../../infrastructure/storage/postgres.md#the-database-namespace",
+    "rook-ceph": "../../infrastructure/storage/ceph.md",
 }
 
 # Component path under kubernetes/components -> label in the Uses column.

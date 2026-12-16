@@ -19,7 +19,7 @@ Remove an app from the cluster or the NAS without losing data by accident or lea
 ## Sources
 
 - [`.agents/skills/helm-crds/SKILL.md`](https://github.com/qnimbus/home-lab/blob/main/.agents/skills/helm-crds/SKILL.md): the pre-move check, and CRDs left behind.
-- [`kubernetes/components/kopiur/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md): what happens to the app's backups.
+- [Backups → Kopiur](../../infrastructure/storage/backups.md#kopiur): what happens to the app's backups.
 
 ## Steps
 

@@ -14,10 +14,5 @@ network and storage underneath everything.
   and power.
 - [Networking](networking/index.md): how traffic reaches the apps, and which
   pods may talk to what.
-
-Storage is still documented in the folder READMEs in the repository
-([`rook-ceph`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/rook-ceph/README.md),
-[`components/kopiur`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/kopiur/README.md),
-[`components/postgres`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/README.md),
-[`components/nfs`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/nfs/README.md))
-until it gets its pages here.
+- [Storage](storage/index.md): Rook-Ceph, node-local volumes, the NAS,
+  backups and PostgreSQL.

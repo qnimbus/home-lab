@@ -13,7 +13,7 @@ Give an app its own Postgres or Dragonfly, the first time without a backup to re
 
 ## Sources
 
-- [`kubernetes/components/postgres/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/README.md): the CNPG component and the `cnpg=init` label.
+- [PostgreSQL](../../infrastructure/storage/postgres.md): the CNPG component and the `cnpg=init` label.
 - [`kubernetes/components/dragonfly/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/dragonfly/README.md): the Dragonfly component.
 
 ## Steps

@@ -29,6 +29,12 @@ nav = [
       "infrastructure/networking/index.md",
       { "Network policies" = "infrastructure/networking/network-policies.md" },
     ] },
+    { "Storage" = [
+      "infrastructure/storage/index.md",
+      { "Rook-Ceph" = "infrastructure/storage/ceph.md" },
+      { "Backups" = "infrastructure/storage/backups.md" },
+      { "PostgreSQL" = "infrastructure/storage/postgres.md" },
+    ] },
   ] },
   { "Platforms" = [
     "platforms/index.md",

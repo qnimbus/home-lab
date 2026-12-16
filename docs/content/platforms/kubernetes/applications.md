@@ -48,7 +48,7 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [cert-manager](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/cert-manager/cert-manager) | cert-manager and the Let's Encrypt `ClusterIssuer`s | — | — |
 
-## [`database`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database)
+## [`database`](../../infrastructure/storage/postgres.md#the-database-namespace)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ until the page is up to date and every app has a purpose.
 | [victoria-logs](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/victoria-logs) | VictoriaLogs, the log store | internal | — |
 | [vmalert](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/vmalert) | Alert rules on logs, sent to Alertmanager | — | — |
 
-## [`rook-ceph`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/rook-ceph)
+## [`rook-ceph`](../../infrastructure/storage/ceph.md)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |

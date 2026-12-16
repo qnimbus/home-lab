@@ -91,7 +91,7 @@ spec:
 
 Do not add `commonMetadata` or `timeout` — both were dropped as boilerplate; the app-template chart sets `app.kubernetes.io/*` labels on the workloads, and `cluster-apps` sets `timeout` (15m).
 
-**If the app has persistence**, add these to `spec` (components use `${APP}` and `${KOPIUR_*}` substitutions — see `kubernetes/components/kopiur/README.md` for all knobs and their defaults):
+**If the app has persistence**, add these to `spec` (components use `${APP}` and `${KOPIUR_*}` substitutions — see the Kopiur section of `docs/content/infrastructure/storage/backups.md` for all knobs and their defaults):
 
 ```yaml
 components:
