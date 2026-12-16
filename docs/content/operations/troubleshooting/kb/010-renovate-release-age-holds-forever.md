@@ -4,7 +4,7 @@ description: 'An image with a minimumReleaseAge rule never gets an update PR'
 
 # KB-010 :: Renovate never updates an image with a release-age rule
 
-From [bykaj's KB-015](https://docs.bykaj.com/operations/troubleshooting/kb/015-renovate-release-age-holds-forever/), adapted to this repository. Not seen in this cluster yet.
+Not seen in this cluster yet.
 
 ## Symptom
 
@@ -21,8 +21,8 @@ so an update without a timestamp is held forever.
 
 Docker Hub limits anonymous requests to a repository's newest 1,000 tags and
 answers `403 pagination offset too large` after that. Before Renovate 45.29.0
-that 403 threw away every timestamp, which is why bykaj signs Renovate in to
-Docker Hub. Since then Renovate keeps the timestamps of the pages it fetched,
+that 403 threw away every timestamp, and only signing Renovate in to Docker
+Hub avoided it. Since then Renovate keeps the timestamps of the pages it fetched,
 newest first, so only tags older than the newest 1,000 lose theirs
 ([renovatebot/renovate#47458](https://github.com/renovatebot/renovate/pull/47458)).
 Renovate here doesn't sign in, and needs to only if Docker Hub starts refusing

@@ -78,6 +78,8 @@ tag is usually found and pulled within that window.
   Hub the clock is the tag's last push, so a re-pushed tag waits again.
   Renovate needs no Docker Hub login for it: anonymous requests see only
   a repository's newest 1,000 tags, and Renovate keeps their timestamps.
+  An update that never comes:
+  [KB-010](../../operations/troubleshooting/kb/010-renovate-release-age-holds-forever.md).
 - **No automerge rule for it, and don't merge its PR while
   `renovate/stability-days` is pending.** The hold only works if the PR
   waits too.
