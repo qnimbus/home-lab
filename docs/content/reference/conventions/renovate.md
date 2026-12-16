@@ -62,6 +62,24 @@ with a comment saying why:
   on a schedule (n8n, `7 days`). It needs release timestamps, so the image
   comes from a registry that gives them: Docker Hub does, GHCR doesn't.
 
+## A three-day hold where a bad release costs most
+
+LiteLLM and Hermes wait three days before Renovate proposes a release
+(`minimumReleaseAge: "3 days"`). LiteLLM has shipped a malicious release
+that upstream deleted within hours (BerriAI/litellm#47826); Hermes is an
+agent with a shell and keys to the house and the cluster. A compromised
+tag is usually found and pulled within that window.
+
+- **The same rule fits an image whose compromise would reach credentials
+  or act on its own**, as the egress-policy classes on the network
+  policies page describe. Only the user decides on a new one.
+- **Take the image from Docker Hub.** Other registries give no release
+  timestamps, and the rule then holds every update for good. On Docker
+  Hub the clock is the tag's last push, so a re-pushed tag waits again.
+- **No automerge rule for it, and don't merge its PR while
+  `renovate/stability-days` is pending.** The hold only works if the PR
+  waits too.
+
 ## A source that stops publishing is silent
 
 When a registry stops publishing a dependency, Renovate finds nothing newer
