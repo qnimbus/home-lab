@@ -140,9 +140,9 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [blackbox-exporter](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/blackbox-exporter) | TCP and ICMP probes | — | — |
 | [fluent-bit](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/fluent-bit) | Ships container logs to VictoriaLogs | — | — |
-| [goldilocks](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/goldilocks) | Resource request and limit recommendations per container, from the VPA recommender | internal | — |
+| [goldilocks](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/goldilocks) | Resource request and limit recommendations per container, from the VPA recommender | internal | gateway login |
 | [grafana-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/grafana-operator) | Grafana operator and the Grafana it runs | internal | — |
-| [kguardian](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kguardian) | Network policies and seccomp profiles generated from observed pod traffic (eBPF) | internal | postgres |
+| [kguardian](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kguardian) | Network policies and seccomp profiles generated from observed pod traffic (eBPF) | internal | gateway login, postgres |
 | [kromgo](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kromgo) | Prometheus query results as public badges | external | — |
 | [kube-prometheus-stack](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kube-prometheus-stack) | Prometheus, Alertmanager, node-exporter, kube-state-metrics | internal | — |
 | [nut-exporter](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/nut-exporter) | UPS metrics over NUT | — | — |

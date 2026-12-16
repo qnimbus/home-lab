@@ -3,16 +3,16 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: goldilocks
+  name: ${APP}
 spec:
   oidc:
     clientIDRef:
-      name: goldilocks-oidc
+      name: ${APP}-oidc
     clientSecret:
-      name: goldilocks-oidc
+      name: ${APP}-oidc
     provider:
       issuer: https://${DOMAIN_ID}
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: goldilocks
+      name: ${APP}

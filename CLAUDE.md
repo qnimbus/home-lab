@@ -62,6 +62,7 @@ Each app lives at `kubernetes/apps/<namespace>/<app>/`. Scaffold a new one with 
 - `postgres`: a dedicated CNPG cluster per app, parameterized via the consuming `ks.yaml`'s `postBuild.substitute`.
 - `dragonfly`: a dedicated Dragonfly per app (`${APP}-dragonfly`), plus an optional `authentication` sub-component. The operator lives in `apps/database/dragonfly`.
 - `kopiur/backup`: a PVC per app that is backed up to the NAS and refilled from the latest backup when created.
+- `gateway-oidc`: a Pocket ID login on the app's HTTPRoute `${APP}`, through an Envoy Gateway `SecurityPolicy` (see the `gateway-login` convention).
 - `gpu`: a `ResourceClaimTemplate` (`${APP}-gpu`) for the Intel GPU.
 - `keda/http-scaler`, `keda/nfs-scaler`, `keda/smb-scaler`, `nfs`.
 

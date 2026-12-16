@@ -44,6 +44,7 @@ NAMESPACE_PAGES = {
 COMPONENTS = {
     "dragonfly": "dragonfly",
     "dragonfly/authentication": "dragonfly",
+    "gateway-oidc": "gateway login",
     "gpu": "gpu",
     "keda/http-scaler": "scale-to-zero (HTTP)",
     "keda/nfs-scaler": "scale-to-zero (NFS)",

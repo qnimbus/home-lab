@@ -14,38 +14,29 @@ needs no change. The first is `observability/kguardian`.
 - **Not a chart's `oauth2-proxy` or ext-auth option** (kguardian's
   `frontend.sso`): Envoy Gateway does OIDC itself, with nothing extra to run.
 
-## The files
+## The component
 
-Next to the app's `httproute.yaml`:
+Pull in [`components/gateway-oidc`](../../platforms/kubernetes/components.md#gateway-oidc)
+from the app's `ks.yaml`, with `APP` set:
 
 ```yaml
----
-# yaml-language-server: $schema=https://schemas.clustrs.dev/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: SecurityPolicy
-metadata:
-  name: <app>
 spec:
-  oidc:
-    clientIDRef:
-      name: <app>-oidc
-    clientSecret:
-      name: <app>-oidc
-    provider:
-      issuer: https://${DOMAIN_ID}
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: <app>
+  components:
+    - ../../../../components/gateway-oidc
+  postBuild:
+    substitute:
+      APP: *app
 ```
 
-- **The Secret `<app>-oidc`** holds the keys `client-id` and
-  `client-secret`, from an ExternalSecret that maps the fields
-  `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` of the app's 1Password item with
-  `template.data` (see [ExternalSecrets](external-secrets.md)). An app that
-  already has an ExternalSecret gets a second one, `<app>-oidc`, on the same
-  item.
-- **Leave the other `oidc` fields at their defaults.** The callback is
+- **It protects the HTTPRoute named `${APP}`**, the whole route. It adds
+  the `SecurityPolicy` `${APP}` and the ExternalSecret `${APP}-oidc`, which
+  reads `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` from the 1Password item
+  `${APP}`. Those fields carry no prefix: the template names the Secret's
+  keys, so no `rewrite` is needed.
+- **Don't write the policy by hand.** An app whose route or item doesn't fit
+  the component's names gets its route or item renamed, or the component a
+  variable, not a copy.
+- **The Pocket ID defaults stay.** The callback is
   `https://<host>/oauth2/callback` on the route's own hostname, `/logout`
   ends the session, and the scope is `openid`.
 - **Restrict who may sign in in Pocket ID**, with the client's allowed user
@@ -66,8 +57,8 @@ them, the Secret never appears and the route stops serving until it does.
   (`fromEntities: [host]`) and nothing else, as `kguardian-frontend-ingress`
   does: a server without authentication behind one that has it (see
   [network policies](../../infrastructure/networking/network-policies.md)). Propose it with
-  the SecurityPolicy, in the same change.
+  the component, in the same change.
 - **Only browsers.** An API client, a webhook or a mobile app gets a
   redirect to Pocket ID instead of an answer. Paths such a client uses go on
-  a second HTTPRoute without the policy, and the app has to authenticate
-  them itself.
+  a second HTTPRoute, `<app>-api`, which the component leaves alone, and
+  the app has to authenticate them itself.

@@ -6,8 +6,13 @@ metadata:
   name: &app goldilocks
 spec:
   targetNamespace: observability
+  components:
+    - ../../../../components/gateway-oidc
   interval: 1h
   path: ./kubernetes/apps/observability/goldilocks/app
+  postBuild:
+    substitute:
+      APP: *app
   prune: true
   sourceRef:
     kind: GitRepository
