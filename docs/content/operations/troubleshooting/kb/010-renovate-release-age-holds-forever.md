@@ -19,11 +19,15 @@ gets them from Docker Hub; GHCR, quay.io and the others give none. Since
 Renovate 42, `minimumReleaseAgeBehaviour` defaults to `timestamp-required`,
 so an update without a timestamp is held forever.
 
-Docker Hub can lose them too: for anonymous requests it pages through only a
-repository's first 1,000 tags and answers `403 pagination offset too large`
-after that. Renovate then falls back to the registry's tag list, which has no
-timestamps. Renovate here doesn't sign in to Docker Hub, and n8n (over 8,000
-tags) still gets its PRs, so this hasn't hit us.
+Docker Hub limits anonymous requests to a repository's newest 1,000 tags and
+answers `403 pagination offset too large` after that. Before Renovate 45.29.0
+that 403 threw away every timestamp, which is why bykaj signs Renovate in to
+Docker Hub. Since then Renovate keeps the timestamps of the pages it fetched,
+newest first, so only tags older than the newest 1,000 lose theirs
+([renovatebot/renovate#47458](https://github.com/renovatebot/renovate/pull/47458)).
+Renovate here doesn't sign in, and needs to only if Docker Hub starts refusing
+its anonymous requests altogether: a 403 from `hub.docker.com` on the first
+page, just before the line under Fix.
 
 ## Fix
 
@@ -36,5 +40,5 @@ check.
 
 ## Prevention
 
-The [Renovate conventions](../../../reference/conventions/renovate.md#betas-that-look-like-releases)
+The [Renovate conventions](../../../reference/conventions/renovate.md#a-three-day-hold-where-a-bad-release-costs-most)
 say a release-age rule needs an image from a registry that gives timestamps.

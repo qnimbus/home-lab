@@ -76,6 +76,8 @@ tag is usually found and pulled within that window.
 - **Take the image from Docker Hub.** Other registries give no release
   timestamps, and the rule then holds every update for good. On Docker
   Hub the clock is the tag's last push, so a re-pushed tag waits again.
+  Renovate needs no Docker Hub login for it: anonymous requests see only
+  a repository's newest 1,000 tags, and Renovate keeps their timestamps.
 - **No automerge rule for it, and don't merge its PR while
   `renovate/stability-days` is pending.** The hold only works if the PR
   waits too.
