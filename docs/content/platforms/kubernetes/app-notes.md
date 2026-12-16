@@ -274,8 +274,8 @@ app has to reach it. Manifests:
   PVC were written with, and `fsGroup` makes the volume writable.
 - **`/app/cache` is an `emptyDir`.** Pocket ID keeps what it can download or
   render again there: the GeoLite database and default profile pictures.
-  The root filesystem is read-only, and without a writable cache the v3
-  upgrade fails at start. It needs no backup.
+  The root filesystem is read-only, and without a writable cache Pocket ID
+  can't store them. It needs no backup.
 
 #### Mail
 
@@ -312,16 +312,9 @@ signs every app's tokens. See [Network policies](../../infrastructure/networking
 | `mm-prod-geoip-databases.a2649acb697e2c09b632799562c076f2.r2.cloudflarestorage.com` | 443 | MaxMind redirects the download to a presigned URL in this bucket |
 | `raw.githubusercontent.com` | 443 | The icon library (`ICON_LIBRARY_URL`): its index, and the logos picked from it |
 | `c-mds.fidoalliance.org` | 443 | Names and icons of passkey providers (`FIDO_CMDS_URL`), fetched by a cron job |
-| `github.com`, `release-assets.githubusercontent.com` | 443 | Temporary, for the v2 → v3 upgrade only (below) |
 
 - **`VERSION_CHECK_DISABLED: "true"`**: the admin UI's update check calls
   `api.github.com`, which the policy doesn't allow. Renovate does that job.
-- **The v2 → v3 upgrade** downloads a one-off tool from
-  `github.com/pocket-id/upgrade` releases, which redirect to
-  `release-assets.githubusercontent.com`, and runs it from `/app/cache` on
-  the first v3 start. Until it finishes every page answers `503`. Both hosts,
-  and the `startupProbe` that keeps the liveness probe from restarting the
-  pod during the upgrade, go once the log says `The database is up to date`.
 - **`mds.fidoalliance.org`** (`FIDO_MDS_URL`) is only fetched when
   Authenticator verification is set to anything but Not required. Allow it
   before changing that setting.
