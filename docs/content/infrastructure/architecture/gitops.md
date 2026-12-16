@@ -73,6 +73,18 @@ The HelmRelease defaults land on every release, the ones bootstrap installed inc
 
 A Kustomization `dependsOn` another only when it can't be applied without it: a CRD, or an object the other one creates. Not to wait for something to become ready. [Flux Kustomization conventions](../../reference/conventions/flux-kustomization.md) lists the cases and the accepted exceptions.
 
+Waiting for an operator happens one level down, on the HelmRelease: the [postgres](../storage/postgres.md) and dragonfly components patch a `dependsOn` onto the app's HelmRelease, so the chart is installed only once the operator is. Paperless has both kinds:
+
+```mermaid
+graph TD
+    ks[/"Kustomization paperless"/] -- creates --> hr("HelmRelease paperless")
+    ks -. "dependsOn: CRD (LiteLLMVirtualKey)" .-> litellm[/"Kustomization litellm-operator"/]
+    ks -. "dependsOn: storage (accepted exception)" .-> ceph[/"Kustomization rook-ceph-cluster"/]
+    hr -. "dependsOn, from the postgres component" .-> cnpg("HelmRelease cloudnative-pg")
+```
+
+A Kustomization that isn't Ready pauses every Kustomization that depends on it, so each `dependsOn` at that level ties the app's deploys to another app's health. The HelmRelease's `dependsOn` only holds back the chart: the Kustomization still applies the app's other resources.
+
 ### CRDs from bootstrap
 
 Most Kustomizations that create custom resources (a `ServiceMonitor`, an `HTTPRoute`, a `VolumeSnapshot`) need no `dependsOn` on the operator that defines them, because [bootstrap](../../operations/runbooks/bootstrap.md#the-cluster) installs those CRDs before Flux starts:
@@ -84,7 +96,7 @@ Later, each chart's HelmRelease takes over its CRDs and keeps them up to date. T
 
 ### Errors
 
-Every namespace gets a Flux `Provider` and `Alert` from the `alerts` component, which send reconcile errors to Alertmanager ([Alerting](../../operations/alerting/index.md)). An `Alert` only sees its own namespace.
+Every namespace gets a Flux `Provider` and `Alert` from the [`alerts` component](../../platforms/kubernetes/components.md), which send reconcile errors to Alertmanager ([Alerting](../../operations/alerting/index.md)). An `Alert` only sees its own namespace.
 
 ## NAS: doco-cd
 
