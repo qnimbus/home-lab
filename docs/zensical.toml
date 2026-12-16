@@ -17,6 +17,14 @@ nav = [
   { "Home" = "index.md" },
   { "Infrastructure" = [
     "infrastructure/index.md",
+    { "Architecture" = [
+      "infrastructure/architecture/index.md",
+      { "GitOps" = "infrastructure/architecture/gitops.md" },
+      { "Secrets" = "infrastructure/architecture/secrets.md" },
+    ] },
+    { "Hardware" = [
+      "infrastructure/hardware/index.md",
+    ] },
     { "Networking" = [
       "infrastructure/networking/index.md",
       { "Network policies" = "infrastructure/networking/network-policies.md" },
@@ -36,7 +44,6 @@ nav = [
       "platforms/docker/index.md",
     ] },
   ] },
-  { "Secrets" = "secrets.md" },
   { "Operations" = [
     "operations/index.md",
     { "Runbooks" = [

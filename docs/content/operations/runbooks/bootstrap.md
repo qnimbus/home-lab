@@ -20,7 +20,7 @@ and the READMEs it links. The recipes are on [Just recipes](../../reference/just
    Ansible collections.
 2. **1Password:** sign in to `op`. It needs the vaults `homelab` (app and
    bootstrap secrets) and `homelab-restricted` (the cluster's certificate
-   authorities and admin credentials; see [Secrets](../../secrets.md)).
+   authorities and admin credentials; see [Secrets](../../infrastructure/architecture/secrets.md)).
 
 ## A new workstation
 

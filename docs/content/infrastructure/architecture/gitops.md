@@ -1,0 +1,78 @@
+---
+description: How Flux, doco-cd and Renovate turn a commit into running state
+---
+
+# GitOps
+
+Merging to `main` is the deploy. Flux applies `kubernetes/` to the cluster, doco-cd applies `docker/nas/` to the NAS, and neither needs anyone to run a command. A pull request is checked before it gets there:
+
+```mermaid
+graph TD
+    renovate["Renovate"] -- "dependency PR" --> pr["Pull request"]
+    you["Change in a branch"] --> pr
+    pr --> validate["validate workflow"]
+    pr --> konflate["konflate: rendered diff"]
+    pr --> review["Claude Review: verdict"]
+    pr -- "merge" --> main["main"]
+    main -- "webhook, or 5m sync" --> flux["Flux"] --> cluster["Cluster"]
+    main -- "webhook, or hourly poll" --> doco["doco-cd"] --> nas["NAS stacks"]
+```
+
+1. **validate** builds every kustomize overlay under `kubernetes/`, checks the result against the schemas, and builds this site ([Tooling & validation](../../reference/tooling.md#github-actions) has every workflow).
+2. **konflate** renders the pull request in the cluster and posts a check and a comment with the diff of what Flux would change. Only pull requests labelled `area/kubernetes` are rendered.
+3. **Claude Review** posts a verdict comment, which `just github merge` shows before it merges.
+
+Linting happens only in the pre-commit hooks on your machine, so a commit made with them skipped reaches `main` unlinted. Once merged, the Image Pull workflow has already pulled the new images onto one node, and Spegel serves them to the rest.
+
+## Kubernetes: Flux
+
+The [Flux Operator](https://fluxoperator.dev) runs Flux from a `FluxInstance` ([`flux-system/flux-instance`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/flux-system/flux-instance)), which syncs [`kubernetes/clusters/main`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/clusters/main) from `main` every five minutes, reading the repository as a GitHub App. A push to `main` also reaches `flux-receiver`, a GitHub webhook that starts the sync at once.
+
+`kubernetes/clusters/main/apps.yaml` holds one Kustomization, `cluster-apps`, which points at `./kubernetes/apps`. Flux finds the top-most `kustomization.yaml` in each folder there, so every namespace's folder applies its own `namespace.yaml`, its apps' `ks.yaml` files and the `cluster-settings` component. Each `ks.yaml` is a Flux Kustomization for one app. [Kubernetes](../../platforms/kubernetes/index.md) has the layout of an app folder.
+
+### Cluster-wide defaults
+
+`cluster-apps` patches these onto every Kustomization and HelmRelease it manages, so apps don't repeat them (and [mustn't restate them](../../reference/conventions/helm-values.md)):
+
+| On | Setting | Opt out |
+| --- | --- | --- |
+| Kustomization | `postBuild.substituteFrom` the namespace's `cluster-settings` ConfigMap | Label `substitution.flux.home.arpa/disabled: "true"` |
+| Kustomization | `retryInterval: 2m`, `timeout: 15m` | — |
+| Kustomization | `deletionPolicy: WaitForTermination` | — |
+| HelmRelease | `maxHistory: 3`, `timeout: 15m` | — |
+| HelmRelease | Install `RetryOnFailure`, upgrade `RemediateOnFailure` with 2 retries and `cleanupOnFail` | — |
+| HelmRelease | `install.crds` and `upgrade.crds: CreateReplace` | Label `crds.flux.home.arpa/disabled: "true"` sets both to `Skip` |
+| HelmRelease | `driftDetection.mode: enabled` | Label `drift-detection.flux.home.arpa/disabled: "true"` |
+| CNPG `Cluster` | `initdb` instead of recovery from Barman | Opt in: label the Kustomization `components.postgres/cnpg=init` |
+
+!!! warning "Deleting a Kustomization deletes its resources"
+
+    `WaitForTermination` deletes what the Kustomization applied and waits for it to go, even with `prune: false`. To move an app without losing its data, patch `deletionPolicy: Orphan` onto the old Kustomization in the cluster first.
+
+!!! warning "The substitution opt-out replaces the whole list"
+
+    The `substituteFrom` patch replaces an app's own list, so only an app with a `substituteFrom` of its own (or whose files bootstrap reads verbatim, as Flux's own are) opts out.
+
+The HelmRelease defaults land on every release, the ones bootstrap installed included, and the CRD policy is explained on [CRDs installed by Helm releases](../../reference/conventions/helm-crds.md).
+
+### Dependencies
+
+A Kustomization `dependsOn` another only when it can't be applied without it: a CRD, or an object the other one creates. Not to wait for something to become ready. [Flux Kustomization conventions](../../reference/conventions/flux-kustomization.md) lists the cases and the accepted exceptions.
+
+### Errors
+
+Every namespace gets a Flux `Provider` and `Alert` from the `alerts` component, which send reconcile errors to Alertmanager ([Alerting](../../operations/alerting/index.md)). An `Alert` only sees its own namespace.
+
+## NAS: doco-cd
+
+[doco-cd](https://github.com/kimdre/doco-cd) runs on the NAS and deploys every directory one level under `docker/nas/` as a Compose stack, configured by [`docker/nas/.doco-cd.yaml`](https://github.com/qnimbus/home-lab/blob/main/docker/nas/.doco-cd.yaml). It reads the public repository over HTTPS without credentials. A push to `main` reaches it through a GitHub webhook relayed by the cluster's `network/doco-cd-webhook` route, and it polls every hour in case the webhook is missed.
+
+- **A removed directory is a removed stack** (`auto_discovery.delete`). Renaming or renumbering one deletes and recreates the stack, anonymous volumes included: the `NN-` prefix only orders them.
+- **doco-cd deploys itself** (`99-doco-cd`). A merged change to it replaces the container, and the old one comes back if the new one never turns healthy.
+- **Secrets are `op://` references** that doco-cd resolves at every deploy ([Secrets](secrets.md#the-nas-doco-cd)). A doco-cd change that needs a new secret file on the NAS needs `just bootstrap nas` run before it merges.
+
+[Docker](../../platforms/docker/index.md) lists the stacks, and the [Adding a NAS app](../../operations/runbooks/adding-a-nas-app.md) runbook has how to add one.
+
+## Dependency updates: Renovate
+
+[Renovate](https://docs.renovatebot.com) runs as a scheduled GitHub workflow (`renovate.yaml`) with [`.renovaterc.json5`](https://github.com/qnimbus/home-lab/blob/main/.renovaterc.json5), which extends `home-operations/renovate-presets`. It opens a pull request for every chart, image, GitHub Action, mise tool and Talos or Kubernetes version, and they go through the same checks as any other change. [Renovate conventions](../../reference/conventions/renovate.md) has when a version needs a `# renovate:` comment, and how pre-releases that look like releases are held back.

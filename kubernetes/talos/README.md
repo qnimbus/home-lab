@@ -24,7 +24,7 @@ address nodes by IP.
 ## Secrets (1Password)
 
 All sensitive values are `op://homelab-restricted/talos/...` references resolved at render time — nothing
-sensitive is ever checked into this repo. Item `talos` (Secure Note) in the `homelab-restricted` vault, next to `cluster` (see `docs/content/secrets.md` for why that vault is kept apart):
+sensitive is ever checked into this repo. Item `talos` (Secure Note) in the `homelab-restricted` vault, next to `cluster` (see `docs/content/infrastructure/architecture/secrets.md` for why that vault is kept apart):
 
 | Field                               | Meaning                                                 |
 | ----------------------------------- | ------------------------------------------------------- |

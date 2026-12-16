@@ -1,10 +1,5 @@
 ---
 description: How runtime secrets reach the cluster, the NAS, the workstation's bootstrap tooling and GitHub Actions
-hide:
-  - navigation
-  - toc
-  - footer
-  - feedback
 ---
 
 # Secrets
@@ -18,7 +13,7 @@ No secret is in Git. Every one lives in 1Password and is read from there by what
 | The workstation     | `op inject`, for bootstrap and Talos configs; the admin credentials | `homelab`, `homelab-restricted` | The signed-in `op` session                                  |
 | GitHub Actions      | `1password/load-secrets-action`                         | `GitHub`  | A service account token, the repository secret `OP_SERVICE_ACCOUNT_TOKEN` |
 
-An item is found by its title on every path. Titles have to differ in more than case: see [ExternalSecret conventions](reference/conventions/external-secrets.md#item-titles-differ-in-more-than-case).
+An item is found by its title on every path. Titles have to differ in more than case: see [ExternalSecret conventions](../../reference/conventions/external-secrets.md#item-titles-differ-in-more-than-case).
 
 ## The cluster: External Secrets
 
@@ -29,7 +24,7 @@ ExternalSecret ─▶ operator ─▶ ClusterSecretStore onepassword ─▶ onep
 PushSecret     ─▶ operator ─▶                  (same path, writing)
 ```
 
-- **How to write one** is in [ExternalSecret conventions](reference/conventions/external-secrets.md): every field of an item, prefixed with the app's name.
+- **How to write one** is in [ExternalSecret conventions](../../reference/conventions/external-secrets.md): every field of an item, prefixed with the app's name.
 - **A value for `${VAR}` substitution** that mustn't go into the plaintext `cluster-settings` ConfigMap comes from an ExternalSecret too, read through the app's own `postBuild.substituteFrom` (as `network/cloudflare-tunnel` does).
 - **Writing back:** seven `PushSecret`s copy the gateways' TLS certificates into 1Password (`network/certificates`), so a rebuilt cluster restores them instead of asking Let's Encrypt again. They use `deletionPolicy: None`: deleting one leaves the item.
 - **The chicken and egg:** Connect needs its own credentials before any `ExternalSecret` can work, and Flux needs its GitHub App key before it can start. Bootstrap renders both Secrets from 1Password with `op inject` and applies them first ([`bootstrap/kubernetes/kustomize/manifests`](https://github.com/qnimbus/home-lab/tree/main/bootstrap/kubernetes/kustomize/manifests)). Nothing in Git recreates or rotates them afterwards.

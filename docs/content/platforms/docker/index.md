@@ -15,7 +15,7 @@ each under
     Until then, the
     [Adding a NAS app](../../operations/runbooks/adding-a-nas-app.md)
     runbook and
-    [Secrets](../../secrets.md#the-nas-doco-cd) cover the details.
+    [Secrets](../../infrastructure/architecture/secrets.md#the-nas-doco-cd) cover the details.
 
 ## Stacks
 

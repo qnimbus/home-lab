@@ -29,13 +29,13 @@ kubernetes/apps/<namespace>/
 
 ## The Flux Kustomization
 
+What `cluster-apps` patches onto every Kustomization and HelmRelease is on
+[GitOps](../../infrastructure/architecture/gitops.md#cluster-wide-defaults).
+
 !!! note "Placeholder"
 
-    To be written: what `cluster-apps` patches onto every Kustomization and
-    HelmRelease, and when `dependsOn`, `wait` and `healthChecks` are used.
-    Until then, see
-    [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/main/CLAUDE.md)
-    and
+    To be written: when `dependsOn`, `wait` and `healthChecks` are used.
+    Until then, see the
     [flux-kustomization conventions](../../reference/conventions/flux-kustomization.md).
 
 ## The HelmRelease

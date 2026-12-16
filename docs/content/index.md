@@ -46,7 +46,7 @@ GitOps and the occasional questionable engineering decision.
 
     Hardware, networking and storage.
 
-    [Explore :lucide-arrow-right:](infrastructure/networking/network-policies.md)
+    [Explore :lucide-arrow-right:](infrastructure/index.md)
 
 -   :lucide-boxes:{ .lg .middle }
 
@@ -70,7 +70,7 @@ GitOps and the occasional questionable engineering decision.
 
     Identity, credentials and security.
 
-    [Explore :lucide-arrow-right:](secrets.md)
+    [Explore :lucide-arrow-right:](infrastructure/architecture/secrets.md)
 
 -   :lucide-terminal:{ .lg .middle }
 
