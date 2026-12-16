@@ -61,6 +61,8 @@ The [Flux Operator](https://fluxoperator.dev) runs Flux from a `FluxInstance` ([
 
     `WaitForTermination` deletes what the Kustomization applied and waits for it to go, even with `prune: false`. To move an app without losing its data, patch `deletionPolicy: Orphan` onto the old Kustomization in the cluster first.
 
+`cluster-apps` itself is the exception: its own `deletionPolicy` is `Orphan`. Deleting it (by renaming it, moving `apps.yaml`, or recreating Flux during a re-bootstrap) leaves every Kustomization it applied running. With `WaitForTermination`, deleting it would delete every app in the cluster, PVCs and databases included. The patch only sets the Kustomizations beneath it, so removing one app still deletes that app.
+
 !!! warning "The substitution opt-out replaces the whole list"
 
     The `substituteFrom` patch replaces an app's own list, so only an app with a `substituteFrom` of its own (or whose files bootstrap reads verbatim, as Flux's own are) opts out.
