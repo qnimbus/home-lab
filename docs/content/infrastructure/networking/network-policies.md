@@ -33,6 +33,10 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `ai/kubectl-mcp`         | the `kubectl` MCP server         | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/kubesearch-mcp`      | the `kubesearch` MCP server      | both           | In: the LiteLLM proxy. Out: CoreDNS, GitHub                                                  | LLM         |
 | `ai/unifi-network-mcp`   | the `unifi_network` MCP server   | both           | In: the LiteLLM proxy. Out: CoreDNS, the UniFi gateway                                       | LLM, Credentials |
+| `downloads/prowlarr-ingress` | Prowlarr | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api`, Sonarr, Radarr and the kubelet's probes | Gateway login |
+| `downloads/radarr-ingress` | Radarr | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api` and `/feed`, Configarr, Prowlarr, Seerr and the kubelet's probes | Gateway login |
+| `downloads/sabnzbd-ingress` | Sabnzbd | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api`, Sonarr, Radarr and the kubelet's probes | Gateway login |
+| `downloads/sonarr-ingress` | Sonarr | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api` and `/feed`, Configarr, Prowlarr, Seerr and the kubelet's probes | Gateway login |
 | `observability/goldilocks-dashboard-ingress` | Goldilocks' dashboard | ingress | `envoy-internal`, which signs users in through Pocket ID, and the kubelet's probes | Gateway login |
 | `observability/kguardian-broker-ingress` | kguardian's broker, which holds everything it recorded | ingress | kguardian's web UI and llm-bridge, and its controllers, which run on the host network (`host`, `remote-node`, `kube-apiserver`) | LLM |
 | `observability/kguardian-frontend-ingress` | kguardian's web UI | ingress | `envoy-internal`, which signs users in through Pocket ID, and the kubelet's probes | LLM |

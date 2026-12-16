@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: prowlarr-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: prowlarr
+      app.kubernetes.io/name: prowlarr
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+            io.kubernetes.pod.namespace: network
+        - matchLabels:
+            app.kubernetes.io/instance: radarr
+            app.kubernetes.io/name: radarr
+        - matchLabels:
+            app.kubernetes.io/instance: sonarr
+            app.kubernetes.io/name: sonarr
+      toPorts:
+        - ports:
+            - port: "9696"
+              protocol: TCP
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "9696"
+              protocol: TCP

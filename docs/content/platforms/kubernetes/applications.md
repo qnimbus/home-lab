@@ -76,11 +76,11 @@ until the page is up to date and every app has a purpose.
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [configarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/configarr) | Syncs TRaSH quality profiles and custom formats into Sonarr and Radarr | — | — |
-| [prowlarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/prowlarr) | Indexer proxy for Sonarr and Radarr | internal | backup, scale-to-zero (NFS) |
-| [radarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/radarr) | Movie automation | internal | backup, scale-to-zero (NFS) |
-| [sabnzbd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sabnzbd) | Usenet downloader | internal | backup, scale-to-zero (NFS) |
+| [prowlarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/prowlarr) | Indexer proxy for Sonarr and Radarr | internal | backup, gateway login, scale-to-zero (NFS) |
+| [radarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/radarr) | Movie automation | internal | backup, gateway login, scale-to-zero (NFS) |
+| [sabnzbd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sabnzbd) | Usenet downloader | internal | backup, gateway login, scale-to-zero (NFS) |
 | [seerr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/seerr) | Request portal for films and series | internal | backup |
-| [sonarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sonarr) | TV series automation | internal | backup, scale-to-zero (NFS) |
+| [sonarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sonarr) | TV series automation | internal | backup, gateway login, scale-to-zero (NFS) |
 
 ## [`external-secrets`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/external-secrets)
 
