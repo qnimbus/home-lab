@@ -30,8 +30,6 @@ metadata:
     substitution.flux.home.arpa/disabled: "true"
 spec:
   targetNamespace: external-secrets
-  dependsOn:
-    - name: external-secrets
   interval: 1h
   path: ./kubernetes/apps/external-secrets/external-secrets/stores/onepassword
   prune: true

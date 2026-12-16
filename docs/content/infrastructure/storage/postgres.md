@@ -168,7 +168,7 @@ The database operators, and pgAdmin to look inside the databases. Nothing in [`k
 | App                       | What it does                                                      | Notes                                                                    |
 | ------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `cloudnative-pg-operator` | The CloudNative-PG operator, its dashboard and alert rules        | The HelmRelease is `cloudnative-pg`                                      |
-| `plugin-barman-cloud`     | CNPG plugin that ships base backups and WAL to S3 (`ObjectStore`) | `dependsOn` `cert-manager`, not the operator: it waits for it at runtime |
+| `plugin-barman-cloud`     | CNPG plugin that ships base backups and WAL to S3 (`ObjectStore`) | Needs cert-manager, which bootstrap installs; waits for the operator at runtime |
 | `dragonfly-operator`      | The Dragonfly operator and its dashboard                          | Lives in [dragonfly/](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/dragonfly); the HelmRelease has the same name   |
 | [`pgadmin`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin)    | pgAdmin, a web UI for every CNPG `Cluster`                        | `pgadmin.${DOMAIN_CLUSTER}`; login from the `pgadmin` 1Password item     |
 
@@ -177,7 +177,7 @@ The first two share [cloudnative-pg/ks.yaml](https://github.com/qnimbus/home-lab
 ### How it fits together
 
 - **Apps wait for an operator through their HelmRelease, not their Kustomization.** Each component patches `dependsOn` onto the app's HelmRelease: `cloudnative-pg` or `dragonfly-operator`, in `database`. Renaming one of these HelmReleases therefore breaks every consumer; find them with `grep -rl "components/postgres\|components/dragonfly" kubernetes/apps --include=ks.yaml`.
-- **`plugin-barman-cloud` talks to the operator over mutual TLS.** Its chart creates a self-signed `Issuer` and two `Certificate`s, which is why its Kustomization depends on `cert-manager` (for the CRDs, not for a `ClusterIssuer`).
+- **`plugin-barman-cloud` talks to the operator over mutual TLS.** Its chart creates a self-signed `Issuer` and two `Certificate`s, so it needs cert-manager's CRDs and webhook, but no `ClusterIssuer`. Its Kustomization has no `dependsOn` on `cert-manager`: bootstrap installs cert-manager before Flux starts, so it is always there.
 - **Dashboards reach Grafana two ways.** The CNPG chart only renders a ConfigMap (`monitoring.grafanaDashboard.create`), so [grafanadashboard.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/database/cloudnative-pg/operator/app/grafanadashboard.yaml) wraps it in a `GrafanaDashboard`. The Dragonfly chart renders its own `GrafanaDashboard` (`grafanaDashboard.grafanaOperator`). See [observability](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/README.md) for how Grafana selects them.
 - **The alert rules cover every `Cluster` in the cluster**, whichever namespace it is in: [prometheusrule.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/database/cloudnative-pg/operator/app/prometheusrule.yaml) reads the `cnpg_*` metrics the instances export. Backup alerting is the component's business, see [Caveats](#caveats).
 

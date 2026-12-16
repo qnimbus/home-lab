@@ -19,7 +19,7 @@ PushSecret     ─▶ operator ─▶                  (same path, writing)
 
 - **The one Secret that can't come from an `ExternalSecret`** is `onepassword-connect-secrets`: Connect's credentials file and the access token the store authenticates with. Bootstrap creates it from 1Password with `op inject` ([secrets.yaml](../../../bootstrap/kubernetes/kustomize/manifests/external-secrets/secrets.yaml)). Flux doesn't manage it, so nothing in this folder recreates or rotates it.
 - **Bootstrap installs this namespace before Flux exists**, from the same files Flux reconciles later: both releases from their `app/` folder, then the ClusterSecretStore with a plain `kubectl apply` ([apps.yaml](../../../bootstrap/kubernetes/helmfile/apps.yaml)). Flux itself needs a secret from 1Password to start.
-- **`onepassword-store` is a second Kustomization** because Flux dry-runs everything in a Kustomization before applying any of it, and the `ClusterSecretStore` CRD only exists once the operator's chart is installed.
+- **`onepassword-store` is a second Kustomization** so that its `wait: true` reports the store's health on its own (see Gotchas). It has no `dependsOn` on `external-secrets`: bootstrap installs the operator, CRDs included, and applies the store itself before Flux starts.
 
 Other apps don't `dependsOn` anything here; see [flux-kustomization conventions](../../../docs/content/reference/conventions/flux-kustomization.md).
 

@@ -26,9 +26,6 @@ metadata:
   name: &app plugin-barman-cloud
 spec:
   targetNamespace: database
-  dependsOn:
-    - name: cert-manager
-      namespace: cert-manager
   interval: 1h
   path: ./kubernetes/apps/database/cloudnative-pg/plugin-barman-cloud/app
   prune: true

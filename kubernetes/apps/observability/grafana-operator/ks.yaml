@@ -31,7 +31,6 @@ metadata:
 spec:
   targetNamespace: observability
   dependsOn:
-    - name: grafana-operator
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h

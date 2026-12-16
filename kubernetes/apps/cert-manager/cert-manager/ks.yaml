@@ -28,8 +28,6 @@ metadata:
   name: cert-manager-issuers
 spec:
   targetNamespace: cert-manager
-  dependsOn:
-    - name: cert-manager
   interval: 1h
   path: ./kubernetes/apps/cert-manager/cert-manager/issuers
   prune: true
