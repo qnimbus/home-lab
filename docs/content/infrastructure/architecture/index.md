@@ -11,31 +11,26 @@ The platform has two halves, both driven from this one Git repository:
 - **The NAS**: a TrueNAS SCALE host with ZFS for bulk storage, shared with the cluster over NFS and SMB, and the destination of its backups. It also runs a few Docker Compose stacks from [`docker/nas/`](https://github.com/qnimbus/home-lab/tree/main/docker/nas), deployed by doco-cd: services that sit next to the storage, or that must keep working when the cluster is down (BGP, Traefik, DNS records, the LLM servers on its GPU).
 
 ```mermaid
-graph LR
+graph TD
+    renovate["Renovate"] -- "PRs" --> git
+
     subgraph git["GitHub: qnimbus/home-lab"]
         k8s["kubernetes/"]
         docker["docker/nas/"]
     end
 
     subgraph cluster["Kubernetes cluster (Talos)"]
-        flux["Flux"]
-        apps["Apps"]
-        ceph[("Rook-Ceph")]
+        flux["Flux"] --> apps["Apps"] --> ceph[("Rook-Ceph")]
     end
 
     subgraph nas["TrueNAS"]
-        doco["doco-cd"]
-        stacks["Compose stacks<br/>(FRR, Traefik, dexd, llama.cpp)"]
+        doco["doco-cd"] --> stacks["Compose stacks<br/>FRR, Traefik,<br/>dexd, llama.cpp"]
         zfs[("ZFS pool")]
     end
 
     k8s -- "webhook / 5m sync" --> flux
     docker -- "webhook / hourly poll" --> doco
-    flux --> apps
-    apps --> ceph
-    doco --> stacks
-    apps -- "NFS / SMB / Kopiur backups" --> zfs
-    renovate["Renovate"] -- "PRs" --> git
+    apps -- "NFS / SMB /<br/>Kopiur backups" --> zfs
 ```
 
 Nobody runs `kubectl apply` or `docker compose up` to deploy: merging to `main` is the deploy. [GitOps](gitops.md) has how a commit gets there.
