@@ -79,7 +79,7 @@ spec:
     trusted_proxy_ranges:
       - 10.42.0.0/16
     use_x_forwarded_for: true
-  image: docker.io/litellm/litellm:v1.113.2@sha256:c4f105ce8091b5db83d35af2a6774002e446ee72b5969761be475cb9f096993a
+  image: docker.io/litellm/litellm:v1.113.4@sha256:81d3e9bd0f7f2009b8da0fcf2c047f8b83b1dabbd040e62db613cb43ea597bed
   litellmSettings:
     cache: true
     cache_params:
