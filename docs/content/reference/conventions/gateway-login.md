@@ -36,9 +36,10 @@ spec:
 - **Don't write the policy by hand.** An app whose route or item doesn't fit
   the component's names gets its route or item renamed, or the component a
   variable, not a copy.
-- **The Pocket ID defaults stay.** The callback is
-  `https://<host>/oauth2/callback` on the route's own hostname, `/logout`
-  ends the session, and the scope is `openid`.
+- **The other `oidc` fields stay at Envoy's defaults.** The callback is
+  `https://<host>/oauth2/callback` on the route's own hostname, and the
+  scope is `openid`. Only the logout path is set, to `/oauth2/logout`: the
+  default `/logout` would hide an app's own `/logout` behind the gateway.
 - **Restrict who may sign in in Pocket ID**, with the client's allowed user
   groups, not in the policy. Pocket ID refuses everyone else before a token
   is issued.

@@ -44,7 +44,7 @@ Find what uses it with
   `https://<host>/oauth2/callback`, and the allowed user groups. Put its ID
   and secret in the item. Until both are there the Secret doesn't exist,
   and the route answers with an error instead of the app.
-- **Signing out** at `/logout` clears the gateway's session cookies for that
+- **Signing out** at `/oauth2/logout` clears the gateway's session cookies for that
   host. The Pocket ID session stays signed in, so the next visit gets in
   without a prompt.
 - **Anything that reaches the Service directly skips the login.** Each app

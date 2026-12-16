@@ -10,6 +10,7 @@ spec:
       name: ${APP}-oidc
     clientSecret:
       name: ${APP}-oidc
+    logoutPath: /oauth2/logout
     provider:
       issuer: https://${DOMAIN_ID}
   targetRefs:
