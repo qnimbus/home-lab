@@ -27,6 +27,9 @@ releases:
   - name: grafana-operator
     namespace: observability
 
+  - name: kopiur
+    namespace: system
+
   - name: kube-prometheus-stack
     namespace: observability
 

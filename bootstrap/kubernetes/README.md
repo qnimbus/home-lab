@@ -38,9 +38,9 @@ graph LR
      - `external-secrets/onepassword-connect-secrets` - 1Password Connect
        credentials file and token (also read by the `onepassword` ClusterSecretStore).
    - `helmfile/crds.yaml` - CRDs extracted from upstream charts
-     (envoy-gateway incl. Gateway API, grafana-operator, kube-prometheus-stack, snapshot-controller)
+     (envoy-gateway incl. Gateway API, grafana-operator, kopiur, kube-prometheus-stack, snapshot-controller)
      and applied directly, so the first Flux reconcile doesn't fail dry-runs on
-     `HTTPRoute`/`ServiceMonitor`/snapshot resources while their charts are
+     `HTTPRoute`/`ServiceMonitor`/snapshot/kopiur resources while their charts are
      still installing.
 5. **apps** - `helmfile sync` of `helmfile/apps.yaml`, the minimal release
    chain Flux needs before it can take over:

@@ -108,7 +108,7 @@ postBuild:
     # KOPIUR_MOVER_GID: "65534"     # default: 1000 — must match the pod's runAsGroup
 ```
 
-Don't add a `dependsOn` on `kopiur`/`kopiur-repository` for the backup component: until the kopiur CRDs and its admission webhook exist (fresh cluster), the first apply fails (the webhook admits a policy whose `nas` ClusterRepository doesn't exist yet) and Flux's retry picks it up. That one-off failure on bootstrap is accepted over carrying a dependency every backed-up app would need.
+Don't add a `dependsOn` on `kopiur`/`kopiur-repository` for the backup component. Bootstrap installs the kopiur CRDs, and the webhook accepts a policy whose `nas` ClusterRepository doesn't exist yet. On a fresh cluster the first apply can still fail while kopiur's admission webhook is registered but not yet serving, and Flux's retry picks it up. That one-off failure is accepted over carrying a dependency every backed-up app would need.
 
 A volume on `ceph-block` (the component's default storage class) does get a `dependsOn` on the storage behind it, the accepted exception in `docs/content/reference/conventions/flux-kustomization.md`:
 

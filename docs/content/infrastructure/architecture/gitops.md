@@ -78,9 +78,9 @@ A Kustomization `dependsOn` another only when it can't be applied without it: a 
 Most Kustomizations that create custom resources (a `ServiceMonitor`, an `HTTPRoute`, a `VolumeSnapshot`) need no `dependsOn` on the operator that defines them, because [bootstrap](../../operations/runbooks/bootstrap.md#the-cluster) installs those CRDs before Flux starts:
 
 - **The charts bootstrap installs in full** ([`apps.yaml`](https://github.com/qnimbus/home-lab/blob/main/bootstrap/kubernetes/helmfile/apps.yaml): Cilium, CoreDNS, Spegel, cert-manager, External Secrets, 1Password Connect, the Flux Operator and Flux) bring their own CRDs.
-- **For four more charts, bootstrap installs only the CRDs.** [`crds.yaml`](https://github.com/qnimbus/home-lab/blob/main/bootstrap/kubernetes/helmfile/crds.yaml) renders their CRDs and applies them with `kubectl`, without installing the charts themselves: Envoy Gateway (the Gateway API), grafana-operator, kube-prometheus-stack (the Prometheus Operator's `monitoring.coreos.com` kinds) and snapshot-controller.
+- **For five more charts, bootstrap installs only the CRDs.** [`crds.yaml`](https://github.com/qnimbus/home-lab/blob/main/bootstrap/kubernetes/helmfile/crds.yaml) renders their CRDs and applies them with `kubectl`, without installing the charts themselves: Envoy Gateway (the Gateway API), grafana-operator, kopiur, kube-prometheus-stack (the Prometheus Operator's `monitoring.coreos.com` kinds) and snapshot-controller.
 
-Later, each chart's HelmRelease takes over its CRDs and keeps them up to date. This only matters on a fresh cluster: once installed, the CRDs stay. A resource whose CRD comes from any other chart needs a `dependsOn` on the Kustomization that installs it, or that chart added to `crds.yaml`.
+Later, each chart's HelmRelease takes over its CRDs and keeps them up to date. This only matters on a fresh cluster: once installed, the CRDs stay. A resource whose CRD comes from any other chart needs a `dependsOn` on the Kustomization that installs it, or that chart added to `crds.yaml`. The exceptions are the operators behind the database and KEDA components: there a fresh cluster's first apply fails and Flux retries it, as the [`dependsOn` convention](../../reference/conventions/flux-kustomization.md#dont-use-it-for) explains.
 
 ### Errors
 

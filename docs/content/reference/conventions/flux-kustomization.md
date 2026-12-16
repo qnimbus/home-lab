@@ -16,16 +16,17 @@ runtime.
 ### Use it for
 
 - **Operator → CRD consumer**: a Kustomization defining a CR
-  (`ClusterIssuer`, `ScaledObject`) whose CRD another app's Helm chart
-  installs. Not needed when bootstrap's CRD-only phase already installs
-  that CRD: check the chart list in
-  `bootstrap/kubernetes/helmfile/crds.yaml` first.
-- **An app's own two-stage split** (`tuppr` → `tuppr-upgrade`,
-  `grafana-operator` → `grafana-operator-instance`): two `Kustomization`
-  documents in one `ks.yaml`, the operator (HelmRelease + `healthChecks`
-  on it), then the CRD instances (`dependsOn` the operator). Flux dry-runs
-  every resource in a Kustomization before applying any of them, so the
-  two can never share one.
+  (`LiteLLMVirtualKey`, `InterceptorRoute`, `Connector`) whose CRD another
+  app's Helm chart installs. Not needed when bootstrap already installs
+  that CRD, which it does for every chart in
+  `bootstrap/kubernetes/helmfile/crds.yaml` (CRDs only) and
+  `bootstrap/kubernetes/helmfile/apps.yaml` (the whole chart: Cilium,
+  cert-manager, External Secrets, Flux). Check both first.
+- **An app's own two-stage split** (`tuppr` → `tuppr-upgrade`): two
+  `Kustomization` documents in one `ks.yaml`, the operator (HelmRelease +
+  `healthChecks` on it), then the CRD instances (`dependsOn` the
+  operator). Flux dry-runs every resource in a Kustomization before
+  applying any of them, so the two can never share one.
 - **The storage behind a PVC** (accepted exception): `rook-ceph-cluster`
   for `ceph-block`, `csi-driver-nfs` for `nfs`, `csi-driver-smb` for an SMB
   volume (its Kustomization also creates the mount credentials). Runtime
@@ -62,6 +63,13 @@ runtime.
   `dependsOn` would be checked on every reconcile instead: an operator
   that isn't Ready would pause every app with a database. The components
   already order the app's HelmRelease after the operator's.
+- The other operators behind a component, for the same reason: `keda`
+  for a `ScaledObject` (`components/keda/*`) and `kopiur` or
+  `kopiur-repository` for `components/kopiur/backup`. Bootstrap installs
+  kopiur's CRDs; until its admission webhook serves, Flux retries.
+  `keda-add-ons-http` is the exception: its `InterceptorRoute` CRD comes
+  only from that chart, so `components/keda/http-scaler` needs the
+  `dependsOn`.
 - If a dependent genuinely can't tolerate the secret being briefly absent,
   move the `ExternalSecret` into an upstream Kustomization the dependent
   already depends on and gate it there (`wait: true`, or `healthChecks` as
