@@ -20,17 +20,19 @@ graph TD
     end
 
     subgraph cluster["Kubernetes cluster (Talos)"]
+        direction LR
         flux["Flux"] --> apps["Apps"] --> ceph[("Rook-Ceph")]
     end
 
     subgraph nas["TrueNAS"]
-        doco["doco-cd"] --> stacks["Compose stacks<br/>FRR, Traefik,<br/>dexd, llama.cpp"]
+        direction LR
+        doco["doco-cd"] --> stacks["Compose stacks<br/>FRR, Traefik, dexd, llama.cpp"]
         zfs[("ZFS pool")]
     end
 
-    k8s -- "webhook / 5m sync" --> flux
-    docker -- "webhook / hourly poll" --> doco
-    apps -- "NFS / SMB /<br/>Kopiur backups" --> zfs
+    k8s -- "Flux: webhook / 5m sync" --> cluster
+    docker -- "doco-cd: webhook / hourly poll" --> nas
+    cluster -- "NFS / SMB / Kopiur backups" --> nas
 ```
 
 Nobody runs `kubectl apply` or `docker compose up` to deploy: merging to `main` is the deploy. [GitOps](gitops.md) has how a commit gets there.
