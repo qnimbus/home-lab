@@ -38,7 +38,7 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `observability/kguardian-frontend-ingress` | kguardian's web UI | ingress | `envoy-internal`, which signs users in through Pocket ID, and the kubelet's probes | LLM |
 | `observability/kguardian-llm-bridge` | kguardian's AI assistant and `kguardian` MCP server | both | In: the LiteLLM proxy, kguardian's web UI. Out: CoreDNS, kguardian's broker, the LiteLLM proxy | LLM |
 | `default/paperless-egress` | paperless, with its Gotenberg and Tika sidecars | egress | CoreDNS, its Postgres, its Dragonfly, the LiteLLM proxy, the `envoy-external` pods (Pocket ID), `raw.githubusercontent.com` (the Dutch OCR model, at startup), `imap.gmail.com` on 993 (mail fetching). Not `api.github.com`: the update check is off | LLM |
-| `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com`, `c-mds.fidoalliance.org`, and for the v3 upgrade only `github.com` and `release-assets.githubusercontent.com` | Internet, Credentials |
+| `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com`, `c-mds.fidoalliance.org` | Internet, Credentials |
 | `actions-runner-system/workflow-dispatch-egress` | the `workflow-dispatch` CronJobs | egress | CoreDNS, `api.github.com` | Credentials |
 
 The [AI](../../platforms/kubernetes/ai.md) page, [App Notes → ai](../../platforms/kubernetes/app-notes.md#ai) and [App Notes → Pocket ID](../../platforms/kubernetes/app-notes.md#pocket-id) have each rule and why it is there.
