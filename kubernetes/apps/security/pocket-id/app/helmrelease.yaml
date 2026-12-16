@@ -45,6 +45,15 @@ spec:
                     path: /healthz
                     port: &port 1411
               readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 30
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  periodSeconds: 10
             resources:
               requests:
                 cpu: 10m
@@ -56,6 +65,10 @@ spec:
               capabilities:
                 drop: ["ALL"]
     persistence:
+      cache:
+        type: emptyDir
+        globalMounts:
+          - path: /app/cache
       data:
         existingClaim: "${KOPIUR_CLAIM:=${APP}}"
         globalMounts:

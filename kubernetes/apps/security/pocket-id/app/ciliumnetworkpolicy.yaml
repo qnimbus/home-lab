@@ -27,6 +27,14 @@ spec:
             - port: "2525"
               protocol: TCP
     - toFQDNs:
+        - matchName: github.com
+        - matchName: release-assets.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: c-mds.fidoalliance.org
         - matchName: download.maxmind.com
         - matchName: mm-prod-geoip-databases.a2649acb697e2c09b632799562c076f2.r2.cloudflarestorage.com
         - matchName: raw.githubusercontent.com

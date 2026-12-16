@@ -238,8 +238,9 @@ in with passkeys only. It is public, on `envoy-external` at the apex of
 app has to reach it. Manifests:
 [`kubernetes/apps/security/pocket-id`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/security/pocket-id).
 
-- **Everything it knows is in its SQLite database**
-  (`/app/data/pocket-id.db`) on the `pocket-id` PVC, next to uploaded logos:
+- **Everything it knows is in its SQLite databases**
+  (`/app/data/pocket-id.db`, and `francis.db` beside it) on the `pocket-id`
+  PVC, next to uploaded logos:
   users, passkeys, groups, OIDC clients and their secrets, and every setting
   made in its admin UI, SMTP included. None of it is in Git, so the
   [kopiur](../../infrastructure/storage/backups.md#kopiur)
@@ -268,10 +269,13 @@ app has to reach it. Manifests:
 - **The `groups` claim is only sent when a client asks for the `groups`
   scope.** A client that restricts access by group must request it, or every
   user looks group-less.
-- **It runs as UID 1000 without `PUID`/`PGID`.** The image's entrypoint only
-  `chown`s `/app/data` and drops privileges when started as root; as any
-  other user it runs the binary directly, and `fsGroup` makes the volume
-  writable.
+- **It runs as UID 1000, not the image's 65532.** The image runs the binary
+  directly and changes no owners, so the pod keeps the UID the files on the
+  PVC were written with, and `fsGroup` makes the volume writable.
+- **`/app/cache` is an `emptyDir`.** Pocket ID keeps what it can download or
+  render again there: the GeoLite database and default profile pictures.
+  The root filesystem is read-only, and without a writable cache the v3
+  upgrade fails at start. It needs no backup.
 
 #### Mail
 
@@ -307,9 +311,20 @@ signs every app's tokens. See [Network policies](../../infrastructure/networking
 | `download.maxmind.com` | 443 | The GeoLite2 City download, refreshed every 14 days |
 | `mm-prod-geoip-databases.a2649acb697e2c09b632799562c076f2.r2.cloudflarestorage.com` | 443 | MaxMind redirects the download to a presigned URL in this bucket |
 | `raw.githubusercontent.com` | 443 | The icon library (`ICON_LIBRARY_URL`): its index, and the logos picked from it |
+| `c-mds.fidoalliance.org` | 443 | Names and icons of passkey providers (`FIDO_CMDS_URL`), fetched by a cron job |
+| `github.com`, `release-assets.githubusercontent.com` | 443 | Temporary, for the v2 → v3 upgrade only (below) |
 
 - **`VERSION_CHECK_DISABLED: "true"`**: the admin UI's update check calls
   `api.github.com`, which the policy doesn't allow. Renovate does that job.
+- **The v2 → v3 upgrade** downloads a one-off tool from
+  `github.com/pocket-id/upgrade` releases, which redirect to
+  `release-assets.githubusercontent.com`, and runs it from `/app/cache` on
+  the first v3 start. Until it finishes every page answers `503`. Both hosts,
+  and the `startupProbe` that keeps the liveness probe from restarting the
+  pod during the upgrade, go once the log says `The database is up to date`.
+- **`mds.fidoalliance.org`** (`FIDO_MDS_URL`) is only fetched when
+  Authenticator verification is set to anything but Not required. Allow it
+  before changing that setting.
 - **Blocked, unused:** LDAP sync, SCIM, backchannel logout and federated
   client JWKS. Turning one on needs a rule first.
 - **Setting a client logo by URL is blocked** and fires
