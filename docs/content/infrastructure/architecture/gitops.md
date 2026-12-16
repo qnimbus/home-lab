@@ -4,25 +4,37 @@ description: How Flux, doco-cd and Renovate turn a commit into running state
 
 # GitOps
 
-Merging to `main` is the deploy. Flux applies `kubernetes/` to the cluster, doco-cd applies `docker/nas/` to the NAS, and neither needs anyone to run a command. A pull request is checked before it gets there:
+The cluster and the NAS run whatever is on `main`. Flux applies `kubernetes/` to the cluster and doco-cd applies `docker/nas/` to the NAS, a few minutes at most after a change lands. There is no deploy command: getting a commit onto `main` is the deploy.
+
+A commit can get there in two ways:
+
+- **Through a pull request**, the usual way. The pull request is checked before it is merged (see below), and `main` only accepts the merge once the `validate` check passes.
+- **By pushing straight to `main`.** The repository's admins may bypass that rule, so the owner can push without a pull request. Flux and doco-cd apply the push like any merge, but none of the checks run first: `validate` runs only after the push, and konflate, Claude Review and Image Pull don't run at all. That makes it a route for an urgent fix, not for everyday changes.
 
 ```mermaid
 graph TD
     renovate["Renovate"] -- "dependency PR" --> pr["Pull request"]
     you["Change in a branch"] --> pr
+    you -. "direct push" .-> main
     pr --> validate["validate workflow"]
     pr --> konflate["konflate: rendered diff"]
     pr --> review["Claude Review: verdict"]
+    pr --> pull["Image Pull: new images"]
     pr -- "merge" --> main["main"]
     main -- "webhook, or 5m sync" --> flux["Flux"] --> cluster["Cluster"]
     main -- "webhook, or hourly poll" --> doco["doco-cd"] --> nas["NAS stacks"]
 ```
 
+A pull request gets these checks:
+
 1. **validate** builds every kustomize overlay under `kubernetes/`, checks the result against the schemas, and builds this site ([Tooling & validation](../../reference/tooling.md#github-actions) has every workflow).
 2. **konflate** renders the pull request in the cluster and posts a check and a comment with the diff of what Flux would change. Only pull requests labelled `area/kubernetes` are rendered.
 3. **Claude Review** posts a verdict comment, which `just github merge` shows before it merges.
+4. **Image Pull** pulls the images the change adds onto one node, for a pull request that touches `kubernetes/`. After the merge, Spegel serves them from there to the other nodes, so new pods don't wait for the registry.
 
-Linting happens only in the pre-commit hooks on your machine, so a commit made with them skipped reaches `main` unlinted. Once merged, the Image Pull workflow has already pulled the new images onto one node, and Spegel serves them to the rest.
+!!! note "No workflow lints"
+
+    yamllint, oxfmt and the other linters run only in the [pre-commit hooks](../../reference/tooling.md#pre-commit-hooks) on your own machine. `validate` checks that the manifests render and match their schemas, not how the files are written. So a commit made without the hooks (`git commit --no-verify`, or an edit in GitHub's web editor) reaches `main` unlinted, and nothing reports it.
 
 ## Kubernetes: Flux
 
@@ -58,6 +70,15 @@ The HelmRelease defaults land on every release, the ones bootstrap installed inc
 ### Dependencies
 
 A Kustomization `dependsOn` another only when it can't be applied without it: a CRD, or an object the other one creates. Not to wait for something to become ready. [Flux Kustomization conventions](../../reference/conventions/flux-kustomization.md) lists the cases and the accepted exceptions.
+
+### CRDs from bootstrap
+
+Most Kustomizations that create custom resources (a `ServiceMonitor`, an `HTTPRoute`, a `VolumeSnapshot`) need no `dependsOn` on the operator that defines them, because [bootstrap](../../operations/runbooks/bootstrap.md#the-cluster) installs those CRDs before Flux starts:
+
+- **The charts bootstrap installs in full** ([`apps.yaml`](https://github.com/qnimbus/home-lab/blob/main/bootstrap/kubernetes/helmfile/apps.yaml): Cilium, CoreDNS, Spegel, cert-manager, External Secrets, 1Password Connect, the Flux Operator and Flux) bring their own CRDs.
+- **For four more charts, bootstrap installs only the CRDs.** [`crds.yaml`](https://github.com/qnimbus/home-lab/blob/main/bootstrap/kubernetes/helmfile/crds.yaml) renders their CRDs and applies them with `kubectl`, without installing the charts themselves: Envoy Gateway (the Gateway API), grafana-operator, kube-prometheus-stack (the Prometheus Operator's `monitoring.coreos.com` kinds) and snapshot-controller.
+
+Later, each chart's HelmRelease takes over its CRDs and keeps them up to date. This only matters on a fresh cluster: once installed, the CRDs stay. A resource whose CRD comes from any other chart needs a `dependsOn` on the Kustomization that installs it, or that chart added to `crds.yaml`.
 
 ### Errors
 
