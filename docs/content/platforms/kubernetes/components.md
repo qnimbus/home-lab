@@ -24,9 +24,9 @@ description: The reusable kustomize components that apps pull in from their ks.y
 ## gateway-oidc
 
 Puts a Pocket ID login in front of a web UI that has no login of its own,
-through Envoy Gateway's OIDC support: the app needs no change.
-[Gateway login](../../reference/conventions/gateway-login.md) has when to use
-it and what it doesn't cover.
+through Envoy Gateway's OIDC support: the app needs no change. When an app
+gets it, and what it doesn't cover, is set by this repository's
+[Gateway login convention](../../reference/conventions/gateway-login.md).
 
 | Resource | Name | Purpose |
 | --- | --- | --- |

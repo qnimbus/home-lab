@@ -58,7 +58,9 @@ them, the Secret never appears and the route stops serving until it does.
   (`fromEntities: [host]`) and nothing else, as `kguardian-frontend-ingress`
   does: a server without authentication behind one that has it (see
   [network policies](../../infrastructure/networking/network-policies.md)). Propose it with
-  the component, in the same change.
+  the component, in the same change. A Tailscale ingress
+  (`className: tailscale`, as `seerr` has) is such a way around the
+  gateway: don't give one to an app behind the login.
 - **Only browsers.** An API client, a webhook or a mobile app gets a
   redirect to Pocket ID instead of an answer. Paths such a client uses go on
   a second HTTPRoute, `<app>-api`, which the component leaves alone, and
