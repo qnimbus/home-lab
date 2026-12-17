@@ -7,6 +7,6 @@ resources:
   - ./chatgpt
   - ./gemini
   - ./minimax
-  - ./nas
+  # - ./nas
   - ./openai
   - ./typesafe
