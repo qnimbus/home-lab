@@ -43,6 +43,24 @@ The GPU has no memory of its own, and the numbers it reports are too high:
 - **`cache-ram = 1024`** caps the prompt cache in host RAM. llama.cpp's default
   is 8 GiB per loaded model, on a machine without swap.
 
+### Loading can crash the NAS
+
+When the kernel can't find free memory for the GPU's page tables, llama.cpp
+aborts and the `amdgpu` driver can panic while it cleans up, which reboots the
+NAS. The signature is `amdgpu_gem_va_ioctl … Couldn't update BO_VA (-12)`,
+then `list_del corruption` in `amdgpu_vm_pt_free`; after the reboot the record
+is in `/var/lib/systemd/pstore`.
+
+- **Never set `load-mode = mmap` here.** It is what led to that panic. The
+  file then passes through the page cache and the ARC while the GPU claims its
+  own copy: 17 GiB and 32 GiB with 24 GiB still to load.
+- **`load-mode = none` lowers the risk, it doesn't remove it.** It has loaded
+  the 35B models over 20 times without that error, but free memory still drops
+  to about 0.5 GiB while the ARC makes room. The ARC has no maximum set; capping
+  it would leave that room free beforehand.
+
+### What each model takes
+
 | Loaded                                | GPU      | Host RAM |
 | ------------------------------------- | -------: | -------: |
 | `Qwen3.6-35B-A3B`                     | 23 GiB   | < 1 GiB  |

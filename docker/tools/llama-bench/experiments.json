@@ -13,12 +13,6 @@
       "workloads": "gen:256,json,pp:512,pp:2048,pp:6000,pp:30000"
     },
     {
-      "name": "qwen4-lazy-table",
-      "args": "-m /models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --mmproj /models/mmproj-Qwen4-35B-A3B-F16.gguf --load-mode mmap --lazy-mode on",
-      "workloads": "gen:256,warm:256,json,pp:2048,pp:6000",
-      "needs_gib": 27
-    },
-    {
       "name": "qwen36",
       "args": "-m /models/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf --mmproj /models/mmproj-Qwen3.6-35B-A3B-F16.gguf --ubatch-size 2048",
       "workloads": "gen:256,json,pp:512,pp:2048,pp:6000,pp:30000",

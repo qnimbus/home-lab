@@ -211,6 +211,8 @@ preset that points at it.
 - **The Qwen4 presets keep an 11 GiB table in system RAM**, next to about 26
   GiB on the GPU. Their `load-mode`, `lazy-mode` and `override-tensor` belong
   together: see [llama.cpp tuning](llama-tuning.md#qwen4-the-n-gram-table).
+- **Never use `load-mode = mmap`**: loading a 35B model that way
+  [can panic the kernel](llama-tuning.md#loading-can-crash-the-nas).
 - **Vision needs a projector (`mmproj`)** next to the model file.
   `Qwen3.6-35B-A3B` reads images with `mmproj-Qwen3.6-35B-A3B-F16.gguf`
   (Unsloth's `mmproj-F16.gguf`, renamed; a Qwen3.5 projector doesn't fit),
