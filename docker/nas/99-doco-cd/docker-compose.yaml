@@ -2,7 +2,9 @@
 # doco-cd deploys this stack itself (SELF_UPDATE_ENABLED). `just bootstrap nas` only starts it
 # when no doco-cd from this project is running, passing the directory name as the project name:
 # doco-cd recognises its own container by that name and the `app` service.
-
+networks:
+  apps:
+    external: true
 secrets:
   op_token:
     file: /home/truenas_admin/.config/doco-cd/op_token
@@ -14,6 +16,11 @@ services:
   app:
     container_name: doco-cd
     image: ghcr.io/kimdre/doco-cd:0.141.1@sha256:491d4b4b9404c81ed98ef7e634b853de4c678e4d6df5444da009fbb85258ac57
+    labels:
+      dexd.enabled: "true"
+      traefik.enable: "true"
+      traefik.http.routers.doco-cd.rule: Host(`doco-cd.vwn.app`)
+      traefik.http.services.doco-cd.loadbalancer.server.port: "8880"
     restart: unless-stopped
     environment:
       # A YAML list of keys, each with a role; read only at startup
@@ -47,6 +54,8 @@ services:
       - op_token
       - api_keys
       - webhook_secret
+    networks:
+      - apps
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - data:/data
