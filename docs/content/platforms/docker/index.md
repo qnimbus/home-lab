@@ -205,12 +205,8 @@ preset that points at it.
   before a second large one would load. Don't lower it: see
   [the memory budget](llama-tuning.md#the-memory-budget).
 - **Switching between large models takes one to two minutes**, as the files are
-  read from hard disks. The Thinking presets are separate instances of the same
-  weights; to switch without a reload, send
-  `"chat_template_kwargs": {"enable_thinking": true}` to the normal preset.
-- **The Qwen4 presets keep an 11 GiB table in system RAM**, next to about 26
-  GiB on the GPU. Their `load-mode`, `lazy-mode` and `override-tensor` belong
-  together: see [llama.cpp tuning](llama-tuning.md#qwen4-the-n-gram-table).
+  read from hard disks. A Thinking preset is a separate instance of the same
+  weights, so switching to it is such a reload.
 - **Never use `load-mode = mmap`**: loading a 35B model that way
   [can panic the kernel](llama-tuning.md#loading-can-crash-the-nas).
 - **Vision needs a projector (`mmproj`)** next to the model file.

@@ -1,6 +1,6 @@
 # llama.cpp tuning
 
-How the chat presets in
+How the presets in
 [`docker/nas/10-llama/config/models.ini`](https://github.com/qnimbus/home-lab/blob/main/docker/nas/10-llama/config/models.ini)
 got their settings: what limits each model on the NAS's Radeon 890M, what was
 measured, and how to measure again. The stack itself is on
@@ -19,9 +19,12 @@ Prompt and generation speeds are in tokens per second.
 | `Qwen4-35B-A3B`   |       437 |       444 |        407 |  20.0 | 23.5 |      21.6 | 98 s   |
 | `Qwen3.8-27B`     |       136 |         – |          – |   4.5 |    – |         – | –      |
 
-`Qwen3.6-35B-A3B` stays the model paperless and paperless-gpt use. Qwen4 is
-about as fast, but reads prompts a third slower and needs 11 GiB more RAM.
-Which of the two gives better answers is [undecided](#quality).
+`Qwen3.6-35B-A3B` stays the model paperless and paperless-gpt use, and
+`models.ini` has no Qwen4 preset. Qwen4 is about as fast, but reads prompts a
+third slower, needs 11 GiB more RAM, and loading it once
+[crashed the NAS](#loading-can-crash-the-nas). Which of the two gives better
+answers is [undecided](#quality). Qwen4's model files stay on the NAS, and
+[its tested preset](#qwen4-the-preset) is below.
 
 ## The memory budget
 
@@ -85,7 +88,7 @@ runs at full speed, because the rows are cached by then:
 | Mapped, `lazy-mode = off`         |        38 |   4.0 |    – | 21%      |
 | In RAM                            |       405 |  20.0 | 19.4 | 98%      |
 
-The presets therefore keep it in RAM, with three settings that belong together:
+Keeping it in RAM takes three settings that belong together:
 
 - **`lazy-mode = off`** loads the whole table.
 - **`override-tensor = per_layer_token_embd=CPU`** puts it in ordinary memory.
@@ -99,6 +102,30 @@ The presets therefore keep it in RAM, with three settings that belong together:
 
 The rest of Qwen4 has no fallback to the CPU: sparse attention, the
 hyper-connections and top-k all run as fused Vulkan operations.
+
+## Qwen4: the preset
+
+The settings measured above, for adding Qwen4 back to `models.ini`. Load it a
+few times while watching free memory and the kernel log before anyone relies on
+it: see [Loading can crash the NAS](#loading-can-crash-the-nas).
+
+```ini
+[Qwen4-35B-A3B]
+model = /models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+mmproj = /models/mmproj-Qwen4-35B-A3B-F16.gguf
+ubatch-size = 2048
+load-mode = none
+lazy-mode = off
+override-tensor = per_layer_token_embd=CPU
+spec-type = draft-mtp
+spec-draft-n-max = 1
+reasoning = off
+temp = 0.7
+top-p = 0.8
+```
+
+A thinking preset is the same with `reasoning = on`, `temp = 1.0` and
+`top-p = 0.95`, and without `mmproj`, like `Qwen3.6-35B-A3B-Thinking`.
 
 ## Qwen4: speculative decoding
 
