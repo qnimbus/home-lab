@@ -124,8 +124,8 @@ temp = 0.7
 top-p = 0.8
 ```
 
-A thinking preset is the same with `reasoning = on`, `temp = 1.0` and
-`top-p = 0.95`, and without `mmproj`, like `Qwen3.6-35B-A3B-Thinking`.
+Thinking needs no preset of its own: turn it on per request, as LiteLLM's
+`nas/Qwen3.6-35B-A3B-Thinking` does for Qwen3.6.
 
 ## Qwen4: speculative decoding
 

@@ -205,16 +205,20 @@ preset that points at it.
   before a second large one would load. Don't lower it: see
   [the memory budget](llama-tuning.md#the-memory-budget).
 - **Switching between large models takes one to two minutes**, as the files are
-  read from hard disks. A Thinking preset is a separate instance of the same
-  weights, so switching to it is such a reload.
+  read from hard disks.
+- **Thinking is a request parameter, not a preset**, so switching costs no
+  reload. `Qwen3.6-35B-A3B` has `reasoning = off`, and a request with
+  `"chat_template_kwargs": {"enable_thinking": true}` turns it on for that
+  reply. LiteLLM's `nas/Qwen3.6-35B-A3B-Thinking` adds it, with the thinking
+  sampling values (see [AI](../kubernetes/ai.md#nas)). Both modes share the
+  instance's one slot, so a long thinking reply makes paperless wait.
 - **Never use `load-mode = mmap`**: loading a 35B model that way
   [can panic the kernel](llama-tuning.md#loading-can-crash-the-nas).
 - **Vision needs a projector (`mmproj`)** next to the model file.
   `Qwen3.6-35B-A3B` reads images with `mmproj-Qwen3.6-35B-A3B-F16.gguf`
   (Unsloth's `mmproj-F16.gguf`, renamed; a Qwen3.5 projector doesn't fit),
   and `GLM-OCR` with `mmproj-GLM-OCR-Q8_0.gguf` from
-  `ggml-org/GLM-OCR-GGUF`. The Thinking preset has none, as it is a separate
-  instance that nothing sends images to.
+  `ggml-org/GLM-OCR-GGUF`.
 - **`GLM-OCR` is an OCR specialist**, not a chat model: it expects an image
   followed by just `OCR`, and transcribes. `temp 0` and `top-k 1` make it
   deterministic, and `n-predict 4096` stops a reply that loops. paperless-gpt
@@ -224,12 +228,13 @@ preset that points at it.
 - **Qwen3.8-27B is dense**: every token reads all 27B weights, against 3B for
   Qwen3.6-35B-A3B. On the 890M it generates about 4.5 tokens/s against 22, and
   reads prompts at about 140 against 675. Qwen3.6-35B-A3B
-  stays the default; the 27B is there to compare quality, and has no
-  thinking preset because a reasoning reply would take minutes.
-- **Sampling defaults are Qwen's recommendations**, set per preset:
-  non-thinking temp 0.7, top-p 0.8, presence-penalty 1.5; thinking temp 1.0,
-  top-p 0.95; top-k 20 and min-p 0 for both. A client that sends its own
-  sampling values overrides them.
+  stays the default; the 27B is there to compare quality, and thinking on it
+  would take minutes per reply.
+- **Sampling defaults are Qwen's recommendations**, set per preset for
+  non-thinking: temp 0.7, top-p 0.8, presence-penalty 1.5, with top-k 20 and
+  min-p 0 for all. Thinking takes temp 1.0 and top-p 0.95, which LiteLLM's
+  Thinking model sends. A client that sends its own sampling values overrides
+  them.
 - **`Qwen3.6-35B-A3B` has no presence-penalty**: paperless
   (`PAPERLESS_AI_LLM_MODEL`) uses it for structured suggestions (titles,
   tags, fields), which repeat quotes, brackets and field names, and a penalty
