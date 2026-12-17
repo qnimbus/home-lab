@@ -20,8 +20,8 @@ Prompt and generation speeds are in tokens per second.
 | `Qwen3.8-27B`     |       136 |         – |          – |   4.5 |    – |         – | –      |
 
 `Qwen3.6-35B-A3B` stays the model paperless and paperless-gpt use. Qwen4 is
-about as fast, but reads prompts a third slower, needs 11 GiB more RAM and
-agreed less with the archive in the [quality comparison](#quality).
+about as fast, but reads prompts a third slower and needs 11 GiB more RAM.
+Which of the two gives better answers is [undecided](#quality).
 
 ## The memory budget
 
@@ -144,13 +144,22 @@ The scores are agreement with what paperless holds:
 | `Qwen3.6-35B-A3B` |  90% |    88% |      0.93 |      60/60 |                  8.8 |
 | `Qwen4-35B-A3B`   |  85% |    78% |      0.81 |      60/60 |                  7.5 |
 
-**This favours Qwen3.6**, whose suggestions most of that metadata came from, so
-part of the gap may be a difference in taste. `compare_models.py review` in the
-[paperless tools](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless/tools)
-lists the disagreements blind, for a person to judge. Until that says otherwise,
-there is no reason to move paperless to Qwen4.
+**This doesn't show which model is better.** Most of that metadata came from
+Qwen3.6's own suggestions, so the scores measure how often a model repeats
+Qwen3.6, its accepted mistakes included. Only 3 of the 60 documents were never
+touched by `metadata.py`. The gap is also small: counting the documents where
+only one model matched, type (4 against 1) and sender (9 against 3) could be
+chance. Only tags (12 against 3) are less likely to be, and there the taste of
+the model that chose them weighs most.
 
-**Thinking doesn't close the gap.** On 20 of these documents it raised Qwen4's
+What does hold is that both return valid JSON every time. `compare_models.py
+review` in the
+[paperless tools](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless/tools)
+lists the disagreements as A and B, for a person to judge. Judge them by the
+document's content: the links open paperless, where the current metadata often
+gives Qwen3.6's answer away.
+
+**Thinking brings Qwen4 closer to the same reference.** On 20 of these documents it raised Qwen4's
 sender agreement from 65% to 75% (Qwen3.6: 85%) and its tags from 0.76 to 0.88
 (Qwen3.6: 0.93), left the type at 85%, and took 41 seconds per document instead
 of 8.5.
@@ -166,5 +175,5 @@ degraded to a poor scan, all three models transcribed nearly every character
   it needs a dataset with `special_small_blocks` set, or a copy elsewhere.
 - **The DFlash2 draft model** Unsloth publishes for Qwen4: a separate download,
   and it needs a build after b13360.
-- **Smaller quantizations.** Memory isn't what limits Qwen4 here once the table
-  is in RAM, and quality is already the weaker point.
+- **Smaller quantizations.** They would save GPU memory, but their effect on
+  quality can't be judged until there is a neutral test.

@@ -246,7 +246,7 @@ compare_models.py tally                 # after filling in the verdict column
 ```
 
 - **The same `--n` (default 80) and `--seed` give every model the same documents**, spread evenly over the document types. `score` uses only the documents all its runs share.
-- **`score` favours the model whose suggestions were applied**: paperless's metadata came from them. Judge a switch on `review` and `tally`.
+- **`score` favours the model whose suggestions were applied**: paperless's metadata came from them. Judge a switch on `review` and `tally`, by the document's content: the links open paperless, which shows the current metadata.
 - **Titles and summaries aren't scored**, and page images aren't sent.
 
 The last results are on the docs site: [llama.cpp tuning](https://docs.clustrs.dev/platforms/docker/llama-tuning/#quality).
