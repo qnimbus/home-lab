@@ -233,6 +233,24 @@ The sender (`afzender`, `correspondent`) is the organisation that wrote or issue
 
 `summarize` and `suggest` also rate the OCR (`goed`, `matig`, `slecht`). With the page image the model compares the OCR text with the page: `goed` means all readable text of the page is in it, `matig` clear errors or a missing part, `slecht` mostly unreadable or mostly missing. Empty OCR text on a page with even a few readable words is `slecht`, and a page without any text, such as a photo, with empty OCR text is `goed`; the prompt says empty OCR text out loud, as a model reads an empty section as a page without text. It only judges the page it sees, not the rest of the document. Without an image it is the model's impression of the text alone, and a page of numbers or tables can look worse than it is. `proposal.md` lists the IDs rated `slecht`; `suggest` rates the OCR again in its `ocr` column. That rating is the one `tag --bad-ocr` goes by, edits included: it has seen twice the text, maybe page images, and it is refreshed after reprocessing. `summarize`'s rating only counts for documents the CSV has no rating for. [Fix the OCR](#3-fix-the-ocr) has the steps to reprocess the `slecht` ones.
 
+## Comparing models
+
+`compare_models.py` asks another model the `suggest` prompt for a fixed sample of documents and compares the answers. It only reads paperless, and needs `PAPERLESS_TOKEN` like `metadata.py`. Answers land in `~/paperless-metadata/model-compare` (document data, readable only by you); the terminal shows scores.
+
+```bash
+compare_models.py run --label qwen36 --model Qwen3.6-35B-A3B
+compare_models.py run --label qwen4 --model Qwen4-35B-A3B
+compare_models.py score qwen36 qwen4    # agreement with what paperless holds
+compare_models.py review qwen36 qwen4   # the disagreements, blind, in review.csv
+compare_models.py tally                 # after filling in the verdict column
+```
+
+- **The same `--n` (default 80) and `--seed` give every model the same documents**, spread evenly over the document types. `score` uses only the documents all its runs share.
+- **`score` favours the model whose suggestions were applied**: paperless's metadata came from them. Judge a switch on `review` and `tally`.
+- **Titles and summaries aren't scored**, and page images aren't sent.
+
+The last results are on the docs site: [llama.cpp tuning](https://docs.clustrs.dev/platforms/docker/llama-tuning/#quality).
+
 ## Timing
 
 About 11 seconds per document on the NAS with the page image, 5–7 without. With `--images auto` most documents go without, and a weak one costs both, so a pass over 4,000 documents takes roughly 8–9 hours, against about 12 with `--images always` and 6–8 with `--images never`. The proposal doesn't need every document: `summarize --random --limit 1000` is a good sample. Run `suggest` in batches and review each one. paperless's own AI suggestions keep working meanwhile: the server handles one request at a time, so they wait for one script request at most.

@@ -198,13 +198,19 @@ preset that points at it.
 #### Gotchas
 
 - **They share the GPU and the system RAM** (the 890M has no memory of its
-  own). Vulkan sees about 42 GB: a chat model (17–22 GB at Q4) with its 32K
-  context, `GLM-OCR` (about 1.5 GB with its projector) and the embedding
-  model fit together. `--models-max 2` keeps Qwen3.6 and GLM-OCR loaded side
-  by side, so paperless-gpt's OCR doesn't evict the model paperless and
-  paperless-gpt suggest metadata with. A third preset evicts the least
-  recently used one; two chat models together barely fit, so load
-  `Qwen3.8-27B` only when nothing else uses Qwen3.6.
+  own), and only about 32 GiB of the 42 GB Vulkan reports is usable.
+  `--models-max 2` keeps a 35B model and `GLM-OCR` loaded side by side, so
+  paperless-gpt's OCR doesn't evict the model paperless and paperless-gpt
+  suggest metadata with. `--models-memory-margin 12288` unloads idle models
+  before a second large one would load. Don't lower it: see
+  [the memory budget](llama-tuning.md#the-memory-budget).
+- **Switching between large models takes one to two minutes**, as the files are
+  read from hard disks. The Thinking presets are separate instances of the same
+  weights; to switch without a reload, send
+  `"chat_template_kwargs": {"enable_thinking": true}` to the normal preset.
+- **The Qwen4 presets keep an 11 GiB table in system RAM**, next to about 26
+  GiB on the GPU. Their `load-mode`, `lazy-mode` and `override-tensor` belong
+  together: see [llama.cpp tuning](llama-tuning.md#qwen4-the-n-gram-table).
 - **Vision needs a projector (`mmproj`)** next to the model file.
   `Qwen3.6-35B-A3B` reads images with `mmproj-Qwen3.6-35B-A3B-F16.gguf`
   (Unsloth's `mmproj-F16.gguf`, renamed; a Qwen3.5 projector doesn't fit),
@@ -218,8 +224,8 @@ preset that points at it.
   the internet (see
   [`kubernetes/apps/default`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default)).
 - **Qwen3.8-27B is dense**: every token reads all 27B weights, against 3B for
-  Qwen3.6-35B-A3B. llama-bench on the 890M: about 4.5 tokens/s generated
-  against 22, and 140 against 580 for prompt processing. Qwen3.6-35B-A3B
+  Qwen3.6-35B-A3B. On the 890M it generates about 4.5 tokens/s against 22, and
+  reads prompts at about 140 against 675. Qwen3.6-35B-A3B
   stays the default; the 27B is there to compare quality, and has no
   thinking preset because a reasoning reply would take minutes.
 - **Sampling defaults are Qwen's recommendations**, set per preset:

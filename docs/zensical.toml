@@ -48,6 +48,7 @@ nav = [
     ] },
     { "Docker" = [
       "platforms/docker/index.md",
+      { "llama.cpp tuning" = "platforms/docker/llama-tuning.md" },
     ] },
   ] },
   { "Operations" = [

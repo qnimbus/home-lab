@@ -1,0 +1,35 @@
+{
+  "image": "ghcr.io/ggml-org/llama.cpp:server-vulkan-b13360@sha256:5f98568e37b783ec392f8a3c7b02b6246009a022a3a70b766c78add8f9f67863",
+  "common": "--device Vulkan0 --n-gpu-layers 99 --ctx-size 32768 --parallel 1 --flash-attn on --cache-ram 0 --top-k 20 --min-p 0 --reasoning off",
+  "experiments": [
+    {
+      "name": "qwen4",
+      "args": "-m /models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --mmproj /models/mmproj-Qwen4-35B-A3B-F16.gguf --ubatch-size 2048 --load-mode none --lazy-mode off --override-tensor per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 1",
+      "workloads": "gen:256,json,pp:512,pp:2048,pp:6000,pp:30000"
+    },
+    {
+      "name": "qwen4-no-mtp",
+      "args": "-m /models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --mmproj /models/mmproj-Qwen4-35B-A3B-F16.gguf --ubatch-size 2048 --load-mode none --lazy-mode off --override-tensor per_layer_token_embd=CPU",
+      "workloads": "gen:256,json,pp:512,pp:2048,pp:6000,pp:30000"
+    },
+    {
+      "name": "qwen4-lazy-table",
+      "args": "-m /models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --mmproj /models/mmproj-Qwen4-35B-A3B-F16.gguf --load-mode mmap --lazy-mode on",
+      "workloads": "gen:256,warm:256,json,pp:2048,pp:6000",
+      "needs_gib": 27
+    },
+    {
+      "name": "qwen36",
+      "args": "-m /models/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf --mmproj /models/mmproj-Qwen3.6-35B-A3B-F16.gguf --ubatch-size 2048",
+      "workloads": "gen:256,json,pp:512,pp:2048,pp:6000,pp:30000",
+      "needs_gib": 27
+    },
+    {
+      "name": "qwen38",
+      "args": "-m /models/Qwen3.8-27B-UD-Q4_K_XL.gguf",
+      "workloads": "gen:128,pp:2048",
+      "needs_gib": 22,
+      "reps": 2
+    }
+  ]
+}

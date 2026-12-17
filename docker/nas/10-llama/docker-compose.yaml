@@ -38,6 +38,8 @@ services:
       - /config/models.ini
       - --models-max
       - "2"
+      - --models-memory-margin
+      - "12288"
     container_name: llama-server
     devices:
       - /dev/dri:/dev/dri
