@@ -29,7 +29,7 @@ A pull request gets these checks:
 
 1. **validate** builds every kustomize overlay under `kubernetes/`, checks the result against the schemas, and builds this site ([Tooling & validation](../../reference/tooling.md#github-actions) has every workflow).
 2. **konflate** renders the pull request in the cluster and posts a check and a comment with the diff of what Flux would change. Only pull requests labelled `area/kubernetes` are rendered.
-3. **Claude Review** posts a verdict comment, which `just github merge` shows before it merges.
+3. **Claude Review** posts a verdict comment, which `just github merge` shows before it merges. In a Claude Code session, `/pr-steward` watches a pull request until it is merged or closed: it rebases it when it conflicts, fixes failing checks, works through the verdict's findings, replying in each thread, and asks for a fresh review with `/bot-review`. It never merges.
 4. **Image Pull** pulls the images the change adds onto one node, for a pull request that touches `kubernetes/`. After the merge, Spegel serves them from there to the other nodes, so new pods don't wait for the registry.
 
 !!! note "No workflow lints"
