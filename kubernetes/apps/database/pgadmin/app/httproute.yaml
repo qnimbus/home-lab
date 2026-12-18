@@ -19,5 +19,6 @@ spec:
       sectionName: https
   rules:
     - backendRefs:
-        - name: pgadmin
-          port: 5050
+        - name: keda-add-ons-http-interceptor-proxy
+          namespace: system
+          port: 8080

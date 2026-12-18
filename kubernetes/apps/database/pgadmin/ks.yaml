@@ -7,8 +7,11 @@ metadata:
 spec:
   targetNamespace: database
   components:
+    - ../../../../components/keda/http-scaler
     - ../../../../components/kopiur/backup
   dependsOn:
+    - name: keda-add-ons-http
+      namespace: system
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h

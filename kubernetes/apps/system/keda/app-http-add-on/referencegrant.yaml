@@ -8,6 +8,9 @@ spec:
   from:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
+      namespace: database
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
       namespace: default
   to:
     - group: ""
