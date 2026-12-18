@@ -97,14 +97,13 @@ accepted exception (`.agents/skills/add-app/SKILL.md` documents dropping the pod
 ## Step 4: Secrets & supply chain
 
 ```bash
-# Plaintext Secret manifests (expect only cert/decryption target-type references, never a real one)
-grep -rl "kind: Secret" kubernetes/ --include="*.yaml" | \
-  xargs -I{} sh -c 'grep -q "sops:\|ENC\[" "$1" || echo "CHECK: $1"' _ {}
+# Plaintext Secret manifests: there should be none; every runtime Secret comes from an ExternalSecret
+grep -rl "^kind: Secret" kubernetes/ --include="*.yaml"
 
-# ExternalSecrets not using the dataFrom.extract + rewrite.regexp convention
-# (docs/content/reference/conventions/external-secrets.md — bare `data:` is the documented
-# exception only when every field is already unique and unambiguous)
-for f in $(grep -rl "kind: ExternalSecret" kubernetes/apps --include="*.yaml"); do
+# ExternalSecrets without dataFrom.extract + rewrite.regexp. Check each hit against the
+# exceptions in docs/content/reference/conventions/external-secrets.md (discrete `data` only
+# with bare field names as keys; gateway-oidc without a rewrite)
+for f in $(grep -rl "^kind: ExternalSecret" kubernetes --include="*.yaml"); do
   grep -q "dataFrom:" "$f" || echo "NO-DATAFROM: $f"
 done
 
@@ -146,7 +145,7 @@ Structure findings in three buckets, most important first:
   accepted-exception match in Step 5. Include the file path and a concrete suggested change.
 - **🟡 Known/accepted or intentional pattern** — matches a documented decision from Step 5, or
   one of the repo-specific deliberate tradeoffs below. Say which, don't re-argue it.
-- **🟢 Already solid** — name what's working well (e.g. universal `dataFrom`/SOPS secrets handling,
+- **🟢 Already solid** — name what's working well (e.g. universal `dataFrom` ExternalSecrets,
   zero `dependsOn` cycles, no `latest` tags) so the user knows it's a deliberate baseline, not an
   oversight you missed checking.
 

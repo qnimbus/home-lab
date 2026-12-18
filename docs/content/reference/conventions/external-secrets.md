@@ -25,7 +25,9 @@ A 1Password field named `API_KEY` becomes `PLEX_API_KEY` in the Kubernetes Secre
 
 ## Exception: an item several apps read
 
-A 1Password item shared by several apps keeps one prefix in all of them, named after the item rather than the app: every ExternalSecret reading `cloudflare-tunnel` rewrites to `CF_$1`. The same field then has the same name wherever it is used. Find an item's prefix before adding a consumer: `grep -rn -A5 "key: <1password-item-name>" kubernetes`.
+A 1Password item shared by several apps keeps one prefix in all of them, named after the item rather than the app: every ExternalSecret reading `cloudflare` rewrites to `CF_$1`. The same field then has the same name wherever it is used. Find an item's prefix before adding a consumer: `grep -rn -A5 "key: <1password-item-name>" kubernetes`.
+
+An app that reads several items of its own also prefixes each after its item, so their fields can't collide: `smtp-relay` reads `resend-notifications` and `resend-scan` as `RESEND_NOTIFICATIONS_$1` and `RESEND_SCAN_$1`.
 
 ## Remapping with `template`
 
@@ -43,7 +45,7 @@ The template runs **after** the rewrite, so reference keys by their post-rewrite
 
 ## Exception: discrete `data` + `remoteRef.property`
 
-Only when both hold: the Secret needs specific fields of an item rather than all of them, and each key must be the bare field name, with no prefix (as in `flux-system/flux-instance`):
+Only when both hold: the Secret needs specific fields of an item rather than all of them, and each key must be the bare field name, with no prefix (as in `flux-system/flux-instance`). `system/kopiur` is the other case: the repository Secret is copied into every namespace that backs up, so it reads only `KOPIA_PASSWORD` from its item. When a key would need another name, rename the 1Password field rather than the key.
 
 ```yaml
 spec:
@@ -53,6 +55,10 @@ spec:
         key: <1password-item-name>
         property: githubAppID
 ```
+
+## Exception: a component's item
+
+[`components/gateway-oidc`](../../platforms/kubernetes/components.md#gateway-oidc) reads the item `${APP}` without a rewrite: its fields (`OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`) are the same in every app's item, and its template names every key of the Secret.
 
 ## Item titles differ in more than case
 

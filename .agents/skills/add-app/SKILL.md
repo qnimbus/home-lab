@@ -403,7 +403,7 @@ spec:
             target: "<APP>_$1"
 ```
 
-Convention: `metadata.name` is `<app>`, the generated Secret is `<app>-secret`, and `dataFrom.extract` + `rewrite` prefixes 1Password fields with the app's name in capitals (`<APP>` is `PLEX` for plex) for use in `template.data` (see homepage for a multi-item example). The `.<APP>_<field>` references must use the item's real field names (from Step 1) — a wrong field name renders an empty value with no error. If the field names weren't provided and you can't ask, insert `<FIXME: 1password field name>` placeholders and call them out.
+`metadata.name` is `<app>` and the generated Secret is `<app>-secret`. The prefix, a shared item's prefix, and when to use `data` instead are in `docs/content/reference/conventions/external-secrets.md`. The `.<APP>_<field>` references must use the item's real field names (from Step 1). If the field names weren't provided and you can't ask, insert `<FIXME: 1password field name>` placeholders and call them out.
 
 ## Step 3: Register in the namespace kustomization
 
