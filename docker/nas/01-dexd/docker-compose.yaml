@@ -1,5 +1,4 @@
 ---
-name: dexd
 services:
   dexd:
     container_name: dexd
