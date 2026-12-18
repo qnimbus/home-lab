@@ -23,7 +23,7 @@ Flux's own error alerts aren't an app here: every namespace gets a `Provider` an
 - **konflate PR filter.** Only non-draft PRs labelled `area/kubernetes` (set by [`.github/labeler.yaml`](../../../.github/labeler.yaml)) are rendered. konflate re-evaluates on the `labeled` and `ready_for_review` webhooks, so a PR renders as soon as the label lands or it leaves draft.
 - **konflate routes.** The UI has no auth, which is fine because the repo is public, so its rendered manifests are too. `konflate.${DOMAIN_APP}` is the public UI and the host `publicUrl` links to from PR comments. The chart's own route serves the same UI and the read-only `/mcp` endpoint on the internal gateway. GitHub's `POST /hooks` deliveries arrive on a separate host, `konflate-webhook.${DOMAIN_APP}`, the URL the GitHub App delivers to.
 - **konflate has its own GitHub App, `konflate`,** installed on this repository only, with Checks and Pull requests read & write (Metadata read is implied). That covers the check run and the summary comment; konflate finds the installation itself, and its App webhook is off because the repository webhook already delivers `pull_request`, `check_run` and `check_suite` to `konflate-webhook.${DOMAIN_APP}`. Don't give it CI's `github-bot` key instead: that key can push to `main`, which deploys, and konflate is reachable from the internet. A stolen konflate key can only post checks and PR comments.
-- **konflate secrets** all come from the `konflate` item in `homelab`: `APP_CLIENT_ID`, `APP_PRIVATE_KEY` and `WEBHOOK_SECRET`, as `KF_*`.
+- **konflate secrets** all come from the `konflate` item in `homelab`: `APP_CLIENT_ID`, `APP_PRIVATE_KEY` and `WEBHOOK_SECRET`, as `KONFLATE_*`.
 
 ## Controller tuning
 
