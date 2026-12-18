@@ -29,15 +29,16 @@ START, END = "<!-- apps:start -->", "<!-- apps:end -->"
 TODO = "TODO"
 
 # Namespaces whose README has moved to the docs site, and the page that
-# documents them, relative to the Applications page. A namespace's notes go
-# into App Notes; a large one can also get a topic page, as ai has AI, or is
-# documented on the Infrastructure page that covers its subject (rook-ceph).
+# documents them, relative to the Applications page. Every moved namespace has
+# a section in App Notes, which links on to its topic page (ai has AI) or the
+# Infrastructure page that covers its subject (rook-ceph), when it has one.
 NAMESPACE_PAGES = {
-    "ai": "ai.md",
+    "ai": "app-notes.md#ai",
     "cert-manager": "app-notes.md#cert-manager",
-    "database": "../../infrastructure/storage/postgres.md#the-database-namespace",
-    "external-secrets": "../../infrastructure/architecture/secrets.md#the-external-secrets-namespace",
-    "rook-ceph": "../../infrastructure/storage/ceph.md",
+    "database": "app-notes.md#database",
+    "external-secrets": "app-notes.md#external-secrets",
+    "rook-ceph": "app-notes.md#rook-ceph",
+    "security": "app-notes.md#security",
 }
 
 # Component path under kubernetes/components -> label in the Uses column.

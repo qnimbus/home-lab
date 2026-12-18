@@ -26,7 +26,7 @@ until the page is up to date and every app has a purpose.
 | [actions-runner-controller](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/actions-runner-system/actions-runner-controller) | GitHub Actions runners: the ARC controller and the `home-lab` runner scale set | — | — |
 | [workflow-dispatch](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/actions-runner-system/workflow-dispatch) | Starts Renovate, Yanked Images and Label Sync on time through `workflow_dispatch`, since GitHub throttles their schedules | — | — |
 
-## [`ai`](ai.md)
+## [`ai`](app-notes.md#ai)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [cert-manager](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/cert-manager/cert-manager) | cert-manager and the Let's Encrypt `ClusterIssuer`s | — | — |
 
-## [`database`](../../infrastructure/storage/postgres.md#the-database-namespace)
+## [`database`](app-notes.md#database)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ until the page is up to date and every app has a purpose.
 | [seerr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/seerr) | Request portal for films and series | internal | backup |
 | [sonarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sonarr) | TV series automation | internal | backup, gateway login, scale-to-zero (NFS) |
 
-## [`external-secrets`](../../infrastructure/architecture/secrets.md#the-external-secrets-namespace)
+## [`external-secrets`](app-notes.md#external-secrets)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
@@ -152,13 +152,13 @@ until the page is up to date and every app has a purpose.
 | [victoria-logs](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/victoria-logs) | VictoriaLogs, the log store | internal | — |
 | [vmalert](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/vmalert) | Alert rules on logs, sent to Alertmanager | — | — |
 
-## [`rook-ceph`](../../infrastructure/storage/ceph.md)
+## [`rook-ceph`](app-notes.md#rook-ceph)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [rook-ceph](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/rook-ceph/rook-ceph) | Rook operator, CSI drivers and the `CephCluster` behind `ceph-block` | internal | — |
 
-## [`security`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/security)
+## [`security`](app-notes.md#security)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
