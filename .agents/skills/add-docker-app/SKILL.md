@@ -1,15 +1,17 @@
 ---
 name: add-docker-app
-description: Use when deploying a new application to the NAS as a Docker Compose stack — scaffolding docker/nas/NN-<app>/docker-compose.yaml for doco-cd, with its secrets and Traefik route ("deploy X to the NAS", "add a compose stack", "run X in Docker on TrueNAS")
+description: Use when deploying a new application to the NAS as a Docker Compose stack, or changing an existing stack — docker/nas/NN-<app>/docker-compose.yaml for doco-cd, with its secrets, storage, ports and Traefik route ("deploy X to the NAS", "add a compose stack", "run X in Docker on TrueNAS", "give the X stack a secret", "change the X stack")
 ---
 
 # Add a Docker Compose App to the NAS
 
 **Changing this skill?** Its short version for people is the runbook `docs/content/operations/runbooks/adding-a-nas-app.md`. When a step, command or common mistake here changes, change the runbook in the same commit.
 
-Scaffolds `docker/nas/NN-<app>/docker-compose.yaml`. doco-cd runs on TrueNAS, polls this repo's `main` every hour and deploys every directory one level under `docker/nas/` as a stack (config: `docker/nas/.doco-cd.yaml`). **Merging to `main` is the deploy.**
+Scaffolds `docker/nas/NN-<app>/docker-compose.yaml`. doco-cd runs on TrueNAS, deploys every directory one level under `docker/nas/` as a stack (config: `docker/nas/.doco-cd.yaml`): on every push to `main`, through a GitHub webhook, with an hourly poll as fallback. **Merging to `main` is the deploy.**
 
 For an app that belongs in the cluster, use `add-app` instead. The NAS is for what must run next to the storage or keep working when the cluster is down. If the user hasn't said which, ask.
+
+**Changing an existing stack?** Skip Steps 1 and 2. Follow the parts of Steps 3–5 that cover what changes, keep the directory name, and do Steps 6 and 7. Before changing a volume or a data path, tell the user what happens to the data already there: nothing moves it.
 
 Mirror an existing stack instead of inventing structure:
 
@@ -19,6 +21,7 @@ Mirror an existing stack instead of inventing structure:
 | `02-traefik`    | Named volume, published ports, the `apps` network, a secret under another name |
 | `00-frr`        | `network_mode: host`, config files from the repo, added capabilities           |
 | `09-exporters`  | Several containers in one stack, host paths mounted read-only                  |
+| `10-llama`      | GPU access, a non-root `user:`, files on a dataset, two routed services        |
 
 ## How a stack is named
 
@@ -35,10 +38,11 @@ Ask the user (AskUserQuestion) for anything not already given:
 1. **App name**, and the **image** repository + tag (upstream's current release)
 2. **Port** the app listens on, and whether it gets a **hostname** behind Traefik
 3. **Other ports** to publish on the NAS (non-HTTP protocols, metrics)
-4. **Persistence**: what the app stores, and whether it goes in a Docker volume or on a dataset (get the dataset path; there is no convention for one yet)
+4. **Persistence**: what the app stores, and whether it must be kept (a dataset) or can be rebuilt (a Docker volume)
 5. **Secrets**: the 1Password item name AND its exact field names. Never guess field names
 6. **Config files** to mount from the repo
-7. **Host access**: `network_mode: host`, the Docker socket, capabilities, `privileged`. Only what the app needs
+7. **Login**: whether the app supports OIDC (see [Pocket ID login](#pocket-id-login))
+8. **Host access**: `network_mode: host`, the Docker socket, capabilities, `privileged`. Only what the app needs
 
 ## Step 2: Pick the directory
 
@@ -106,7 +110,22 @@ doco-cd mounts them from its own checkout of the commit and recreates the servic
 ### Persistent data
 
 - **A named volume** (`data: {}`, as `02-traefik`'s `acme`) for state that can be rebuilt or is small. It lives in Docker's own dataset and is not backed up by anything in this repo.
-- **A dataset** for data that must be kept, snapshotted or shared: an absolute host path (`/mnt/<pool>/<dataset>:/data`). The dataset and its permissions are made in TrueNAS, not from Git: get the path from the user and have them create it before the merge.
+- **A dataset** for data that must be kept: `/mnt/tank/Apps/<app>/<vol>`, mounted directly, in the long notation:
+
+  ```yaml
+  volumes:
+    - bind:
+        create_host_path: false
+      source: /mnt/tank/Apps/<app>/data
+      target: /data
+      type: bind
+  ```
+
+  `create_host_path: false` makes the deploy fail when the path is missing or misspelled. The short notation (`/mnt/...:/data`) silently creates an empty directory there, and the app starts without its data.
+
+The dataset and its permissions are made in TrueNAS, not from Git. Have the user create it before the merge, owned by the UID the app runs as, and ask them whether their snapshot and backup jobs cover it. `Apps` has datasets from before: if `/mnt/tank/Apps/<app>` exists, ask what is in it before using it.
+
+Data that several apps share stays in its own dataset (`/mnt/tank/AI/models`, `/mnt/tank/Media`). `/mnt/tank/Cluster` is for Kubernetes.
 
 ## Step 4: Secrets
 
@@ -123,13 +142,38 @@ The map is shared by every stack, so the variable name carries the app prefix; t
 
 doco-cd resolves the references at deploy time with its 1Password service account. Every reference so far is in the `homelab` vault; put a new item there, or the service account may not be able to read it. A reference that doesn't resolve fails the deploy; a `${VAR}` that isn't in the map at all becomes an empty string without an error.
 
+### Secrets the app reads from a file
+
+When the app wants a credential in a file, build the file with a top-level `configs:` block. Never put it in `config/`, which is in Git:
+
+```yaml
+configs:
+  <app>_credentials:
+    content: |
+      {"clientid": "${<APP>_OIDC_CLIENT_ID}", "clientsecret": "${<APP>_OIDC_CLIENT_SECRET}"}
+  <app>_htpasswd:
+    environment: <APP>_HTPASSWD
+services:
+  <app>:
+    configs:
+      - source: <app>_credentials
+        target: /etc/<app>/credentials.json
+      - source: <app>_htpasswd
+        target: /etc/<app>/htpasswd
+```
+
+- **`environment: <NAME>`** when one secret is the whole file. It takes the variable's name, without `${}`.
+- **`content:`** when the file has more in it. Every `${VAR}` is substituted, so a literal `$` is `$$`.
+
+The variables come from `external_secrets`, as above.
+
 ## Step 5: Expose it
 
 ### HTTP, behind Traefik
 
 The labels in the template are the whole route:
 
-- **Traefik** (`02-traefik`) only picks up containers with `traefik.enable: "true"`, and reaches them over the `apps` network, which its stack creates. The app joins it as `external: true` and publishes **no** HTTP port.
+- **Traefik** (`02-traefik`) only picks up containers with `traefik.enable: "true"`, and reaches them over the `apps` network. `just bootstrap nas` (Ansible) creates that network, and every stack, Traefik's included, joins it as `external: true` and publishes **no** HTTP port.
 - **`entrypoints: websecure`**: that entrypoint terminates TLS with the `*.vwn.app` wildcard certificate, so the router needs no `tls` labels. Without the label the router also listens on `web-alt` (8080, plain HTTP).
 - **Hostname**: `<app>.vwn.app`, one label deep. The wildcard doesn't cover `a.b.vwn.app`. Check that nothing in the cluster already uses the name:
 
@@ -145,7 +189,11 @@ A `network_mode: host` container can't join `apps`, so these labels don't work f
 
 ### Other ports
 
-Publish with `ports:` only what isn't HTTP behind Traefik: another protocol, or a metrics port Prometheus scrapes.
+Only for what isn't HTTP behind Traefik: another protocol, or a metrics port Prometheus scrapes.
+
+- **TCP** can go through Traefik, with `traefik.tcp.routers.<app>.*` labels, on an entrypoint of its own. That takes a new entrypoint and published port in `02-traefik`, which restarts Traefik for every app. Don't put a catch-all ``HostSNI(`*`)`` router on an existing entrypoint: it takes all the plain traffic there. For one app, publishing the port directly is usually simpler.
+- **UDP** is published directly. A protocol that answers from a new port, such as TFTP, breaks behind Traefik's UDP proxy.
+- **Publish on the NAS's LAN address** (`"10.10.0.41:<port>:<port>"`), not on Traefik's `10.10.2.100`: only Traefik's own container has the policy route that address needs (see `00-frr`).
 
 ```bash
 grep -rn -A4 "ports:" docker/nas/ --include=*.yaml   # ports already taken by stacks
@@ -153,22 +201,39 @@ grep -rn -A4 "ports:" docker/nas/ --include=*.yaml   # ports already taken by st
 
 Traefik holds 80, 443 and 8080 on `10.10.2.100`, and TrueNAS uses ports of its own on the NAS addresses: ask the user when unsure whether one is free. A metrics port is scraped from the cluster: add a job to `kubernetes/apps/observability/kube-prometheus-stack/app/scrapeconfig-truenas.yaml`, targeting `${NAS_LAN_HOST}:<port>`.
 
-## Step 6: Verify
+### Pocket ID login
+
+Traefik has no login in front of it, so an app without one of its own is open to everyone on the LAN. Tell the user when that is the case. An app that supports OIDC signs in through Pocket ID:
+
+- **Issuer**: `https://vanwetten.id`.
+- **The user creates the client** in Pocket ID, with the callback URL from the app's documentation (`https://<app>.vwn.app/...`), and restricts it to the groups that may sign in.
+- **Credentials**: `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in the app's own 1Password item, as `<APP>_OIDC_CLIENT_ID` and `<APP>_OIDC_CLIENT_SECRET` in `external_secrets`.
+
+Pocket ID runs in the cluster, so this login doesn't work while the cluster is down. For an app that must keep working then, ask the user whether to keep a local account.
+
+## Step 6: Document it
+
+- **The stack**: add a ``### `NN-<app>` `` section under "Stacks" in `docs/content/platforms/docker/index.md`, in directory order: what it does, its address, where its data is, and what the compose file doesn't explain. Update the section when changing a stack.
+- **Other pages** that describe what the stack touches: DNS, storage and backups, networking, monitoring.
+- **The stack list** in `CLAUDE.md` (the `docker/` section).
+
+## Step 7: Verify
 
 ```bash
 docker compose -f docker/nas/NN-<app>/docker-compose.yaml config --quiet   # unset ${VAR} warnings are expected
 oxfmt --config=.oxfmtrc.json docker/nas/NN-<app> docker/nas/.doco-cd.yaml
 yamllint --config-file .yamllint.yaml docker/nas/NN-<app> docker/nas/.doco-cd.yaml
+just docs build
 ```
 
-Show the user the files. Commit as `feat(nas): add <app>`.
+Show the user the files. Commit a new stack as `feat(nas): add <app>`, and a later change to one as `<type>(<app>): <what>` (`fix(traefik): ...`).
 
-After the merge doco-cd deploys within the hour. The user can do it at once and check the result:
+The merge triggers the deploy through the webhook. The user can check the result, or start a deploy by hand when the webhook didn't arrive or a deploy failed:
 
 ```bash
-just docker sync-stacks    # poll main now and deploy what changed
 just docker containers     # every stack's containers and their status
 just docker logs           # latest log lines per stack
+just docker sync-stacks    # poll main now and deploy what changed
 ```
 
 ## Common mistakes
@@ -178,6 +243,7 @@ just docker logs           # latest log lines per stack
 - **Guessing 1Password field names**: ask for them.
 - **Renaming or renumbering a stack directory**: the stack is deleted and recreated with empty volumes.
 - **Mounting a relative path for data**: `./data:/data` writes into doco-cd's checkout, which the next deploy replaces.
+- **Mounting a dataset in the short notation**: a wrong path becomes an empty directory instead of an error.
 - **Publishing the HTTP port as well as routing it**: the published port bypasses Traefik's TLS.
 - **Leaving `entrypoints` off the router**: the app is then also served over plain HTTP on 8080.
 - **Forgetting `dexd.enabled`**: the route works, but the name doesn't resolve.

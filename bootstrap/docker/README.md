@@ -11,7 +11,8 @@ This runs the [Ansible playbook](./nas/bootstrap.yaml) against the TrueNAS host 
 It writes doco-cd's secret files to `/home/truenas_admin/.config/doco-cd/`, creates the `apps`
 network and the `doco-cd_data` volume, and starts doco-cd from its stack,
 `docker/nas/99-doco-cd/docker-compose.yaml`, as Compose project `99-doco-cd`. From then on doco-cd
-polls `main` and deploys every `docker/nas/NN-<app>/` stack, its own included.
+deploys every `docker/nas/NN-<app>/` stack, its own included, on every push to `main` (a GitHub
+webhook, with an hourly poll as fallback).
 
 **doco-cd deploys itself** (`SELF_UPDATE_ENABLED`). A merged change to `99-doco-cd`, a Renovate
 version bump included, makes doco-cd replace its own container. It publishes host ports and sets
