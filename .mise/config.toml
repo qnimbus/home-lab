@@ -10,7 +10,7 @@ pypi.uvx = true
 
 [tools]
 "aqua:cilium/hubble" = "1.20.5"
-"cloudflared" = "2026.12.1"
+"cloudflared" = "2026.12.2"
 "crane" = "0.22.1"
 "etcd" = "3.6.14"
 "flux-operator" = "0.65.0"
