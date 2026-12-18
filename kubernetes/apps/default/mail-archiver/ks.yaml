@@ -9,6 +9,7 @@ spec:
   components:
     - ../../../../components/keda/nfs-scaler
     - ../../../../components/postgres
+    - ../../../../components/postgres/single-instance
   interval: 1h
   path: ./kubernetes/apps/default/mail-archiver/app
   postBuild:
