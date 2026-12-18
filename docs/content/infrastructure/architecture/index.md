@@ -66,7 +66,7 @@ Every app in the cluster is listed on [Applications](../../platforms/kubernetes/
 
 [Kubernetes](../../platforms/kubernetes/index.md) has the layout of an app folder, [Just recipes](../../reference/just-recipes.md) the commands, and [Tooling & validation](../../reference/tooling.md) the tools mise pins and the checks a change goes through.
 
-## Pages in this section
+## Further reading
 
 - [GitOps](gitops.md): how a commit becomes cluster or NAS state
 - [Secrets](secrets.md): how 1Password feeds the cluster, the NAS, the workstation and GitHub Actions
