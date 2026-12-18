@@ -14,7 +14,8 @@ GitHub UI): merging to `main` is the deploy.
 
 ## What invoking this skill allows, and what it doesn't
 
-Invoking it is the user's explicit consent to:
+Invoking it is the user's explicit consent, the exception `AGENTS.md` makes to its no-push rule,
+to:
 
 - commit fixes to the PR's head branch and push them, and to `git push --force-with-lease` that
   branch after a rebase on `main`;
