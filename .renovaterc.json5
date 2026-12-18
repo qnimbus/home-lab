@@ -121,8 +121,8 @@
     {
       // The mise Python runs the pypi tools: ansible-core 2.21 crashes on 3.15
       // (dataclasses._is_type is gone), and pyyaml 6.0.3, which yamllint and
-      // ansible need, has no 3.15 wheels. Locked installs never build from
-      // source, so neither installs. Raise the cap by hand once both support 3.15
+      // ansible need, has no 3.15 wheels. Raise the cap by hand once both
+      // support 3.15
       description: "Keep the mise Python on 3.14.x",
       matchManagers: ["mise"],
       matchDepNames: ["python"],
@@ -396,33 +396,13 @@
       minimumGroupSize: 2,
     },
     //
-    // Post-upgrade tasks
-    //
-    {
-      // Renovate's own `mise lock` has no uv. It skips a pypi tool's
-      // dependency lock under .mise/locks/, or fails outright and leaves
-      // every bumped tool unlocked; either way validate's locked install
-      // fails. This re-locks every tool with uv, in mise's safe mode as
-      // Renovate's own run is, so no tool list has to be kept up to date.
-      // The command must match allowedCommands in renovate.yaml.
-      // Containerbase installs uv from PyPI with pip, so it needs python too
-      description: "Lock the mise tools, the pypi tools' dependency locks included",
-      matchManagers: ["mise"],
-      postUpgradeTasks: {
-        commands: ["env MISE_SAFE=1 mise lock"],
-        executionMode: "branch",
-        fileFilters: [".mise/**"],
-        installTools: { mise: {}, python: {}, uv: {} },
-      },
-    },
-    //
     // Scheduling rules
     //
     {
       // mise's default minimum_release_age (24h, every backend) makes
       // `mise lock` refuse a release younger than that whenever the pin is
-      // not an exact version (a v-prefixed one like v0.8.2 isn't), and it
-      // hides young pypi releases from uv. Safe mode ignores the project's
+      // not an exact version (a v-prefixed one like v0.8.2 isn't). Safe mode
+      // ignores the project's
       // [settings], so the wait has to be on this side. One young tool would
       // otherwise fail the lock of the whole mise tools group. Not talos: an
       // exact pin, and the Talos group must move together.

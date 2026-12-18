@@ -13,7 +13,6 @@ on:
     paths:
       - .github/workflows/docs.yaml
       - .mise/config.toml
-      - .mise/locks/pypi-zensical/**
       - docs/**
 
 # One deployment at a time, and a running one is never cancelled halfway.
