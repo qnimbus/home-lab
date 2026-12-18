@@ -54,7 +54,7 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [cloudnative-pg](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/cloudnative-pg) | CloudNative-PG operator and the Barman Cloud backup plugin | — | — |
 | [dragonfly](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/dragonfly) | Dragonfly operator | — | — |
-| [pgadmin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin) | pgAdmin, a web UI for every CNPG `Cluster` | internal | backup |
+| [pgadmin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin) | pgAdmin, a web UI for every CNPG `Cluster` | internal | backup, scale-to-zero (HTTP) |
 
 ## [`default`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default)
 
