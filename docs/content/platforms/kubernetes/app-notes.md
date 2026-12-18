@@ -7,8 +7,13 @@ description: Per-app settings, operating notes and gotchas the manifests don't s
 Notes on apps where the manifests don't tell the whole story: settings kept
 in the app's own UI or database, commands for operating it, and the reasons
 behind values that look arbitrary. Grouped by namespace, in the order of
-[Applications](applications.md). An app without a note here has nothing worth
-saying beyond its manifests and its namespace's README.
+[Applications](applications.md), each starting with how its apps sign in. An
+app without a note here has nothing worth saying beyond its manifests and its
+namespace's README.
+
+A namespace that is one piece of the infrastructure, such as storage or
+secrets, is documented on that subject's Infrastructure page. Its section here
+keeps the sign-in table and links there.
 
 ## ai
 
@@ -17,6 +22,8 @@ saying beyond its manifests and its namespace's README.
 | [Hermes](#hermes) | Its own OIDC login, through Pocket ID, for the web app and the dashboard |
 | [LiteLLM](#litellm) | Its own OIDC login, through Pocket ID, for the Admin UI; the API and `/mcp/` take keys |
 | [signal-cli](#signal-cli) | No route; only the Hermes pod may call it |
+
+How the gateway, the models, the keys and the MCP servers fit together is on the [AI](ai.md) page.
 
 ### LiteLLM
 
@@ -195,6 +202,10 @@ Then add `SIGNAL_ACCOUNT_NUMBER`, `SIGNAL_OWNER_NUMBER` and `SIGNAL_OWNER_UUID` 
 
 ## cert-manager
 
+| App | Sign-in |
+| --- | --- |
+| [cert-manager](#cert-manager_1) | No UI |
+
 ### cert-manager
 
 [cert-manager](https://cert-manager.io) and the two Let's Encrypt `ClusterIssuer`s every certificate in the cluster is issued from. Both solve the DNS-01 challenge through Cloudflare, so nothing has to be reachable from the internet. The certificates themselves live with their consumers; the gateways' wildcards are in [network](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/network/README.md#certificates). Manifests: [`kubernetes/apps/cert-manager`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/cert-manager), with both Kustomizations in [cert-manager/ks.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/cert-manager/cert-manager/ks.yaml):
@@ -228,7 +239,35 @@ just k8s sync-hr cert-manager cert-manager
 
 Try a new `Certificate` against `letsencrypt-staging` first. Its rate limits are far higher, and its certificates are not trusted by browsers.
 
+## database
+
+| App | Sign-in |
+| --- | --- |
+| pgAdmin | Own login, from the `pgadmin` 1Password item |
+
+The operators, pgAdmin and how each app gets its own database are on [PostgreSQL → The database namespace](../../infrastructure/storage/postgres.md#the-database-namespace).
+
+## external-secrets
+
+| App | Sign-in |
+| --- | --- |
+| External Secrets Operator, 1Password Connect | No UI; Connect takes the store's API token |
+
+The operator, Connect and the `onepassword` store are on [Secrets → The `external-secrets` namespace](../../infrastructure/architecture/secrets.md#the-external-secrets-namespace). How to write an `ExternalSecret` is in [ExternalSecret conventions](../../reference/conventions/external-secrets.md).
+
+## rook-ceph
+
+| App | Sign-in |
+| --- | --- |
+| Ceph dashboard | Own login (`admin`), password from the `rook-ceph` 1Password item |
+
+The Ceph cluster, its upgrade order and the settings not to change are on [Rook-Ceph](../../infrastructure/storage/ceph.md).
+
 ## security
+
+| App | Sign-in |
+| --- | --- |
+| [Pocket ID](#pocket-id) | Passkeys; it is the identity provider the other apps sign in through |
 
 ### Pocket ID
 
