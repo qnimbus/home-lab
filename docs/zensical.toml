@@ -100,8 +100,11 @@ nav = [
     ] },
   ] },
   { "Reference" = [
-    { "Just recipes" = "reference/just-recipes.md" },
-    { "Tooling & validation" = "reference/tooling.md" },
+    "reference/index.md",
+    { "Just Recipes" = "reference/just-recipes.md" },
+    { "Tooling & Validation" = "reference/tooling.md" },
+    { "Cloud Dependencies" = "reference/cloud-dependencies.md" },
+    { "Glossary" = "reference/glossary.md" },
     { "Conventions" = [
       "reference/conventions/index.md",
       { "YAML key order" = "reference/conventions/sorting.md" },
