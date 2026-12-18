@@ -3,12 +3,12 @@ paths:
   - ".mise/**"
   - ".renovaterc.json5"
   - ".github/workflows/renovate.yaml"
-description: Which backends a mise tool may use, and how its locks are kept
+description: Which backends a mise tool may use, and why the lockfile stays at format 1
 ---
 
 # mise tool conventions
 
-For `.mise/config.toml`, `.mise/mise.lock` and `.mise/locks/`.
+For `.mise/config.toml` and `.mise/mise.lock`.
 
 ## Backends: no plugins
 
@@ -20,29 +20,33 @@ section, no `vfox:`/`asdf:` tool, no plugin-provided backend such as
 
 Why: Renovate regenerates the lockfile with `MISE_SAFE=1` on a fresh
 runner, and safe mode refuses to install plugins. One plugin fails the lock
-for every tool, so each mise PR then carries a stale lockfile and validate's
-locked install fails.
+for every tool, so each mise PR then carries a stale lockfile.
 
-## Dependency locks under `.mise/locks/`
+## Lockfile format 1
 
-The `pypi:` and `npm:` tools (`yamllint`, `pypi:ansible`,
-`pypi:ansible-core`, `pypi:zensical`, `oxfmt`) carry a dependency lock per version,
-`.mise/locks/<tool>/<version>/`. `mise lock` writes them; never edit one by
-hand. Each must match the version in `.mise/config.toml`, or every
-`mise lock` fails with `Python lock does not match the requested tool`.
+`.mise/mise.lock` stays at `lockfile_version = 1`: each tool's version,
+checksums and download URLs, nothing more. Renovate's own `mise lock` keeps
+it up to date, with no post-upgrade task.
 
-Renovate's other managers leave them alone only because its default
-`ignorePaths` lists `**/.mise/locks/**`. An `ignorePaths` in
-`.renovaterc.json5` replaces that list, so it has to repeat the entry:
-without it, the `pep621` and `npm` managers bump a lock on its own.
+From format 2 on, mise also locks the dependencies of every `pypi:` and
+`npm:` tool, in a directory per tool under `.mise/locks/`, and building a
+pypi tool's lock needs uv. Renovate's own `mise lock` runs without uv, so
+every mise PR failed its `renovate/artifacts` status, which stops
+`just github merge`. Working around that took a post-upgrade task with uv,
+python and mise of whatever version containerbase picked, and each piece
+could fail the PR the same way.
 
-Renovate's own `mise lock` runs without uv, so it can't write the pypi
-locks, and once a pypi tool needs a newer uv it fails for every tool. The
-post-upgrade task in `.renovaterc.json5` then locks every tool again, with
-uv (`installTools` mise, python and uv: containerbase installs uv with pip).
-It takes no tool list, so a new tool needs no change there. Its command and
-`RENOVATE_ALLOWED_COMMANDS` in `.github/workflows/renovate.yaml` must match
-exactly.
+- **The cost:** the dependencies of `yamllint`, `pypi:ansible`,
+  `pypi:ansible-core`, `pypi:zensical` and `oxfmt` are resolved when they
+  are installed, not pinned. A new release of one can change what validate
+  or the docs build installs without a PR. The Python cap in
+  `.renovaterc.json5` (`<3.15`) stays for that reason.
+- **Never run `mise lock --upgrade`.** It moves the file to the newest
+  format and brings `.mise/locks/` and the failures back. Every mise
+  command warns that the file is on format 1; that warning is expected.
+- **`pypi:` and `pipx:` are the same backend.** Renaming a tool doesn't
+  change how it is locked; it only gives it a new install directory and
+  lock entry.
 
 ## Renovate waits a day for every mise tool
 

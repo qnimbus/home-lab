@@ -14,7 +14,7 @@ The rules a change in this repository follows, one page per topic. They are writ
 - [Helm values](helm-values.md): values hold only what differs from the chart's defaults.
 - [ExternalSecrets](external-secrets.md): reading 1Password through the `onepassword` store, and naming its items.
 - [Renovate](renovate.md): built-in managers first; where a `# renovate:` comment belongs.
-- [mise tools](mise.md): backends without plugins, and the dependency locks.
+- [mise tools](mise.md): backends without plugins, and why the lockfile stays at format 1.
 - [YAML schemas](yaml-schemas.md): the `yaml-language-server` line on every manifest.
 - [DNS naming](dns-naming.md): which zone a new hostname goes under.
 - [Timezones](timezones.md): UTC by default, and when an app gets local time.

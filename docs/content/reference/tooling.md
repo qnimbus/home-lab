@@ -34,7 +34,7 @@ Every tool is on a backend mise ships (a registry name, `aqua:`, `github:`, `pyp
 | ------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `format-mise`       | `.mise/config.toml`                              | `mise fmt`, then `mise lock` for linux-x64, linux-arm64 and macos-arm64. *Fixes*                       |
 | `format-yaml`       | YAML                                             | `oxfmt`, then `yamllint` on the result (its `braces` and `quoted-strings` rules agree with oxfmt). *Fixes* |
-| `format-json`       | JSON, JSONC, JSON5, not `.mise/locks/`           | `oxfmt`. *Fixes*                                                                                       |
+| `format-json`       | JSON, JSONC, JSON5                               | `oxfmt`. *Fixes*                                                                                       |
 | `format-markdown`   | Markdown, not `docs/content/`                    | `oxfmt`. *Fixes*. The docs site needs 4-space indents that oxfmt would rewrite, and its generated tables would no longer match |
 | `format-shellcheck` | `*.sh`                                           | `shellcheck`                                                                                           |
 | `jactionlint`       | workflows                                        | `jactionlint`                                                                                          |

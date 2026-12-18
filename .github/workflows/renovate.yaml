@@ -77,8 +77,6 @@ jobs:
         uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         env:
           LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
-          # The only post-upgrade task, from .renovaterc.json5: it locks the mise tools
-          RENOVATE_ALLOWED_COMMANDS: '["^env MISE_SAFE=1 mise lock$"]'
           RENOVATE_DRY_RUN: ${{ inputs.dryRun && 'full' || '' }} # empty unless dispatched with dryRun
           RENOVATE_INTERNAL_CHECKS_FILTER: strict
           RENOVATE_PLATFORM: github
