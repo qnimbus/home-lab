@@ -133,7 +133,7 @@ The `nas` `ClusterRepository` is a kopia repository on the NAS's NFS export `/mn
 - **Movers have memory requests but no limit**, since memory scales with app data and a limit would kill large backups mid-run.
 - **The namespace needs no repository credentials.** `credentialProjection` copies `kopiur-repository-secret` from `system` into every namespace that backs up, for each mover run.
 - **`identityDefaults` is pinned to kopiur's own defaults** (`policyName@namespace`). Changing it once snapshots exist forks the backup history.
-- **The `kopiur` 1Password item feeds two Secrets with named fields, not `extract`:** `PASSWORD` for the repository and `UI_USERNAME`/`UI_PASSWORD` for the UI. The projected Secret must not pick up the UI login.
+- **The `kopiur` 1Password item feeds two Secrets with named fields, not `extract`:** `KOPIA_PASSWORD` for the repository and `username`/`password` for the UI. The projected Secret must hold the repository password and nothing else.
 
 ```bash
 just k8s kopiur snapshots <ns>                     # kopiur snapshots in a namespace, oldest first
