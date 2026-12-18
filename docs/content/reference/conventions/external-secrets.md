@@ -43,16 +43,21 @@ spec:
 
 The template runs **after** the rewrite, so reference keys by their post-rewrite names. A wrong key renders an empty value with no error.
 
-## Exception: discrete `data` + `remoteRef.property`
+## Exception: only some of an item's fields
 
-Only when both hold: the Secret needs specific fields of an item rather than all of them, and each key must be the bare field name, with no prefix (as in `flux-system/flux-instance`). `system/kopiur` is the other case: the repository Secret is copied into every namespace that backs up, so it reads only `KOPIA_PASSWORD` from its item. When a key would need another name, rename the 1Password field rather than the key.
+`dataFrom.extract` copies **every** field of an item into the Secret. When the Secret must hold only some of them, list those fields as `data` entries instead:
+
+- **`system/kopiur`:** kopiur copies `kopiur-repository-secret` into every namespace that backs up. The `kopiur` item also holds the kopia UI's login, which must not travel along, so the Secret reads only `KOPIA_PASSWORD`.
+- **`flux-system/flux-instance`:** Flux needs three fields of the `GitHub App` item. Its other fields (`CLIENT_ID`, notes) stay out of `flux-github-app`.
+
+Each entry keeps the field's own name (`secretKey` is the `property`), with no prefix and no template. The manifest then shows exactly which fields leave 1Password, under which names. If the reader needs a different key, rename the 1Password field, not the key:
 
 ```yaml
 spec:
   data:
     - secretKey: githubAppID
       remoteRef:
-        key: <1password-item-name>
+        key: GitHub App
         property: githubAppID
 ```
 
@@ -60,8 +65,10 @@ spec:
 
 [`components/gateway-oidc`](../../platforms/kubernetes/components.md#gateway-oidc) reads the item `${APP}` without a rewrite: its fields (`OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`) are the same in every app's item, and its template names every key of the Secret.
 
-## Item titles differ in more than case
+## 1Password item titles must differ in more than case
 
-`key` is an item's title, and External Secrets and `op` match titles without regard to case; doco-cd's `op://` references go by title too. Two items whose titles differ only in case (`unifi` and `Unifi`) make every lookup of either fail with `expected one 1Password Item matching: 'unifi', got 2`, in every app that reads them, until one is renamed or archived. The Secrets keep their last values meanwhile, so nothing breaks at once.
+This one is a trap, not an exception. Everything that reads 1Password finds an item by its title and ignores case: an ExternalSecret's `key`, `op`, and doco-cd's `op://` references. To them, `unifi` and `Unifi` are the same item.
+
+When two such items exist, every lookup of either one fails (`expected one 1Password Item matching: 'unifi', got 2`), in every app that reads them, until one is renamed or archived. Nothing breaks at once, because the Secrets keep their last values. It shows up later: ExternalSecrets stop syncing, a rotated credential never arrives, and a new app's Secret is never created.
 
 Before creating an item, search the vault for its title in any case: `op item list --vault homelab --format json | jq -r '.[].title' | grep -ix '<title>'`. A credential for an app that already has an item goes into that item as more fields, not into a new item.

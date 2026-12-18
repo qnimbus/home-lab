@@ -13,7 +13,7 @@ No secret is in Git. Every one lives in 1Password and is read from there by what
 | The workstation     | `op inject`, for bootstrap and Talos configs; the admin credentials | `homelab`, `homelab-restricted` | The signed-in `op` session                                  |
 | GitHub Actions      | `1password/load-secrets-action`                         | `GitHub`  | A service account token, the repository secret `OP_SERVICE_ACCOUNT_TOKEN` |
 
-An item is found by its title on every path. Titles have to differ in more than case: see [ExternalSecret conventions](../../reference/conventions/external-secrets.md#item-titles-differ-in-more-than-case).
+An item is found by its title on every path. Titles have to differ in more than case: see [ExternalSecret conventions](../../reference/conventions/external-secrets.md#1password-item-titles-must-differ-in-more-than-case).
 
 ## The cluster: External Secrets
 
