@@ -1,4 +1,12 @@
 ---
+paths:
+  - ".renovaterc.json5"
+  - ".github/workflows/renovate.yaml"
+  - "kubernetes/talos/version.yaml"
+  - "**/ocirepository.yaml"
+  - "**/helmrelease.yaml"
+  - "docker/nas/*/docker-compose.yaml"
+  - "kubernetes/apps/system-upgrade/**"
 description: When a version needs a renovate comment, and when a built-in manager covers it
 ---
 

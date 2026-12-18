@@ -1,4 +1,7 @@
 ---
+paths:
+  - "kubernetes/**/ks.yaml"
+  - "kubernetes/clusters/**"
 description: When a Flux Kustomization gets dependsOn, and the fields it leaves out
 ---
 

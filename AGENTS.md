@@ -1,15 +1,18 @@
-@docs/content/reference/conventions/sorting.md
-@docs/content/reference/conventions/flux-kustomization.md
-@docs/content/reference/conventions/helm-sources.md
-@docs/content/reference/conventions/helm-crds.md
-@docs/content/reference/conventions/helm-values.md
-@docs/content/reference/conventions/external-secrets.md
-@docs/content/reference/conventions/renovate.md
-@docs/content/reference/conventions/mise.md
-@docs/content/reference/conventions/yaml-schemas.md
+The repository's conventions are pages in `docs/content/reference/conventions/`. Most load by themselves, through `.claude/rules/`, once a session reads or edits a file they cover. Read one first when planning a change it covers:
+
+- `sorting.md`: the key order of every YAML file you write.
+- `yaml-schemas.md`: the `yaml-language-server` line on every manifest.
+- `flux-kustomization.md`: `dependsOn` and the other fields of a `ks.yaml`.
+- `helm-sources.md`, `helm-crds.md`, `helm-values.md`: a HelmRelease's chart source, its CRDs, and its values.
+- `external-secrets.md`: an `ExternalSecret`, a doco-cd `op://` reference, and naming 1Password items.
+- `renovate.md`: how Renovate finds a version, and the update holds.
+- `mise.md`: mise tools and their locks.
+- `gateway-login.md`: a Pocket ID login on a route.
+
+These two apply to changes of any kind, so they load in every session:
+
 @docs/content/reference/conventions/dns-naming.md
 @docs/content/reference/conventions/timezones.md
-@docs/content/reference/conventions/gateway-login.md
 
 Reusable task skills (add-app, tidy-folder, ...) live in `.agents/skills/`; Claude Code discovers them through the `.claude/skills` symlink.
 

@@ -1,3 +1,10 @@
+---
+paths:
+  - "**/httproute.yaml"
+  - "**/securitypolicy.yaml"
+  - "kubernetes/components/gateway-oidc/**"
+---
+
 # Gateway login
 
 How a web UI without a login of its own signs in through Pocket ID: an

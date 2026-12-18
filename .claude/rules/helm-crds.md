@@ -1,0 +1,1 @@
+../../docs/content/reference/conventions/helm-crds.md
