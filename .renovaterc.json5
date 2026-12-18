@@ -399,17 +399,17 @@
     // Post-upgrade tasks
     //
     {
-      // Renovate's own `mise lock` has no uv, so it leaves a pypi tool without
-      // its dependency lock under .mise/locks/ and validate's locked install
-      // fails. This re-locks them with uv, in mise's safe mode as Renovate's
-      // own run is. The command must match allowedCommands in renovate.yaml.
+      // Renovate's own `mise lock` has no uv. It skips a pypi tool's
+      // dependency lock under .mise/locks/, or fails outright and leaves
+      // every bumped tool unlocked; either way validate's locked install
+      // fails. This re-locks every tool with uv, in mise's safe mode as
+      // Renovate's own run is, so no tool list has to be kept up to date.
+      // The command must match allowedCommands in renovate.yaml.
       // Containerbase installs uv from PyPI with pip, so it needs python too
-      description: "Write the dependency locks of the mise pypi tools",
+      description: "Lock the mise tools, the pypi tools' dependency locks included",
       matchManagers: ["mise"],
       postUpgradeTasks: {
-        commands: [
-          "env MISE_SAFE=1 mise lock yamllint pypi:ansible pypi:ansible-core pypi:zensical",
-        ],
+        commands: ["env MISE_SAFE=1 mise lock"],
         executionMode: "branch",
         fileFilters: [".mise/**"],
         installTools: { mise: {}, python: {}, uv: {} },

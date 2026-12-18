@@ -32,11 +32,13 @@ Renovate's other managers leave them alone only because its default
 `.renovaterc.json5` replaces that list, so it has to repeat the entry:
 without it, the `pep621` and `npm` managers bump a lock on its own.
 
-Renovate writes the pypi locks through the post-upgrade task in
-`.renovaterc.json5` (`installTools` mise, python and uv: containerbase
-installs uv with pip). A new pypi tool goes on that task's command and on
-`RENOVATE_ALLOWED_COMMANDS` in `.github/workflows/renovate.yaml`, which must
-match it exactly.
+Renovate's own `mise lock` runs without uv, so it can't write the pypi
+locks, and once a pypi tool needs a newer uv it fails for every tool. The
+post-upgrade task in `.renovaterc.json5` then locks every tool again, with
+uv (`installTools` mise, python and uv: containerbase installs uv with pip).
+It takes no tool list, so a new tool needs no change there. Its command and
+`RENOVATE_ALLOWED_COMMANDS` in `.github/workflows/renovate.yaml` must match
+exactly.
 
 ## Renovate waits a day for every mise tool
 
