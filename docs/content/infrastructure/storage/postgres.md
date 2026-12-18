@@ -66,6 +66,7 @@ The app reads its connection from the CNPG-generated `${APP}-postgres-app` Secre
 | `POSTGRES_USERNAME`          | no       | `${APP}`       | Owner role created on bootstrap                                                |
 | `POSTGRES_INSTANCES`         | no       | `3`            | Pod count; CNPG scales live, no rebuild                                        |
 | `POSTGRES_SYNC_REPLICAS`     | no       | `1`            | `postgresql.synchronous.number`; must be lower than `POSTGRES_INSTANCES`       |
+| `POSTGRES_DATA_DURABILITY`   | no       | `preferred`    | `postgresql.synchronous.dataDurability`; see [Data durability](#data-durability) |
 | `POSTGRES_ENABLE_PDB`        | no       | `true`         | CNPG PodDisruptionBudgets                                                      |
 | `POSTGRES_STORAGE`           | no       | `5Gi`          | Per-instance PVC size                                                          |
 | `POSTGRES_BACKUP_SCHEDULE`   | no       | `0 40 4 * * *` | Base-backup cron. **Six fields, seconds first**: `0 40 4 * * *` is 04:40 daily |
@@ -87,8 +88,6 @@ It patches the `Cluster` to `instances: 1` and `enablePDB: false`, and removes `
 - **A single instance can't have a `synchronous` block at all.** The CRD wants `number` above 0, and the webhook wants it below `instances`, so `1` is the only valid value and it is rejected with one instance. Substitution can't remove a block, hence the sub-component.
 - **`POSTGRES_ENABLE_PDB: "true"` with a single instance makes the node undrainable.** CNPG's primary PDB (`minAvailable: 1`) then allows zero evictions, and tuppr's Talos upgrades retry the drain in a loop, bouncing everything else on the node.
 
-The synchronous standby uses `dataDurability: preferred`: when no standby is healthy, the primary stops waiting for one and writes go on, at the risk of losing the last transactions if the primary then fails as well. `required` would block every write until a standby is back. With two standbys per primary, needing either is rare.
-
 | Instances                       | PDB     | During a node drain                                            |
 | ------------------------------- | ------- | -------------------------------------------------------------- |
 | `3` (default)                   | `true`  | CNPG switches over to a replica; database stays up             |
@@ -99,6 +98,20 @@ A single instance can't move to another node during a drain: `openebs-hostpath` 
 The PodMonitor is the component's own, not the operator's: CNPG deprecates `spec.monitoring.enablePodMonitor`, and says to leave it `false` and create the PodMonitor yourself. It's named `${APP}-postgres-metrics` rather than the operator's `${APP}-postgres`, because the operator's PodMonitor is owned by the `Cluster`, and taking it over under the same name could have the operator delete it. Its name is the `job` label on every `cnpg_*` series.
 
 The PostgreSQL image is the same for every consumer and written as a plain `repo:tag@digest`, so Renovate's `cnpg` preset tracks it natively. Don't wrap it in `${VAR:=…}`: the preset would read that prefix as part of the image name.
+
+### Data durability
+
+Each write waits until one standby has it (`POSTGRES_SYNC_REPLICAS`), so a failover loses nothing. `POSTGRES_DATA_DURABILITY` only decides what happens when **no** standby is healthy, which takes both of a Cluster's standby nodes being down at once:
+
+| `POSTGRES_DATA_DURABILITY` | With no healthy standby                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `preferred` (default)      | The primary stops waiting and writes go on, on one node only. Lost only if that node's disk then goes too: back to the last WAL archive (`archive_timeout: 5min`) |
+| `required`                 | Every write **hangs**, without an error or a timeout, until a standby is back. Connections pile up toward `max_connections` and the app's health checks fail |
+
+- **Keep `preferred`.** Two nodes down at once is the likelier failure here (a drain overlapping a fault, a node slow to come back after a Talos upgrade), and under `required` it stalls the app. Losing a few minutes of writes on top of that takes a third failure, and the B2 WAL archive and the NAS dumps bound it.
+- **`required` is for an app that would rather stop than lose a write it has confirmed.** No app sets it today.
+- **Maintenance may block writes under `required` too**: a restore from B2 or an offline major upgrade brings the replicas up after the primary, so writes may wait for the first one to copy the database.
+- **The `single-instance` sub-component ignores it**: it removes the `synchronous` block, so there is nothing to wait for.
 
 ## Bootstrap
 

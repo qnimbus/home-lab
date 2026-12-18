@@ -34,7 +34,7 @@ spec:
       archive_timeout: 5min
       max_connections: "100"
     synchronous:
-      dataDurability: preferred
+      dataDurability: ${POSTGRES_DATA_DURABILITY:=preferred}
       method: any
       number: ${POSTGRES_SYNC_REPLICAS:=1}
   primaryUpdateStrategy: unsupervised
