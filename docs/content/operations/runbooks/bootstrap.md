@@ -90,7 +90,7 @@ If the copy in 1Password is gone or has expired, mint new ones instead; see
 3. Check it:
 
     ```bash
-    curl http://10.10.0.41:8880/v1/health
+    ssh truenas_admin@nas.lan.home.vwn.io "sudo docker inspect --format '{{.State.Health.Status}}' doco-cd"
     just docker containers
     ```
 

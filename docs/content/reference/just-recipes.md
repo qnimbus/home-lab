@@ -39,7 +39,7 @@ The Docker Compose stacks on TrueNAS, and doco-cd, which deploys them. Source: [
 | `just docker llama-stop` | Stop the llama.cpp chat server on TrueNAS (the embedding server always runs). |
 | `just docker logs [lines]` | Show the status and the last &lt;lines&gt; log lines of every doco-cd stack on TrueNAS. |
 | `just docker restart-doco-cd` | Restart the doco-cd container on TrueNAS, with Ansible. |
-| `just docker stop-doco-cd` | Stop every doco-cd stack on TrueNAS, then doco-cd itself; it stays stopped across reboots until `just bootstrap nas` starts it. |
+| `just docker stop-doco-cd` | Stop every doco-cd stack on TrueNAS, then FRR, dexd, Traefik and doco-cd itself; they stay stopped across reboots until `just bootstrap nas` starts doco-cd. |
 | `just docker sync-stacks` | Make doco-cd poll main now and redeploy the stacks that changed, instead of waiting for its interval. |
 
 ## `just docs`

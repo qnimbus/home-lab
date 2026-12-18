@@ -16,6 +16,10 @@ spec:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: *app
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            hostname: "doco-cd.${DOMAIN_APP}"
       matches:
         - path:
             type: Exact

@@ -61,7 +61,8 @@ Git credentials: the repo is public, and `POLL_CONFIG` clones it over HTTPS.
 
 ```sh
 ssh truenas_admin@nas.lan.home.vwn.io 'sudo docker logs -f doco-cd'
-curl http://10.10.0.41:8880/v1/health
+ssh truenas_admin@nas.lan.home.vwn.io "sudo docker inspect --format '{{.State.Health.Status}}' doco-cd"
+curl https://doco-cd.vwn.app/v1/health   # once doco-cd has deployed 00-frr, 01-dexd and 02-traefik
 curl -s http://10.10.0.41:9100/metrics | head
 curl -s http://10.10.0.41:9633/metrics | head
 ```

@@ -5,7 +5,7 @@ set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-doco_url := 'http://nas.lan.home.vwn.io:8880'
+doco_url := 'https://doco-cd.vwn.app'
 doco_repo := 'https://github.com/qnimbus/home-lab.git'
 nas_ssh := 'truenas_admin@nas.lan.home.vwn.io'
 
@@ -65,14 +65,15 @@ sync-stacks:
 restart-doco-cd:
     ansible-playbook -i "{{ source_directory() }}/../ansible/inventory.yaml" "{{ source_directory() }}/.ansible/nas/restart-doco-cd.yaml"
 
-[doc('Stop every doco-cd stack on TrueNAS, then doco-cd itself; it stays stopped across reboots until `just bootstrap nas` starts it')]
+[doc('Stop every doco-cd stack on TrueNAS, then FRR, dexd, Traefik and doco-cd itself; they stay stopped across reboots until `just bootstrap nas` starts doco-cd')]
 stop-doco-cd:
     key=$(op read 'op://homelab/doco-cd/API_SECRET')
     projects=$(curl -fsS -m 30 "{{ doco_url }}/v1/api/projects" -H "x-api-key: $key" | jq -r '.content[].Name')
     for dir in "{{ source_directory() }}"/nas/*/; do
         stack=$(basename "$dir")
-        # doco-cd's own stack: the playbook below stops it last
-        [ "$stack" = 99-doco-cd ] && continue
+        # The API is reached through Traefik: the playbook below stops the stacks that route to
+        # it (FRR announces its address, dexd its name), then doco-cd's own
+        case "$stack" in 00-frr | 01-dexd | 02-traefik | 99-doco-cd) continue ;; esac
         grep -qxF "$stack" <<< "$projects" || continue
         just log info "Stopping stack" stack "$stack"
         curl -fsS -m 60 -o /dev/null -X POST "{{ doco_url }}/v1/api/project/$stack/stop" -H "x-api-key: $key"

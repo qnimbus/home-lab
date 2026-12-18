@@ -47,9 +47,6 @@ services:
       retries: 3
       start_period: 15s
       timeout: 5s
-    ports:
-      - 8880:8880
-      - 9120:9120
     secrets:
       - op_token
       - api_keys

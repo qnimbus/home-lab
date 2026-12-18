@@ -11,6 +11,18 @@
     - name: Check host connectivity
       ansible.builtin.ping: {}
 
+    # `just docker stop-doco-cd` reaches doco-cd's API through Traefik, so it leaves these to us
+    - name: Stacks behind doco-cd's API | Stop
+      ansible.builtin.shell: >-
+        docker ps --quiet --filter label=com.docker.compose.project={{ item }}
+        | xargs --no-run-if-empty docker stop
+      changed_when: true
+      loop:
+        - 02-traefik
+        - 01-dexd
+        - 00-frr
+      when: not ansible_check_mode
+
     # `restart: unless-stopped` keeps it stopped across reboots; `just bootstrap nas` starts it again
     - name: doco-cd | Stop
       ansible.builtin.command: docker stop doco-cd

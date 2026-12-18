@@ -14,7 +14,7 @@ Everything between a client and an app: the two Envoy Gateways every HTTPRoute a
 | tailscale-operator / tailscale-configs          | Operator and the `subnet-router` Connector                                   | Subnet router and exit node                                                                                         |
 | adam, anna, gateway, nas, printer, wan-failover | DNS names for LAN devices (`<host>.<network>.home.${DOMAIN_IO}`)             | One `DNSEndpoint` each, no proxy. Naming in [dns-naming](../../../docs/content/reference/conventions/dns-naming.md) |
 | home-assistant                                  | `ha.${DOMAIN_CLUSTER}`, proxied to the device on the LAN                     | Envoy `Backend` + HTTPRoute on `envoy-internal`; needs `enableBackend`                                              |
-| doco-cd-webhook                                 | `doco-cd-webhook.${DOMAIN_APP}`, GitHub's push webhook to doco-cd on the NAS | Envoy `Backend` + HTTPRoute on `envoy-external`; only `/v1/webhook` is routed                                       |
+| doco-cd-webhook                                 | `doco-cd-webhook.${DOMAIN_APP}`, GitHub's push webhook to doco-cd on the NAS | Envoy `Backend` (Traefik's `doco-cd.${DOMAIN_APP}`) + HTTPRoute on `envoy-external`; only `/v1/webhook` is routed   |
 
 ## How it fits together
 

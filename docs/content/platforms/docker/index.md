@@ -49,7 +49,7 @@ just docker logs            # the last log lines of every stack
 ```
 
 `sync-stacks` calls `POST /v1/api/poll/run` on doco-cd's API
-(`http://nas.lan.home.vwn.io:8880`) with the key from 1Password
+(`https://doco-cd.vwn.app`, through Traefik) with the key from 1Password
 (`op://homelab/doco-cd/API_SECRET`), waits for the run, and fails if it
 doesn't succeed. Only changed stacks are redeployed. doco-cd reads its keys
 from the `api_keys` file (`API_KEYS_FILE`), where this key has the `write`
@@ -66,13 +66,14 @@ GitHub sends push events for `qnimbus/home-lab` to
 `https://doco-cd-webhook.vwn.app/v1/webhook`. The NAS is LAN-only, so the
 request goes through the cluster: Cloudflare Tunnel → `envoy-external` → an
 Envoy Gateway `Backend` in the `network` namespace that points at doco-cd's
-port on the NAS (`${NAS_LAN_HOST}:8880`). The `HTTPRoute` matches only
-`/v1/webhook`, as an exact path. See
+Traefik route on the NAS (`doco-cd.vwn.app:443`, over TLS). The `HTTPRoute`
+rewrites the Host header to that name, because Traefik routes on it, and
+matches only `/v1/webhook`, as an exact path. See
 [`kubernetes/apps/network/doco-cd-webhook/`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/doco-cd-webhook).
 
 !!! warning "Keep the match `Exact`"
 
-    The same port serves `/v1/api`, where the `write` key can stop stacks and
+    The same route serves `/v1/api`, where the `write` key can stop stacks and
     trigger deploys. A prefix match would put the API on the internet. This
     is the NAS's only public path.
 
@@ -262,8 +263,8 @@ preset that points at it.
 
 doco-cd itself, with `SELF_UPDATE_ENABLED=true`. When a deploy changes this
 stack, a Renovate version bump included, doco-cd replaces its own container.
-It uses the `applier` strategy, because `container_name` and its published
-ports rule out a zero-downtime `scale_out`: a throwaway copy of doco-cd
+It uses the `applier` strategy, because `container_name` rules out a
+zero-downtime `scale_out`: a throwaway copy of doco-cd
 recreates the container, waits for its healthcheck, and restores the
 previous container if the new one never turns healthy. Webhook requests may
 get a `503` meanwhile, and the hourly poll catches up. A self-update that
@@ -271,8 +272,12 @@ fails isn't retried until the next commit; the reason is in
 `sudo docker logs doco-cd`. See
 [Self-Updating](https://doco.cd/latest/Advanced/Self-Updating/).
 
-It publishes its API and webhook on port 8880 and its metrics on 9120,
-which Prometheus scrapes. The `data` volume (`doco-cd_data`, the repository
+It publishes no ports: its API and webhook are reached through Traefik at
+`doco-cd.vwn.app` (port 8880 in the container), and its metrics endpoint
+isn't scraped. A stalled doco-cd shows up as a merged change that doesn't
+land. So `sync-stacks`, `logs` and `containers` need `00-frr`, `01-dexd` and
+`02-traefik` running, and on a fresh NAS they work once doco-cd has deployed
+those. The `data` volume (`doco-cd_data`, the repository
 cache and the self-update journal) is external, so it survives any change
 to the stack.
 
@@ -285,7 +290,8 @@ manages it. doco-cd reads the secret files only at startup, so a change that
 needs a new or changed one needs `just bootstrap nas` run **before** it
 merges. `just docker restart-doco-cd` restarts the running container (with
 Ansible) without applying anything, and `just docker stop-doco-cd` stops
-every stack and then doco-cd, until `just bootstrap nas` starts it again.
+every stack, the ones its API is reached through last (with Ansible), and
+then doco-cd, until `just bootstrap nas` starts it again.
 [`bootstrap/docker`](https://github.com/qnimbus/home-lab/tree/main/bootstrap/docker)
 has the playbook's details and a fix for a corrupted repository cache.
 

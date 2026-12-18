@@ -6,6 +6,9 @@ metadata:
   name: doco-cd-webhook
 spec:
   endpoints:
-    - ip:
-        address: "${NAS_LAN_HOST}"
-        port: 8880
+    - fqdn:
+        hostname: "doco-cd.${DOMAIN_APP}"
+        port: 443
+  tls:
+    sni: "doco-cd.${DOMAIN_APP}"
+    wellKnownCACertificates: System
