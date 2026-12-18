@@ -53,6 +53,7 @@ COMPONENTS = {
     "kopiur/backup": "backup",
     "nfs": "nfs",
     "postgres": "postgres",
+    "postgres/single-instance": "postgres",
 }
 
 GATEWAYS = {"envoy-external": "external", "envoy-internal": "internal"}

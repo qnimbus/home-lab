@@ -64,28 +64,37 @@ The app reads its connection from the CNPG-generated `${APP}-postgres-app` Secre
 | `APP`                        | yes      | —              | Prefix for every resource name and the S3 backup path                          |
 | `POSTGRES_DATABASE`          | no       | `${APP}`       | Database created on bootstrap                                                  |
 | `POSTGRES_USERNAME`          | no       | `${APP}`       | Owner role created on bootstrap                                                |
-| `POSTGRES_INSTANCES`         | no       | `1`            | Pod count; CNPG scales live, no rebuild                                        |
-| `POSTGRES_SYNC_REPLICAS`     | no       | `0`            | `min`/`maxSyncReplicas`; `1` only with `POSTGRES_INSTANCES` ≥ 2                |
-| `POSTGRES_ENABLE_PDB`        | no       | `false`        | CNPG PodDisruptionBudgets; `"true"` only with `POSTGRES_INSTANCES` ≥ 2         |
+| `POSTGRES_INSTANCES`         | no       | `3`            | Pod count; CNPG scales live, no rebuild                                        |
+| `POSTGRES_SYNC_REPLICAS`     | no       | `1`            | `postgresql.synchronous.number`; must be lower than `POSTGRES_INSTANCES`       |
+| `POSTGRES_ENABLE_PDB`        | no       | `true`         | CNPG PodDisruptionBudgets                                                      |
 | `POSTGRES_STORAGE`           | no       | `5Gi`          | Per-instance PVC size                                                          |
 | `POSTGRES_BACKUP_SCHEDULE`   | no       | `0 40 4 * * *` | Base-backup cron. **Six fields, seconds first**: `0 40 4 * * *` is 04:40 daily |
 | `POSTGRES_BACKUP_RETENTION`  | no       | `14d`          | Barman recovery window on S3; see [Backups](#backups)                          |
 | `POSTGRES_DUMP_SCHEDULE`     | no       | `0 2 * * *`    | NAS dump cron: a normal five-field Kubernetes CronJob, in UTC                  |
 | `POSTGRES_DUMP_MEMORY_LIMIT` | no       | `512Mi`        | NAS dump container's memory limit; see [NAS dumps](#nas-dumps)                 |
 
-The default is one instance rather than a fixed three instances with one sync replica for every app: that would give HA everywhere, but triple the pods and storage per app. The replica settings come in pairs:
+Every app gets three instances with one synchronous standby by default: HA everywhere, for three times the pods and storage per app. An app that doesn't need it gets one instance from the `single-instance` sub-component, listed after the component itself:
 
-- **`POSTGRES_SYNC_REPLICAS: 1` with a single instance blocks every write forever**: no replica can ever confirm. Raise `POSTGRES_INSTANCES` first.
+```yaml
+spec:
+  components:
+    - ../../../../components/postgres
+    - ../../../../components/postgres/single-instance
+```
+
+It patches the `Cluster` to `instances: 1` and `enablePDB: false`, and removes `postgresql.synchronous`. Variables alone can't do that:
+
+- **A single instance can't have a `synchronous` block at all.** The CRD wants `number` above 0, and the webhook wants it below `instances`, so `1` is the only valid value and it is rejected with one instance. Substitution can't remove a block, hence the sub-component.
 - **`POSTGRES_ENABLE_PDB: "true"` with a single instance makes the node undrainable.** CNPG's primary PDB (`minAvailable: 1`) then allows zero evictions, and tuppr's Talos upgrades retry the drain in a loop, bouncing everything else on the node.
 
-| `POSTGRES_INSTANCES` | `POSTGRES_ENABLE_PDB` | During a node drain                                            |
-| -------------------- | --------------------- | -------------------------------------------------------------- |
-| `1` (default)        | `false` (default)     | Database down until its node is back (~10–20 min for Talos)    |
-| `1`                  | `"true"`              | **Drain blocked forever**                                      |
-| ≥ 2                  | `"true"`              | CNPG switches over to a replica; database stays up             |
-| ≥ 2                  | `false`               | Primary evicted without a switchover; brief unplanned failover |
+The synchronous standby uses `dataDurability: preferred`: when no standby is healthy, the primary stops waiting for one and writes go on, at the risk of losing the last transactions if the primary then fails as well. `required` would block every write until a standby is back. With two standbys per primary, needing either is rare.
 
-A single instance can't survive a drain either way: `openebs-hostpath` is node-local, so the recreated pod waits for its node to return.
+| Instances                       | PDB     | During a node drain                                            |
+| ------------------------------- | ------- | -------------------------------------------------------------- |
+| `3` (default)                   | `true`  | CNPG switches over to a replica; database stays up             |
+| `1` (`single-instance`)         | `false` | Database down until its node is back (~10–20 min for Talos)    |
+
+A single instance can't move to another node during a drain: `openebs-hostpath` is node-local, so the recreated pod waits for its node to return.
 
 The PodMonitor is the component's own, not the operator's: CNPG deprecates `spec.monitoring.enablePodMonitor`, and says to leave it `false` and create the PodMonitor yourself. It's named `${APP}-postgres-metrics` rather than the operator's `${APP}-postgres`, because the operator's PodMonitor is owned by the `Cluster`, and taking it over under the same name could have the operator delete it. Its name is the `job` label on every `cnpg_*` series.
 
@@ -215,7 +224,7 @@ That is the superuser the postgres component switches on (`enableSuperuserAccess
 
 - **Uninstalling an operator must never take its CRDs along.** Deleting a CRD deletes every `Cluster` or `Dragonfly` in the cluster, and with it the data. All three charts template their CRDs with `helm.sh/resource-policy: keep` (for Dragonfly through its default `crds.keep: true`; don't switch that off). Before moving or renaming a release here, read [CRDs installed by Helm releases](../../reference/conventions/helm-crds.md).
 - **The operators are not in bootstrap's CRD phase.** On a fresh cluster an app with a `Cluster` or `Dragonfly` fails its dry-run until the operator has installed its CRDs, and Flux retries it.
-- **An operator upgrade can restart every database.** A new CNPG operator version rolls out its instance manager to all `Cluster` pods; with one instance per app (the component's default) each database is briefly down.
+- **An operator upgrade can restart every database.** A new CNPG operator version rolls out its instance manager to all `Cluster` pods; an app on `single-instance` is briefly down, and the others switch over to a replica.
 - **The Barman plugin runs as a sidecar in every `Cluster` pod**, injected by the operator. Its image version follows the plugin's chart, so an upgrade here also changes the database pods.
 - **pgAdmin reads its login from 1Password only on first start.** `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` create the user when the SQLite database in `/var/lib/pgadmin` is new; changing the item afterwards changes nothing. Change the password in pgAdmin itself.
 - **A saved server password goes stale when a cluster is rebuilt.** CNPG generates a new `<app>-postgres-superuser` password for every new `Cluster`, a restore from backup included.
