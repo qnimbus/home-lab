@@ -1153,6 +1153,9 @@ aube = { path = "locks/oxfmt/0.75.0", digest = "sha256:1d4f470a5dbba272218132db6
 backend = "npm:oxfmt"
 specifiers = ["0.75.0"]
 
+[tools.oxfmt.provenance]
+repository = "github.com/oxc-project/oxc"
+
 [[tools."pypi:ansible"]]
 version = "15.1.0"
 backend = "pypi:ansible"
@@ -1166,10 +1169,10 @@ specifiers = ["2.22.1"]
 uv = { path = "locks/pypi-ansible-core/2.22.1", digest = "sha256:9a028b0982e15edaf0459d7ec7cbbecf601f83733a0392725760b845b7365154" }
 
 [[tools."pypi:zensical"]]
-version = "0.1.6"
+version = "0.1.7"
 backend = "pypi:zensical"
-specifiers = ["0.1.6"]
-uv = { path = "locks/pypi-zensical/0.1.6", digest = "sha256:fbb7fa93297ec0b35e2fb0da125f5cd743219958e8ede7146a1afef7cc81f057" }
+specifiers = ["0.1.7"]
+uv = { path = "locks/pypi-zensical/0.1.7", digest = "sha256:e3d4650ae3bd0d9ee0d5248a202a3b52b2b6934ccefd709f39e950c7bd7a68c3" }
 
 [[tools.python]]
 version = "3.14.11"
