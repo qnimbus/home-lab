@@ -194,7 +194,7 @@ The database operators, and pgAdmin to look inside the databases. Nothing in [`k
 | `cloudnative-pg-operator` | The CloudNative-PG operator, its dashboard and alert rules        | The HelmRelease is `cloudnative-pg`                                      |
 | `plugin-barman-cloud`     | CNPG plugin that ships base backups and WAL to S3 (`ObjectStore`) | Needs cert-manager, which bootstrap installs; waits for the operator at runtime |
 | `dragonfly-operator`      | The Dragonfly operator and its dashboard                          | Lives in [dragonfly/](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/dragonfly); the HelmRelease has the same name   |
-| [`pgadmin`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin)    | pgAdmin, a web UI for every CNPG `Cluster`                        | `pgadmin.${DOMAIN_CLUSTER}`; login from the `pgadmin` 1Password item     |
+| [`pgadmin`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin)    | pgAdmin, a web UI for every CNPG `Cluster`                        | `pgadmin.${DOMAIN_CLUSTER}`; signs in through Pocket ID                  |
 
 The first two share [cloudnative-pg/ks.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/database/cloudnative-pg/ks.yaml).
 
@@ -241,6 +241,10 @@ That is the superuser the postgres component switches on (`enableSuperuserAccess
 - **The operators are not in bootstrap's CRD phase.** On a fresh cluster an app with a `Cluster` or `Dragonfly` fails its dry-run until the operator has installed its CRDs, and Flux retries it.
 - **An operator upgrade can restart every database.** A new CNPG operator version rolls out its instance manager to all `Cluster` pods; an app on `single-instance` is briefly down, and the others switch over to a replica.
 - **The Barman plugin runs as a sidecar in every `Cluster` pod**, injected by the operator. Its image version follows the plugin's chart, so an upgrade here also changes the database pods.
-- **pgAdmin reads its login from 1Password only on first start.** `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` create the user when the SQLite database in `/var/lib/pgadmin` is new; changing the item afterwards changes nothing. Change the password in pgAdmin itself.
+- **pgAdmin signs in only through Pocket ID** (`AUTHENTICATION_SOURCES: ['oauth2']`), with the OIDC client `pgAdmin`, restricted to the admin group in Pocket ID. Callback `https://pgadmin.${DOMAIN_CLUSTER}/oauth2/authorize`, PKCE on; its ID and secret are `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in the `pgadmin` 1Password item.
+    - **It skips its login page** (`OAUTH2_AUTO_LOGIN`). `/login?no_auto_login` shows it.
+    - **Logging out also ends the Pocket ID session** (`OAUTH2_LOGOUT_URL`), so `https://pgadmin.${DOMAIN_CLUSTER}/` must be among the client's logout callback URLs.
+    - **The first Pocket ID login creates a new pgAdmin user** (`OAUTH2_AUTO_CREATE_USER`), keyed on the email claim. pgAdmin keeps users apart by authentication source, so it doesn't see what the internal user saved.
+    - **If Pocket ID is down,** add `'internal'` to `AUTHENTICATION_SOURCES` and log in at `/login?no_auto_login` with the `pgadmin` item's `EMAIL` and `PASSWORD`. `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` create that internal user when the SQLite database in `/var/lib/pgadmin` is new; changing the item afterwards changes nothing.
 - **A saved server password goes stale when a cluster is rebuilt.** CNPG generates a new `<app>-postgres-superuser` password for every new `Cluster`, a restore from backup included.
 - **pgAdmin writes its config to `/tmp`, not `/pgadmin4`.** The entrypoint turns each `PGADMIN_CONFIG_*` variable into a Python line in `config_distro.py`. `PGADMIN_CUSTOM_CONFIG_DISTRO_FILE` moves that file onto the `emptyDir`, so the root filesystem stays read-only. String values carry their own quotes for the same reason: `"'smtp-relay.mail.svc.cluster.local'"`.
