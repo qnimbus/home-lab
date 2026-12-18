@@ -9,6 +9,7 @@ spec:
   components:
     - ../../../../components/kopiur/backup
     - ../../../../components/postgres
+    - ../../../../components/postgres/single-instance
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
