@@ -111,3 +111,13 @@ Every namespace gets a Flux `Provider` and `Alert` from the [`alerts` component]
 ## Dependency updates: Renovate
 
 [Renovate](https://docs.renovatebot.com) runs as a scheduled GitHub workflow (`renovate.yaml`) with [`.renovaterc.json5`](https://github.com/qnimbus/home-lab/blob/main/.renovaterc.json5), which extends [`home-operations/renovate-presets`](https://github.com/home-operations/renovate-presets): the shared defaults, including which managers run and which files each one scans. It opens a pull request for every chart, image, GitHub Action, mise tool and Talos or Kubernetes version, and they go through the same checks as any other change. [Renovate conventions](../../reference/conventions/renovate.md) has when a version needs a `# renovate:` comment, how pre-releases that look like releases are held back, and which images wait three days before Renovate proposes them.
+
+A merged Talos or Kubernetes version is rolled out to the nodes by tuppr: see [Upgrades](../../operations/runbooks/upgrades.md).
+
+### Yanked images
+
+Every 2 hours the [Yanked Images](https://github.com/qnimbus/home-lab/blob/main/.github/workflows/yanked-images.yaml) workflow asks each registry whether it still has every image and OCI chart the repository pins, by tag and by digest: the images flate renders for the cluster (chart defaults included), the `docker/nas` Compose images, and every `ocirepository.yaml`. Upstreams rarely delete a published release. When they do, it has often been withdrawn as compromised, as LiteLLM v1.107.0 was ([BerriAI/litellm#47826](https://github.com/BerriAI/litellm/issues/47826)).
+
+- **Only a not-found opens an issue.** A registry that answers `MANIFEST_UNKNOWN` or `NAME_UNKNOWN` gets one `type/security` issue per reference, naming the files that pin it and what to do next. Rate limits, authentication and network errors only warn.
+- **It runs on GitHub**, so it keeps working while the cluster is down.
+- **[`just github yanked-images`](../../reference/just-recipes.md#just-github) runs the same check locally**, without opening issues.
