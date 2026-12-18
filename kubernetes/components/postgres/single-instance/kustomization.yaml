@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/instances
+        value: 1
+      - op: replace
+        path: /spec/enablePDB
+        value: false
+      - op: remove
+        path: /spec/postgresql/synchronous
+    target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+      version: v1
