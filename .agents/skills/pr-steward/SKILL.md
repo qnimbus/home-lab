@@ -198,14 +198,35 @@ gh event listen --resource <pr-url> --timeout 6h \
 
 - It doesn't replay earlier events: once its "attached" status line is printed, read the state
   again (Step 2) so nothing that happened in between is missed.
-- The verdict is a plain comment, which has no event: the `Claude Review` check suite completing
-  is the signal to look for it. A comment from the owner has no event either, so each wake-up reads
-  the comments too.
-- Exit status 8 is the timeout: read the state and listen again.
+- **No event announces a verdict.** It is a plain comment, and the listener has no comment event.
+  After a Renovate push or a PR opened or marked ready, the `Claude Review` check suite completing
+  wakes the listener, and the verdict is there by then. After a `/bot-review` nothing does: that
+  run starts from `issue_comment`, which GitHub runs on `main`, so its check suite belongs to
+  `main`'s commit, not the PR's head. Wait for that verdict separately (below). A comment from the
+  owner has no event either, so each wake-up reads the comments too.
+- Exit status 8 is the timeout: read the state and listen again. Any other exit (a dropped stream,
+  or a `getcwd` error because the worktree was removed after the merge): read the state too before
+  listening again.
 - If `gh event listen` isn't available or fails twice, fall back to a background `sleep 900`
   between passes.
 - Waiting for checks you just triggered by a push: `gh pr checks <n> --watch` in the background
   works too.
+
+### After a `/bot-review`
+
+Take the id of the `/bot-review` comment from the URL `gh pr comment` prints (`#issuecomment-<id>`),
+and wait in the background, alongside the listener, for a newer verdict:
+
+```bash
+timeout 30m bash -c 'until gh api repos/{owner}/{repo}/issues/<n>/comments --paginate --jq \
+  ".[] | select(.id > <id> and .user.login == \"qnimbus-homelab-assistant[bot]\"
+    and (.body | startswith(\"**Verdict**\"))) | .id" | grep -q .; do sleep 60; done'
+```
+
+A review takes a few minutes. Exit status 124 means no verdict came: look at the run
+(`gh run list --workflow claude-review.yaml --event issue_comment -L 5`). Every comment on any PR
+starts one, so most of them are `skipped`; the one that ran just after your comment is yours.
+Failed: re-run it once (Step 4). Skipped or succeeded without a verdict: report it to the user.
 
 Then go back to Step 2.
 
