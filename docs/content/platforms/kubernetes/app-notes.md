@@ -243,7 +243,7 @@ Try a new `Certificate` against `letsencrypt-staging` first. Its rate limits are
 
 | App | Sign-in |
 | --- | --- |
-| pgAdmin | Own login, from the `pgadmin` 1Password item |
+| pgAdmin | Pocket ID (OAuth2), `administrators` group only |
 
 The operators, pgAdmin and how each app gets its own database are on [PostgreSQL → The database namespace](../../infrastructure/storage/postgres.md#the-database-namespace).
 
