@@ -1,4 +1,9 @@
 ---
+paths:
+  - "**/helmrelease.yaml"
+  - "**/values.yaml"
+  - "**/ks.yaml"
+  - "kubernetes/components/**"
 description: A HelmRelease's values hold only what differs from the chart's defaults
 ---
 

@@ -1,4 +1,6 @@
 ---
+paths:
+  - "**/*.yaml"
 description: The yaml-language-server schema line every manifest carries, and where it points
 ---
 

@@ -1,4 +1,8 @@
 ---
+paths:
+  - "**/helmrelease.yaml"
+  - "**/ocirepository.yaml"
+  - "bootstrap/kubernetes/helmfile/**"
 description: How Helm releases install CRDs, and what keeps them from being deleted
 ---
 

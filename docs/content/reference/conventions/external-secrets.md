@@ -1,10 +1,13 @@
 ---
+paths:
+  - "**/externalsecret*.yaml"
+  - "docker/nas/.doco-cd.yaml"
 description: How to write an ExternalSecret against the onepassword store, and how to name the 1Password items it reads
 ---
 
 # ExternalSecret conventions
 
-How an `ExternalSecret` reads 1Password through the `onepassword` `ClusterSecretStore`. [Secrets](../../infrastructure/architecture/secrets.md) has how the pieces fit together; this page has the rules. `AGENTS.md` imports it, so agents get it in every session: keep it short.
+How an `ExternalSecret` reads 1Password through the `onepassword` `ClusterSecretStore`. [Secrets](../../infrastructure/architecture/secrets.md) has how the pieces fit together; this page has the rules. Agents read it whenever they touch an `ExternalSecret`: keep it short.
 
 ## `dataFrom.extract` with a prefix
 

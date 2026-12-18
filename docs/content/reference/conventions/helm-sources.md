@@ -1,4 +1,8 @@
 ---
+paths:
+  - "**/ocirepository.yaml"
+  - "**/helmrelease.yaml"
+  - "bootstrap/kubernetes/helmfile/**"
 description: Where a Helm chart's OCI source lives, and which registry to prefer
 ---
 

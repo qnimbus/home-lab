@@ -1,4 +1,8 @@
 ---
+paths:
+  - ".mise/**"
+  - ".renovaterc.json5"
+  - ".github/workflows/renovate.yaml"
 description: Which backends a mise tool may use, and how its locks are kept
 ---
 

@@ -1,4 +1,7 @@
 ---
+paths:
+  - "**/*.yaml"
+  - "**/*.yml"
 description: The key order of every YAML key written in the repository, and the exceptions
 ---
 

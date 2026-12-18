@@ -1,0 +1,1 @@
+../../docs/content/reference/conventions/flux-kustomization.md
