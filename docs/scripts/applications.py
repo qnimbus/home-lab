@@ -36,6 +36,7 @@ NAMESPACE_PAGES = {
     "ai": "ai.md",
     "cert-manager": "app-notes.md#cert-manager",
     "database": "../../infrastructure/storage/postgres.md#the-database-namespace",
+    "external-secrets": "../../infrastructure/architecture/secrets.md#the-external-secrets-namespace",
     "rook-ceph": "../../infrastructure/storage/ceph.md",
 }
 

@@ -82,7 +82,7 @@ until the page is up to date and every app has a purpose.
 | [seerr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/seerr) | Request portal for films and series | internal | backup |
 | [sonarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sonarr) | TV series automation | internal | backup, gateway login, scale-to-zero (NFS) |
 
-## [`external-secrets`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/external-secrets)
+## [`external-secrets`](../../infrastructure/architecture/secrets.md#the-external-secrets-namespace)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
