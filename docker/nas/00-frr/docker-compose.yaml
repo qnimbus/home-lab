@@ -1,5 +1,4 @@
 ---
-name: frr
 services:
   frr:
     container_name: frr

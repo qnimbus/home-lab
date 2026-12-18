@@ -1,5 +1,4 @@
 ---
-name: traefik
 networks:
   apps:
     external: true
