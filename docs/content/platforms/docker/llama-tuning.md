@@ -241,6 +241,44 @@ of 8.5.
 degraded to a poor scan, all three models transcribed nearly every character
 (at most 0.4% wrong). GLM-OCR took 3–6 seconds per page, the Qwen models 11–14.
 
+## Testing Qwen4 again
+
+What to change first, and how to compare it with Qwen3.6:
+
+- **Set `--models-max 1`** in `10-llama`'s Compose file before adding
+  [the Qwen4 preset](#qwen4-the-preset) to `models.ini`. The server then
+  unloads one model before it loads the next, so Qwen3.6, Qwen4 and `GLM-OCR`
+  are never loaded together. The embedding model is on its own server and stays.
+- **Check that the ZFS reserve is active**: see
+  [the memory ZFS keeps free](#the-memory-zfs-keeps-free). Do the first load
+  when a reboot of the NAS would be acceptable, and watch the kernel log for
+  `BO_VA`.
+- **Give paperless more time.** It drops a request after 120 seconds by default
+  (`PAPERLESS_AI_LLM_REQUEST_TIMEOUT`), and loading a 35B model took 55 to 175
+  seconds, depending on how busy the disks are. LiteLLM waits 600 seconds, and
+  paperless-gpt sets no limit.
+- **Keep paperless and paperless-gpt quiet during a run.** Both ask for
+  `nas/Qwen3.6-35B-A3B`, which unloads Qwen4. With one model at a time,
+  paperless-gpt's own OCR and suggestions also unload each other.
+- **Speed**: run
+  [`llama-bench`](https://github.com/qnimbus/home-lab/tree/main/docker/tools/llama-bench),
+  with the chat models unloaded.
+- **Quality**: run `compare_models.py` for each model, then judge the
+  disagreements with `review` and `tally` (see [Quality](#quality)).
+
+Afterwards, put `--models-max 2` back if Qwen3.6 stays the main model, so that
+`GLM-OCR` loads next to it again.
+
+### Unloading an idle model
+
+`sleep-idle-seconds = 900` in a preset frees the model's memory after 15 minutes
+without a request, and the next request loads it again. It isn't set.
+
+**Use it only with `--models-max 1`.** The router (b13409) counts a sleeping
+model as using no memory, and doesn't check for room when a request wakes it.
+With `--models-max 2`, Qwen3.6 can sleep, Qwen4 load, and a request for Qwen3.6
+then load both: about 49 GiB on a GPU that can use 32.
+
 ## Not tried
 
 - **The table on NVMe.** Lazy loading from flash instead of hard disks should
