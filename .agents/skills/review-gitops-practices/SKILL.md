@@ -43,8 +43,8 @@ rm "$names"
 
 Post-Helm-render checks (broken values/wiring that source-level validation can't see) run
 in-cluster: konflate (`kubernetes/apps/flux-system/konflate/`) renders every PR with flate and
-posts a "Konflate" check plus a diff comment. Locally, `flate test all` (flate is in the mise
-toolchain) runs the same render.
+posts a "Konflate" check plus a diff comment. Locally, `mise exec -- flate test all` (flate is in the mise
+toolchain) runs the same render; without `mise exec --`, a worktree session renders `main`.
 
 **A `validate.sh` error on a `${VAR}` is usually a missing placeholder, not a manifest bug.**
 `-E .github/validate.env` fills Flux substitution variables with schema-valid placeholders before
@@ -128,9 +128,9 @@ Before writing up anything as a new gap, check whether it's already a documented
 - `docs/content/reference/conventions/*.md` and the sibling skills'
   **Common mistakes** lists (`add-app`,
   `tidy-folder`).
-- Folder READMEs, which record per-area trade-offs (`find kubernetes -name README.md`), e.g.
-  `components/postgres` (single instance, PDB off) and `apps/system-upgrade` (tuppr's
-  `dependsOn` on kube-prometheus-stack).
+- Folder READMEs (`find kubernetes -name README.md`) and the docs page a moved folder's README links to.
+  Both record per-area trade-offs, e.g. the single-instance option in
+  `docs/content/infrastructure/storage/postgres.md` and the Gotchas in `apps/network/README.md`.
 - Open issues: `gh issue list --state open`.
 
 Cite the existing decision instead of re-litigating it; only report something as new if it isn't
@@ -161,13 +161,15 @@ cosmetic labeling gap).
   `.agents/skills/add-app/SKILL.md`. Intentional, not an oversight.
 - **Flagging missing `wait`/`commonMetadata`/`timeout` in `ks.yaml`.** All three were deliberately
   dropped as boilerplate (see `add-app`'s Common mistakes) — their _absence_ is the convention.
-- **Treating zero `NetworkPolicy`s as a gap.** It's a documented decision (CLAUDE.md § Network
-  policies). Low cosign coverage is informational too, since not every upstream signs charts.
+- **Reporting the missing default-deny, or an app without a policy, as a gap.** Policies are only for the
+  classes in CLAUDE.md § Network policies, and pods in a class that still lack one are already listed
+  under "Not covered yet" on the network policies page. Low cosign coverage is informational too,
+  since not every upstream signs charts.
 - **Grading `grep -rl "controllers:"` results as exhaustive.** It only catches app-template
   HelmReleases; a HelmRelease with a different values schema (`cilium`, CRD operators, etc.)
   missing the same field is not comparable and shouldn't be silently folded into the same count.
 - **Treating this as a live-cluster check.** Nothing here touches the cluster — `kubectl`,
   `kubeconform`, and `grep` against files on disk only. Use `check-cluster-health` for runtime
   state (Ready conditions, pod health, actual Ceph status).
-- **Writing findings into files.** This skill reports in chat only. `docs/` and `ops/` are
-  retired; don't recreate an audit document there.
+- **Writing findings into files.** This skill reports in chat only. `docs/` is the
+  published docs site: don't add an audit document there.

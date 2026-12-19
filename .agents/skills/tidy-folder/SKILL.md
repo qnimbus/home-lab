@@ -42,7 +42,7 @@ For every comment from `comments.py list`, decide:
 | How a piece relates to something outside the file (another app, a patch, the NAS, a just recipe)                 | Move to README                                                                                        |
 | What the field already says ("# enable metrics"), a unit hint ("# 7 days"), or `TODO`/history with no effect now | Drop. List `TODO`s in the report so they aren't lost                                                  |
 | A commented-out manifest or block (dormant YAML)                                                                 | **Ask** whether to delete it (git keeps history) or restore it. Never paraphrase code into the README |
-| A pointer into `docs/`, `ops/` or `.claude/agent-memory/`                                                        | Drop the pointer. Keep the substance only if it's still true                                          |
+| A pointer to a docs page or another file                                                                         | Move to README if the target exists and still covers it. Otherwise drop the pointer                   |
 
 Hold an existing comment to the same bar as README prose: verify it against the current manifests before carrying it over. A comment describing a setting that has since changed is just wrong.
 
@@ -134,7 +134,7 @@ The render snapshot has sorted keys and no comments, so the diff must be empty *
 
 Anything else is a regression. Find it and fix it before reporting. Stripping comments from a Helm values file changes the ConfigMap hash, which re-runs a (no-op) `helm upgrade` for that release. Mention that in the report.
 
-For a component, `render.sh` renders only the resources it adds, not its patches. If a patch file changed beyond comments, render one consumer with `flate build ks --namespace <ns> --output yaml <ks>` (what `just k8s apply-ks` runs) to confirm it still applies.
+For a component, `render.sh` renders only the resources it adds, not its patches. If a patch file changed beyond comments, render one consumer with `mise exec -- flate build ks --namespace <ns> --output yaml <ks>` (what `just k8s apply-ks` runs) to confirm it still applies.
 
 ## Step 6: Report
 
