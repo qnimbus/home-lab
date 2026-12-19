@@ -253,10 +253,10 @@ What to change first, and how to compare it with Qwen3.6:
   [the memory ZFS keeps free](#the-memory-zfs-keeps-free). Do the first load
   when a reboot of the NAS would be acceptable, and watch the kernel log for
   `BO_VA`.
-- **Give paperless more time.** It drops a request after 120 seconds by default
-  (`PAPERLESS_AI_LLM_REQUEST_TIMEOUT`), and loading a 35B model took 55 to 175
-  seconds, depending on how busy the disks are. LiteLLM waits 600 seconds, and
-  paperless-gpt sets no limit.
+- **Every app on the way has to wait for a load**, which took 55 to 175 seconds
+  for a 35B model, depending on how busy the disks are. paperless waits 300
+  seconds (`PAPERLESS_AI_LLM_REQUEST_TIMEOUT`; its default of 120 is too short),
+  LiteLLM 600, and paperless-gpt sets no limit.
 - **Keep paperless and paperless-gpt quiet during a run.** Both ask for
   `nas/Qwen3.6-35B-A3B`, which unloads Qwen4. With one model at a time,
   paperless-gpt's own OCR and suggestions also unload each other.

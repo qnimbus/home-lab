@@ -69,6 +69,7 @@ spec:
               PAPERLESS_AI_LLM_ENDPOINT: http://litellm.ai.svc.cluster.local:4000/v1
               PAPERLESS_AI_LLM_MODEL: nas/Qwen3.6-35B-A3B
               PAPERLESS_AI_LLM_OUTPUT_LANGUAGE: nl-nl
+              PAPERLESS_AI_LLM_REQUEST_TIMEOUT: "300"
               PAPERLESS_ALLOWED_HOSTS: paperless
               PAPERLESS_APPS: "allauth.socialaccount.providers.openid_connect"
               PAPERLESS_CONSUMER_POLLING_INTERVAL: "15"
