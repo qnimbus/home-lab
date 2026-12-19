@@ -113,7 +113,7 @@ When the folder's majority disagrees with a documented convention, or two conven
 - Explain _why_ and _what to watch out for_, not _what_. The manifests already say what.
 - Don't put anything in that rots: versions, image tags, digests, counts, hardcoded consumer lists. Give a `grep` command instead.
 - A README describes the repo as it is now, not how it got there: no dates, incidents, earlier names or previous configurations. Give the reason for a non-obvious setting in the present tense ("`rebootMode` stays `default`: a power cycle can leave the NIC down"). Git history is the audit trail.
-- Plain sentences, bold only for real warnings, relative links. Never cite `docs/` or `ops/` (retired).
+- Plain sentences, bold only for real warnings, relative links.
 - Example YAML in a README must follow current conventions (`add-app`, sorting), since people copy it.
 
 **Existing README**: tighten it, don't rewrite it. Keep every warning and load-bearing fact, fold in harvested comments, fix claims that no longer match the files (paths, variable defaults, examples), and cut repetition and narrative. List what you cut in the report so the user can object.
