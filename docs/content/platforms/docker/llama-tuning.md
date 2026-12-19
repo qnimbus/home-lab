@@ -41,34 +41,80 @@ The GPU has no memory of its own, and the numbers it reports are too high:
   free. So `GLM-OCR` fits next to either 35B model, and two large models never
   load together, which `--models-max 2` alone would allow. It doesn't count
   host RAM or a projector, and never unloads a model that is answering.
-- **GPU memory pushes out the ARC.** With Qwen4 and GLM-OCR loaded, ZFS's cache
-  shrinks to its 2 GiB minimum and about 15 GiB stays available.
+- **The embedding server takes its share too**: 1.7 GiB of the same 32, which
+  its model keeps while loaded.
+- **ZFS's cache (the ARC) gets what is left**, above
+  [the memory ZFS keeps free](#the-memory-zfs-keeps-free): up to about 37 GiB
+  with no large model loaded, and about 16 GiB next to `Qwen3.6-35B-A3B`,
+  `GLM-OCR` and the embedding model.
 - **`cache-ram = 1024`** caps the prompt cache in host RAM. llama.cpp's default
   is 8 GiB per loaded model, on a machine without swap.
 
 ### Loading can crash the NAS
 
-When the kernel can't find free memory for the GPU's page tables, llama.cpp
+When the kernel refuses the GPU driver memory while a model loads, llama.cpp
 aborts and the `amdgpu` driver can panic while it cleans up, which reboots the
 NAS. The signature is `amdgpu_gem_va_ioctl … Couldn't update BO_VA (-12)`,
 then `list_del corruption` in `amdgpu_vm_pt_free`; after the reboot the record
 is in `/var/lib/systemd/pstore`.
 
+The panic is very likely a driver bug: when `amdgpu_vm_update_range` fails
+halfway (kernel 6.12.120, and Linux's main branch too), it leaves page tables
+on a list that no longer exists. Too little free memory is the likely reason
+for the refusal, not a proven one, so the measures below make it less likely
+and don't fix the bug.
+
 - **Never set `load-mode = mmap` here.** It is what led to that panic. The
   file then passes through the page cache and the ARC while the GPU claims its
   own copy: 17 GiB and 32 GiB with 24 GiB still to load.
 - **`load-mode = none` lowers the risk, it doesn't remove it.** It has loaded
-  the 35B models over 20 times without that error, but free memory still drops
-  to about 0.5 GiB while the ARC makes room. The ARC has no maximum set; capping
-  it would leave that room free beforehand.
+  the 35B models over 30 times without that error.
+- **Keep the ZFS reserve below.** Without it, free memory drops to about 1 GiB
+  during a load.
+
+### The memory ZFS keeps free
+
+The ARC shrinks when other programs need memory, but only once memory is
+short, and a load can claim it faster than that. So a startup script in TrueNAS
+(**System → Advanced Settings → Init/Shutdown Scripts**, type Command, when
+Post Init) makes ZFS start at 14 GiB free instead of its default of 2:
+
+```bash
+echo 15032385536 > /sys/module/zfs/parameters/zfs_arc_sys_free
+```
+
+Lowest free memory while `Qwen3.6-35B-A3B` loads, with `GLM-OCR` loaded:
+
+| Setting                              | ARC before   | Lowest free |
+| ------------------------------------ | -----------: | ----------: |
+| ZFS's defaults                       | 18–24 GiB    | 1.3 GiB     |
+| 8 GiB reserve                        | 43 GiB       | 3.1 GiB     |
+| **14 GiB reserve**                   | 37 GiB       | 13.9 GiB    |
+| 20 GiB maximum (`zfs_arc_max`)       | 20 GiB       | 12.7 GiB    |
+
+- **It is a threshold, not a guarantee**: ZFS starts shrinking the ARC there,
+  which is why 8 GiB isn't enough. Models may use the reserve.
+- **It beats a fixed maximum**, which leaves memory unused when no model is
+  loaded. Load times don't differ, and the nightly backups take as long as
+  without it.
+- **A change works at once** (ZFS 2.3.9), but writing `0` to go back to the
+  default is ignored on a running system. Write `2272963072`, or disable the
+  script and reboot.
+- **Check it** with `grep arc_sys_free /proc/spl/kstat/zfs/arcstats`.
 
 ### What each model takes
 
 | Loaded                                | GPU      | Host RAM |
 | ------------------------------------- | -------: | -------: |
+| `harrier-oss-v1-0.6b` (embedding)     | 1.7 GiB  | < 1 GiB  |
+| `GLM-OCR`                             | 2.7 GiB  | < 1 GiB  |
 | `Qwen3.6-35B-A3B`                     | 23 GiB   | < 1 GiB  |
 | `Qwen4-35B-A3B`                       | 26 GiB   | 11 GiB   |
 | `Qwen4-35B-A3B` and `GLM-OCR`         | 29 GiB   | 12 GiB   |
+
+Qwen4, `GLM-OCR` and the embedding model add up to about 30.5 of the 32 GiB, a
+combination that hasn't been loaded together. The system itself uses about
+6 GiB of RAM.
 
 ## Qwen4: the n-gram table
 
