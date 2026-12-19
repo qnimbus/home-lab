@@ -33,7 +33,7 @@ The NAS's pool holds `/mnt/tank/Cluster`, which it exports to the cluster over N
 
 ### The `nfs` StorageClass
 
-`csi-driver-nfs` creates one NAS subdirectory per PVC under `/mnt/tank/Cluster/k8s-nfs-csi`.
+`csi-driver-nfs` creates one NAS subdirectory per PVC under `/mnt/tank/Cluster/nfs`.
 
 - **It is scratch space.** `reclaimPolicy: Delete` removes the PVC's NAS subdirectory with it, so nothing precious goes there. Data you can't lose gets a hand-written static PV with `Retain` (see [`default/paperless/app/pv.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/default/paperless/app/pv.yaml)).
 - **Its export is dedicated** rather than shared with the hand-managed `/mnt/tank/Cluster` exports, because the provisioner deletes directories it thinks it owns.
@@ -97,7 +97,7 @@ persistence:
 - **Keep the default `Recreate` strategy.** The claim is `ReadWriteOnce`, which app-template's default fits: don't switch the controller to `RollingUpdate`.
 - **Run every consumer as `1000:1000`**, so every directory on the NAS has the same owner.
 - **No backups.** Nothing snapshots or backs up these PVCs.
-- **Deleting the PVC deletes the data**, removing the component or pruning the app included: its subdirectory under `/mnt/tank/Cluster/k8s-nfs-csi` goes with it.
+- **Deleting the PVC deletes the data**, removing the component or pruning the app included: its subdirectory under `/mnt/tank/Cluster/nfs` goes with it.
 - **Keep the write-heavy parts off the PVC.** Even in an app that fits, move frequently written paths onto node-local storage. For example, mount a log directory as an `emptyDir` so constant log appends never reach NFS.
 
 ### SMB
