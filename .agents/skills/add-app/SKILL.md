@@ -87,9 +87,9 @@ spec:
 
 **Namespace:** always set `spec.targetNamespace` explicitly, normally to the namespace directory the app lives in. Don't set `metadata.namespace`: the `namespace:` field in the namespace's `kustomization.yaml` stamps it, `flux-system` included.
 
-**`wait`:** omit it for a normal leaf app — it defaults to `false`, and explicit `wait: false` is redundant boilerplate we no longer keep. Only add `wait: true` when _another_ Kustomization will `dependsOn` this one AND this Kustomization defines no `healthChecks`/`healthCheckExprs` — that is what gives the dependent a real readiness gate. If this Kustomization does define `healthChecks`, leave `wait` unset (setting `wait: true` would make Flux ignore those checks). Depending on another app (e.g. `kopiur` for persistence) does not by itself call for `wait`.
+**`wait`:** omit it for a normal leaf app: it defaults to `false`. Only add `wait: true` when _another_ Kustomization will `dependsOn` this one AND this Kustomization defines no `healthChecks`/`healthCheckExprs` — that is what gives the dependent a real readiness gate. If this Kustomization does define `healthChecks`, leave `wait` unset (setting `wait: true` would make Flux ignore those checks). Depending on another app (e.g. `kopiur` for persistence) does not by itself call for `wait`.
 
-Do not add `commonMetadata` or `timeout` — both were dropped as boilerplate; the app-template chart sets `app.kubernetes.io/*` labels on the workloads, and `cluster-apps` sets `timeout` (15m).
+Do not add `commonMetadata` or `timeout`: the app-template chart sets `app.kubernetes.io/*` labels on the workloads, and `cluster-apps` sets `timeout` (15m).
 
 **If the app has persistence**, add these to `spec` (components use `${APP}` and `${KOPIUR_*}` substitutions — see the Kopiur section of `docs/content/infrastructure/storage/backups.md` for all knobs and their defaults):
 
@@ -426,7 +426,7 @@ Show the user the created files and get confirmation before committing. Commit s
 ## Common mistakes
 
 - **Copying a chart version or image tag from this skill or memory** — always read the current version from the repo (Step 2 command) and upstream.
-- **Using volsync** — this repo migrated to kopiur; `components/volsync` no longer exists.
+- **Using volsync** — backups here go through `components/kopiur/backup`.
 - **Forgetting `reloader.stakater.com/auto`** on a controller whose pod reads a Secret or ConfigMap (env, `envFrom`, or a mount) — without it, a rotated secret or changed config doesn't restart the pod. Leave it off a controller that reads neither (see `whoami`): there it is dead config.
 - **`readOnlyRootFilesystem: true` without a tmpfs** — apps that write to `/tmp` will crash; mount an emptyDir.
 - **Skipping the sorting conventions** — key order follows the templates above first, then `docs/content/reference/conventions/sorting.md` for anything they don't cover.
@@ -437,4 +437,4 @@ Show the user the created files and get confirmation before committing. Commit s
 - **Putting the pod `securityContext` under `controllers.<app>.pod`** — it goes under `defaultPodOptions`, at the top of `values`.
 - **Running a root-starting image with default capabilities, or with a guessed list** — drop `ALL`, add back what a local run shows it needs.
 - **Adding a NetworkPolicy/CiliumNetworkPolicy by default, or skipping one an app needs** — only an app in one of the classes in CLAUDE.md's "Network policies" gets one (a route on `envoy-external`, credentials to an outside account, an LLM agent or its tools). Propose it to the user with the other files, and list it on `docs/content/infrastructure/networking/network-policies.md`.
-- **Adding `wait`, `commonMetadata`, or `timeout` to `ks.yaml`** — all three are boilerplate now. Leave `wait` unset unless another Kustomization depends on this one and it has no `healthChecks` (then, and only then, `wait: true`).
+- **Adding `wait`, `commonMetadata`, or `timeout` to `ks.yaml`** — `cluster-apps` sets the timeout, and the app-template chart labels the workloads. Leave `wait` unset unless another Kustomization depends on this one and it has no `healthChecks` (then, and only then, `wait: true`).

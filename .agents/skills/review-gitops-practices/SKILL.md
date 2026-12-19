@@ -159,8 +159,8 @@ cosmetic labeling gap).
   This repo deliberately mounts config via `configMapGenerator` without a hash suffix, and
   compensates with `reloader.stakater.com/auto: "true"` triggering the pod restart instead — see
   `.agents/skills/add-app/SKILL.md`. Intentional, not an oversight.
-- **Flagging missing `wait`/`commonMetadata`/`timeout` in `ks.yaml`.** All three were deliberately
-  dropped as boilerplate (see `add-app`'s Common mistakes) — their _absence_ is the convention.
+- **Flagging missing `wait`/`commonMetadata`/`timeout` in `ks.yaml`.** All three are left out on
+  purpose (see `add-app`'s Common mistakes) — their _absence_ is the convention.
 - **Reporting the missing default-deny, or an app without a policy, as a gap.** Policies are only for the
   classes in CLAUDE.md § Network policies, and pods in a class that still lack one are already listed
   under "Not covered yet" on the network policies page. Low cosign coverage is informational too,
