@@ -38,8 +38,9 @@ The GPU has no memory of its own, and the numbers it reports are too high:
   reading the kernel's settings; nothing here was loaded past it to check.
 - **`--models-memory-margin 12288` covers the difference.** Before loading a
   model, the router unloads idle ones until 12 GiB of the reported 42 stays
-  free. So `GLM-OCR` fits next to either 35B model, and two large models never
-  load together, which `--models-max 2` alone would allow. It doesn't count
+  free. `--models-max 1` already keeps models from loading together; the margin
+  still guards the limit if that is raised, and leaves room for `GLM-OCR` next to
+  a 35B model but not for two large ones. It doesn't count
   host RAM or a projector, and never unloads a model that is answering.
 - **The embedding server takes its share too**: 1.7 GiB of the same 32, which
   its model keeps while loaded.
@@ -245,10 +246,10 @@ degraded to a poor scan, all three models transcribed nearly every character
 
 What to change first, and how to compare it with Qwen3.6:
 
-- **Set `--models-max 1`** in `10-llama`'s Compose file before adding
-  [the Qwen4 preset](#qwen4-the-preset) to `models.ini`. The server then
-  unloads one model before it loads the next, so Qwen3.6, Qwen4 and `GLM-OCR`
-  are never loaded together. The embedding model is on its own server and stays.
+- **Add [the Qwen4 preset](#qwen4-the-preset)** to `models.ini`, and keep
+  `--models-max 1`. The server unloads one model before it loads the next, so
+  Qwen3.6, Qwen4 and `GLM-OCR` are never loaded together. The embedding model is
+  on its own server and stays.
 - **Check that the ZFS reserve is active**: see
   [the memory ZFS keeps free](#the-memory-zfs-keeps-free). Do the first load
   when a reboot of the NAS would be acceptable, and watch the kernel log for
@@ -266,18 +267,19 @@ What to change first, and how to compare it with Qwen3.6:
 - **Quality**: run `compare_models.py` for each model, then judge the
   disagreements with `review` and `tally` (see [Quality](#quality)).
 
-Afterwards, put `--models-max 2` back if Qwen3.6 stays the main model, so that
-`GLM-OCR` loads next to it again.
+## Unloading an idle model
 
-### Unloading an idle model
+`sleep-idle-seconds = 1800` frees a model's memory after 30 minutes without a
+request, so ZFS can use it. The next request loads the model again, as long as a
+first load. paperless uses the models in short bursts, hours or days apart:
+30 minutes covers the pauses within one, and waiting longer would only hold the
+memory. The embedding server has no limit, as paperless uses it every night.
 
-`sleep-idle-seconds = 900` in a preset frees the model's memory after 15 minutes
-without a request, and the next request loads it again. It isn't set.
-
-**Use it only with `--models-max 1`.** The router (b13409) counts a sleeping
-model as using no memory, and doesn't check for room when a request wakes it.
-With `--models-max 2`, Qwen3.6 can sleep, Qwen4 load, and a request for Qwen3.6
-then load both: about 49 GiB on a GPU that can use 32.
+**It needs `--models-max 1`.** The router (b13409) counts a sleeping model as
+using no memory, and doesn't check for room when a request wakes it. With
+`--models-max 2`, Qwen3.6 can sleep, a second large model load, and a request for
+Qwen3.6 then load both, on a GPU that can use 32 GiB. With 1, loading another
+model ends the sleeping one.
 
 ## Not tried
 

@@ -51,7 +51,7 @@ A failed model call is retried 3 times, and a provider that sends nothing for 10
 
 ### NAS
 
-Through the NAS's Traefik with the `openai/` provider. The chat server keeps two models loaded (`--models-max 2`), so a request for a third waits for it to load and evicts the least recently used one.
+Through the NAS's Traefik with the `openai/` provider. The chat server keeps one model loaded (`--models-max 1`) and unloads it after 30 idle minutes, so a request for another model, or the first one after a pause, waits for it to load.
 
 | Model | Server | Notes |
 | --- | --- | --- |

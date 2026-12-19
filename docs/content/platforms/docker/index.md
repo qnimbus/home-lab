@@ -168,7 +168,7 @@ cluster reaches them through LiteLLM (see [AI](../kubernetes/ai.md#nas)).
 
 | Service           | Address                      | Presets                                                                |
 | ----------------- | ---------------------------- | ---------------------------------------------------------------------- |
-| `llama-server`    | `https://llama.vwn.app`      | `config/models.ini`: chat and OCR models, two loaded at a time         |
+| `llama-server`    | `https://llama.vwn.app`      | `config/models.ini`: chat and OCR models, one loaded at a time         |
 | `llama-embedding` | `https://embeddings.vwn.app` | `config/models.embedding.ini`: harrier-oss-v1-0.6b, last-token pooling |
 
 The model files live on the NAS in `/mnt/tank/AI/models`, mounted read-only
@@ -200,11 +200,12 @@ preset that points at it.
 
 - **They share the GPU and the system RAM** (the 890M has no memory of its
   own), and only about 32 GiB of the 42 GB Vulkan reports is usable.
-  `--models-max 2` keeps a 35B model and `GLM-OCR` loaded side by side, so
-  paperless-gpt's OCR doesn't evict the model paperless and paperless-gpt
-  suggest metadata with. `--models-memory-margin 12288` unloads idle models
-  before a second large one would load. Don't lower it: see
-  [the memory budget](llama-tuning.md#the-memory-budget).
+  `--models-max 1` loads one model at a time, so paperless-gpt's OCR
+  (`GLM-OCR`) and the model that suggests metadata unload each other. Don't
+  raise it while `sleep-idle-seconds` is set: see
+  [Unloading an idle model](llama-tuning.md#unloading-an-idle-model).
+- **A model unloads after 30 minutes without a request**
+  (`sleep-idle-seconds = 1800`), and the next request waits for it to load.
 - **Switching between large models takes one to two minutes**, as the files are
   read from hard disks.
 - **Thinking is a request parameter, not a preset**, so switching costs no
