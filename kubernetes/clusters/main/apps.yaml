@@ -56,6 +56,16 @@ spec:
                   timeout: 15m
                   upgrade:
                     cleanupOnFail: true
+              target:
+                group: helm.toolkit.fluxcd.io
+                kind: HelmRelease
+            - patch: |-
+                apiVersion: helm.toolkit.fluxcd.io/v2
+                kind: HelmRelease
+                metadata:
+                  name: not-used
+                spec:
+                  upgrade:
                     remediation:
                       remediateLastFailure: true
                       retries: 2
@@ -64,6 +74,20 @@ spec:
               target:
                 group: helm.toolkit.fluxcd.io
                 kind: HelmRelease
+                labelSelector: rollback.flux.home.arpa/disabled notin (true)
+            - patch: |-
+                apiVersion: helm.toolkit.fluxcd.io/v2
+                kind: HelmRelease
+                metadata:
+                  name: not-used
+                spec:
+                  upgrade:
+                    strategy:
+                      name: RetryOnFailure
+              target:
+                group: helm.toolkit.fluxcd.io
+                kind: HelmRelease
+                labelSelector: rollback.flux.home.arpa/disabled=true
             - patch: |-
                 apiVersion: helm.toolkit.fluxcd.io/v2
                 kind: HelmRelease

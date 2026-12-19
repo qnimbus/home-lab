@@ -52,7 +52,8 @@ The [Flux Operator](https://fluxoperator.dev) runs Flux from a `FluxInstance` ([
 | Kustomization | `retryInterval: 2m`, `timeout: 15m` | — |
 | Kustomization | `deletionPolicy: WaitForTermination` | — |
 | HelmRelease | `maxHistory: 3`, `timeout: 15m` | — |
-| HelmRelease | Install `RetryOnFailure`, upgrade `RemediateOnFailure` with 2 retries and `cleanupOnFail` | — |
+| HelmRelease | Install `RetryOnFailure`, upgrade `cleanupOnFail` | — |
+| HelmRelease | Upgrade `RemediateOnFailure` with 2 retries: a failed upgrade is rolled back | Label `rollback.flux.home.arpa/disabled: "true"` switches it to `RetryOnFailure`. For an app whose upgrades migrate its database: the old version may not run on the new schema, so a rollback makes it worse |
 | HelmRelease | `install.crds` and `upgrade.crds: CreateReplace` | Label `crds.flux.home.arpa/disabled: "true"` sets both to `Skip` |
 | HelmRelease | `driftDetection.mode: enabled` | Label `drift-detection.flux.home.arpa/disabled: "true"` |
 | CNPG `Cluster` | `initdb` instead of recovery from Barman | Opt in: label the Kustomization `components.postgres/cnpg=init` |
