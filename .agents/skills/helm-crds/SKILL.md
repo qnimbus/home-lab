@@ -53,7 +53,7 @@ Run before committing.
    ```
 
 2. `kubectl get crd <name>` for each. Any hit is a duplicate, with or without Helm annotations. The owner is `meta.helm.sh/release-name`, or otherwise the chart whose `crds/` ships it.
-3. Switch the copy off in the new release and name the owner in a comment, as `system/openebs` does for the VolumeSnapshot CRDs (`openebs-crds.csi.volumeSnapshots.enabled: false`). If there is no such value and the copies are in `crds/`, label the HelmRelease `crds.flux.home.arpa/disabled: "true"`, as `external-dns-cloudflare` does for the CRDs `external-dns-unifi` owns. The label skips every `crds/` CRD of the release, so only use it when another release owns all of them. If the copies are templated and can't be switched off, stop and ask the user rather than installing a second copy.
+3. Switch the copy off in the new release and name the owner in the folder's README or the docs page that covers it, not in a YAML comment, as the OpenEBS section of `docs/content/infrastructure/storage/index.md` does for the VolumeSnapshot CRDs (`openebs-crds.csi.volumeSnapshots.enabled: false`). If there is no such value and the copies are in `crds/`, label the HelmRelease `crds.flux.home.arpa/disabled: "true"`, as `external-dns-cloudflare` does for the CRDs `external-dns-unifi` owns. The label skips every `crds/` CRD of the release, so only use it when another release owns all of them. If the copies are templated and can't be switched off, stop and ask the user rather than installing a second copy.
 
 The `check-cluster-health` skill runs a live check for templated duplicates.
 

@@ -25,6 +25,7 @@ The default for anything an app can't lose. Every Ceph volume is replicated acro
 - **A volume is a directory on one node.** Its size is not enforced, it can't be expanded or snapshotted, and its pod can only run on that node.
 - **A PV records its own absolute path**, so changing `basePath` only moves volumes created afterwards.
 - **Who uses it:** every CNPG instance ([PostgreSQL](postgres.md)), which replicates and backs itself up, and kopiur's mover caches ([Backups](backups.md#sizing)).
+- **The chart's VolumeSnapshot CRDs stay off** (`openebs-crds.csi.volumeSnapshots`): `snapshot-controller` owns them, and [only one release may own a CRD](../../reference/conventions/helm-crds.md#one-release-per-crd).
 
 ## The NAS
 

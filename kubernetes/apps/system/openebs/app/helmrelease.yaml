@@ -42,8 +42,6 @@ spec:
       enabled: false
     minio:
       enabled: false
-    # The VolumeSnapshot CRDs belong to snapshot-controller; one release per
-    # CRD (docs/content/reference/conventions/helm-crds.md).
     openebs-crds:
       csi:
         volumeSnapshots:
