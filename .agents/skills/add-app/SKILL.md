@@ -421,7 +421,7 @@ yamllint --config-file .yamllint.yaml kubernetes/apps/<namespace>/<app>
 just docs apps --check
 ```
 
-Show the user the created files and get confirmation before committing. Commit style: `feat(<app>): deploy`.
+Show the user the created files. Per `AGENTS.md`: in the worktree created for the task, commit without asking; anywhere else, ask first. Commit style: `feat(<app>): deploy`.
 
 ## Common mistakes
 

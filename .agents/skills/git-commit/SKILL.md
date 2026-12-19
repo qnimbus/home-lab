@@ -12,4 +12,4 @@ touches: `fix(pgadmin)`, `docs(app-notes)`.
 - **Body**, when the subject doesn't say why: what changed and why, not how, wrapped at 72 characters.
 - **Footers**: `Fixes #123` and `BREAKING CHANGE: <description>`.
 
-Optionally run `git commit -m "message"` if user confirms
+Per `AGENTS.md`: in the worktree created for the task, commit without asking; anywhere else, ask first. Never push unasked.

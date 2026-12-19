@@ -144,7 +144,7 @@ For a component, `render.sh` renders only the resources it adds, not its patches
 - **Findings**: behaviour-changing issues with the suggested change. Mark pre-existing build failures.
 - **Conventions to decide**: divergences worth documenting or rejecting (per `AGENTS.md`).
 
-Don't commit unless asked. If asked: `docs(<folder>): add README and move inline comments` (split out `fix`/`refactor` commits for Step 3 changes). Never push.
+Per `AGENTS.md`: in the worktree created for the task, commit without asking; anywhere else, ask first. Commit style: `docs(<folder>): add README and move inline comments` (split out `fix`/`refactor` commits for Step 3 changes). Never push.
 
 ## Common mistakes
 
