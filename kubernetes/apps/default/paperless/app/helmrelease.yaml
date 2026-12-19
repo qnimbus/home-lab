@@ -203,13 +203,6 @@ spec:
                 subPath: export
               - path: *mediaPath
                 subPath: media
-      backups:
-        existingClaim: "paperless-smb-backup"
-        advancedMounts:
-          paperless:
-            app:
-              - path: /mnt/backups
-                subPath: Apps/Paperless
       tessdata:
         type: emptyDir
         advancedMounts:

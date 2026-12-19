@@ -11,7 +11,7 @@ Personal apps with no better home: finance, documents, git, a pastebin, the dash
 | forgejo            | Git hosting (upstream chart, not app-template) | `forgejo.${DOMAIN_CLUSTER}`; SSH through the `ssh` listener on `envoy-internal` (TCPRoute); Postgres                                                                  |
 | homepage           | Dashboard                                      | `homepage.${DOMAIN_CLUSTER}`; config in [app/config](./homepage/app/config/)                                                                                          |
 | mail-archiver      | Mail Archiver, IMAP mailbox archive and search | `mail-archiver.${DOMAIN_CLUSTER}`; Postgres holds all mail; login keys and bulk imports on the NAS; scales to zero when the NAS is down; sync alerts from its metrics |
-| paperless          | Paperless-ngx, document archive with OCR       | `paperless.${DOMAIN_CLUSTER}`; Postgres, Dragonfly, NAS SMB shares; scales to zero when the NAS is down                                                               |
+| paperless          | Paperless-ngx, document archive with OCR       | `paperless.${DOMAIN_CLUSTER}`; Postgres, Dragonfly, NAS SMB share; scales to zero when the NAS is down                                                                |
 | paperless-gpt      | LLM metadata suggestions for paperless         | `paperless-gpt.${DOMAIN_CLUSTER}`; manual review only; prompts in [app/resources](./paperless-gpt/app/resources/); no login                                           |
 | unifi-voucher-site | Guest-WiFi voucher portal                      | `voucher.${DOMAIN_CLUSTER}`; scales to zero (KEDA HTTP); no login                                                                                                     |
 | wallos             | Wallos, subscription tracker                   | `wallos.${DOMAIN_CLUSTER}`; SQLite and logos on one kopiur-backed PVC                                                                                                 |
@@ -37,14 +37,14 @@ Personal apps with no better home: finance, documents, git, a pastebin, the dash
 
 These model lists are what keep document text on the NAS: LiteLLM refuses any other model for these keys, so don't add a hosted one.
 
-**paperless storage.** The archive (`consume`, `export`, `media`) and backups live on the NAS `Archive` and `Backup` SMB shares, as static PVs in [pv.yaml](./paperless/app/pv.yaml):
+**paperless storage.** The archive (`consume`, `export`, `media`) lives on the NAS `Archive` SMB share, as a static PV in [pv.yaml](./paperless/app/pv.yaml):
 
-- They use `Retain`, so deleting the PVC or the app never touches the documents.
+- It uses `Retain`, so deleting the PVC or the app never touches the documents.
 - `storageClassName: smb` is only a matching label, since csi-driver-smb is driver-only and no `smb` StorageClass exists. The PVC must still repeat it: it's compared even when `volumeName` is set.
-- Each `volumeHandle` must be unique cluster-wide.
+- Its `volumeHandle` must be unique cluster-wide.
 - The mount credentials are `system/smb-credentials`. The `csi-driver-smb` Kustomization that creates them has `wait: true`, which is what the `dependsOn` here relies on.
 
-Gotenberg and Tika run as sidecars in the same pod and are reached over `localhost`: paperless sends them each file over HTTP. So every volume (the archive and backup shares, the data PVC, the `/tmp` scratch) is mounted into the `app` container only, with `advancedMounts`. Gotenberg renders mail and HTML in Chromium without its sandbox, and LibreOffice and Tika parse untrusted files: a flaw in either then reaches no document.
+Gotenberg and Tika run as sidecars in the same pod and are reached over `localhost`: paperless sends them each file over HTTP. So every volume (the archive share, the data PVC, the `/tmp` scratch) is mounted into the `app` container only, with `advancedMounts`. Gotenberg renders mail and HTML in Chromium without its sandbox, and LibreOffice and Tika parse untrusted files: a flaw in either then reaches no document.
 
 **paperless file names.** `PAPERLESS_FILENAME_FORMAT` is the default for every document without a storage path: `<year>/<date> <correspondent> - <title> - <id>`, as in `2026/2026-11-03 Energiebedrijf - Jaarafrekening - 1234.pdf`. Without a correspondent that part drops out. The document ID keeps two documents with the same date, sender and title apart, and leads from a file (in a backup, say) to the document in paperless, whose URL holds the same number. Give every storage path the same ending. The format names no tags or types, so changing those never moves a file, and the taxonomy stays out of this public repo.
 
@@ -53,7 +53,7 @@ A document type that needs another shape gets its own storage path in paperless,
 - **Assign it with a workflow, one per storage path:** triggers Document Added and Document Updated, filtered on the document type, action "assign storage path". A storage path's own matching looks at a document's text, not its type, so set it to None.
 - **A type without its own path:** the old storage path stays on a document whose type changes to one. Take it off with bulk edit, or give the workflow a removal action.
 - **Templates in paperless are not escaped:** the `{{"{{"}}`-escaping below is only for the HelmRelease.
-- **Storage paths and workflows live in paperless's database**, not in Git. The paperless export and the database backup cover them.
+- **Storage paths and workflows live in paperless's database**, not in Git. The database backups cover them. Nothing schedules a paperless export.
 - **Existing files keep their names** after the default format changes, until `kubectl exec -n default deploy/paperless -c app -- document_renamer` renames them. It renames on disk only, and is safe to run again.
 
 `metadata.py` never sets or removes storage paths (see [paperless/tools](./paperless/tools/README.md)).
