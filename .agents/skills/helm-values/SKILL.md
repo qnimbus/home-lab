@@ -23,4 +23,4 @@ diff "$TMP/out-with.yaml" "$TMP/out-without.yaml"
 - **A diff:** the value does something. Keep it.
 - **The render fails without it:** it isn't a default (for example `service.<name>.controller` once a release has a second controller).
 
-Before removing a default, check the folder's `README.md` under Gotchas: a value listed there is a declared exception and stays.
+Before removing a default, check the folder's documentation: its `README.md`, and the docs page that README links to, if any (for a namespace in `NAMESPACE_PAGES`, its section of `docs/content/platforms/kubernetes/app-notes.md` and the pages it links to). A value explained there is a declared exception and stays.

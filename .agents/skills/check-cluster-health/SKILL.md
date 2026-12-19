@@ -18,7 +18,7 @@ persist findings or state between runs, so always re-check rather than trusting 
 commands like `ceph status`), `flux get`, `helm list/get`, and the scripts in `scripts/` (which
 run only those). Never `apply`, `patch`, `delete`,
 `scale`, `rollout restart`, or anything else that changes cluster state — this repo is GitOps-only
-(see `README.md`); fixes go through Git, not kubectl. If a real problem is found, report it and
+(see `docs/content/infrastructure/architecture/gitops.md`); fixes go through Git, not kubectl. If a real problem is found, report it and
 propose the Git-based fix; only take a live corrective action if the user explicitly asks for one.
 
 `KUBECONFIG` is set automatically by mise (`.mise/config.toml` → `[env]`); no manual export

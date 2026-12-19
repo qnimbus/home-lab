@@ -1,17 +1,27 @@
 ---
 name: tidy-folder
-description: Use when asked to document, tidy up, or review a single namespace folder (kubernetes/apps/<ns>) or component folder (kubernetes/components/<name>) — writes or tightens its README.md, moves inline YAML comments into that README (or drops them), and checks the folder's YAML for convention and consistency problems ("write a README for observability", "clean up the postgres component", "tidy kubernetes/apps/media", "move the comments into docs")
+description: Use when asked to document, tidy up, or review a single namespace folder (kubernetes/apps/<ns>) or component folder (kubernetes/components/<name>) — writes or tightens its documentation (its docs site page, or its README.md if it hasn't moved there), moves inline YAML comments into it (or drops them), and checks the folder's YAML for convention and consistency problems ("document the observability namespace", "write a README for observability", "clean up the postgres component", "tidy kubernetes/apps/media", "move the comments into docs")
 ---
 
 # Tidy a folder
 
 Works on one folder, either a **namespace** (`kubernetes/apps/<ns>`) or a **component** (`kubernetes/components/<name>`, including nested ones like `keda/http-scaler`). Three outcomes:
 
-1. A short `README.md` at the folder root that says what the folder is for and how it's used. Nested components share one README at the group root (`keda/README.md` covers `http-scaler`, `nfs-scaler` and `smb-scaler`, `kopiur/README.md` covers `backup`), not one each.
-2. No explanatory comments left in the folder's manifests. Useful ones move into the README; the rest are deleted.
+1. Short documentation that says what the folder is for and how it's used.
+2. No explanatory comments left in the folder's manifests. Useful ones move into the documentation; the rest are deleted.
 3. YAML that follows the repo's conventions and is consistent with itself. Mechanical fixes are applied, anything else is reported.
 
-**A folder that has moved to the docs site** has its documentation on the docs page that covers it (a namespace's `## <namespace>` section of `docs/content/platforms/kubernetes/app-notes.md`, which starts with a table of how its apps sign in, plus a topic page for a namespace that has one, as `ai` has `ai.md`, or the Infrastructure page that covers its subject, as `external-secrets` has Secrets, in which case the App Notes section keeps only the sign-in table and a link; `NAMESPACE_PAGES` in `docs/scripts/applications.py` lists them, each pointing at its App Notes section; for a component, its `## <name>` section of `docs/content/platforms/kubernetes/components.md`, or the Infrastructure page that covers its subject, as `CLAUDE.md` says), and its `README.md` is only a short pointer to that page. For such a folder, everything below that says "README" means that page: write and tighten the page, keep the pointer README as it is. Links from the page to repository files are full GitHub URLs (`https://github.com/qnimbus/home-lab/blob/main/<path>`), because the site can't link outside `docs/content`; links to other pages on the site stay relative. Check it with `just docs build`.
+**Where the folder's documentation lives.** READMEs are moving to the docs site one folder at a time, so settle this first; "the documentation" below means the place you find here.
+
+| Folder                                                            | Its documentation                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A namespace in `NAMESPACE_PAGES` (`docs/scripts/applications.py`) | Its `## <namespace>` section of `docs/content/platforms/kubernetes/app-notes.md`, which starts with a table of how its apps sign in, plus the topic page (`ai` → `ai.md`) or Infrastructure page (`external-secrets` → Secrets) the section links to. With an Infrastructure page, the section keeps only the sign-in table and a link |
+| A component whose `README.md` is only a pointer                   | The page it links to: its section of `docs/content/platforms/kubernetes/components.md`, or the Infrastructure page that covers its subject                                                                                                                                                                                             |
+| Any other folder                                                  | The `README.md` at its root. Nested components share one at the group root (`keda/README.md` covers `http-scaler`, `nfs-scaler` and `smb-scaler`)                                                                                                                                                                                      |
+
+A README that is still in use can link to a docs page for part of its subject, as `system`'s does for storage: that part belongs on the page. For a folder that has moved, write on the page and leave the pointer README as it is. Links from a page to repository files are full GitHub URLs (`https://github.com/qnimbus/home-lab/blob/main/<path>`), because the site can't link outside `docs/content`; links to other pages on the site stay relative. Check it with `just docs build`.
+
+Don't move a folder to the docs site as part of tidying it: that also changes `NAMESPACE_PAGES`, the nav and links elsewhere. Suggest it in the report when its README is substantial.
 
 Scripts live next to this file in `scripts/`. `$S` below is `.agents/skills/tidy-folder/scripts`, `$D` the target folder, `$T` a scratch dir.
 
@@ -22,7 +32,7 @@ bash $S/render.sh $D $T/before.txt          # normalized render of every kustomi
 python3 $S/comments.py list $D              # every comment, tagged [full] / [inline] / [embedded]
 ```
 
-Then read every file in the folder, the existing `README.md` if there is one, and, for a component, how it's consumed:
+Then read every file in the folder, its existing documentation (the `README.md` and any docs page), and, for a component, how it's consumed:
 
 ```bash
 grep -rln "components/<name>" kubernetes --include=ks.yaml     # consumers
@@ -36,15 +46,15 @@ grep -rhoE '\$\{[A-Z_]+(:=[^}]*)?\}' $D | sort -u                     # substitu
 
 For every comment from `comments.py list`, decide:
 
-| Comment says…                                                                                                    | Do                                                                                                    |
-| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Why** something is set a non-obvious way, a constraint, a gotcha, "don't remove this"                          | Move to README                                                                                        |
-| How a piece relates to something outside the file (another app, a patch, the NAS, a just recipe)                 | Move to README                                                                                        |
-| What the field already says ("# enable metrics"), a unit hint ("# 7 days"), or `TODO`/history with no effect now | Drop. List `TODO`s in the report so they aren't lost                                                  |
-| A commented-out manifest or block (dormant YAML)                                                                 | **Ask** whether to delete it (git keeps history) or restore it. Never paraphrase code into the README |
-| A pointer to a docs page or another file                                                                         | Move to README if the target exists and still covers it. Otherwise drop the pointer                   |
+| Comment says…                                                                                                    | Do                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Why** something is set a non-obvious way, a constraint, a gotcha, "don't remove this"                          | Move to the documentation                                                                         |
+| How a piece relates to something outside the file (another app, a patch, the NAS, a just recipe)                 | Move to the documentation                                                                         |
+| What the field already says ("# enable metrics"), a unit hint ("# 7 days"), or `TODO`/history with no effect now | Drop. List `TODO`s in the report so they aren't lost                                              |
+| A commented-out manifest or block (dormant YAML)                                                                 | **Ask** whether to delete it (git keeps history) or restore it. Never paraphrase code into prose  |
+| A pointer to a docs page or another file                                                                         | Keep it in the documentation if the target exists and still covers it. Otherwise drop the pointer |
 
-Hold an existing comment to the same bar as README prose: verify it against the current manifests before carrying it over. A comment describing a setting that has since changed is just wrong.
+Hold an existing comment to the same bar as the documentation: verify it against the current manifests before carrying it over. A comment describing a setting that has since changed is just wrong.
 
 What `comments.py` never touches:
 
@@ -74,19 +84,19 @@ The sources of truth are `docs/content/reference/conventions/*.md`, `CLAUDE.md`,
 **Component**
 
 - `kind: Component` (`kustomize.config.k8s.io/v1alpha1`).
-- Every `${VAR}` is either required (`APP`) or has a `:=default`, and the README's variable table matches the grep from Step 1 exactly, defaults included.
+- Every `${VAR}` is either required (`APP`) or has a `:=default`, and the documentation's variable table matches the grep from Step 1 exactly, defaults included.
 
 **Consistency across siblings**: the same thing should be done the same way throughout the folder: intervals, `reloader.stakater.com/auto`, security contexts, `&app` anchors, quoting, and whether `dependsOn`/`healthChecks` entries spell out `namespace`. Report the outliers.
 
 When the folder's majority disagrees with a documented convention, or two conventions disagree (e.g. `add-app`'s `ks.yaml` template vs. what most siblings do), report the divergence. Per `AGENTS.md`, propose whether it should become the convention. Don't pick a side silently.
 
-**Fix vs. report**: apply fixes that are mechanical and unambiguous: key order, missing `---`/schema line, redundant boilerplate (`wait: false`, `commonMetadata`, `timeout`), stale file references in the README. Report everything that changes behaviour (`dependsOn`, `wait`, secrets, renames, orphan files) with a concrete suggested change, and ask before applying it.
+**Fix vs. report**: apply fixes that are mechanical and unambiguous: key order, missing `---`/schema line, redundant boilerplate (`wait: false`, `commonMetadata`, `timeout`), stale file references in the documentation. Report everything that changes behaviour (`dependsOn`, `wait`, secrets, renames, orphan files) with a concrete suggested change, and ask before applying it.
 
-## Step 4: Write the README
+## Step 4: Write the documentation
 
 **Models to follow.** The `nfs` component section of `docs/content/infrastructure/storage/index.md` is the target style: purpose first, short sections, tables for inventories, caveats at the end. `kubernetes/apps/system-upgrade/README.md` shows how to lay out a namespace with a real workflow (layout table → how it happens → operating). `docs/content/infrastructure/storage/postgres.md` is the component with more to explain: usage caveats, paired variables with a table of their combinations, and a bootstrap flow.
 
-**Namespace skeleton** (drop sections that would be empty):
+**Namespace skeleton** for a README (drop sections that would be empty). In App Notes, follow the sections already there: the sign-in table, then a note per app the manifests don't explain.
 
 ```markdown
 # <namespace>
@@ -104,19 +114,19 @@ When the folder's majority disagrees with a documented convention, or two conven
 ## Gotchas ← the "why" harvested from comments, one bullet each
 ```
 
-**Component skeleton**: `# <name>` + purpose, `## Use case` (and when **not** to use it), `## What it creates` (Resource | Name | Purpose), `## Usage` (minimal `ks.yaml` + HelmRelease snippet), variables table (Variable | Required | Default | Purpose), `## Caveats`.
+**Component skeleton** (headings one level deeper on a docs page): `# <name>` + purpose, `## Use case` (and when **not** to use it), `## What it creates` (Resource | Name | Purpose), `## Usage` (minimal `ks.yaml` + HelmRelease snippet), variables table (Variable | Required | Default | Purpose), `## Caveats`.
 
 **Style rules**
 
-- Aim for a README someone reads in two minutes: roughly 40–100 lines. Only a genuine multi-step workflow justifies more.
-- Each fact appears once. Link to a file (`[values.yaml](./tuppr/app/helm/values.yaml)`) instead of repeating what the YAML says.
+- Aim for something a person reads in two minutes: roughly 40–100 lines. Only a genuine multi-step workflow justifies more.
+- Each fact appears once. Link to a file instead of repeating what the YAML says.
 - Explain _why_ and _what to watch out for_, not _what_. The manifests already say what.
 - Don't put anything in that rots: versions, image tags, digests, counts, hardcoded consumer lists. Give a `grep` command instead.
-- A README describes the repo as it is now, not how it got there: no dates, incidents, earlier names or previous configurations. Give the reason for a non-obvious setting in the present tense ("`rebootMode` stays `default`: a power cycle can leave the NIC down"). Git history is the audit trail.
-- Plain sentences, bold only for real warnings, relative links.
-- Example YAML in a README must follow current conventions (`add-app`, sorting), since people copy it.
+- Documentation describes the repo as it is now, not how it got there: no dates, incidents, earlier names or previous configurations. Give the reason for a non-obvious setting in the present tense ("`rebootMode` stays `default`: a power cycle can leave the NIC down"). Git history is the audit trail.
+- Plain sentences, bold only for real warnings. Links are relative in a README; a docs page follows the rule at the top.
+- Example YAML must follow current conventions (`add-app`, sorting), since people copy it.
 
-**Existing README**: tighten it, don't rewrite it. Keep every warning and load-bearing fact, fold in harvested comments, fix claims that no longer match the files (paths, variable defaults, examples), and cut repetition and narrative. List what you cut in the report so the user can object.
+**Existing documentation**: tighten it, don't rewrite it. Keep every warning and load-bearing fact, fold in harvested comments, fix claims that no longer match the files (paths, variable defaults, examples), and cut repetition and narrative. List what you cut in the report so the user can object.
 
 ## Step 5: Strip and verify
 
@@ -138,18 +148,19 @@ For a component, `render.sh` renders only the resources it adds, not its patches
 
 ## Step 6: Report
 
-- **README**: created or tightened, its sections, and anything cut from an existing one.
+- **Documentation**: where it lives, what was written or tightened, anything cut, and whether the folder is worth moving to the docs site.
 - **Comments**: how many were moved, dropped, or left (embedded/app config/non-YAML), the TODOs found, and the commented-out blocks awaiting a decision.
 - **Fixed**: the mechanical fixes applied, file by file.
 - **Findings**: behaviour-changing issues with the suggested change. Mark pre-existing build failures.
 - **Conventions to decide**: divergences worth documenting or rejecting (per `AGENTS.md`).
 
-Per `AGENTS.md`: in the worktree created for the task, commit without asking; anywhere else, ask first. Commit style: `docs(<folder>): add README and move inline comments` (split out `fix`/`refactor` commits for Step 3 changes). Never push.
+Per `AGENTS.md`: in the worktree created for the task, commit without asking; anywhere else, ask first. Commit style: `docs(<folder>): document the folder and move inline comments` (split out `fix`/`refactor` commits for Step 3 changes). Never push.
 
 ## Common mistakes
 
 - **Stripping before reading.** Once `strip` has run the comments are gone from the working tree. Harvest first.
-- **Turning every comment into README prose.** Most comments that restate a field just get deleted. A README longer than the manifests means something went wrong.
+- **Turning every comment into prose.** Most comments that restate a field just get deleted. Documentation longer than the manifests means something went wrong.
 - **Treating `[embedded]` as safe to ignore.** Kustomize `patch:` blocks are manifests. Handle them by hand.
-- **Rewriting a curated README from scratch.** Existing READMEs hold hard-won warnings. Tighten, don't replace.
+- **Growing the pointer README of a folder that has moved.** Write on the docs page.
+- **Rewriting curated documentation from scratch.** It holds hard-won warnings. Tighten, don't replace.
 - **Silently "fixing" convention divergences** that change behaviour (`dependsOn`, `wait`, `targetNamespace`). Report and ask.

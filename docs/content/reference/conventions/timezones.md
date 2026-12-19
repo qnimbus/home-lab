@@ -36,7 +36,8 @@ times in the browser's timezone (the \*arr apps do).
 
 - Write every cron expression in UTC: a CronJob `schedule`, a CNPG
   `ScheduledBackup`, a kopiur `cron`. Where the local hour matters, say so
-  in the folder's `README.md` and give the UTC time there.
+  in the folder's `README.md`, or on its docs page once it has moved to this
+  site, and give the UTC time there.
 - Don't set `timeZone` on a CronJob, or `timezone` on a kopiur schedule or
   its `scheduleDefaults`.
 - A job that must follow local time through daylight saving is an

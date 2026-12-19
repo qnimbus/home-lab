@@ -43,11 +43,12 @@ silently if the default changed:
 - the default is known to differ between chart versions and the release must
   not follow it,
 - the value is a safety setting whose absence would be read as "not
-  considered" (rare; prefer a README note over a restated value).
+  considered" (rare; prefer a note in the documentation over a restated value).
 
-Say why in the folder's `README.md` under Gotchas, naming the value and what
-depends on it, as `media` does for Plex's `secureConnections=1`. No inline
-comment: `tidy-folder` moves those into the README anyway.
+Say why in the folder's `README.md` under Gotchas, or on its docs page once
+the folder has moved to this site, naming the value and what depends on it,
+as `media` does for Plex's `secureConnections=1`. No inline comment:
+`tidy-folder` moves those there anyway.
 
 A restated default with no such note is a leftover. Remove it when the file
 is touched; don't sweep the repo for them unasked.
