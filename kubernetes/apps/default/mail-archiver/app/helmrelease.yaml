@@ -57,6 +57,12 @@ spec:
                     name: mail-archiver-postgres-app
               LocalImport__AllowedPaths__0: &import /data/import
               Metrics__Enabled: "true"
+              OAuth__Authority: "https://${DOMAIN_ID}"
+              OAuth__ClientScopes__0: openid
+              OAuth__ClientScopes__1: profile
+              OAuth__ClientScopes__2: email
+              OAuth__DisplayName: Pocket ID
+              OAuth__Enabled: "true"
               TimeZone__DisplayTimeZoneId: ${CLUSTER_TIMEZONE}
             envFrom:
               - secretRef:
