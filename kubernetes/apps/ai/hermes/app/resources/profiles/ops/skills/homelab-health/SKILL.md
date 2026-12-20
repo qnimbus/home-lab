@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.12.0
+version: 1.12.1
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -26,7 +26,7 @@ and explains.
 - Before and after a fix, to see that nothing else regressed.
 
 Not for: questions about one app's configuration (read its manifests in the
-repo) or about the network and Home Assistant (their own tools).
+repo), the network (`homelab-network`) or Home Assistant (its own tools).
 
 ## Quick reference
 

@@ -21,6 +21,21 @@
     resolved. If a part of the cluster couldn't
     be read, follow the skill's Verification section: [CRON_FAILURE] first,
     then the report of what you did check.
+# A quarter of an hour after daily-check, so the two don't run at once
+- name: network-check
+  schedule: "45 7 * * *"
+  continuity: true
+  deliver: signal
+  model: chatgpt/sol
+  skills: [homelab-network]
+  prompt: >-
+    Morning network check: run the homelab-network skill, every step, and
+    report, also when everything is healthy. Read-only: change nothing on the
+    network. Check everything again rather than trusting your previous
+    report, then compare: mark each finding as new or as still open since
+    that report, and list what it named that has resolved. If a step couldn't
+    be read, follow the skill's Verification section: [CRON_FAILURE] first,
+    then the report of what you did check.
 - name: alert-watch
   schedule: "0 9-21/2 * * *"
   catch_up: false
