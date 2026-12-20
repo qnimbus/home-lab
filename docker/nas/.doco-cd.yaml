@@ -1,6 +1,7 @@
 ---
-# Every NN-<app>/ directory next to this file is a stack. The NN- prefix is
-# ordering only; renaming a directory deletes and recreates its stack.
+# Every NN-<app>/ directory next to this file is a stack. The NN- prefix only
+# sorts the listing: stacks deploy at the same time, and only depends_on makes
+# one wait for another. Renaming a directory deletes and recreates its stack.
 working_dir: ./docker/nas
 auto_discovery:
   depth: 1

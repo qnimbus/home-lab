@@ -50,7 +50,7 @@ Ask the user (AskUserQuestion) for anything not already given:
 ls docker/nas/
 ```
 
-Take a free `NN-` prefix. It is ordering only, and nothing waits on it: doco-cd doesn't hold a stack back until an earlier one is healthy. Infrastructure the others rely on sits low (`00-frr`, `02-traefik`); an ordinary app goes from `10-` up.
+Take a free `NN-` prefix. It only sorts the directory listing: doco-cd deploys every stack at the same time, and only a `depends_on` in its config makes one wait for another. Infrastructure the others rely on sits low (`00-frr`, `02-traefik`); an ordinary app goes from `10-` up.
 
 ## Step 3: Write the compose file
 
