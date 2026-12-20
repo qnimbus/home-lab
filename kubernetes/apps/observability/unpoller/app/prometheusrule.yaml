@@ -1,0 +1,57 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: unpoller-rules
+spec:
+  groups:
+    - name: unpoller.rules
+      rules:
+        - alert: UnifiDeviceOffline
+          expr: max by (name) (unpoller_device_uptime_seconds) == 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "UniFi device {{ $labels.name }} has been offline for 10 minutes."
+        - alert: UnifiWanDown
+          expr: max by (wan_networkgroup) (unpoller_device_wan_status) == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Internet uplink {{ $labels.wan_networkgroup }} has been down for 5 minutes."
+        - alert: UnifiWanDegraded
+          expr: |
+            min by (wan_networkgroup) (unpoller_device_wan_monitor_availability_percent{alerting="true"}) < 99
+            and on (wan_networkgroup)
+            max by (wan_networkgroup) (unpoller_device_wan_status) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Internet uplink {{ $labels.wan_networkgroup }} is online, but a monitor has been below 99% for 15 minutes (now {{ $value }}%)."
+        - alert: UnifiPortDegraded
+          expr: |
+            (
+              max by (name, port_id) (max_over_time(unpoller_device_port_port_speed_bps{port_id=~"UDM Port 11|USW Aggregation Port [1278]|USW Pro Aggregation Port ([2468]|1[3-9]|2[01246]|28|29|3[0-2])|USW Pro HD 24 Port (13|1[5-8]|23|2[5-8])|USW Pro Max 24 PoE Port ([4-9]|15|25|26)|USW Flex .+ Port 10"}[7d]))
+              unless
+              max by (name, port_id) (unpoller_device_port_port_speed_bps)
+              >=
+              max by (name, port_id) (max_over_time(unpoller_device_port_port_speed_bps[7d]))
+            )
+            and on (name)
+            max by (name) (unpoller_device_uptime_seconds) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.port_id }} has been down or slower than its usual {{ $value | humanize }}bit/s for 10 minutes."
+        - alert: UnifiMetricsMissing
+          expr: absent(unpoller_device_uptime_seconds)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No UniFi device metrics for 15 minutes, so no network alert can fire. Check unpoller and the UDM."
