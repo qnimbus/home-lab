@@ -8,7 +8,7 @@ description: What is backed up, where to and how often, and the kopiur component
 | --- | --- | --- | --- | --- |
 | App volumes (`components/kopiur/backup`) | [kopiur](https://github.com/home-operations/kopiur) (kopia) | NAS, `/mnt/tank/Cluster/kopiur` | Hourly, at a stable minute per app | 24 hourly, 7 daily, 4 weekly, and always the latest 3 |
 | Postgres base backups and WAL ([PostgreSQL](postgres.md#backups)) | CNPG, Barman Cloud plugin | Backblaze B2, `vwn-io-cluster-cnpg` | Daily base backup at 04:40, WAL continuously | 14 days by default |
-| Postgres dumps ([PostgreSQL](postgres.md#nas-dumps)) | `pg_dump` CronJob | NAS, `/mnt/tank/Cluster/backup/apps/postgres-local` | Daily at 02:00 | 7 daily, 4 weekly, 6 monthly |
+| Postgres dumps ([PostgreSQL](postgres.md#nas-dumps)) | `pg_dump` CronJob | NAS, `/mnt/tank/Backup/Database` | Daily at 02:00 | 7 daily, 4 weekly, 6 monthly |
 | The gateways' TLS certificates | `PushSecret` | 1Password | On every change | Until deleted by hand |
 
 Everything else in the cluster is in Git, or rebuilt from it. Data on `nfs` volumes and `openebs-hostpath` volumes is not backed up ([Storage](index.md)).

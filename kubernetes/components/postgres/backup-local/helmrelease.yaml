@@ -79,7 +79,7 @@ spec:
     persistence:
       backups:
         type: nfs
-        path: /mnt/tank/Cluster/backup/apps/postgres-local
+        path: /mnt/tank/Backup/Database
         server: "${NAS_HOST}"
         globalMounts:
           - path: /backups
