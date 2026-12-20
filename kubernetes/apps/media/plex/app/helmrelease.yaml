@@ -108,11 +108,11 @@ spec:
           - path: /mnt/media
       backups:
         type: nfs
-        path: /mnt/tank/Cluster/backup
+        path: /mnt/tank/Backup/Apps
         server: "${NAS_HOST}"
         globalMounts:
           - path: /mnt/backups
-            subPath: apps/plex
+            subPath: plex
       scratch:
         type: emptyDir
         sizeLimit: 20Gi

@@ -21,7 +21,7 @@ The five web apps are LAN-only on `envoy-internal` (`<app>.${DOMAIN_CLUSTER}`) a
 
 **Config on Ceph, backed up.** Each web app's `/config` is a `ceph-block` claim from [components/kopiur/backup](../../components/kopiur/README.md), snapshotted hourly to the NAS and refilled from the latest snapshot when the claim is created. It must not go back on NFS: see Gotchas.
 
-**The apps' own backups go to the NAS.** `/mnt/backups` is `apps/<app>` under the NAS export `/mnt/tank/Cluster/backup`, the same export Plex uses. The mount does nothing by itself: set Settings → General → Backups → Folder to `/mnt/backups` in Sonarr, Radarr and Prowlarr, and the backup folder under Folders in Sabnzbd. The setting lives in each app's database, so it comes back with a restored `/config`.
+**The apps' own backups go to the NAS.** `/mnt/backups` is `<app>` under the NAS export `/mnt/tank/Backup/Apps`, the same export Plex uses. The mount does nothing by itself: set Settings → General → Backups → Folder to `/mnt/backups` in Sonarr, Radarr and Prowlarr, and the backup folder under Folders in Sabnzbd. The setting lives in each app's database, so it comes back with a restored `/config`.
 
 **NAS down, the NFS apps off.** [`components/keda/nfs-scaler`](../../components/keda/README.md) scales Prowlarr, Sonarr, Radarr and Sabnzbd to zero while blackbox-exporter's `${NAS_HOST}:2049` probe fails, and back when it recovers. Prowlarr has no media mount but is on the list for its `/mnt/backups` mount. Seerr and Configarr mount nothing from the NAS and keep running. Each HelmRelease ignores drift on `/spec/replicas`; without that, Flux would put the replicas back within the hour.
 
