@@ -32,6 +32,7 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 
 - **Name a dataset after what it holds**, not after what uses it.
 - **`Apps` is for apps that run on the NAS itself**, as a [Docker stack](../../platforms/docker/index.md). An app in the cluster keeps its live data in the cluster, and only its backups go to the NAS.
+- **Give `builtin_users` access only where the cluster may come too.** Data that only people need goes to `builtin_administrators`, or a group of its own.
 - **Downloads stay in `Media`.** Hardlinks and instant moves don't work between datasets, so a separate one would turn every import into a full copy.
 - **An NFS export doesn't include child datasets.** A child needs an export of its own, so give apps that share one export a folder each, not a dataset each.
 
@@ -44,7 +45,7 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `apps` | 568 | Containers on the NAS, and everything written to `Media` over NFS |
 | `kubernetes` | 3001 | The cluster, over NFS and SMB. Can't log in to a shell |
 | `builtin_administrators` | group 544 | Administrators |
-| `builtin_users` | group 545 | Everyone with SMB access |
+| `builtin_users` | group 545 | Everyone with SMB access, **the cluster's `kubernetes` included** |
 
 ### Which ACL type
 
@@ -56,7 +57,7 @@ The type is set per dataset. Despite the name, NFSv4 ACLs have nothing to do wit
 | Written over NFS | NFSv4 | `passthrough` | Clients that run `chmod` keep working |
 | App data on the NAS | POSIX | `discard` | Container images expect ordinary Linux permissions, and often run `chmod` or `chown` |
 
-For data only reached over NFS, either type works: every client is mapped to one user. `Backup` and `Photos` are SMB-only but on `passthrough`.
+For data only reached over NFS, either type works: every client is mapped to one user. `Backup` is SMB-only but on `passthrough`.
 
 Don't change the type of a dataset that holds data: its ACLs don't carry over.
 
@@ -66,9 +67,9 @@ Every entry allows; there are no deny entries. _Inherited_ means new files and f
 
 | Dataset | Owner | Group | Others | Inherited |
 | --- | --- | --- | --- | --- |
-| `Backup`, `Homes`, `Unsorted` | Full | Modify | `builtin_users`: Modify, `builtin_administrators`: Full | Yes |
+| `Backup`, `Homes` | Full | Modify | `builtin_users`: Modify, `builtin_administrators`: Full | Yes |
 | `Media` | Full | Full | Everyone: Read | Yes |
-| `Photos` | Full | Full | Everyone: Modify | Yes |
+| `Photos`, `Unsorted` | Full | Full | None | Yes |
 | `Cluster/backup` | rwx | rwx | None | Yes |
 | `Cluster/nfs` | rwx | r-x | None | No |
 | `Cluster/kopiur` | Full | Read | None | No |
@@ -110,11 +111,11 @@ The JSON's `acl` list is what `filesystem.setacl` takes as `dacl`, so save it be
 | `Backup` | `/mnt/tank/Backup` | People |
 | `Documents` | `/mnt/tank/Documents` | People, and Paperless through a [static PV](index.md#smb) |
 | `Media` | `/mnt/tank/Media` | People |
-| `Photos` | `/mnt/tank/Photos` | People |
+| `Photos` | `/mnt/tank/Photos` | Administrators |
 | `Tools` | `/mnt/tank/Tools` | Administrators |
-| `Unsorted` | `/mnt/tank/Unsorted` | People |
+| `Unsorted` | `/mnt/tank/Unsorted` | Administrators |
 
-The `Documents` and `Unsorted` shares only let `builtin_users` in, which includes every SMB account. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
+The `Documents` share only lets `builtin_users` in, which includes every SMB account, and `Photos` and `Unsorted` only `builtin_administrators`. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
 
 ### NFS
 
