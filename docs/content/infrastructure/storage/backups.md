@@ -13,7 +13,7 @@ description: What is backed up, where to and how often, and the kopiur component
 
 Everything else in the cluster is in Git, or rebuilt from it. Data on `nfs` volumes and `openebs-hostpath` volumes is not backed up ([Storage](index.md)).
 
-The kopiur repository and the Postgres dumps are only on the NAS: it takes daily snapshots of both, but doesn't copy them off-site. [NAS Datasets](nas.md#snapshots) has what protects the NAS's own data.
+The NAS takes daily snapshots of the kopiur repository and the Postgres dumps, and copies both to B2 every night. [NAS Datasets](nas.md#off-site-backups) has those tasks, and what protects the NAS's own data.
 
 ## Kopiur
 
