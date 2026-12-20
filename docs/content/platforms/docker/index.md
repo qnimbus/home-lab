@@ -189,7 +189,8 @@ subdomains.
 - **The metadata is snapshotted every 6 hours** into `meta/snapshots`
   (`metadata_auto_snapshot_interval`). A ZFS snapshot of a running Garage is
   crash-consistent; if its LMDB database won't open after a restore, Garage
-  can start from one of those snapshots.
+  can start from one of those snapshots. The dataset goes to B2 every 6 hours
+  ([off-site backups](../../infrastructure/storage/nas.md#off-site-backups)).
 - **No server-side encryption.** Garage ignores the S3 `AES256` header, and
   only encrypts with a key the client sends with every request (SSE-C).
 - **garage-ui signs in only through Pocket ID**, with the OIDC client
