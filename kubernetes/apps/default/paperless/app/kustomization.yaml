@@ -11,3 +11,11 @@ resources:
   - ./httproute.yaml
   - ./pv.yaml
   - ./pvc.yaml
+patches:
+  - patch: |-
+      - op: add
+        path: /spec/args/-
+        value: --default_lua_flags=allow-undeclared-keys
+    target:
+      group: dragonflydb.io
+      kind: Dragonfly
