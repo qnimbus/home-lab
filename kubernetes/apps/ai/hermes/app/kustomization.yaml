@@ -27,5 +27,6 @@ configMapGenerator:
       - ops.cron.yaml=./resources/profiles/ops/cron.yaml
       - ops.skill.homelab-health.md=./resources/profiles/ops/skills/homelab-health/SKILL.md
       - ops.skill.homelab-investigate.md=./resources/profiles/ops/skills/homelab-investigate/SKILL.md
+      - ops.skill.homelab-network.md=./resources/profiles/ops/skills/homelab-network/SKILL.md
 generatorOptions:
   disableNameSuffixHash: true

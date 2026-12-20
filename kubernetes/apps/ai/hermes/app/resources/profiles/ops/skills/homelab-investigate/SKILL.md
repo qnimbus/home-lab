@@ -1,7 +1,7 @@
 ---
 name: homelab-investigate
 description: Deep dive into one home-lab problem until its cause is found - what changed, live state against Git, logs in the window it started, upstream release notes - ending in a fix brief the owner can hand to a coding agent. Use when the owner asks to investigate, dig into or explain a finding ("investigate 2", "why is X failing", "dig into the cert-manager one").
-version: 1.0.0
+version: 1.1.0
 metadata:
   hermes:
     tags: [kubernetes, flux, troubleshooting, homelab]
@@ -19,7 +19,8 @@ needs a change in Git ends in a brief, never a push.
 
 - The owner answers a report with "investigate <n>", "dig into <n>" or names
   a resource from it. The report is in this chat: take finding `<n>` from
-  the most recent report in it.
+  the most recent cluster report in it, and `N<n>` from the most recent
+  network report (it starts with `Network:`).
 - The owner asks why something specific is failing, slow or restarting.
 
 Not for: a sweep of the whole cluster (`homelab-health`), or a question
@@ -38,6 +39,11 @@ answered by one tool call ("is X running?": just answer it).
   line at the end and leave it.
 
 ## Procedure
+
+A network finding (`N<n>`) has no Flux object or manifest: for that one,
+follow the step of `homelab-network` it came from, with a narrower window and
+the device's own events and flows, then go to the report. Its fix is a place
+in the UniFi app, not a brief.
 
 ### 1. Pin it down
 
