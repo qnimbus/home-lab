@@ -1,0 +1,176 @@
+---
+description: The NAS's datasets, who can reach them and with which permissions, and their snapshots and off-site backups
+---
+
+# NAS Datasets
+
+The [NAS](../hardware/index.md#nas) has one ZFS pool, `tank`, with a dataset per kind of data. Datasets, permissions, shares, snapshots and off-site tasks are all set up in TrueNAS, not from this repository, so this page is their only record: **change it together with the NAS.**
+
+How the cluster mounts the NAS is on [Storage](index.md#the-nas).
+
+## Datasets
+
+| Dataset | Holds | ACL type | Owner | Reached over |
+| --- | --- | --- | --- | --- |
+| `AI/models` | Models for the [llama.cpp stack](../../platforms/docker/index.md) | POSIX | `apps:builtin_administrators` | Local, read-only in the containers |
+| `Apps` | Data of apps that run on the NAS, one `<app>/` each | POSIX | `apps:builtin_administrators` | Local |
+| `Backup` | Backups that aren't the cluster's | NFSv4 | `root:builtin_administrators` | SMB |
+| `Backup/Archive` | Old data, still to be sorted | NFSv4 | `root:builtin_administrators` | SMB, inside `Backup` |
+| `Cluster/backup` | Backups the cluster's apps write (`apps/<app>`) and the Postgres dumps (`apps/postgres-local`) | POSIX | `kubernetes:kubernetes` | NFS |
+| `Cluster/kopiur` | The [kopiur repository](backups.md#the-repository-on-the-nas) | NFSv4 | `kubernetes:kubernetes` | NFS |
+| `Cluster/nfs` | Volumes of the [`nfs` StorageClass](index.md#the-nfs-storageclass) | POSIX | `kubernetes:kubernetes` | NFS |
+| `Documents` | The Paperless documents | NFSv4 | `root:builtin_administrators` | SMB |
+| `Homes` | Home directories of the NAS's users | NFSv4 | `root:root` | Local |
+| `Media` | Downloads and the media library | NFSv4 | `apps:builtin_users` | SMB and NFS |
+| `Photos` | Photos | NFSv4 | `root:builtin_administrators` | SMB |
+| `Tools` | Scripts, and the [TrueCloud patch](#off-site-backups) | POSIX | `root:apps` | SMB |
+| `truecloud-cache` | Cache of the off-site tasks | POSIX | `root:root` | Local |
+
+`ix-apps` and the hidden datasets belong to TrueNAS.
+
+### Where new data goes
+
+- **Name a dataset after what it holds**, not after what uses it.
+- **`Apps` is for apps that run on the NAS itself**, as a [Docker stack](../../platforms/docker/index.md). An app in the cluster keeps its live data in the cluster, and only its backups go to the NAS.
+- **Downloads stay in `Media`.** Hardlinks and instant moves don't work between datasets, so a separate one would turn every import into a full copy.
+- **An NFS export doesn't include child datasets.** A child needs an export of its own, so give apps that share one export a folder each, not a dataset each.
+
+## Permissions
+
+### Users and groups
+
+| Name | ID | For |
+| --- | --- | --- |
+| `apps` | 568 | Containers on the NAS, and everything written to `Media` over NFS |
+| `kubernetes` | 3001 | The cluster, over NFS and SMB. Can't log in to a shell |
+| `builtin_administrators` | group 544 | Administrators |
+| `builtin_users` | group 545 | Everyone with SMB access |
+
+### Which ACL type
+
+The type is set per dataset. Despite the name, NFSv4 ACLs have nothing to do with NFS exports: both types work over NFS, SMB and locally.
+
+| Data | ACL type | ACL mode | Why |
+| --- | --- | --- | --- |
+| Shared over SMB only | NFSv4 | `restricted` | Maps onto Windows permissions, and `chmod` can't change the ACL |
+| Written over NFS | NFSv4 | `passthrough` | Clients that run `chmod` keep working |
+| App data on the NAS | POSIX | `discard` | Container images expect ordinary Linux permissions, and often run `chmod` or `chown` |
+
+For data only reached over NFS, either type works: every client is mapped to one user. `Backup` and `Photos` are SMB-only but on `passthrough`.
+
+Don't change the type of a dataset that holds data: its ACLs don't carry over.
+
+### ACLs per dataset
+
+Every entry allows; there are no deny entries. _Inherited_ means new files and folders get the entry too.
+
+| Dataset | Owner | Group | Others | Inherited |
+| --- | --- | --- | --- | --- |
+| `Backup`, `Homes` | Full | Modify | `builtin_users`: Modify, `builtin_administrators`: Full | Yes |
+| `Media` | Full | Full | Everyone: Read | Yes |
+| `Photos` | Full | Full | Everyone: Modify | Yes |
+| `Cluster/backup` | rwx | rwx | None | Yes |
+| `Cluster/nfs` | rwx | r-x | None | No |
+| `Cluster/kopiur` | Full | Read | None | No |
+| `Apps`, `AI/models` | rwx | rwx | Everyone: r-x | Yes |
+| `Tools` | rwx | r-x | Everyone: r-x | Yes |
+
+### Documents
+
+The originals in `media` can't be recreated, so only Paperless can change them. People add documents through `consume`.
+
+| Folder | `root` (owner) | `builtin_administrators` | `kubernetes` (Paperless) | `builtin_users` | Inherited |
+| --- | --- | --- | --- | --- | --- |
+| Top folder | Full | Read | Read | Read | Only `root` |
+| `consume` | Full | Modify | Modify | Modify | Yes |
+| `export` | Full | Modify | Modify | None | Yes |
+| `media` | Full | Read | Modify | None | Yes |
+
+!!! warning "Don't apply permissions recursively from the top folder"
+
+    The TrueNAS UI offers it when saving an ACL. It would replace the ACLs of all three folders with the top folder's.
+
+### Reading and changing an ACL
+
+`getfacl` and `ls -l` only show an approximation of an NFSv4 ACL. On the NAS:
+
+```sh
+sudo nfs4xdr_getfacl -v /mnt/tank/Documents/media              # the full ACL, in words
+sudo midclt call filesystem.getacl /mnt/tank/Documents/media true | jq   # the same, as JSON
+```
+
+The JSON's `acl` list is what `filesystem.setacl` takes as `dacl`, so save it before changing an ACL.
+
+## Shares
+
+### SMB
+
+| Share | Path | Used by |
+| --- | --- | --- |
+| `Backup` | `/mnt/tank/Backup` | People |
+| `Documents` | `/mnt/tank/Documents` | People, and Paperless through a [static PV](index.md#smb) |
+| `Media` | `/mnt/tank/Media` | People |
+| `Photos` | `/mnt/tank/Photos` | People |
+| `Tools` | `/mnt/tank/Tools` | Administrators |
+
+The `Documents` share only lets `builtin_users` in, which includes every SMB account. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
+
+### NFS
+
+| Export | Every client becomes | Used by |
+| --- | --- | --- |
+| `/mnt/tank/Cluster/backup` | `kubernetes:kubernetes` | App backups and Postgres dumps |
+| `/mnt/tank/Cluster/kopiur` | `kubernetes:kubernetes` | [kopiur](backups.md#kopiur) |
+| `/mnt/tank/Cluster/nfs` | `kubernetes:kubernetes` | `csi-driver-nfs` |
+| `/mnt/tank/Media` | `apps:builtin_administrators` | Plex, Sonarr, Radarr and SABnzbd |
+
+- **Exports are only open to the storage network**, `10.200.0.0/24`.
+- **They use _Mapall_, not _Maproot_.** Maproot only maps root, and the cluster's pods run as many different users, which the NAS would refuse.
+
+## Snapshots
+
+Snapshots undo a mistake, but are on the same pool as the data. All are taken at 00:00, the monthly ones on the 1st. Times on this page are the NAS's own, `Europe/Amsterdam`.
+
+| Dataset | Daily, kept | Monthly, kept |
+| --- | --- | --- |
+| `Backup`, with its child datasets | 10 days | 1 year |
+| `Cluster/backup` | 10 days | — |
+| `Cluster/kopiur` | 10 days | — |
+| `Documents` | 10 days | 1 year |
+| `Homes` | 10 days | 1 year |
+| `Media` | 1 week | — |
+| `Photos` | 10 days | 1 year |
+
+`Cluster` has both tasks too, but they don't include its child datasets, which hold all the data. The other datasets have no snapshots.
+
+To get a file back, copy it from `/mnt/tank/<dataset>/.zfs/snapshot/<snapshot>/`. Don't roll back the dataset: that undoes everything written to it since.
+
+## Off-site backups
+
+TrueCloud Backup tasks (_Data Protection_ in TrueNAS) send these datasets to Backblaze B2 every night, each to its own bucket. They run [restic](https://restic.net), which encrypts on the NAS and only uploads what changed.
+
+| Task | Dataset | Bucket | When | Versions kept |
+| --- | --- | --- | --- | --- |
+| `B2 - Archive` | `Backup/Archive` | `vwn-io-truenas-archive` | 00:05 | 3 |
+| `B2 - Photos` | `Photos` | `vwn-io-truenas-photos` | 01:05 | 3 |
+| `B2 - Documents` | `Documents` | `vwn-io-truenas-documents` | 01:45 | 30 |
+
+**Nothing else on the NAS is copied off-site**, the kopiur repository, the app backups and the Postgres dumps included. The databases have their own copy in B2 ([Backups](backups.md)).
+
+- **B2 needs a patch.** TrueNAS itself only offers Storj for these tasks. [truenas-truecloud-patch](https://github.com/sudolulo/truenas-truecloud-patch), in `Tools`, adds B2 and is applied again at every boot. Check that the tasks still run after every TrueNAS update.
+- **The bucket can't be renamed**, so it can differ from the dataset's name.
+- **Each run reads the whole dataset**, changed or not, because every run starts from a new snapshot path. That is why the NAS is busy, and its CPU warm, after midnight.
+
+## Renaming a dataset
+
+The TrueNAS UI can't. A rename is instant and keeps the data and its snapshots, but shares, tasks and mounts keep the old path:
+
+1. Stop what uses the dataset, and pause its off-site task.
+2. Check where its ACL settings come from: `zfs get acltype,aclmode,aclinherit tank/<dataset>`. If they are inherited and the dataset moves to another parent, set them on the dataset itself first, or it takes over the new parent's and its ACLs stop working.
+3. Rename it:
+
+    ```sh
+    sudo midclt call pool.dataset.rename tank/<old> '{"new_name": "tank/<new>", "force": true}'
+    ```
+
+4. Point its share, snapshot tasks and off-site task at the new path, and the manifests that mount it. A static PV can't change its source: it needs a new PV and PVC.
