@@ -15,7 +15,6 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `AI/models` | Models for the [llama.cpp stack](../../platforms/docker/index.md) | POSIX | `apps:builtin_administrators` | Local, read-only in the containers |
 | `Apps` | Data of apps that run on the NAS, one `<app>/` each | POSIX | `apps:builtin_administrators` | Local |
 | `Backup` | Backups that aren't the cluster's | NFSv4 | `root:builtin_administrators` | SMB |
-| `Backup/Archive` | Old data, still to be sorted | NFSv4 | `root:builtin_administrators` | SMB, inside `Backup` |
 | `Cluster/backup` | Backups the cluster's apps write (`apps/<app>`) and the Postgres dumps (`apps/postgres-local`) | POSIX | `kubernetes:kubernetes` | NFS |
 | `Cluster/kopiur` | The [kopiur repository](backups.md#the-repository-on-the-nas) | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Cluster/nfs` | Volumes of the [`nfs` StorageClass](index.md#the-nfs-storageclass) | POSIX | `kubernetes:kubernetes` | NFS |
@@ -25,6 +24,7 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `Photos` | Photos | NFSv4 | `root:builtin_administrators` | SMB |
 | `Tools` | Scripts, and the [TrueCloud patch](#off-site-backups) | POSIX | `root:apps` | SMB |
 | `truecloud-cache` | Cache of the off-site tasks | POSIX | `root:root` | Local |
+| `Unsorted` | Old data, still to be sorted | NFSv4 | `root:builtin_administrators` | SMB |
 
 `ix-apps` and the hidden datasets belong to TrueNAS.
 
@@ -66,7 +66,7 @@ Every entry allows; there are no deny entries. _Inherited_ means new files and f
 
 | Dataset | Owner | Group | Others | Inherited |
 | --- | --- | --- | --- | --- |
-| `Backup`, `Homes` | Full | Modify | `builtin_users`: Modify, `builtin_administrators`: Full | Yes |
+| `Backup`, `Homes`, `Unsorted` | Full | Modify | `builtin_users`: Modify, `builtin_administrators`: Full | Yes |
 | `Media` | Full | Full | Everyone: Read | Yes |
 | `Photos` | Full | Full | Everyone: Modify | Yes |
 | `Cluster/backup` | rwx | rwx | None | Yes |
@@ -112,8 +112,9 @@ The JSON's `acl` list is what `filesystem.setacl` takes as `dacl`, so save it be
 | `Media` | `/mnt/tank/Media` | People |
 | `Photos` | `/mnt/tank/Photos` | People |
 | `Tools` | `/mnt/tank/Tools` | Administrators |
+| `Unsorted` | `/mnt/tank/Unsorted` | People |
 
-The `Documents` share only lets `builtin_users` in, which includes every SMB account. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
+The `Documents` and `Unsorted` shares only let `builtin_users` in, which includes every SMB account. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
 
 ### NFS
 
@@ -133,13 +134,14 @@ Snapshots undo a mistake, but are on the same pool as the data. All are taken at
 
 | Dataset | Daily, kept | Monthly, kept |
 | --- | --- | --- |
-| `Backup`, with its child datasets | 10 days | 1 year |
+| `Backup` | 10 days | 1 year |
 | `Cluster/backup` | 10 days | — |
 | `Cluster/kopiur` | 10 days | — |
 | `Documents` | 10 days | 1 year |
 | `Homes` | 10 days | 1 year |
 | `Media` | 1 week | — |
 | `Photos` | 10 days | 1 year |
+| `Unsorted` | 10 days | 1 year |
 
 `Cluster` has both tasks too, but they don't include its child datasets, which hold all the data. The other datasets have no snapshots.
 
@@ -149,16 +151,17 @@ To get a file back, copy it from `/mnt/tank/<dataset>/.zfs/snapshot/<snapshot>/`
 
 TrueCloud Backup tasks (_Data Protection_ in TrueNAS) send these datasets to Backblaze B2 every night, each to its own bucket. They run [restic](https://restic.net), which encrypts on the NAS and only uploads what changed.
 
-| Task | Dataset | Bucket | When | Versions kept |
+| Task | Dataset | Bucket | When | Keep last |
 | --- | --- | --- | --- | --- |
-| `B2 - Archive` | `Backup/Archive` | `vwn-io-truenas-archive` | 00:05 | 3 |
+| `B2 - Unsorted` | `Unsorted` | `vwn-io-truenas-archive` | 00:05 | 3 |
 | `B2 - Photos` | `Photos` | `vwn-io-truenas-photos` | 01:05 | 3 |
 | `B2 - Documents` | `Documents` | `vwn-io-truenas-documents` | 01:45 | 30 |
 
 **Nothing else on the NAS is copied off-site**, the kopiur repository, the app backups and the Postgres dumps included. The databases have their own copy in B2 ([Backups](backups.md)).
 
+- **_Keep last_ counts runs, not days or changes.** A run that finds nothing new is a copy too, so 3 on a nightly task goes back three nights. Every copy shares its unchanged data with the others, so a higher number only costs the space of what changed or was deleted in between.
 - **B2 needs a patch.** TrueNAS itself only offers Storj for these tasks. [truenas-truecloud-patch](https://github.com/sudolulo/truenas-truecloud-patch), in `Tools`, adds B2 and is applied again at every boot. Check that the tasks still run after every TrueNAS update.
-- **The bucket can't be renamed**, so it can differ from the dataset's name.
+- **A bucket can't be renamed**, so its name can differ from the dataset's, as for `Unsorted`.
 - **Each run reads the whole dataset**, changed or not, because every run starts from a new snapshot path. That is why the NAS is busy, and its CPU warm, after midnight.
 
 ## Renaming a dataset
