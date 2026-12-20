@@ -75,11 +75,11 @@ spec:
           - path: /config
       backups:
         type: nfs
-        path: /mnt/tank/Cluster/backup
+        path: /mnt/tank/Backup/Apps
         server: "${NAS_HOST}"
         globalMounts:
           - path: /mnt/backups
-            subPath: apps/sabnzbd
+            subPath: sabnzbd
       media:
         type: nfs
         path: /mnt/tank/Media

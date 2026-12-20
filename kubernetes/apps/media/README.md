@@ -27,12 +27,12 @@ The LoadBalancer addresses have no DNS name: clients learn them from plex.tv. Pl
 
 **Storage.**
 
-| Mount          | Where                                         | Why there                                                                             |
-| -------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `/config`      | `ceph-block` claim from kopiur                | Backed up hourly. `ReadWriteOnce`, which the chart's default `Recreate` strategy fits |
-| `/mnt/media`   | NFS, `/mnt/tank/Media`                        | A raw mount: the `nfs` StorageClass makes and deletes a folder per claim              |
-| `/mnt/backups` | NFS, `/mnt/tank/Cluster/backup` → `apps/plex` | Plex's own database backups (`ButlerDatabaseBackupPath`), outside the cluster         |
-| `scratch`      | 20Gi `emptyDir`                               | Transcodes, logs and `/tmp`. On disk, not in memory: the small nodes have 32GB of RAM |
+| Mount          | Where                                 | Why there                                                                             |
+| -------------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
+| `/config`      | `ceph-block` claim from kopiur        | Backed up hourly. `ReadWriteOnce`, which the chart's default `Recreate` strategy fits |
+| `/mnt/media`   | NFS, `/mnt/tank/Media`                | A raw mount: the `nfs` StorageClass makes and deletes a folder per claim              |
+| `/mnt/backups` | NFS, `/mnt/tank/Backup/Apps` → `plex` | Plex's own database backups (`ButlerDatabaseBackupPath`), outside the cluster         |
+| `scratch`      | 20Gi `emptyDir`                       | Transcodes, logs and `/tmp`. On disk, not in memory: the small nodes have 32GB of RAM |
 
 Both NFS exports squash every client to a NAS user, so Plex's UID 1000 doesn't have to exist there.
 

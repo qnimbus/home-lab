@@ -125,7 +125,7 @@ doco-cd mounts them from its own checkout of the commit and recreates the servic
 
 The dataset and its permissions are made in TrueNAS, not from Git. Have the user create it before the merge, owned by the UID the app runs as, and ask them whether their snapshot and backup jobs cover it. `Apps` has datasets from before: if `/mnt/tank/Apps/<app>` exists, ask what is in it before using it.
 
-Data that several apps share stays in its own dataset (`/mnt/tank/AI/models`, `/mnt/tank/Media`). `/mnt/tank/Cluster` is for Kubernetes.
+Data that several apps share stays in its own dataset (`/mnt/tank/AI/models`, `/mnt/tank/Media`). `/mnt/tank/Cluster` and `/mnt/tank/Backup` are not for stacks: they hold the cluster's volumes and the backups.
 
 ## Step 4: Secrets
 

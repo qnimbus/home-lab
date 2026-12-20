@@ -15,11 +15,11 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `AI/models` | Models for the [llama.cpp stack](../../platforms/docker/index.md) | POSIX | `apps:builtin_administrators` | Local, read-only in the containers |
 | `Apps` | Data of apps that run on the NAS, one `<app>/` each | POSIX | `apps:builtin_administrators` | Local |
 | `Backup` | Nothing itself, only the datasets below | NFSv4 | `root:builtin_administrators` | Local |
-| `Backup/Apps` | Backups the cluster's apps write, one `<app>/` each. Not in use yet | NFSv4 | `kubernetes:kubernetes` | NFS |
+| `Backup/Apps` | Backups the cluster's apps write, one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Backup/Database` | [Postgres dumps](postgres.md#nas-dumps), one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Backup/Devices` | Backups of computers and other devices, one folder each. Empty | NFSv4 | `root:builtin_administrators` | SMB |
 | `Backup/Kopiur` | The kopiur repository. Not in use yet | NFSv4 | `kubernetes:kubernetes` | NFS |
-| `Cluster/backup` | Backups the cluster's apps write (`apps/<app>`) | POSIX | `kubernetes:kubernetes` | NFS |
+| `Cluster/backup` | Former place of the app backups and Postgres dumps. Nothing writes to it | POSIX | `kubernetes:kubernetes` | NFS |
 | `Cluster/kopiur` | The [kopiur repository](backups.md#the-repository-on-the-nas) | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Cluster/nfs` | Volumes of the [`nfs` StorageClass](index.md#the-nfs-storageclass) | POSIX | `kubernetes:kubernetes` | NFS |
 | `Documents` | The Paperless documents | NFSv4 | `root:builtin_administrators` | SMB |
@@ -128,9 +128,10 @@ The `Documents` share only lets `builtin_users` in, which includes every SMB acc
 
 | Export | Every client becomes | Used by |
 | --- | --- | --- |
-| `/mnt/tank/Backup/Apps`, `/mnt/tank/Backup/Kopiur` | `kubernetes:kubernetes` | Nothing yet |
+| `/mnt/tank/Backup/Apps` | `kubernetes:kubernetes` | Backups made by Plex, Sonarr, Radarr, Prowlarr and SABnzbd |
 | `/mnt/tank/Backup/Database` | `kubernetes:kubernetes` | Postgres dumps |
-| `/mnt/tank/Cluster/backup` | `kubernetes:kubernetes` | App backups |
+| `/mnt/tank/Backup/Kopiur` | `kubernetes:kubernetes` | Nothing yet |
+| `/mnt/tank/Cluster/backup` | `kubernetes:kubernetes` | Nothing |
 | `/mnt/tank/Cluster/kopiur` | `kubernetes:kubernetes` | [kopiur](backups.md#kopiur) |
 | `/mnt/tank/Cluster/nfs` | `kubernetes:kubernetes` | `csi-driver-nfs` |
 | `/mnt/tank/Media` | `apps:builtin_administrators` | Plex, Sonarr, Radarr and SABnzbd |
