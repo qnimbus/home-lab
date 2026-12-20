@@ -52,3 +52,18 @@
     the homelab-health skill takes it. If Alertmanager or Flux couldn't be
     read, nothing is known: start with [CRON_FAILURE] on its own line and say
     what failed, never [SILENT].
+# A quarter of an hour after alert-watch, so the two don't run at once
+- name: network-watch
+  schedule: "15 9-21/2 * * *"
+  catch_up: false
+  continuity: true
+  deliver: signal
+  model: chatgpt/luna
+  skills: [homelab-network]
+  prompt: >-
+    Quick network watch, not a full check: run only the Quick watch section of
+    the homelab-network skill. Read-only: change nothing on the network. If it
+    finds nothing that your previous run didn't already report, respond with
+    exactly [SILENT]. Otherwise report only what is new. If a call failed,
+    nothing is known: start with [CRON_FAILURE] on its own line and say what
+    failed, never [SILENT].
