@@ -14,6 +14,7 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | --- | --- | --- | --- | --- |
 | `AI/models` | Models for the [llama.cpp stack](../../platforms/docker/index.md) | POSIX | `apps:builtin_administrators` | Local, read-only in the containers |
 | `Apps` | Data of apps that run on the NAS, one `<app>/` each | POSIX | `apps:builtin_administrators` | Local |
+| `Apps/garage` | The buckets of [Garage](../../platforms/docker/index.md#03-garage), in `meta/` and `data/`. A dataset of its own for its snapshots | POSIX | `apps:builtin_administrators` | Local, through Garage's S3 API |
 | `Backup` | Nothing itself, only the datasets below | NFSv4 | `root:builtin_administrators` | Local |
 | `Backup/Apps` | Backups the cluster's apps write, one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Backup/Database` | [Postgres dumps](postgres.md#nas-dumps), one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
@@ -146,6 +147,7 @@ Snapshots undo a mistake, but are on the same pool as the data. All are taken at
 
 | Dataset | Daily, kept | Monthly, kept |
 | --- | --- | --- |
+| `Apps/garage` | 10 days | — |
 | `Backup/Apps`, `Backup/Database`, `Backup/Kopiur` | 10 days | — |
 | `Backup/Devices` | 10 days | 1 year |
 | `Cluster/backup` | 10 days | — |

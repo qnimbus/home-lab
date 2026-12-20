@@ -43,6 +43,13 @@ spec:
             severity: warning
           annotations:
             summary: WAL archiving is failing on {{ $labels.namespace }}/{{ $labels.pod }}; the last failure is more recent than the last success.
+        - alert: WALArchiveBacklog
+          expr: cnpg_collector_pg_wal_archive_status{value="ready"} > 10
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} has {{ $value }} WAL files waiting to be archived; archiving has stopped or can't keep up, and the WAL stays on the node's disk until it catches up."
         - alert: DatabaseDeadlockConflicts
           expr: increase(cnpg_pg_stat_database_deadlocks[10m]) > 10
           for: 1m

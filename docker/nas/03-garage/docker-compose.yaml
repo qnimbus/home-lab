@@ -1,0 +1,68 @@
+---
+networks:
+  apps:
+    external: true
+services:
+  garage:
+    command:
+      - /garage
+      - server
+      - --single-node
+    container_name: garage
+    environment:
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
+    image: docker.io/dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+    labels:
+      dexd.enabled: "true"
+      traefik.enable: "true"
+      traefik.http.routers.garage-s3.entrypoints: websecure
+      traefik.http.routers.garage-s3.rule: Host(`s3.vwn.app`)
+      traefik.http.services.garage-s3.loadbalancer.server.port: "3900"
+    networks:
+      - apps
+    ports:
+      - "10.200.0.41:3900:3900"
+    restart: unless-stopped
+    user: "568:568"
+    volumes:
+      - ./config/garage.toml:/etc/garage.toml:ro
+      - bind:
+          create_host_path: false
+        source: /mnt/tank/Apps/garage/meta
+        target: /var/lib/garage/meta
+        type: bind
+      - bind:
+          create_host_path: false
+        source: /mnt/tank/Apps/garage/data
+        target: /var/lib/garage/data
+        type: bind
+
+  garage-ui:
+    container_name: garage-ui
+    environment:
+      GARAGE_UI_AUTH_OIDC_ADMIN_ROLE: administrators
+      GARAGE_UI_AUTH_OIDC_CLIENT_ID: ${GARAGE_UI_OIDC_CLIENT_ID}
+      GARAGE_UI_AUTH_OIDC_CLIENT_SECRET: ${GARAGE_UI_OIDC_CLIENT_SECRET}
+      GARAGE_UI_AUTH_OIDC_COOKIE_SECURE: "true"
+      GARAGE_UI_AUTH_OIDC_ENABLED: "true"
+      GARAGE_UI_AUTH_OIDC_ISSUER_URL: https://vanwetten.id
+      GARAGE_UI_AUTH_OIDC_PROVIDER_NAME: Pocket ID
+      GARAGE_UI_AUTH_OIDC_ROLE_ATTRIBUTE_PATH: groups
+      GARAGE_UI_AUTH_OIDC_SCOPES: openid email profile groups
+      GARAGE_UI_GARAGE_ADMIN_ENDPOINT: http://garage:3903
+      GARAGE_UI_GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
+      GARAGE_UI_GARAGE_ENDPOINT: http://garage:3900
+      GARAGE_UI_GARAGE_REGION: garage
+      GARAGE_UI_SERVER_HOST: 0.0.0.0
+      GARAGE_UI_SERVER_ROOT_URL: https://garage.vwn.app
+    image: docker.io/noooste/garage-ui:v0.15.0@sha256:da606f64b19dd298f89dc72b6e1018f82d7165f1744c86d9a5c75ba54c971634
+    labels:
+      dexd.enabled: "true"
+      traefik.enable: "true"
+      traefik.http.routers.garage-ui.entrypoints: websecure
+      traefik.http.routers.garage-ui.rule: Host(`garage.vwn.app`)
+      traefik.http.services.garage-ui.loadbalancer.server.port: "8080"
+    networks:
+      - apps
+    restart: unless-stopped
