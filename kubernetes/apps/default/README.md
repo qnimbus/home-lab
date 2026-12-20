@@ -37,14 +37,14 @@ Personal apps with no better home: finance, documents, git, a pastebin, the dash
 
 These model lists are what keep document text on the NAS: LiteLLM refuses any other model for these keys, so don't add a hosted one.
 
-**paperless storage.** The archive (`consume`, `export`, `media`) lives on the NAS `Archive` SMB share, as a static PV in [pv.yaml](./paperless/app/pv.yaml):
+**paperless storage.** The documents (`consume`, `export`, `media`) live on the NAS `Documents` SMB share, as a static PV in [pv.yaml](./paperless/app/pv.yaml):
 
 - It uses `Retain`, so deleting the PVC or the app never touches the documents.
 - `storageClassName: smb` is only a matching label, since csi-driver-smb is driver-only and no `smb` StorageClass exists. The PVC must still repeat it: it's compared even when `volumeName` is set.
 - Its `volumeHandle` must be unique cluster-wide.
 - The mount credentials are `system/smb-credentials`. The `csi-driver-smb` Kustomization that creates them has `wait: true`, which is what the `dependsOn` here relies on.
 
-Gotenberg and Tika run as sidecars in the same pod and are reached over `localhost`: paperless sends them each file over HTTP. So every volume (the archive share, the data PVC, the `/tmp` scratch) is mounted into the `app` container only, with `advancedMounts`. Gotenberg renders mail and HTML in Chromium without its sandbox, and LibreOffice and Tika parse untrusted files: a flaw in either then reaches no document.
+Gotenberg and Tika run as sidecars in the same pod and are reached over `localhost`: paperless sends them each file over HTTP. So every volume (the documents share, the data PVC, the `/tmp` scratch) is mounted into the `app` container only, with `advancedMounts`. Gotenberg renders mail and HTML in Chromium without its sandbox, and LibreOffice and Tika parse untrusted files: a flaw in either then reaches no document.
 
 **paperless file names.** `PAPERLESS_FILENAME_FORMAT` is the default for every document without a storage path: `<year>/<date> <correspondent> - <title> - <id>`, as in `2026/2026-11-03 Energiebedrijf - Jaarafrekening - 1234.pdf`. Without a correspondent that part drops out. The document ID keeps two documents with the same date, sender and title apart, and leads from a file (in a backup, say) to the document in paperless, whose URL holds the same number. Give every storage path the same ending. The format names no tags or types, so changing those never moves a file, and the taxonomy stays out of this public repo.
 
