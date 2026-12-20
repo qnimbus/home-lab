@@ -64,7 +64,7 @@ until the page is up to date and every app has a purpose.
 | [firefly-importer](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/firefly-importer) | Bank CSV/API import for Firefly III | internal | scale-to-zero (HTTP) |
 | [forgejo](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/forgejo) | Forgejo, Git hosting | internal | postgres |
 | [homepage](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/homepage) | Homepage dashboard | internal | — |
-| [mail-archiver](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/mail-archiver) | Mail Archiver, IMAP mailbox archive and search | internal | postgres, scale-to-zero (NFS) |
+| [mail-archiver](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/mail-archiver) | Mail Archiver, IMAP mailbox archive and search | internal | postgres |
 | [paperless](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless) | Paperless-ngx, document archive with OCR | internal | backup, dragonfly, postgres, scale-to-zero (SMB) |
 | [paperless-gpt](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless-gpt) | LLM metadata suggestions for Paperless | internal | backup, scale-to-zero (SMB) |
 | [unifi-voucher-site](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/unifi-voucher-site) | Guest Wi-Fi voucher portal | internal | scale-to-zero (HTTP) |
