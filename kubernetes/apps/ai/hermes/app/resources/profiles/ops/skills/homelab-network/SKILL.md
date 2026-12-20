@@ -202,13 +202,14 @@ last 24 hours; ignore the rest.
 
 ### 8. Backups
 
-`unifi_list_backups`: finding when the newest `created_at` is older than 8
-days. Quote the schedule from `unifi_get_autobackup_settings`
-(`autobackup_cron_expr`).
+`unifi_list_backups`: finding when the newest `created_at` is older than 32
+days. This is the Network application's own backup, made on the 1st of each
+month.
 
-This is the Network application's own backup. The UDM also makes a console
-backup with its own schedule (UniFi OS, Backups), which no tool here can
-read: never report that one as checked or missing.
+The owner's main backup is the UDM's weekly console backup (Control Plane >
+Backups), which no tool here can read: never report that one as checked or
+missing. The monthly schedule isn't on that page, so don't advise changing it
+there.
 
 ### 9. Report
 
