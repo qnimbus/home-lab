@@ -16,6 +16,10 @@ webhook_filter: ^refs/heads/main$
 # `VAR: op://homelab/<item>/<field>` and consume it as ${VAR} in the compose file.
 external_secrets:
   CF_API_TOKEN: op://homelab/doco-cd/CF_API_TOKEN
+  GARAGE_ADMIN_TOKEN: op://homelab/garage/ADMIN_TOKEN
+  GARAGE_RPC_SECRET: op://homelab/garage/RPC_SECRET
+  GARAGE_UI_OIDC_CLIENT_ID: op://homelab/garage/OIDC_CLIENT_ID
+  GARAGE_UI_OIDC_CLIENT_SECRET: op://homelab/garage/OIDC_CLIENT_SECRET
   UNIFI_API_KEY: op://homelab/unifi/API_KEY
 
 force_recreate: false

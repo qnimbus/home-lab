@@ -153,6 +153,59 @@ a new volume only means Traefik requests them again.
 Its Cloudflare token comes from `op://homelab/doco-cd/CF_API_TOKEN`, as
 `CF_API_TOKEN`, renamed to `CLOUDFLARE_DNS_API_TOKEN` in the compose file.
 
+### `03-garage`
+
+[Garage](https://garagehq.deuxfleurs.fr) as an S3-compatible object store,
+one node, with [garage-ui](https://github.com/noooste/garage-ui) to manage
+it. Its data is in the `Apps/garage` dataset ([NAS
+Datasets](../../infrastructure/storage/nas.md)), mounted as `meta/` and
+`data/`; both folders must exist, owned by `apps` (568), or the deploy fails.
+
+| Address | Serves | Used by |
+| --- | --- | --- |
+| `http://10.200.0.41:3900` | S3, published only on the storage network | The cluster |
+| `https://s3.vwn.app` | S3, through Traefik | Other S3 clients on the LAN |
+| `https://garage.vwn.app` | garage-ui, through Traefik | Administrators |
+| `http://garage:3903` | Admin API, only on the `apps` network | garage-ui |
+
+The region is `garage`, and clients use path-style addresses
+(`https://s3.vwn.app/<bucket>`): there is no `root_domain` for bucket
+subdomains.
+
+- **`--single-node`** gives the node its storage layout on first start, so
+  there is no `garage layout assign`. Its capacity is the size of the dataset's
+  pool. Garage refuses the flag once the layout has changed, so a later
+  `garage layout` change means removing it from the compose file.
+- **Buckets and keys are made by hand**, with the CLI in the container or in
+  garage-ui. Every client gets its own key, allowed only on its own bucket:
+
+    ```bash
+    docker exec garage /garage bucket create <bucket>
+    docker exec garage /garage key create <client>
+    docker exec garage /garage bucket allow --read --write <bucket> --key <client>
+    ```
+
+    Keep the key's ID and secret in the 1Password item of the app that uses it.
+- **The metadata is snapshotted every 6 hours** into `meta/snapshots`
+  (`metadata_auto_snapshot_interval`). A ZFS snapshot of a running Garage is
+  crash-consistent; if its LMDB database won't open after a restore, Garage
+  can start from one of those snapshots.
+- **No server-side encryption.** Garage ignores the S3 `AES256` header, and
+  only encrypts with a key the client sends with every request (SSE-C).
+- **garage-ui signs in only through Pocket ID**, with the OIDC client
+  `garage-ui` (callback `https://garage.vwn.app/auth/oidc/callback`). Only the
+  Pocket ID group `administrators` gets in, checked twice: the client is
+  restricted to it in Pocket ID, and garage-ui checks the `groups` claim. The
+  second check is not enough on its own: without an `access_control` section,
+  garage-ui gives every user who signs in full access. Its password and token
+  logins are off. A restart signs everyone out, as its signing key isn't kept.
+- **When the cluster is down**, garage-ui can't sign anyone in, but S3 keeps
+  working, and so does `docker exec garage /garage ...`.
+
+Its secrets are in the 1Password item `garage`: `RPC_SECRET`, `ADMIN_TOKEN`
+(Garage's admin API, which garage-ui uses too), `OIDC_CLIENT_ID` and
+`OIDC_CLIENT_SECRET`.
+
 ### `09-exporters`
 
 `node-exporter` (host network, port 9100) and `smartctl-exporter`
