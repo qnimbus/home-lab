@@ -166,7 +166,7 @@ TrueCloud Backup tasks (_Data Protection_ in TrueNAS) send these datasets to Bac
 
 | Task | Dataset | Bucket | When | Keep last |
 | --- | --- | --- | --- | --- |
-| `B2 - Unsorted` | `Unsorted` | `vwn-io-truenas-archive` | 00:05 | 3 |
+| `B2 - Unsorted` | `Unsorted` | `vwn-io-truenas-unsorted` | 00:05 | 3 |
 | `B2 - Photos` | `Photos` | `vwn-io-truenas-photos` | 01:05 | 3 |
 | `B2 - Documents` | `Documents` | `vwn-io-truenas-documents` | 01:45 | 30 |
 | `B2 - Backup Apps` | `Backup/Apps` | `vwn-io-truenas-backup-apps` | 03:15 | 7 |
@@ -182,7 +182,7 @@ All tasks use the `Backblaze B2` credentials, folder `/`, a snapshot of the data
 - **B2 needs a patch.** TrueNAS itself only offers Storj for these tasks. [truenas-truecloud-patch](https://github.com/sudolulo/truenas-truecloud-patch), in `Tools`, adds B2 and is applied again at every boot. Check that the tasks still run after every TrueNAS update.
 - **The times avoid 02:00–03:00**, the hour that is skipped or repeated when the clocks change. `B2 - Backup Database` runs after the Postgres dumps, which start at 03:00 in winter and 04:00 in summer.
 - **restic refuses to back up an empty folder**, so `Backup/Devices` keeps its `README.md` until it holds a device's backup.
-- **A bucket can't be renamed**, so its name can differ from the dataset's, as for `Unsorted`.
+- **A bucket can't be renamed.** After renaming a dataset, a bucket with the new name means a new restic repository, which uploads the whole dataset again; the old bucket keeps its data until it is deleted.
 - **Each run reads the whole dataset**, changed or not, because every run starts from a new snapshot path. That is why the NAS is busy, and its CPU warm, after midnight.
 
 ## Cron jobs
