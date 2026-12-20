@@ -58,7 +58,7 @@
   catch_up: false
   continuity: true
   deliver: signal
-  model: chatgpt/luna
+  model: chatgpt/sol
   skills: [homelab-network]
   prompt: >-
     Quick network watch, not a full check: run only the Quick watch section of
