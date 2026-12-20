@@ -29,7 +29,7 @@ The default for anything an app can't lose. Every Ceph volume is replicated acro
 
 ## The NAS
 
-The NAS's pool holds `/mnt/tank/Cluster`, which it exports to the cluster over NFS and SMB. The exports themselves are set up on TrueNAS, not from this repository.
+The cluster mounts datasets of the NAS over NFS and SMB. The datasets, their permissions and shares are set up in TrueNAS, not from this repository: [NAS Datasets](nas.md) lists them.
 
 ### The `nfs` StorageClass
 
@@ -114,4 +114,5 @@ An app with a NAS mount hangs on a stale mount when the NAS stops answering. The
 
 - [Rook-Ceph](ceph.md): the Ceph cluster, its upgrades and the settings not to change
 - [Backups](backups.md): what is backed up where, and the kopiur component
+- [NAS Datasets](nas.md): what is on the NAS, its permissions and shares, its snapshots and off-site backups
 - [PostgreSQL](postgres.md): a CNPG cluster per app, its backups, and the database operators

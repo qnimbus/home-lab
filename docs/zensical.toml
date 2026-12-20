@@ -33,6 +33,7 @@ nav = [
       "infrastructure/storage/index.md",
       { "Rook-Ceph" = "infrastructure/storage/ceph.md" },
       { "Backups" = "infrastructure/storage/backups.md" },
+      { "NAS Datasets" = "infrastructure/storage/nas.md" },
       { "PostgreSQL" = "infrastructure/storage/postgres.md" },
     ] },
   ] },
