@@ -14,7 +14,11 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | --- | --- | --- | --- | --- |
 | `AI/models` | Models for the [llama.cpp stack](../../platforms/docker/index.md) | POSIX | `apps:builtin_administrators` | Local, read-only in the containers |
 | `Apps` | Data of apps that run on the NAS, one `<app>/` each | POSIX | `apps:builtin_administrators` | Local |
-| `Backup` | Backups that aren't the cluster's | NFSv4 | `root:builtin_administrators` | SMB |
+| `Backup` | Nothing itself, only the datasets below | NFSv4 | `root:builtin_administrators` | Local |
+| `Backup/Apps` | Backups the cluster's apps write, one `<app>/` each. Not in use yet | NFSv4 | `kubernetes:kubernetes` | NFS |
+| `Backup/Database` | Postgres dumps, one `<app>/` each. Not in use yet | NFSv4 | `kubernetes:kubernetes` | NFS |
+| `Backup/Devices` | Backups of computers and other devices, one folder each. Empty | NFSv4 | `root:builtin_administrators` | SMB |
+| `Backup/Kopiur` | The kopiur repository. Not in use yet | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Cluster/backup` | Backups the cluster's apps write (`apps/<app>`) and the Postgres dumps (`apps/postgres-local`) | POSIX | `kubernetes:kubernetes` | NFS |
 | `Cluster/kopiur` | The [kopiur repository](backups.md#the-repository-on-the-nas) | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Cluster/nfs` | Volumes of the [`nfs` StorageClass](index.md#the-nfs-storageclass) | POSIX | `kubernetes:kubernetes` | NFS |
@@ -32,6 +36,8 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 
 - **Name a dataset after what it holds**, not after what uses it.
 - **`Apps` is for apps that run on the NAS itself**, as a [Docker stack](../../platforms/docker/index.md). An app in the cluster keeps its live data in the cluster, and only its backups go to the NAS.
+- **`Backup` holds only copies.** Data that exists nowhere else gets a dataset of its own.
+- **A device that backs up to `Devices` gets its own user and folder**, and that user can change only that folder, so one infected device can't wipe the others' backups.
 - **Give `builtin_users` access only where the cluster may come too.** Data that only people need goes to `builtin_administrators`, or a group of its own.
 - **Downloads stay in `Media`.** Hardlinks and instant moves don't work between datasets, so a separate one would turn every import into a full copy.
 - **An NFS export doesn't include child datasets.** A child needs an export of its own, so give apps that share one export a folder each, not a dataset each.
@@ -57,7 +63,7 @@ The type is set per dataset. Despite the name, NFSv4 ACLs have nothing to do wit
 | Written over NFS | NFSv4 | `passthrough` | Clients that run `chmod` keep working |
 | App data on the NAS | POSIX | `discard` | Container images expect ordinary Linux permissions, and often run `chmod` or `chown` |
 
-For data only reached over NFS, either type works: every client is mapped to one user. `Backup` is SMB-only but on `passthrough`.
+For data only reached over NFS, either type works: every client is mapped to one user. File names are case-insensitive in `Backup/Devices`, `Documents` and `Homes`, the TrueNAS default for SMB, and case-sensitive everywhere else. That can only be chosen when a dataset is created.
 
 Don't change the type of a dataset that holds data: its ACLs don't carry over.
 
@@ -67,9 +73,10 @@ Every entry allows; there are no deny entries. _Inherited_ means new files and f
 
 | Dataset | Owner | Group | Others | Inherited |
 | --- | --- | --- | --- | --- |
-| `Backup`, `Homes` | Full | Modify | `builtin_users`: Modify, `builtin_administrators`: Full | Yes |
+| `Homes` | Full | Modify | `builtin_users`: Modify, `builtin_administrators`: Full | Yes |
 | `Media` | Full | Full | Everyone: Read | Yes |
-| `Photos`, `Unsorted` | Full | Full | None | Yes |
+| `Backup`, `Backup/Devices`, `Photos`, `Unsorted` | Full | Full | None | Yes |
+| `Backup/Apps`, `Backup/Database`, `Backup/Kopiur` | Full | Read | None | Yes |
 | `Cluster/backup` | rwx | rwx | None | Yes |
 | `Cluster/nfs` | rwx | r-x | None | No |
 | `Cluster/kopiur` | Full | Read | None | No |
@@ -108,25 +115,27 @@ The JSON's `acl` list is what `filesystem.setacl` takes as `dacl`, so save it be
 
 | Share | Path | Used by |
 | --- | --- | --- |
-| `Backup` | `/mnt/tank/Backup` | People |
+| `Devices` | `/mnt/tank/Backup/Devices` | Administrators |
 | `Documents` | `/mnt/tank/Documents` | People, and Paperless through a [static PV](index.md#smb) |
 | `Media` | `/mnt/tank/Media` | People |
 | `Photos` | `/mnt/tank/Photos` | Administrators |
 | `Tools` | `/mnt/tank/Tools` | Administrators |
 | `Unsorted` | `/mnt/tank/Unsorted` | Administrators |
 
-The `Documents` share only lets `builtin_users` in, which includes every SMB account, and `Photos` and `Unsorted` only `builtin_administrators`. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
+The `Documents` share only lets `builtin_users` in, which includes every SMB account, and `Devices`, `Photos` and `Unsorted` only `builtin_administrators`. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
 
 ### NFS
 
 | Export | Every client becomes | Used by |
 | --- | --- | --- |
+| `/mnt/tank/Backup/Apps`, `/mnt/tank/Backup/Database`, `/mnt/tank/Backup/Kopiur` | `kubernetes:kubernetes` | Nothing yet |
 | `/mnt/tank/Cluster/backup` | `kubernetes:kubernetes` | App backups and Postgres dumps |
 | `/mnt/tank/Cluster/kopiur` | `kubernetes:kubernetes` | [kopiur](backups.md#kopiur) |
 | `/mnt/tank/Cluster/nfs` | `kubernetes:kubernetes` | `csi-driver-nfs` |
 | `/mnt/tank/Media` | `apps:builtin_administrators` | Plex, Sonarr, Radarr and SABnzbd |
 
 - **Exports are only open to the storage network**, `10.200.0.0/24`.
+- **The exports under `Backup` work although `Backup` itself is closed to `kubernetes`**: a client mounts the dataset directly. TrueNAS may refuse to save an ACL there because of it; `"options": {"validate_effective_acl": false}` on `filesystem.setacl` skips that check.
 - **They use _Mapall_, not _Maproot_.** Maproot only maps root, and the cluster's pods run as many different users, which the NAS would refuse.
 
 ## Snapshots
@@ -135,7 +144,8 @@ Snapshots undo a mistake, but are on the same pool as the data. All are taken at
 
 | Dataset | Daily, kept | Monthly, kept |
 | --- | --- | --- |
-| `Backup` | 10 days | 1 year |
+| `Backup/Apps`, `Backup/Database`, `Backup/Kopiur` | 10 days | — |
+| `Backup/Devices` | 10 days | 1 year |
 | `Cluster/backup` | 10 days | — |
 | `Cluster/kopiur` | 10 days | — |
 | `Documents` | 10 days | 1 year |
