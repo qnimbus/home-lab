@@ -16,7 +16,7 @@ spec:
     extraVolumes:
       - name: repository
         nfs:
-          path: /mnt/tank/Cluster/kopiur
+          path: /mnt/tank/Backup/Kopiur
           server: "${NAS_HOST}"
     features:
       credentialProjection:

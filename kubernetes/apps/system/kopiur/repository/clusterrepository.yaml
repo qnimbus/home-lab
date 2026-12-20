@@ -12,7 +12,7 @@ spec:
       path: /repository
       volume:
         nfs:
-          path: /mnt/tank/Cluster/kopiur
+          path: /mnt/tank/Backup/Kopiur
           server: "${NAS_HOST}"
   catalog:
     fallbackNamespace: system
@@ -55,4 +55,3 @@ spec:
     # Writable so snapshots and policies can be deleted from the UI (e.g. an old
     # claim's after a rename); kopiur only retains them.
     readOnly: false
-  suspend: true

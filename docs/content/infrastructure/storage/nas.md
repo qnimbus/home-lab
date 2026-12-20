@@ -18,9 +18,9 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `Backup/Apps` | Backups the cluster's apps write, one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Backup/Database` | [Postgres dumps](postgres.md#nas-dumps), one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Backup/Devices` | Backups of computers and other devices, one folder each. Empty | NFSv4 | `root:builtin_administrators` | SMB |
-| `Backup/Kopiur` | The kopiur repository. Not in use yet | NFSv4 | `kubernetes:kubernetes` | NFS |
+| `Backup/Kopiur` | The [kopiur repository](backups.md#the-repository-on-the-nas) | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Cluster/backup` | Former place of the app backups and Postgres dumps. Nothing writes to it | POSIX | `kubernetes:kubernetes` | NFS |
-| `Cluster/kopiur` | The [kopiur repository](backups.md#the-repository-on-the-nas) | NFSv4 | `kubernetes:kubernetes` | NFS |
+| `Cluster/kopiur` | Former place of the kopiur repository. Nothing writes to it | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Cluster/nfs` | Volumes of the [`nfs` StorageClass](index.md#the-nfs-storageclass) | POSIX | `kubernetes:kubernetes` | NFS |
 | `Documents` | The Paperless documents | NFSv4 | `root:builtin_administrators` | SMB |
 | `Homes` | Home directories of the NAS's users | NFSv4 | `root:root` | Local |
@@ -130,9 +130,9 @@ The `Documents` share only lets `builtin_users` in, which includes every SMB acc
 | --- | --- | --- |
 | `/mnt/tank/Backup/Apps` | `kubernetes:kubernetes` | Backups made by Plex, Sonarr, Radarr, Prowlarr and SABnzbd |
 | `/mnt/tank/Backup/Database` | `kubernetes:kubernetes` | Postgres dumps |
-| `/mnt/tank/Backup/Kopiur` | `kubernetes:kubernetes` | Nothing yet |
+| `/mnt/tank/Backup/Kopiur` | `kubernetes:kubernetes` | [kopiur](backups.md#kopiur) |
 | `/mnt/tank/Cluster/backup` | `kubernetes:kubernetes` | Nothing |
-| `/mnt/tank/Cluster/kopiur` | `kubernetes:kubernetes` | [kopiur](backups.md#kopiur) |
+| `/mnt/tank/Cluster/kopiur` | `kubernetes:kubernetes` | Nothing |
 | `/mnt/tank/Cluster/nfs` | `kubernetes:kubernetes` | `csi-driver-nfs` |
 | `/mnt/tank/Media` | `apps:builtin_administrators` | Plex, Sonarr, Radarr and SABnzbd |
 
