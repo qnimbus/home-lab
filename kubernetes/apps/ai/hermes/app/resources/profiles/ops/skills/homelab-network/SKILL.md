@@ -1,7 +1,7 @@
 ---
 name: homelab-network
 description: Read-only health and security check of the home-lab's UniFi network.
-version: 1.1.0
+version: 1.1.1
 metadata:
   hermes:
     tags: [unifi, network, security, homelab]
@@ -253,11 +253,19 @@ can show up twice: report it once.
 3. `unifi_list_events` with `categories: ["AUDIT"]`, `limit: 100`. Report
    access or a change by an account or from an address that step 4 of the
    Procedure doesn't expect, and any change to the firewall, a port forward, a
-   VPN, NAT or threat detection, whoever made it. Leave the owner's other
-   changes to the morning check.
+   VPN, NAT or threat detection, whoever made it. Leave every other change by
+   the owner from `10.10.0.0/24` (any address from `10.10.0.1` to
+   `10.10.0.254`) or by `litellm-mcp` from `10.60.0.0/24` to the morning
+   check: renaming a client or changing its settings is such a change.
 
-Nothing to report: respond with exactly `[SILENT]`. Otherwise start with
-`Network watch:` and number the findings `N1.`, `N2.`, … as in step 9. If one
+Decide for each item whether it is a finding before writing anything. The
+reply holds findings only: leave out what turned out to be expected or noise,
+without a line saying that you checked it. The single lines of step 9 belong
+to the morning check. An item you would end with "no finding" isn't one.
+
+No findings left: respond with exactly `[SILENT]` and nothing else. Otherwise
+start with `Network watch:` and number the findings `N1.`, `N2.`, … the worst
+first, each number used once, with the details step 9 asks for. If one
 of the calls failed, nothing is known: follow the Verification section, never
 `[SILENT]`.
 
