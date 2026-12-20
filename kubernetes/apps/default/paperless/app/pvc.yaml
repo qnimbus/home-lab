@@ -3,7 +3,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: ${APP}-smb-archive
+  name: ${APP}-smb-documents
 spec:
   accessModes:
     - ReadWriteMany
@@ -11,4 +11,4 @@ spec:
     requests:
       storage: 2T
   storageClassName: smb
-  volumeName: ${APP}-smb-archive
+  volumeName: ${APP}-smb-documents

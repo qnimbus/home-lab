@@ -192,8 +192,8 @@ spec:
           paperless:
             app:
               - path: *dataPath
-      archive:
-        existingClaim: "paperless-smb-archive"
+      documents:
+        existingClaim: "paperless-smb-documents"
         advancedMounts:
           paperless:
             app:
