@@ -68,6 +68,10 @@ The [Flux Operator](https://fluxoperator.dev) runs Flux from a `FluxInstance` ([
 
     The `substituteFrom` patch replaces an app's own list, so only an app with a `substituteFrom` of its own (or whose files bootstrap reads verbatim, as Flux's own are) opts out.
 
+!!! warning "`spec.patches` in a `ks.yaml` is dropped"
+
+    The HelmRelease defaults are themselves `spec.patches` on each Kustomization, and they replace an app's own list without an error. To change a resource that a component brings in, put the patch in the app's `app/kustomization.yaml`, where it runs after the components, as [paperless](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/default/paperless/app/kustomization.yaml) does.
+
 The HelmRelease defaults land on every release, the ones bootstrap installed included, and the CRD policy is explained on [CRDs installed by Helm releases](../../reference/conventions/helm-crds.md).
 
 ### Dependencies

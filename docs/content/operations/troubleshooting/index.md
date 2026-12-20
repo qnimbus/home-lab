@@ -52,6 +52,8 @@ The symptom ladder: start from what you see and follow the most likely
   [KB-006](kb/006-kopiur-mover-uid-change.md)
 - A Talos upgrade fails with `failed to drain node` on a Postgres pod, and the
   node stays cordoned: [KB-013](kb/013-talos-drain-cnpg-shutdown-hang.md)
+- An app on Dragonfly logs `script tried accessing undeclared key`:
+  [KB-016](kb/016-dragonfly-undeclared-keys.md)
 
 ### Monitoring
 
