@@ -1,7 +1,7 @@
 ---
 name: homelab-network
 description: Read-only health and security check of the home-lab's UniFi network.
-version: 1.0.0
+version: 1.1.0
 metadata:
   hermes:
     tags: [unifi, network, security, homelab]
@@ -19,7 +19,8 @@ explains: it changes nothing.
 
 ## When to Use
 
-- The scheduled network check runs it.
+- The scheduled network check runs it, every step of the Procedure.
+- The scheduled network watch runs only the Quick watch section.
 - The owner asks whether the network is OK, or about a UniFi notification
   ("what was that threat alert", "why did the AP go offline").
 
@@ -113,9 +114,11 @@ Not for: the cluster (`homelab-health`), or Home Assistant.
   - Finding, at the top: access or a change by any other account, or from
     any other address.
   - A change by the owner from `10.10.0.0/24` is one line, "Changed
-    yesterday: ...", not a finding. Except when it touches the firewall, a
-    port forward, a VPN, NAT or threat detection: a finding, so a change
-    nobody remembers making gets noticed.
+    yesterday: ...", not a finding. The same goes for a change by
+    `litellm-mcp` from `10.60.0.0/24`: an agent using these tools for the
+    owner. Name that account in the line. Except when either touches the
+    firewall, a port forward, a VPN, NAT or threat detection: a finding, so a
+    change nobody remembers making gets noticed.
 
 ### 5. Threat alerts
 
@@ -227,6 +230,36 @@ Follow the Reporting section of your SOUL.md.
   owner, noise that was traced, guests, updates. Leave out the empty ones.
 - **Triage, not a deep dive.** When the cause isn't clear from the steps
   above, say in one line what you would check next.
+
+## Quick watch
+
+Only for the scheduled network watch, instead of the Procedure and its
+report. It looks for what can't wait until the morning check. Outages aren't
+its job: Prometheus alerts on an offline device, an internet uplink and the
+switch ports that matter.
+
+Four calls, all with `within_hours: 3`. Runs are two hours apart, so an event
+can show up twice: report it once.
+
+1. `unifi_list_events` with `severities: ["HIGH", "VERY_HIGH"]`,
+   `limit: 100`. Leave out the Known noise and `DEVICE_UNREACHABLE`. A
+   `THREAT_DETECTED*` event doesn't name the rule that matched: judge it by
+   the flows in 2. Report anything else.
+2. `unifi_get_traffic_flows` with `risk: "high"`, `page_size: 25`, then the
+   same with `risk: "medium"`. Judge by rule and direction, as in step 5 of
+   the Procedure. Leave out only reputation-list hits on an answer to a small,
+   regular request; the morning check counts those. A threat event without a
+   matching flow is reported as "cause unknown".
+3. `unifi_list_events` with `categories: ["AUDIT"]`, `limit: 100`. Report
+   access or a change by an account or from an address that step 4 of the
+   Procedure doesn't expect, and any change to the firewall, a port forward, a
+   VPN, NAT or threat detection, whoever made it. Leave the owner's other
+   changes to the morning check.
+
+Nothing to report: respond with exactly `[SILENT]`. Otherwise start with
+`Network watch:` and number the findings `N1.`, `N2.`, … as in step 9. If one
+of the calls failed, nothing is known: follow the Verification section, never
+`[SILENT]`.
 
 ## Known noise
 
