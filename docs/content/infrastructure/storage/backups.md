@@ -6,7 +6,7 @@ description: What is backed up, where to and how often, and the kopiur component
 
 | What | Tool | Destination | When (UTC) | Kept |
 | --- | --- | --- | --- | --- |
-| App volumes (`components/kopiur/backup`) | [kopiur](https://github.com/home-operations/kopiur) (kopia) | NAS, `/mnt/tank/Cluster/kopiur` | Hourly, at a stable minute per app | 24 hourly, 7 daily, 4 weekly, and always the latest 3 |
+| App volumes (`components/kopiur/backup`) | [kopiur](https://github.com/home-operations/kopiur) (kopia) | NAS, `/mnt/tank/Backup/Kopiur` | Hourly, at a stable minute per app | 24 hourly, 7 daily, 4 weekly, and always the latest 3 |
 | Postgres base backups and WAL ([PostgreSQL](postgres.md#backups)) | CNPG, Barman Cloud plugin | Backblaze B2, `vwn-io-cluster-cnpg` | Daily base backup at 04:40, WAL continuously | 14 days by default |
 | Postgres dumps ([PostgreSQL](postgres.md#nas-dumps)) | `pg_dump` CronJob | NAS, `/mnt/tank/Backup/Database` | Daily at 02:00 | 7 daily, 4 weekly, 6 monthly |
 | The gateways' TLS certificates | `PushSecret` | 1Password | On every change | Until deleted by hand |
@@ -124,7 +124,7 @@ spec:
 
 ## The repository on the NAS
 
-The `nas` `ClusterRepository` is a kopia repository on the NAS's NFS export `/mnt/tank/Cluster/kopiur`, open to every namespace. Full maintenance runs daily around 03:00, quick maintenance hourly.
+The `nas` `ClusterRepository` is a kopia repository on the NAS's NFS export `/mnt/tank/Backup/Kopiur`, open to every namespace. Full maintenance runs daily around 03:00, quick maintenance hourly.
 
 - **The controller mounts the repository too** (`/repository`, the same path as the ClusterRepository), because it runs catalog scans and maintenance in-process.
 - **Mover UIDs don't reach the NAS.** The export is Mapall to the TrueNAS `kubernetes` user (3001), so neither the controller's UID nor each mover's UID reaches the NAS. Movers run as the app's own UID (`KOPIUR_MOVER_UID/GID`) to read and restore its files with the right owner, and kopia's `0600` repository files stay readable across them. Maproot is not enough.
