@@ -25,9 +25,9 @@ own hardware (the host and disk exporters, llama.cpp on its GPU).
   `${VAR}` (see [Secrets](../../infrastructure/architecture/secrets.md#the-nas-doco-cd))
 
 Each stack is `docker/nas/NN-<app>/docker-compose.yaml`, with its image tags
-inline for Renovate's `docker-compose` manager. The `NN-` prefix only sets the
-order, and nothing waits on it: doco-cd doesn't hold a stack back until an
-earlier one is healthy.
+inline for Renovate's `docker-compose` manager. The `NN-` prefix only sorts the
+directory listing: doco-cd deploys every stack at the same time, and only a
+`depends_on` in its config makes one wait for another.
 
 !!! danger "Don't rename stack directories"
 
