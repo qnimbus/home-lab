@@ -17,7 +17,7 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `Backup` | Nothing itself, only the datasets below | NFSv4 | `root:builtin_administrators` | Local |
 | `Backup/Apps` | Backups the cluster's apps write, one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Backup/Database` | [Postgres dumps](postgres.md#nas-dumps), one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
-| `Backup/Devices` | Backups of computers and other devices, one folder each. Empty | NFSv4 | `root:builtin_administrators` | SMB |
+| `Backup/Devices` | Backups of computers and other devices, one folder each. For now only a `README.md` | NFSv4 | `root:builtin_administrators` | SMB |
 | `Backup/Kopiur` | The [kopiur repository](backups.md#the-repository-on-the-nas) | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Cluster/backup` | Former place of the app backups and Postgres dumps. Nothing writes to it | POSIX | `kubernetes:kubernetes` | NFS |
 | `Cluster/kopiur` | Former place of the kopiur repository. Nothing writes to it | NFSv4 | `kubernetes:kubernetes` | NFS |
@@ -169,13 +169,29 @@ TrueCloud Backup tasks (_Data Protection_ in TrueNAS) send these datasets to Bac
 | `B2 - Unsorted` | `Unsorted` | `vwn-io-truenas-archive` | 00:05 | 3 |
 | `B2 - Photos` | `Photos` | `vwn-io-truenas-photos` | 01:05 | 3 |
 | `B2 - Documents` | `Documents` | `vwn-io-truenas-documents` | 01:45 | 30 |
+| `B2 - Backup Apps` | `Backup/Apps` | `vwn-io-truenas-backup-apps` | 03:15 | 7 |
+| `B2 - Backup Kopiur` | `Backup/Kopiur` | `vwn-io-truenas-backup-kopiur` | 03:30 | 7 |
+| `B2 - Backup Devices` | `Backup/Devices` | `vwn-io-truenas-backup-devices` | 03:45 | 7 |
+| `B2 - Backup Database` | `Backup/Database` | `vwn-io-truenas-backup-database` | 04:30 | 7 |
 
-**Nothing else on the NAS is copied off-site**, the kopiur repository, the app backups and the Postgres dumps included. The databases have their own copy in B2 ([Backups](backups.md)).
+**No other dataset is copied off-site**, `Homes`, `Media` and `Cluster/nfs` included. The databases also have their own copy in B2 ([Backups](backups.md)).
+
+All tasks use the `Backblaze B2` credentials, folder `/`, a snapshot of the dataset, and the cache in `truecloud-cache`. Each has its own restic password, kept in 1Password: without it the bucket can't be read.
 
 - **_Keep last_ counts runs, not days or changes.** A run that finds nothing new is a copy too, so 3 on a nightly task goes back three nights. Every copy shares its unchanged data with the others, so a higher number only costs the space of what changed or was deleted in between.
 - **B2 needs a patch.** TrueNAS itself only offers Storj for these tasks. [truenas-truecloud-patch](https://github.com/sudolulo/truenas-truecloud-patch), in `Tools`, adds B2 and is applied again at every boot. Check that the tasks still run after every TrueNAS update.
+- **The times avoid 02:00–03:00**, the hour that is skipped or repeated when the clocks change. `B2 - Backup Database` runs after the Postgres dumps, which start at 03:00 in winter and 04:00 in summer.
+- **restic refuses to back up an empty folder**, so `Backup/Devices` keeps its `README.md` until it holds a device's backup.
 - **A bucket can't be renamed**, so its name can differ from the dataset's, as for `Unsorted`.
 - **Each run reads the whole dataset**, changed or not, because every run starts from a new snapshot path. That is why the NAS is busy, and its CPU warm, after midnight.
+
+## Cron jobs
+
+| Job | Runs | Command |
+| --- | --- | --- |
+| `Remove empty kopiur folders` | 00:00 on the 1st, as `root` | `find /mnt/tank/Backup/Kopiur -mindepth 2 -type d -empty -mmin +1440 -delete` |
+
+Kopia deletes a file but never the folder it was in, so the repository's two levels of folders fill up with empty ones, about 260,000 in its first three months. The job only removes folders that have been empty and unchanged for a day, and kopia creates a folder again when it needs it. Errors are mailed; normal output is not.
 
 ## Renaming a dataset
 
