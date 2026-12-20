@@ -55,3 +55,4 @@ spec:
     # Writable so snapshots and policies can be deleted from the UI (e.g. an old
     # claim's after a rename); kopiur only retains them.
     readOnly: false
+  suspend: true
