@@ -163,7 +163,27 @@ Every name, including the S3 path, derives from `${APP}`, so a rename creates a 
 
 ## Backups
 
-Base backups on the schedule above, plus continuous WAL archiving, go to one shared Backblaze B2 bucket (`vwn-io-cluster-cnpg`), each app under its own `dedicated/${APP}/` prefix. Base backups and WAL are zstd-compressed, AES256-encrypted and kept for `POSTGRES_BACKUP_RETENTION` (14 days by default).
+Base backups on the schedule above, plus continuous WAL archiving, are zstd-compressed and kept for `POSTGRES_BACKUP_RETENTION` (14 days by default). They are moving, one app at a time, from Backblaze B2 to [Garage](../../platforms/docker/index.md#03-garage) on the NAS, which the NAS copies to B2 every 6 hours ([off-site backups](nas.md#off-site-backups)):
+
+| Apps | Destination | Encryption |
+| --- | --- | --- |
+| `n8n` | Garage, `s3://cnpg/${APP}/` at `http://${NAS_HOST}:3900` | None: Garage ignores `AES256` |
+| The others | B2, `s3://vwn-io-cluster-cnpg/dedicated/${APP}/` | `AES256` |
+
+An app moves with the `garage` sub-component, listed after the component itself:
+
+```yaml
+spec:
+  components:
+    - ../../../../components/postgres
+    - ../../../../components/postgres/garage
+```
+
+It patches the `ObjectStore` (endpoint, bucket, no `encryption`, and the region `garage`) and the `${APP}-postgres` ExternalSecret, which then reads `GARAGE_ACCESS_KEY` and `GARAGE_SECRET_KEY` from the same `cloudnative-pg` item. That key may use only the `cnpg` bucket. Once every app has moved, the sub-component goes into the component itself.
+
+- **Garage needs the region.** It refuses a request signed for any region but `garage` (its `s3_region`), and Barman signs for `us-east-1` unless told otherwise.
+- **Take a base backup right after moving an app**: `just k8s db-backup <namespace> <app>`. Until there is one in Garage, a recreated cluster can't restore, because its bootstrap reads the same `ObjectStore`. The old backups stay in B2, where nothing applies the retention to them any more.
+- **The sub-component's ExternalSecret target is `\$\{APP\}-postgres`, escaped:** kustomize reads a target name as a regular expression, so `${APP}` matches nothing, and without a name the patch would also hit the app's own ExternalSecrets.
 
 **Every base backup is a full copy of the database**, so the bucket holds roughly one copy per scheduled run inside the window, plus the WAL. For a large database, back up less often rather than shortening the window alone: WAL still allows a restore to any point in the window, and the retention keeps the last base backup before it, so a weekly schedule with `7d` keeps two copies. `mail-archiver`, whose attachments make it the largest, does that.
 

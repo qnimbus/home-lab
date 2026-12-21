@@ -186,6 +186,10 @@ subdomains.
     ```
 
     Keep the key's ID and secret in the 1Password item of the app that uses it.
+
+    | Bucket | Key | Used by | 1Password |
+    | --- | --- | --- | --- |
+    | `cnpg` | `cnpg` | CNPG's base backups and WAL ([PostgreSQL](../../infrastructure/storage/postgres.md#backups)) | `cloudnative-pg`: `GARAGE_ACCESS_KEY`, `GARAGE_SECRET_KEY` |
 - **The metadata is snapshotted every 6 hours** into `meta/snapshots`
   (`metadata_auto_snapshot_interval`). A ZFS snapshot of a running Garage is
   crash-consistent; if its LMDB database won't open after a restore, Garage
