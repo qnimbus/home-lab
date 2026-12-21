@@ -82,7 +82,7 @@
       description: "Keep ceph-csi-drivers at the ceph-csi-operator Rook bundles",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/home-operations/charts-mirror/ceph-csi-drivers"],
-      allowedVersions: "<=1.1.0",
+      allowedVersions: "<=1.1.1",
     },
     {
       // The image also carries older date tags (v2026.9.24) that sort above
