@@ -41,29 +41,49 @@ nodes' disks if it takes days.
 
 ## What you need
 
-- 1Password, item `BackBlaze B2` in `homelab`: a read-only B2 key in
-  the section `B2 Application key`, and the restic password of each task in its own section. Without
-  that password a bucket can't be read. A lost B2 key can be replaced: create
-  a new one in the Backblaze web console.
+- 1Password, item `truenas-config` in `homelab-restricted`: the
+  [TrueNAS configuration](../../infrastructure/storage/nas.md#the-truenas-configuration),
+  with its secret seed.
+- 1Password, item `BackBlaze B2` in `homelab`: a read-only B2 key in the
+  section `B2 Application key`, and the restic password of each task in its
+  own section. Without that password a bucket can't be read. A lost B2 key can
+  be replaced: create a new one in the Backblaze web console.
 - 1Password, item `garage`: `RPC_SECRET` and `ADMIN_TOKEN`.
 - restic, for reading B2 without TrueNAS: `mise exec restic -- restic`.
 
 ## Rebuild the NAS
 
-1. **Install TrueNAS** and create the pool `tank`. Give the NAS its old
-   addresses, `10.10.0.41` and `10.200.0.41`: the mounts and the backups use
-   them.
-2. **Create the users, datasets, ACLs and exports** from
-   [NAS Datasets](../../infrastructure/storage/nas.md). That page is their
-   only record.
-3. **Install the
-   [TrueCloud patch](https://github.com/sudolulo/truenas-truecloud-patch)**
-   from GitHub. It was in `Tools`, which has no off-site copy, and without it
-   TrueNAS can't use B2 for these tasks.
-4. **Create the B2 tasks again, disabled**, with the same bucket, folder and
-   restic password. TrueNAS needs a B2 key that can write: create a new one in
-   the Backblaze web console, as the old one was only on the NAS. A task that runs before its dataset is restored backs up
-   the empty one, and _Keep last_ then removes the good copies.
+1. **Install TrueNAS**, the version in the configuration file's name or newer.
+2. **Upload the configuration** (_System → General Settings → Manage
+   Configuration → Upload File_):
+
+    ```bash
+    op document get truenas-config --vault homelab-restricted --out-file nas-config.tar
+    ```
+
+    TrueNAS restarts with its old addresses, users, shares, tasks, cron jobs
+    and B2 key. The mounts and the backups need the addresses `10.10.0.41` and
+    `10.200.0.41`: with other network cards, set them again. Delete the file
+    from the workstation afterwards.
+
+3. **Turn off every B2 task** (_Data Protection_). A task that runs before its
+   dataset is restored backs up the empty one, and _Keep last_ then removes the
+   good copies.
+4. **Create the pool and its datasets.** The configuration has neither:
+    1. If the old `tank` is still listed as offline, disconnect it with
+       **_Delete saved configurations_ off**. On, it deletes every share and
+       task that uses the pool; off, it only disables them.
+    2. Create the pool `tank`, and the datasets with their ACLs from
+       [NAS Datasets](../../infrastructure/storage/nas.md).
+    3. Turn the shares on again.
+    4. Install the
+       [TrueCloud patch](https://github.com/sudolulo/truenas-truecloud-patch)
+       from GitHub in `/mnt/tank/Tools/truenas-truecloud-patch`, where the
+       init script expects it. Without it TrueNAS can't use B2 for these tasks.
+
+    Without the configuration, set up the users, exports, snapshot tasks and
+    B2 tasks by hand from that same page, with a new B2 key that can write.
+
 5. **Restore the datasets** from each task's snapshots. For the cluster:
    `Apps/garage` first, then `Backup/Kopiur`, `Backup/Database` and
    `Backup/Apps`. Check that `meta/` and `data/` are directly in
@@ -178,8 +198,10 @@ Then restart the app and take a base backup.
 
 - **Deleting a database that still runs**, to "restore" it. Its data is on the
   nodes, and newer than any backup.
-- **Turning a B2 task on before its dataset is restored.** See step 4 of
+- **Turning a B2 task on before its dataset is restored.** See step 3 of
   [Rebuild the NAS](#rebuild-the-nas).
+- **Disconnecting the old pool with _Delete saved configurations_ on.** It
+  deletes the shares and tasks the configuration just brought back.
 - **Starting Garage on an empty folder.** It starts without an error, as a new
   node with no buckets and no keys, and every backup fails with an access
   error.
