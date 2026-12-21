@@ -175,7 +175,7 @@ TrueCloud Backup tasks (_Data Protection_ in TrueNAS) send these datasets to Bac
 | `B2 - Backup Kopiur` | `Backup/Kopiur` | `vwn-io-truenas-backup-kopiur` | 03:30 | 7 |
 | `B2 - Backup Devices` | `Backup/Devices` | `vwn-io-truenas-backup-devices` | 03:45 | 7 |
 | `B2 - Backup Database` | `Backup/Database` | `vwn-io-truenas-backup-database` | 04:30 | 7 |
-| `B2 - Apps Garage` | `Apps/garage` | `vwn-io-truenas-apps`, folder `/garage` | 05:20, 11:20, 17:20, 23:20 | 28 |
+| `B2 - Apps Garage` | `Apps/garage` | `vwn-io-truenas-apps`, folder `/garage` | Every 2 hours | 84 |
 
 **No other dataset is copied off-site**, `Homes`, `Media` and `Cluster/nfs` included.
 
@@ -183,7 +183,7 @@ All tasks use the `Backblaze B2` credentials, folder `/` unless the table says o
 
 - **_Keep last_ counts runs, not days or changes.** A run that finds nothing new is a copy too, so 3 on a nightly task goes back three nights. Every copy shares its unchanged data with the others, so a higher number only costs the space of what changed or was deleted in between.
 - **B2 needs a patch.** TrueNAS itself only offers Storj for these tasks. [truenas-truecloud-patch](https://github.com/sudolulo/truenas-truecloud-patch), in `Tools`, adds B2 and is applied again at every boot. Check that the tasks still run after every TrueNAS update.
-- **The times avoid 02:00–03:00**, the hour that is skipped or repeated when the clocks change. `B2 - Backup Database` runs after the Postgres dumps, which start at 03:00 in winter and 04:00 in summer.
+- **The nightly tasks avoid 02:00–03:00**, the hour that is skipped or repeated when the clocks change. `B2 - Backup Database` runs after the Postgres dumps, which start at 03:00 in winter and 04:00 in summer.
 - **A task doesn't back up child datasets.** With _Use snapshot_ on, restic reads the snapshot of the dataset that holds the source path, and a child dataset appears there as an empty folder, without an error. So every dataset gets a task of its own: `Apps/garage` has one, `Apps` has none. A later app in `Apps` gets its own dataset and task, with `/<app>` as the folder in `vwn-io-truenas-apps`.
 - **restic refuses to back up an empty folder**, so `Backup/Devices` keeps its `README.md` until it holds a device's backup.
 - **A bucket can't be renamed.** After renaming a dataset, a bucket with the new name means a new restic repository, which uploads the whole dataset again; the old bucket keeps its data until it is deleted.
