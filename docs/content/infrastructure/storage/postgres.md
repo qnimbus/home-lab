@@ -163,12 +163,11 @@ Every name, including the S3 path, derives from `${APP}`, so a rename creates a 
 
 ## Backups
 
-Base backups on the schedule above, plus continuous WAL archiving, are zstd-compressed and kept for `POSTGRES_BACKUP_RETENTION` (14 days by default). They are moving, one app at a time, from Backblaze B2 to [Garage](../../platforms/docker/index.md#03-garage) on the NAS, which the NAS copies to B2 every 6 hours ([off-site backups](nas.md#off-site-backups)):
+Base backups on the schedule above, plus continuous WAL archiving, are zstd-compressed and kept for `POSTGRES_BACKUP_RETENTION` (14 days by default). They have moved, one app at a time, from Backblaze B2 to [Garage](../../platforms/docker/index.md#03-garage) on the NAS, which the NAS copies to B2 every 6 hours ([off-site backups](nas.md#off-site-backups)):
 
 | Apps | Destination | Encryption |
 | --- | --- | --- |
-| `firefly`, `forgejo`, `litellm`, `n8n`, `paperless` | Garage, `s3://cnpg/${APP}/` at `http://${NAS_HOST}:3900` | None: Garage ignores `AES256` |
-| The others | B2, `s3://vwn-io-cluster-cnpg/dedicated/${APP}/` | `AES256` |
+| `firefly`, `forgejo`, `litellm`, `mail-archiver`, `n8n`, `paperless` | Garage, `s3://cnpg/${APP}/` at `http://${NAS_HOST}:3900` | None: Garage ignores `AES256` |
 
 An app moves with the `garage` sub-component, listed after the component itself:
 
