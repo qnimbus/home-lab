@@ -190,10 +190,10 @@ subdomains.
     | Bucket | Key | Used by | 1Password |
     | --- | --- | --- | --- |
     | `cnpg` | `cnpg` | CNPG's base backups and WAL ([PostgreSQL](../../infrastructure/storage/postgres.md#backups)) | `cloudnative-pg`: `GARAGE_ACCESS_KEY`, `GARAGE_SECRET_KEY` |
-- **The metadata is snapshotted every 6 hours** into `meta/snapshots`
+- **The metadata is snapshotted every hour** into `meta/snapshots`
   (`metadata_auto_snapshot_interval`). A ZFS snapshot of a running Garage is
   crash-consistent; if its LMDB database won't open after a restore, Garage
-  can start from one of those snapshots. The dataset goes to B2 every 6 hours
+  can start from one of those snapshots. The dataset goes to B2 every 2 hours
   ([off-site backups](../../infrastructure/storage/nas.md#off-site-backups)).
 - **No server-side encryption.** Garage ignores the S3 `AES256` header, and
   only encrypts with a key the client sends with every request (SSE-C).

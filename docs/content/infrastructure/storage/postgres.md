@@ -163,7 +163,7 @@ Every name, including the S3 path, derives from `${APP}`, so a rename creates a 
 
 ## Backups
 
-Base backups on the schedule above, plus continuous WAL archiving, go to [Garage](../../platforms/docker/index.md#03-garage) on the NAS: one shared bucket, `cnpg`, with a folder per app (`s3://cnpg/${APP}/`), over the storage network at `http://${NAS_HOST}:3900`. They are zstd-compressed and kept for `POSTGRES_BACKUP_RETENTION` (14 days by default). The NAS copies Garage's data to B2 every 6 hours ([off-site backups](nas.md#off-site-backups)).
+Base backups on the schedule above, plus continuous WAL archiving, go to [Garage](../../platforms/docker/index.md#03-garage) on the NAS: one shared bucket, `cnpg`, with a folder per app (`s3://cnpg/${APP}/`), over the storage network at `http://${NAS_HOST}:3900`. They are zstd-compressed and kept for `POSTGRES_BACKUP_RETENTION` (14 days by default). The NAS copies Garage's data to B2 every 2 hours ([off-site backups](nas.md#off-site-backups)).
 
 The key, `GARAGE_ACCESS_KEY` and `GARAGE_SECRET_KEY` in the `cloudnative-pg` 1Password item, may use only that bucket. The backups aren't encrypted in Garage, which ignores the S3 `AES256` setting; restic encrypts the copy in B2.
 
