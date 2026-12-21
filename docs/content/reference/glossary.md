@@ -107,5 +107,5 @@ VIP
 :   Virtual IP. An address announced over BGP rather than bound to one host.
 
 WAL
-:   Write-Ahead Log, PostgreSQL's change log. CNPG archives it to Backblaze B2
-    next to the base backups for point-in-time recovery.
+:   Write-Ahead Log, PostgreSQL's change log. CNPG archives it next to the base backups,
+    on Backblaze B2 or Garage on the NAS, for point-in-time recovery.
