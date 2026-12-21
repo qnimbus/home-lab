@@ -8,19 +8,20 @@ spec:
   configuration:
     data:
       compression: zstd
-      encryption: AES256
-    destinationPath: "s3://vwn-io-cluster-cnpg/dedicated/${APP}"
-    endpointURL: "https://s3.us-west-001.backblazeb2.com"
+    destinationPath: s3://cnpg
+    endpointURL: http://${NAS_HOST}:3900
     s3Credentials:
       accessKeyId:
         key: S3_ACCESS_KEY
         name: &secret ${APP}-postgres
+      region:
+        key: S3_REGION
+        name: *secret
       secretAccessKey:
         key: S3_SECRET_KEY
         name: *secret
     wal:
       compression: zstd
-      encryption: AES256
       maxParallel: 8
   instanceSidecarConfiguration:
     env:

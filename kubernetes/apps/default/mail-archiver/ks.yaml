@@ -8,7 +8,6 @@ spec:
   targetNamespace: default
   components:
     - ../../../../components/postgres
-    - ../../../../components/postgres/garage
     - ../../../../components/postgres/single-instance
   interval: 1h
   path: ./kubernetes/apps/default/mail-archiver/app

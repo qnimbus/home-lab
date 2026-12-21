@@ -6,7 +6,7 @@ description: A dedicated CloudNative-PG cluster per app, its backups, and the da
 
 There is no shared database server. The [`postgres`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/postgres) component gives each app its own CloudNative-PG `Cluster`, and the operators behind it are in the [`database`](#the-database-namespace) namespace. A Redis-compatible cache comes from the [`dragonfly`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/dragonfly/README.md) component instead. The [New database](../../operations/runbooks/new-database.md) runbook will have the steps for a new one.
 
-Each `Cluster` is backed up to Backblaze B2, or to Garage on the NAS with the `garage` sub-component ([Backups](#backups)), and dumped nightly to the NAS. Every app database in the cluster comes from this component:
+Each `Cluster` is backed up to Garage on the NAS and dumped nightly to the NAS as well ([Backups](#backups)). Every app database in the cluster comes from this component:
 
 ```sh
 grep -rl components/postgres kubernetes/apps --include=ks.yaml
@@ -110,14 +110,14 @@ Each write waits until one standby has it (`POSTGRES_SYNC_REPLICAS`), so a failo
 | `preferred` (default)      | The primary stops waiting and writes go on, on one node only. Lost only if that node's disk then goes too: back to the last WAL archive (`archive_timeout: 5min`) |
 | `required`                 | Every write **hangs**, without an error or a timeout, until a standby is back. Connections pile up toward `max_connections` and the app's health checks fail |
 
-- **Keep `preferred`.** Two nodes down at once is the likelier failure here (a drain overlapping a fault, a node slow to come back after a Talos upgrade), and under `required` it stalls the app. Losing a few minutes of writes on top of that takes a third failure, and the B2 WAL archive and the NAS dumps bound it.
+- **Keep `preferred`.** Two nodes down at once is the likelier failure here (a drain overlapping a fault, a node slow to come back after a Talos upgrade), and under `required` it stalls the app. Losing a few minutes of writes on top of that takes a third failure, and the WAL archive and the NAS dumps bound it.
 - **`required` is for an app that would rather stop than lose a write it has confirmed.** No app sets it today.
-- **Maintenance may block writes under `required` too**: a restore from B2 or an offline major upgrade brings the replicas up after the primary, so writes may wait for the first one to copy the database.
+- **Maintenance may block writes under `required` too**: a restore from the backups or an offline major upgrade brings the replicas up after the primary, so writes may wait for the first one to copy the database.
 - **The `single-instance` sub-component ignores it**: it removes the `synchronous` block, so there is nothing to wait for.
 
 ## Bootstrap
 
-By default the `Cluster` bootstraps with `recovery` from its own `ObjectStore` (Barman server name `${APP}`): `s3://vwn-io-cluster-cnpg/dedicated/${APP}/` on B2, or `s3://cnpg/${APP}/` on Garage for an app with the `garage` sub-component ([Backups](#backups)). Deleting the `Cluster` and its PVCs therefore rebuilds the database from the latest base backup plus WAL. The `cnpg.io/skipEmptyWalArchiveCheck` annotation lets the rebuilt cluster archive to the same path, on a new timeline.
+By default the `Cluster` bootstraps with `recovery` from `s3://cnpg/${APP}/` on Garage (Barman server name `${APP}`). Deleting the `Cluster` and its PVCs therefore rebuilds the database from the latest base backup plus WAL. The `cnpg.io/skipEmptyWalArchiveCheck` annotation lets the rebuilt cluster archive to the same path, on a new timeline.
 
 A **brand-new database** has nothing to recover from, and `recovery` fails with "no target backup found". Label the app's Flux Kustomization `components.postgres/cnpg: init`. A patch in [`clusters/main/apps.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/clusters/main/apps.yaml) (see [GitOps](../architecture/gitops.md#cluster-wide-defaults)) then swaps `bootstrap` for a plain `initdb` of `POSTGRES_DATABASE` owned by `POSTGRES_USERNAME`.
 
@@ -163,35 +163,19 @@ Every name, including the S3 path, derives from `${APP}`, so a rename creates a 
 
 ## Backups
 
-Base backups on the schedule above, plus continuous WAL archiving, are zstd-compressed and kept for `POSTGRES_BACKUP_RETENTION` (14 days by default). They have moved, one app at a time, from Backblaze B2 to [Garage](../../platforms/docker/index.md#03-garage) on the NAS, which the NAS copies to B2 every 6 hours ([off-site backups](nas.md#off-site-backups)):
+Base backups on the schedule above, plus continuous WAL archiving, go to [Garage](../../platforms/docker/index.md#03-garage) on the NAS: one shared bucket, `cnpg`, with a folder per app (`s3://cnpg/${APP}/`), over the storage network at `http://${NAS_HOST}:3900`. They are zstd-compressed and kept for `POSTGRES_BACKUP_RETENTION` (14 days by default). The NAS copies Garage's data to B2 every 6 hours ([off-site backups](nas.md#off-site-backups)).
 
-| Apps | Destination | Encryption |
-| --- | --- | --- |
-| `firefly`, `forgejo`, `litellm`, `mail-archiver`, `n8n`, `paperless` | Garage, `s3://cnpg/${APP}/` at `http://${NAS_HOST}:3900` | None: Garage ignores `AES256` |
-
-An app moves with the `garage` sub-component, listed after the component itself:
-
-```yaml
-spec:
-  components:
-    - ../../../../components/postgres
-    - ../../../../components/postgres/garage
-```
-
-It patches the `ObjectStore` (endpoint, bucket, no `encryption`, and the region `garage`) and the `${APP}-postgres` ExternalSecret, which then reads `GARAGE_ACCESS_KEY` and `GARAGE_SECRET_KEY` from the same `cloudnative-pg` item. That key may use only the `cnpg` bucket. Once every app has moved, the sub-component goes into the component itself.
-
-- **Garage needs the region.** It refuses a request signed for any region but `garage` (its `s3_region`), and Barman signs for `us-east-1` unless told otherwise.
-- **Take a base backup right after moving an app**: `just k8s db-backup <namespace> <app>`. Until there is one in Garage, a recreated cluster can't restore, because its bootstrap reads the same `ObjectStore`. The old backups stay in B2, where nothing applies the retention to them any more. Take it only once the `ObjectStore` shows Garage (`kubectl -n <namespace> get objectstore <app>-postgres-backup -o jsonpath='{.spec.configuration.endpointURL}'`): a backup taken before Flux has applied the change still goes to B2, and the `Backup` doesn't say where it went. The plugin's log on the instance that took it does (`--endpoint-url`), and that is usually a standby.
-- **The sub-component's ExternalSecret target is `\$\{APP\}-postgres`, escaped:** kustomize reads a target name as a regular expression, so `${APP}` matches nothing, and without a name the patch would also hit the app's own ExternalSecrets.
+The key, `GARAGE_ACCESS_KEY` and `GARAGE_SECRET_KEY` in the `cloudnative-pg` 1Password item, may use only that bucket. The backups aren't encrypted in Garage, which ignores the S3 `AES256` setting; restic encrypts the copy in B2.
 
 **Every base backup is a full copy of the database**, so the bucket holds roughly one copy per scheduled run inside the window, plus the WAL. For a large database, back up less often rather than shortening the window alone: WAL still allows a restore to any point in the window, and the retention keeps the last base backup before it, so a weekly schedule with `7d` keeps two copies. `mail-archiver`, whose attachments make it the largest, does that.
 
-- **Keep the `AWS_*_CHECKSUM_*: when_required` env on the `ObjectStore` sidecar.** Newer botocore sends chunked-trailer checksums without `Content-Length`, which B2 rejects with `MissingContentLength`.
+- **Garage needs the region.** It refuses a request signed for any region but `garage` (its `s3_region`), and Barman signs for `us-east-1` unless told otherwise, hence `S3_REGION` in the Secret.
+- **The `AWS_*_CHECKSUM_*: when_required` env on the `ObjectStore` sidecar** turns off the checksums newer botocore adds to every request. Some S3 stores reject them (B2 does, with `MissingContentLength`), and backups to Garage have only run with it set.
 - The superuser needs no 1Password wiring: `enableSuperuserAccess` without a `superuserSecret` makes CNPG generate one per cluster, and the NAS dump logs in with it.
 
 ### NAS dumps
 
-A second, independent copy: the `${APP}-postgres-backup-local` CronJob ([postgres-backup-local](https://github.com/prodrigestivill/docker-postgres-backup-local), retention in [its HelmRelease](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/backup-local/helmrelease.yaml)) writes a `pg_dump` custom-format file to `/mnt/tank/Backup/Database/${APP}/` on the NAS, as `kubernetes` 3001:3001. Unlike the Barman backups, a dump survives losing the B2 bucket or its credentials, and restores into a newer PostgreSQL major. `just k8s database restore <namespace> <app> <file>` takes it directly; `kubectl create job -n <namespace> --from=cronjob/<app>-postgres-backup-local <app>-dump-test` runs one by hand.
+A second, independent copy: the `${APP}-postgres-backup-local` CronJob ([postgres-backup-local](https://github.com/prodrigestivill/docker-postgres-backup-local), retention in [its HelmRelease](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/backup-local/helmrelease.yaml)) writes a `pg_dump` custom-format file to `/mnt/tank/Backup/Database/${APP}/` on the NAS, as `kubernetes` 3001:3001. Unlike the Barman backups, a dump doesn't need Garage, and restores into a newer PostgreSQL major. `just k8s database restore <namespace> <app> <file>` takes it directly; `kubectl create job -n <namespace> --from=cronjob/<app>-postgres-backup-local <app>-dump-test` runs one by hand.
 
 **Keep the dump image's major tag equal to the `cnpg` image's PostgreSQL major.** `pg_dump` can't dump a newer server. The job creates `/backups/${APP}` itself before calling `/backup.sh`, because the image checks that `BACKUP_DIR` exists before its own `mkdir` runs, so a first run would otherwise always fail. The same wrapper sets `umask 0027`, because the image has no setting for modes. On the NAS the [dataset's inherited ACL](nas.md#acls-per-dataset) decides instead: `kubernetes` has full access, its group can read, and nobody else gets in.
 
