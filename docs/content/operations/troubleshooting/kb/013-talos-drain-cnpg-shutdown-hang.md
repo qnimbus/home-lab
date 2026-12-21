@@ -44,7 +44,7 @@ minutes. tuppr stops after three failed attempts and leaves the node cordoned.
 
 ## Prevention
 
-The [postgres component](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/cluster.yaml)
+The [postgres component](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/postgres/cluster.yaml)
 sets `stopDelay: 180` and `smartShutdownTimeout: 60`, as bykaj's does, so a
 hung pod is killed within the drain's 5 minutes; its README says why. The
 hang itself isn't fixed, so a drain can still wait up to three minutes on a

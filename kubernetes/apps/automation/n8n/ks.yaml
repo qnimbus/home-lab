@@ -8,7 +8,7 @@ spec:
   targetNamespace: automation
   components:
     - ../../../../components/kopiur/backup
-    - ../../../../components/postgres
+    - ../../../../components/database/postgres
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph

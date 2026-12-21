@@ -4,12 +4,12 @@ description: A dedicated CloudNative-PG cluster per app, its backups, and the da
 
 # PostgreSQL
 
-There is no shared database server. The [`postgres`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/postgres) component gives each app its own CloudNative-PG `Cluster`, and the operators behind it are in the [`database`](#the-database-namespace) namespace. A Redis-compatible cache comes from the [`dragonfly`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/dragonfly/README.md) component instead. The [New database](../../operations/runbooks/new-database.md) runbook will have the steps for a new one.
+There is no shared database server. The [`postgres`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/database/postgres) component gives each app its own CloudNative-PG `Cluster`, and the operators behind it are in the [`database`](#the-database-namespace) namespace. A Redis-compatible cache comes from the [`dragonfly`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/dragonfly/README.md) component instead. The [New database](../../operations/runbooks/new-database.md) runbook will have the steps for a new one.
 
 Each `Cluster` is backed up to Garage on the NAS and dumped nightly to the NAS as well ([Backups](#backups)). Every app database in the cluster comes from this component:
 
 ```sh
-grep -rl components/postgres kubernetes/apps --include=ks.yaml
+grep -rl components/database/postgres kubernetes/apps --include=ks.yaml
 ```
 
 ## What it creates
@@ -20,7 +20,7 @@ grep -rl components/postgres kubernetes/apps --include=ks.yaml
 | `ObjectStore`     | `${APP}-postgres-backup`       | Barman Cloud S3 target for base backups and WAL archiving                         |
 | `ScheduledBackup` | `${APP}-postgres`              | Base backup on `POSTGRES_BACKUP_SCHEDULE`                                         |
 | `ExternalSecret`  | `${APP}-postgres`              | S3 credentials from the `cloudnative-pg` 1Password item                           |
-| `HelmRelease`     | `${APP}-postgres-backup-local` | CronJob that `pg_dump`s the database to the NAS ([backup-local](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/postgres/backup-local)) |
+| `HelmRelease`     | `${APP}-postgres-backup-local` | CronJob that `pg_dump`s the database to the NAS ([backup-local](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/database/postgres/backup-local)) |
 | `PrometheusRule`  | `${APP}-postgres-backup-local` | `PostgresDumpMissed`: no successful dump in 25 hours                              |
 | `PodMonitor`      | `${APP}-postgres-metrics`      | Scrapes each instance's `metrics` port                                            |
 | _(patch)_         | every `HelmRelease`            | Appends `dependsOn: database/cloudnative-pg`, so the app waits for the operator   |
@@ -36,7 +36,7 @@ metadata:
     components.postgres/cnpg: init # only for a brand-new database, see below
 spec:
   components:
-    - ../../../../components/postgres
+    - ../../../../components/database/postgres
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
@@ -79,8 +79,8 @@ Every app gets three instances with one synchronous standby by default: HA every
 ```yaml
 spec:
   components:
-    - ../../../../components/postgres
-    - ../../../../components/postgres/single-instance
+    - ../../../../components/database/postgres
+    - ../../../../components/database/postgres/single-instance
 ```
 
 It patches the `Cluster` to `instances: 1` and `enablePDB: false`, and removes `postgresql.synchronous`. Variables alone can't do that:
@@ -150,7 +150,7 @@ Every name, including the S3 path, derives from `${APP}`, so a rename creates a 
       -n <ns> -l kustomize.toolkit.fluxcd.io/name=<old> -o name
     ```
 
-    A hand-written list of kinds misses whatever a component adds, such as `components/dragonfly`'s PodMonitor. Objects an operator created carry no Flux label and go with their owner.
+    A hand-written list of kinds misses whatever a component adds, such as `components/database/dragonfly`'s PodMonitor. Objects an operator created carry no Flux label and go with their owner.
 
 7. To drop the `KOPIUR_CLAIM` pin later, first check what the claim holds. An empty claim, or one with only derived data, can switch straight away, because the new claim starts empty. Real data has to be copied across first. The old claim isn't pruned (it's create-once), so delete it by hand. Its kopia snapshots and policies stay in the repository, because deleting a schedule defaults to `onScheduleDelete: Retain`. Delete them in the Kopia UI (`kopia.${DOMAIN_CLUSTER}`, see [Backups](backups.md#the-kopia-ui)), or with the CLI from `nas-kopia-ui`'s pod:
 
@@ -175,7 +175,7 @@ The key, `GARAGE_ACCESS_KEY` and `GARAGE_SECRET_KEY` in the `cloudnative-pg` 1Pa
 
 ### NAS dumps
 
-A second, independent copy: the `${APP}-postgres-backup-local` CronJob ([postgres-backup-local](https://github.com/prodrigestivill/docker-postgres-backup-local), retention in [its HelmRelease](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/postgres/backup-local/helmrelease.yaml)) writes a `pg_dump` custom-format file to `/mnt/tank/Backup/Database/${APP}/` on the NAS, as `kubernetes` 3001:3001. Unlike the Barman backups, a dump doesn't need Garage, and restores into a newer PostgreSQL major. `just k8s database restore <namespace> <app> <file>` takes it directly; `kubectl create job -n <namespace> --from=cronjob/<app>-postgres-backup-local <app>-dump-test` runs one by hand.
+A second, independent copy: the `${APP}-postgres-backup-local` CronJob ([postgres-backup-local](https://github.com/prodrigestivill/docker-postgres-backup-local), retention in [its HelmRelease](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/postgres/backup-local/helmrelease.yaml)) writes a `pg_dump` custom-format file to `/mnt/tank/Backup/Database/${APP}/` on the NAS, as `kubernetes` 3001:3001. Unlike the Barman backups, a dump doesn't need Garage, and restores into a newer PostgreSQL major. `just k8s database restore <namespace> <app> <file>` takes it directly; `kubectl create job -n <namespace> --from=cronjob/<app>-postgres-backup-local <app>-dump-test` runs one by hand.
 
 **Keep the dump image's major tag equal to the `cnpg` image's PostgreSQL major.** `pg_dump` can't dump a newer server. The job creates `/backups/${APP}` itself before calling `/backup.sh`, because the image checks that `BACKUP_DIR` exists before its own `mkdir` runs, so a first run would otherwise always fail. The same wrapper sets `umask 0027`, because the image has no setting for modes. On the NAS the [dataset's inherited ACL](nas.md#acls-per-dataset) decides instead: `kubernetes` has full access, its group can read, and nobody else gets in.
 
@@ -188,7 +188,7 @@ A second, independent copy: the `${APP}-postgres-backup-local` CronJob ([postgre
 
 ## The database namespace
 
-The database operators, and pgAdmin to look inside the databases. Nothing in [`kubernetes/apps/database`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database) is a database: each app gets its own instance, in its own namespace, by pulling in a component, `postgres` for a CloudNative-PG `Cluster` with its backups, [`dragonfly`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/dragonfly/README.md) for a Redis-compatible `Dragonfly`.
+The database operators, and pgAdmin to look inside the databases. Nothing in [`kubernetes/apps/database`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database) is a database: each app gets its own instance, in its own namespace, by pulling in a component, `postgres` for a CloudNative-PG `Cluster` with its backups, [`dragonfly`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/dragonfly/README.md) for a Redis-compatible `Dragonfly`.
 
 ### Apps
 
@@ -203,7 +203,7 @@ The first two share [cloudnative-pg/ks.yaml](https://github.com/qnimbus/home-lab
 
 ### How it fits together
 
-- **Apps wait for an operator through their HelmRelease, not their Kustomization.** Each component patches `dependsOn` onto the app's HelmRelease: `cloudnative-pg` or `dragonfly-operator`, in `database`. Renaming one of these HelmReleases therefore breaks every consumer; find them with `grep -rl "components/postgres\|components/dragonfly" kubernetes/apps --include=ks.yaml`.
+- **Apps wait for an operator through their HelmRelease, not their Kustomization.** Each component patches `dependsOn` onto the app's HelmRelease: `cloudnative-pg` or `dragonfly-operator`, in `database`. Renaming one of these HelmReleases therefore breaks every consumer; find them with `grep -rl "components/database/postgres\|components/database/dragonfly" kubernetes/apps --include=ks.yaml`.
 - **`plugin-barman-cloud` talks to the operator over mutual TLS.** Its chart creates a self-signed `Issuer` and two `Certificate`s, so it needs cert-manager's CRDs and webhook, but no `ClusterIssuer`. Its Kustomization has no `dependsOn` on `cert-manager`: bootstrap installs cert-manager before Flux starts, so it is always there.
 - **Dashboards reach Grafana two ways.** The CNPG chart only renders a ConfigMap (`monitoring.grafanaDashboard.create`), so [grafanadashboard.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/database/cloudnative-pg/operator/app/grafanadashboard.yaml) wraps it in a `GrafanaDashboard`. The Dragonfly chart renders its own `GrafanaDashboard` (`grafanaDashboard.grafanaOperator`). See [observability](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/README.md) for how Grafana selects them.
 - **The alert rules cover every `Cluster` in the cluster**, whichever namespace it is in: [prometheusrule.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/database/cloudnative-pg/operator/app/prometheusrule.yaml) reads the `cnpg_*` metrics the instances export. Backup alerting is the component's business, see [Caveats](#caveats).

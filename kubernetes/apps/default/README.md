@@ -1,6 +1,6 @@
 # default
 
-Personal apps with no better home: finance, documents, git, a pastebin, the dashboard and the guest-WiFi voucher portal. They share nothing beyond the namespace. Each app with a database gets its own CNPG cluster from [`components/postgres`](../../components/postgres/README.md), except wallos and wastebin, which keep SQLite on their volume, and every route is on `envoy-internal` except whoami's.
+Personal apps with no better home: finance, documents, git, a pastebin, the dashboard and the guest-WiFi voucher portal. They share nothing beyond the namespace. Each app with a database gets its own CNPG cluster from [`components/database/postgres`](../../components/database/postgres/README.md), except wallos and wastebin, which keep SQLite on their volume, and every route is on `envoy-internal` except whoami's.
 
 ## Apps
 

@@ -7,11 +7,11 @@ metadata:
 spec:
   targetNamespace: default
   components:
-    - ../../../../components/dragonfly
+    - ../../../../components/database/dragonfly
     - ../../../../components/keda/smb-scaler
     - ../../../../components/kopiur/backup
-    - ../../../../components/postgres
-    - ../../../../components/postgres/single-instance
+    - ../../../../components/database/postgres
+    - ../../../../components/database/postgres/single-instance
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph

@@ -1,6 +1,6 @@
 # dragonfly
 
-A Kustomize component that gives an app its own Dragonfly instance (Redis-compatible), run by the operator in [`apps/database/dragonfly`](../../apps/database/dragonfly).
+A Kustomize component that gives an app its own Dragonfly instance (Redis-compatible), run by the operator in [`apps/database/dragonfly`](../../../apps/database/dragonfly).
 
 ## What it creates
 
@@ -16,20 +16,20 @@ It also patches the app's HelmRelease to depend on `dragonfly-operator` in `data
 ```yaml
 spec:
   components:
-    - ../../../../components/dragonfly
+    - ../../../../components/database/dragonfly
   postBuild:
     substitute:
       APP: <app>
 ```
 
-Add a `healthCheckExprs` entry for the `Dragonfly` (`status.phase == 'Ready'`) when the app can't start without it, as [`paperless`](../../apps/default/paperless/ks.yaml) does.
+Add a `healthCheckExprs` entry for the `Dragonfly` (`status.phase == 'Ready'`) when the app can't start without it, as [`paperless`](../../../apps/default/paperless/ks.yaml) does.
 
 | Variable                    | Required                   | Purpose                                          |
 | --------------------------- | -------------------------- | ------------------------------------------------ |
 | `APP`                       | yes                        | Names the instance and its PodMonitor            |
 | `DRAGONFLY_PASSWORD_SECRET` | with `authentication` only | Secret whose `password` key becomes the password |
 
-For a password, also add `../../../../components/dragonfly/authentication`.
+For a password, also add `../../../../components/database/dragonfly/authentication`.
 
 ## Caveats
 

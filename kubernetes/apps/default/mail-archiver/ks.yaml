@@ -7,8 +7,8 @@ metadata:
 spec:
   targetNamespace: default
   components:
-    - ../../../../components/postgres
-    - ../../../../components/postgres/single-instance
+    - ../../../../components/database/postgres
+    - ../../../../components/database/postgres/single-instance
   interval: 1h
   path: ./kubernetes/apps/default/mail-archiver/app
   postBuild:

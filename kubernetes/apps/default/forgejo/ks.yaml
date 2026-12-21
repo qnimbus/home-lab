@@ -7,7 +7,7 @@ metadata:
 spec:
   targetNamespace: default
   components:
-    - ../../../../components/postgres
+    - ../../../../components/database/postgres
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph

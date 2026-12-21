@@ -59,8 +59,8 @@ runtime.
   operator retries a store on its own, and Flux retries a dry-run that fails
   while the webhook isn't serving. The dry-run itself only needs the
   `ExternalSecret` CRD.
-- The database operators, for an app that uses `components/postgres` or
-  `components/dragonfly`. Its `Cluster` or `Dragonfly` does need the
+- The database operators, for an app that uses `components/database/postgres` or
+  `components/database/dragonfly`. Its `Cluster` or `Dragonfly` does need the
   operator's CRD, but only a fresh bootstrap lacks it, and there Flux
   retries the failed dry-run until the operator is installed. A
   `dependsOn` would be checked on every reconcile instead: an operator

@@ -7,10 +7,10 @@ metadata:
 spec:
   targetNamespace: ai
   components:
-    - ../../../../components/dragonfly
-    - ../../../../components/dragonfly/authentication
+    - ../../../../components/database/dragonfly
+    - ../../../../components/database/dragonfly/authentication
     - ../../../../components/kopiur/backup
-    - ../../../../components/postgres
+    - ../../../../components/database/postgres
   dependsOn:
     - name: litellm-operator
     - name: rook-ceph-cluster

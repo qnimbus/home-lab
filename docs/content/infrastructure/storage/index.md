@@ -54,7 +54,7 @@ For data like this, Ceph's replication, snapshots and backups cost more than the
 
 **Not a good fit:**
 
-- **Write-heavy workloads**: databases with steady write traffic (use [CNPG](postgres.md)), caches and queues (use `components/dragonfly`), and apps that constantly append to logs or rewrite files. Every write is a network round trip to the NAS.
+- **Write-heavy workloads**: databases with steady write traffic (use [CNPG](postgres.md)), caches and queues (use `components/database/dragonfly`), and apps that constantly append to logs or rewrite files. Every write is a network round trip to the NAS.
 - **An app with a live SQLite database, however small.** SQLite locks and unlocks its files on every transaction, and on NFS an unlock can block in the kernel (`nfs_iocounter_wait`) for 30 seconds or more while the mount itself answers in milliseconds, with no NFS timeouts and an idle NAS. The app hangs with it, which surfaces as probe timeouts and restarts. The size of the database and its write volume make no difference.
 - **Data you can't lose**: this volume has no backups, and deleting the PVC deletes its data.
 - **Performance-sensitive storage**: use `ceph-block`.

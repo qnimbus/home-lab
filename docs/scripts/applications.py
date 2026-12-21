@@ -44,8 +44,10 @@ NAMESPACE_PAGES = {
 # Component path under kubernetes/components -> label in the Uses column.
 # An unknown component fails the run, so a new one gets a label here.
 COMPONENTS = {
-    "dragonfly": "dragonfly",
-    "dragonfly/authentication": "dragonfly",
+    "database/dragonfly": "dragonfly",
+    "database/dragonfly/authentication": "dragonfly",
+    "database/postgres": "postgres",
+    "database/postgres/single-instance": "postgres",
     "gateway-oidc": "gateway login",
     "gpu": "gpu",
     "keda/http-scaler": "scale-to-zero (HTTP)",
@@ -53,8 +55,6 @@ COMPONENTS = {
     "keda/smb-scaler": "scale-to-zero (SMB)",
     "kopiur/backup": "backup",
     "nfs": "nfs",
-    "postgres": "postgres",
-    "postgres/single-instance": "postgres",
 }
 
 GATEWAYS = {"envoy-external": "external", "envoy-internal": "internal"}
