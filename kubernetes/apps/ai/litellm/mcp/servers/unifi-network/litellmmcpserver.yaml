@@ -19,7 +19,7 @@ spec:
   proxyRef: litellm
   transport: http
   workload:
-    image: ghcr.io/sirkirby/unifi-network-mcp:0.58.0@sha256:b2631358378c10f7c11a04d833257ca160c2dda6607585dbe2ffd9bea9ddb5fc
+    image: ghcr.io/sirkirby/unifi-network-mcp:0.60.3@sha256:b5b87767a6318e477ea98ef501d8efafb3c60163c98ba7a00a6785dcdc506967
     automountServiceAccountToken: false
     env:
       - name: UNIFI_MCP_ALLOWED_HOSTS
