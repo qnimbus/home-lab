@@ -85,11 +85,11 @@ pre-commit:
       run: shellcheck {staged_files}
       exclude: []
 
-    jactionlint:
+    arbitre:
       glob:
         - ".github/workflows/*.yml"
         - ".github/workflows/*.yaml"
-      run: jactionlint --shellcheck= {staged_files}
+      run: arbitre --shellcheck= {staged_files}
 
     zizmor:
       glob:
