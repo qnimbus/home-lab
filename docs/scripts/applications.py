@@ -54,6 +54,7 @@ COMPONENTS = {
     "kopiur/backup": "backup",
     "nfs": "nfs",
     "postgres": "postgres",
+    "postgres/garage": "postgres",
     "postgres/single-instance": "postgres",
 }
 
