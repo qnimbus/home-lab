@@ -8,6 +8,7 @@ spec:
   targetNamespace: default
   components:
     - ../../../../components/postgres
+    - ../../../../components/postgres/garage
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph

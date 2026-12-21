@@ -167,7 +167,7 @@ Base backups on the schedule above, plus continuous WAL archiving, are zstd-comp
 
 | Apps | Destination | Encryption |
 | --- | --- | --- |
-| `n8n` | Garage, `s3://cnpg/${APP}/` at `http://${NAS_HOST}:3900` | None: Garage ignores `AES256` |
+| `firefly`, `forgejo`, `n8n` | Garage, `s3://cnpg/${APP}/` at `http://${NAS_HOST}:3900` | None: Garage ignores `AES256` |
 | The others | B2, `s3://vwn-io-cluster-cnpg/dedicated/${APP}/` | `AES256` |
 
 An app moves with the `garage` sub-component, listed after the component itself:
