@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ${APP}-postgres
+spec:
+  groups:
+    - name: ${APP}-postgres
+      rules:
+        - alert: PostgresBaseBackupMissed
+          expr: |
+            time() - max by (namespace) (
+              barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod=~"${APP}-postgres-[0-9]+"}
+            ) > ${POSTGRES_BACKUP_MAX_AGE_HOURS:=26} * 3600
+            or absent(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod=~"${APP}-postgres-[0-9]+"})
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: No successful base backup of ${APP}-postgres to Garage in over ${POSTGRES_BACKUP_MAX_AGE_HOURS:=26} hours, or its backup metric is missing.

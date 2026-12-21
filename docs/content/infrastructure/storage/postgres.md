@@ -22,6 +22,7 @@ grep -rl components/database/postgres kubernetes/apps --include=ks.yaml
 | `ExternalSecret`  | `${APP}-postgres`              | S3 credentials from the `cloudnative-pg` 1Password item                           |
 | `HelmRelease`     | `${APP}-postgres-backup-local` | CronJob that `pg_dump`s the database to the NAS ([backup-local](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/database/postgres/backup-local)) |
 | `PrometheusRule`  | `${APP}-postgres-backup-local` | `PostgresDumpMissed`: no successful dump in 25 hours                              |
+| `PrometheusRule`  | `${APP}-postgres`              | `PostgresBaseBackupMissed`: no successful base backup in 26 hours                 |
 | `PodMonitor`      | `${APP}-postgres-metrics`      | Scrapes each instance's `metrics` port                                            |
 | _(patch)_         | every `HelmRelease`            | Appends `dependsOn: database/cloudnative-pg`, so the app waits for the operator   |
 
@@ -70,6 +71,7 @@ The app reads its connection from the CNPG-generated `${APP}-postgres-app` Secre
 | `POSTGRES_ENABLE_PDB`        | no       | `true`         | CNPG PodDisruptionBudgets                                                      |
 | `POSTGRES_STORAGE`           | no       | `5Gi`          | Per-instance PVC size                                                          |
 | `POSTGRES_BACKUP_SCHEDULE`   | no       | `0 40 4 * * *` | Base-backup cron. **Six fields, seconds first**: `0 40 4 * * *` is 04:40 daily |
+| `POSTGRES_BACKUP_MAX_AGE_HOURS` | no    | `26`           | Age of the last base backup at which `PostgresBaseBackupMissed` fires; raise it with a less frequent schedule |
 | `POSTGRES_BACKUP_RETENTION`  | no       | `14d`          | Barman recovery window on S3; see [Backups](#backups)                          |
 | `POSTGRES_DUMP_SCHEDULE`     | no       | `0 2 * * *`    | NAS dump cron: a normal five-field Kubernetes CronJob, in UTC                  |
 | `POSTGRES_DUMP_MEMORY_LIMIT` | no       | `512Mi`        | NAS dump container's memory limit; see [NAS dumps](#nas-dumps)                 |
@@ -173,6 +175,18 @@ The key, `GARAGE_ACCESS_KEY` and `GARAGE_SECRET_KEY` in the `cloudnative-pg` 1Pa
 - **The `AWS_*_CHECKSUM_*: when_required` env on the `ObjectStore` sidecar** turns off the checksums newer botocore adds to every request. Some S3 stores reject them (B2 does, with `MissingContentLength`), and backups to Garage have only run with it set.
 - The superuser needs no 1Password wiring: `enableSuperuserAccess` without a `superuserSecret` makes CNPG generate one per cluster, and the NAS dump logs in with it.
 
+### Alerts
+
+| Alert | Fires when |
+| --- | --- |
+| `PostgresBaseBackupMissed` | The last successful base backup is older than `POSTGRES_BACKUP_MAX_AGE_HOURS`, for an hour |
+| `WALArchiveBacklog` | More than 10 WAL files wait to be archived, for 15 minutes |
+| `PostgresDumpMissed` | No [NAS dump](#nas-dumps) has succeeded in 25 hours |
+
+- **An app that backs up less than daily must raise `POSTGRES_BACKUP_MAX_AGE_HOURS`** to its interval plus two hours, or the alert fires between backups. `mail-archiver`, weekly, sets `170`.
+- **A new database fires it too**, until its first base backup: `just k8s db-backup <namespace> <app>`.
+- **It reads the Barman plugin's metric**, `barman_cloud_cloudnative_pg_io_last_available_backup_timestamp`, and also fires when that is missing. CNPG's own `cnpg_collector_last_available_backup_timestamp` and the `Cluster.status` backup fields stay at zero for plugin-based backups ([plugin-barman-cloud#380](https://github.com/cloudnative-pg/plugin-barman-cloud/issues/380)).
+
 ### NAS dumps
 
 A second, independent copy: the `${APP}-postgres-backup-local` CronJob ([postgres-backup-local](https://github.com/prodrigestivill/docker-postgres-backup-local), retention in [its HelmRelease](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/postgres/backup-local/helmrelease.yaml)) writes a `pg_dump` custom-format file to `/mnt/tank/Backup/Database/${APP}/` on the NAS, as `kubernetes` 3001:3001. Unlike the Barman backups, a dump doesn't need Garage, and restores into a newer PostgreSQL major. `just k8s database restore <namespace> <app> <file>` takes it directly; `kubectl create job -n <namespace> --from=cronjob/<app>-postgres-backup-local <app>-dump-test` runs one by hand.
@@ -183,7 +197,6 @@ A second, independent copy: the `${APP}-postgres-backup-local` CronJob ([postgre
 
 ## Caveats
 
-- **No alerting on the S3 backups.** The NAS dumps are covered: `PostgresDumpMissed` fires after 25 hours without a success, and a failed run trips the stock `KubeJobFailed`. For S3, a rule has to watch the Barman plugin's `barman_cloud_cloudnative_pg_io_last_{available,failed}_backup_timestamp`. `cnpg_collector_last_available_backup_timestamp` and the `Cluster.status` backup fields stay at zero for plugin-based backups ([plugin-barman-cloud#380](https://github.com/cloudnative-pg/plugin-barman-cloud/issues/380)). A `PrometheusRule` in this component, keyed on `${APP}-postgres`, would cover every consumer.
 - **`stopDelay: 180` and `smartShutdownTimeout: 60` keep a stopping instance inside a node drain.** CNPG gives a pod `stopDelay` as its termination grace period, 1800 seconds by default, while a Talos upgrade gives up on a drain after 5 minutes. The instance manager sometimes hangs after Postgres has stopped, and with the default it would fail tuppr's upgrade and leave the node cordoned ([KB-013](../../operations/troubleshooting/kb/013-talos-drain-cnpg-shutdown-hang.md)). The smart phase gets a minute for clients to disconnect, then the fast shutdown the rest. `stopDelay` has to stay above `smartShutdownTimeout`, or CNPG skips the smart phase. Changing `stopDelay` changes the pods' grace period, which restarts every instance, with a switchover of each primary.
 
 ## The database namespace
