@@ -6,7 +6,7 @@ description: A dedicated CloudNative-PG cluster per app, its backups, and the da
 
 There is no shared database server. The [`postgres`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/postgres) component gives each app its own CloudNative-PG `Cluster`, and the operators behind it are in the [`database`](#the-database-namespace) namespace. A Redis-compatible cache comes from the [`dragonfly`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/dragonfly/README.md) component instead. The [New database](../../operations/runbooks/new-database.md) runbook will have the steps for a new one.
 
-Each `Cluster` is backed up to Backblaze B2 and dumped nightly to the NAS. Every app database in the cluster comes from this component:
+Each `Cluster` is backed up to Backblaze B2, or to Garage on the NAS with the `garage` sub-component ([Backups](#backups)), and dumped nightly to the NAS. Every app database in the cluster comes from this component:
 
 ```sh
 grep -rl components/postgres kubernetes/apps --include=ks.yaml
@@ -117,7 +117,7 @@ Each write waits until one standby has it (`POSTGRES_SYNC_REPLICAS`), so a failo
 
 ## Bootstrap
 
-By default the `Cluster` bootstraps with `recovery` from `s3://vwn-io-cluster-cnpg/dedicated/${APP}/` (Barman server name `${APP}`). Deleting the `Cluster` and its PVCs therefore rebuilds the database from the latest base backup plus WAL. The `cnpg.io/skipEmptyWalArchiveCheck` annotation lets the rebuilt cluster archive to the same path, on a new timeline.
+By default the `Cluster` bootstraps with `recovery` from its own `ObjectStore` (Barman server name `${APP}`): `s3://vwn-io-cluster-cnpg/dedicated/${APP}/` on B2, or `s3://cnpg/${APP}/` on Garage for an app with the `garage` sub-component ([Backups](#backups)). Deleting the `Cluster` and its PVCs therefore rebuilds the database from the latest base backup plus WAL. The `cnpg.io/skipEmptyWalArchiveCheck` annotation lets the rebuilt cluster archive to the same path, on a new timeline.
 
 A **brand-new database** has nothing to recover from, and `recovery` fails with "no target backup found". Label the app's Flux Kustomization `components.postgres/cnpg: init`. A patch in [`clusters/main/apps.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/clusters/main/apps.yaml) (see [GitOps](../architecture/gitops.md#cluster-wide-defaults)) then swaps `bootstrap` for a plain `initdb` of `POSTGRES_DATABASE` owned by `POSTGRES_USERNAME`.
 
