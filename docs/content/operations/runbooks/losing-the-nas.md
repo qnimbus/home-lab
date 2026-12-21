@@ -30,8 +30,8 @@ kubectl get pvc -A | grep -v Bound
 
 | Route | Needs | Loses |
 | --- | --- | --- |
-| [Rebuild the NAS](#rebuild-the-nas), then [recover from Garage](#recover-the-databases-from-garage) | A working NAS | Up to 6 hours |
-| [Garage on another machine](#garage-on-another-machine), then the same | A Linux machine with Docker that the nodes can reach | Up to 6 hours |
+| [Rebuild the NAS](#rebuild-the-nas), then [recover from Garage](#recover-the-databases-from-garage) | A working NAS | Up to 2 hours |
+| [Garage on another machine](#garage-on-another-machine), then the same | A Linux machine with Docker that the nodes can reach | Up to 2 hours |
 | [A dump](#restore-a-database-from-a-dump) | Only a workstation | Up to a day |
 
 **Databases can fill their disks while Garage is away.** A database keeps
@@ -41,8 +41,8 @@ nodes' disks if it takes days.
 
 ## What you need
 
-- 1Password, item `BackBlaze B2` in `homelab`: the B2 key in the section
-  `B2 key`, and the restic password of each task in its own section. Without
+- 1Password, item `BackBlaze B2` in `homelab`: a read-only B2 key in
+  the section `B2 Application key`, and the restic password of each task in its own section. Without
   that password a bucket can't be read. A lost B2 key can be replaced: create
   a new one in the Backblaze web console. The section `EC2/S3 Credentials` is
   for leaf.cloud, not B2.
@@ -62,7 +62,8 @@ nodes' disks if it takes days.
    from GitHub. It was in `Tools`, which has no off-site copy, and without it
    TrueNAS can't use B2 for these tasks.
 4. **Create the B2 tasks again, disabled**, with the same bucket, folder and
-   restic password. A task that runs before its dataset is restored backs up
+   restic password. TrueNAS needs a B2 key that can write: create a new one in
+   the Backblaze web console, as the old one was only on the NAS. A task that runs before its dataset is restored backs up
    the empty one, and _Keep last_ then removes the good copies.
 5. **Restore the datasets** from each task's snapshots. For the cluster:
    `Apps/garage` first, then `Backup/Kopiur`, `Backup/Database` and
@@ -88,18 +89,18 @@ address the nodes can reach. WSL's own address isn't one.
 1. Load the B2 key and the password of the `Apps` section:
 
     ```bash
-    export B2_ACCOUNT_ID="$(op read 'op://homelab/BackBlaze B2/B2 key/key id')"
-    export B2_ACCOUNT_KEY="$(op read 'op://homelab/BackBlaze B2/B2 key/application key')"
+    export B2_ACCOUNT_ID="$(op read 'op://homelab/BackBlaze B2/B2 Application key/keyID')"
+    export B2_ACCOUNT_KEY="$(op read 'op://homelab/BackBlaze B2/B2 Application key/applicationKey')"
     export RESTIC_PASSWORD="$(op read 'op://homelab/BackBlaze B2/Apps/password')"
     export RESTIC_REPOSITORY=b2:vwn-io-truenas-apps:garage
     ```
 
-2. Restore the newest copy. Its files are under the path of the ZFS snapshot
-   it was made from, so look that up first:
+2. Restore the newest copy. `--no-lock` is needed because the key is
+   read-only, and restic otherwise writes a lock file to the bucket:
 
     ```bash
-    src="$(mise exec restic -- restic snapshots latest --json | jq -r '.[-1].paths[0]')"
-    mise exec restic -- restic restore "latest:${src}" --target ~/garage-restore
+    mise exec restic -- restic --no-lock snapshots
+    mise exec restic -- restic --no-lock restore latest --target ~/garage-restore
     ```
 
 3. Start Garage on it from the repository root, with the image from the
@@ -158,8 +159,7 @@ Then restart the app and take a base backup.
 2. Restore the app's dumps. `last/<app>-latest.dump` is a link to the newest:
 
     ```bash
-    src="$(mise exec restic -- restic snapshots latest --json | jq -r '.[-1].paths[0]')"
-    mise exec restic -- restic restore "latest:${src}/<app>/last" --target ~/dumps/<app>
+    mise exec restic -- restic --no-lock restore latest:/<app>/last --target ~/dumps/<app>
     ```
 
 3. **Give the app an empty database.** Its `Cluster` can't start from Garage,
