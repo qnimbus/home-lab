@@ -23,6 +23,8 @@ Each one is short and links to the agent skill or page with the details.
   accident. _To be written._
 - [Restoring a volume](restoring-a-volume.md): restore a PVC from its kopiur
   backup. _To be written._
+- [Restoring after losing the NAS](losing-the-nas.md): what to rebuild first,
+  and how to restore a database from the copies in Backblaze B2.
 - [Domains](domains.md): add, rename or remove a hostname or DNS record. _To
   be written._
 
