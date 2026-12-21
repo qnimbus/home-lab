@@ -95,7 +95,7 @@ It patches the `Cluster` to `instances: 1` and `enablePDB: false`, and removes `
 
 A single instance can't move to another node during a drain: `openebs-hostpath` is node-local, so the recreated pod waits for its node to return.
 
-`kguardian`, `mail-archiver`, `firefly` and `paperless` run on one instance. The app tables don't show it: they list both as `postgres`.
+`mail-archiver`, `firefly` and `paperless` run on one instance. The app tables don't show it: they list them all as `postgres`.
 
 The PodMonitor is the component's own, not the operator's: CNPG deprecates `spec.monitoring.enablePodMonitor`, and says to leave it `false` and create the PodMonitor yourself. It's named `${APP}-postgres-metrics` rather than the operator's `${APP}-postgres`, because the operator's PodMonitor is owned by the `Cluster`, and taking it over under the same name could have the operator delete it. Its name is the `job` label on every `cnpg_*` series.
 
