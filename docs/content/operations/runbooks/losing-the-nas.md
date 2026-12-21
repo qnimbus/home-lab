@@ -1,0 +1,186 @@
+---
+description: What to do after losing the NAS or its pool, and how to restore a database from the copies in Backblaze B2
+---
+
+# Restoring after losing the NAS
+
+For when the NAS or its pool `tank` is gone and won't come back with its data.
+What is left is in Backblaze B2: the datasets in the
+[off-site backups](../../infrastructure/storage/nas.md#off-site-backups) table.
+Everything else on the NAS is lost, `Homes`, `Media` and `Cluster/nfs`
+included.
+
+## First: what is really lost
+
+**The cluster's databases and app volumes aren't on the NAS**, only their
+backups are. They keep running without it, so don't delete or recreate a
+`Cluster` or a PVC that still works: until the backups are back, nothing can
+refill it.
+
+```bash
+kubectl get clusters.postgresql.cnpg.io -A
+kubectl get pvc -A | grep -v Bound
+```
+
+- **Every database is healthy:** only the NAS needs restoring. Take a dump of
+  each one now, to the workstation, since there are no fresh backups:
+  `just k8s database dump <namespace> <app>`. Then go to
+  [Rebuild the NAS](#rebuild-the-nas).
+- **A database is lost too:** pick a route.
+
+| Route | Needs | Loses |
+| --- | --- | --- |
+| [Rebuild the NAS](#rebuild-the-nas), then [recover from Garage](#recover-the-databases-from-garage) | A working NAS | Up to 6 hours |
+| [Garage on another machine](#garage-on-another-machine), then the same | A Linux machine with Docker that the nodes can reach | Up to 6 hours |
+| [A dump](#restore-a-database-from-a-dump) | Only a workstation | Up to a day |
+
+**Databases can fill their disks while Garage is away.** A database keeps
+every WAL file it can't archive, and its `openebs-hostpath` volume has no size
+limit, so the node's disk fills up. `WALArchiveBacklog` fires first. Watch the
+nodes' disks if it takes days.
+
+## What you need
+
+- 1Password, item `BackBlaze B2` in `homelab`: the B2 key, and the restic
+  password of each task in its own section. Without that password a bucket
+  can't be read.
+- 1Password, item `garage`: `RPC_SECRET` and `ADMIN_TOKEN`.
+- restic, for reading B2 without TrueNAS: `mise exec restic -- restic`.
+
+## Rebuild the NAS
+
+1. **Install TrueNAS** and create the pool `tank`. Give the NAS its old
+   addresses, `10.10.0.41` and `10.200.0.41`: the mounts and the backups use
+   them.
+2. **Create the users, datasets, ACLs and exports** from
+   [NAS Datasets](../../infrastructure/storage/nas.md). That page is their
+   only record.
+3. **Install the
+   [TrueCloud patch](https://github.com/sudolulo/truenas-truecloud-patch)**
+   from GitHub. It was in `Tools`, which has no off-site copy, and without it
+   TrueNAS can't use B2 for these tasks.
+4. **Create the B2 tasks again, disabled**, with the same bucket, folder and
+   restic password. A task that runs before its dataset is restored backs up
+   the empty one, and _Keep last_ then removes the good copies.
+5. **Restore the datasets** from each task's snapshots. For the cluster:
+   `Apps/garage` first, then `Backup/Kopiur`, `Backup/Database` and
+   `Backup/Apps`. Check that `meta/` and `data/` are directly in
+   `/mnt/tank/Apps/garage`, owned by `apps` (568).
+6. **Start the stacks:** `just bootstrap nas`
+   ([Bootstrap](bootstrap.md#the-nas)). doco-cd then deploys Garage on the
+   restored folder.
+7. **Check Garage:** `docker exec garage /garage bucket info cnpg` on the NAS
+   shows the bucket with its objects.
+8. **Recover the lost databases**, if any: [below](#recover-the-databases-from-garage).
+9. **Take a base backup of every database**, the ones that kept running
+   included: `just k8s db-backup <namespace> <app>`. The WAL archived after
+   the last copy to B2 is gone, so no restore can get past that gap from an
+   older base backup.
+10. **Turn the B2 tasks and the snapshot tasks on.**
+
+## Garage on another machine
+
+For a database that can't wait for the NAS. The machine needs Docker and an
+address the nodes can reach. WSL's own address isn't one.
+
+1. Load the B2 key and the password of the `Apps` section:
+
+    ```bash
+    export B2_ACCOUNT_ID="$(op item get 'BackBlaze B2' --vault homelab --fields 'label=access key' --reveal)"
+    export B2_ACCOUNT_KEY="$(op item get 'BackBlaze B2' --vault homelab --fields 'label=secret key' --reveal)"
+    export RESTIC_PASSWORD="$(op read 'op://homelab/BackBlaze B2/Apps/password')"
+    export RESTIC_REPOSITORY=b2:vwn-io-truenas-apps:garage
+    ```
+
+2. Restore the newest copy. Its files are under the path of the ZFS snapshot
+   it was made from, so look that up first:
+
+    ```bash
+    src="$(mise exec restic -- restic snapshots latest --json | jq -r '.[-1].paths[0]')"
+    mise exec restic -- restic restore "latest:${src}" --target ~/garage-restore
+    ```
+
+3. Start Garage on it from the repository root, with the image from the
+   [compose file](https://github.com/qnimbus/home-lab/blob/main/docker/nas/03-garage/docker-compose.yaml).
+   The restored `meta/` holds the node's identity, its buckets and its keys,
+   so nothing has to be created:
+
+    ```bash
+    export GARAGE_RPC_SECRET="$(op read 'op://homelab/garage/RPC_SECRET')"
+    export GARAGE_ADMIN_TOKEN="$(op read 'op://homelab/garage/ADMIN_TOKEN')"
+    image="$(yq '.services.garage.image' docker/nas/03-garage/docker-compose.yaml)"
+    docker run -d --name garage-restore --user "$(id -u):$(id -g)" -p 3900:3900 \
+      -e GARAGE_RPC_SECRET -e GARAGE_ADMIN_TOKEN \
+      -v "$PWD/docker/nas/03-garage/config/garage.toml:/etc/garage.toml:ro" \
+      -v ~/garage-restore/meta:/var/lib/garage/meta \
+      -v ~/garage-restore/data:/var/lib/garage/data \
+      "$image" /garage server --single-node
+    docker exec garage-restore /garage bucket info cnpg
+    ```
+
+4. Point the cluster at it: set `endpointURL` in
+   [`objectstore.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/postgres/objectstore.yaml)
+   to `http://<address>:3900` and merge that. Every database then also
+   archives there.
+5. [Recover the databases](#recover-the-databases-from-garage).
+6. **Once the NAS is back**, stop the container and copy its `meta/` and
+   `data/` to `/mnt/tank/Apps/garage` instead of the copy from B2: it is
+   newer. Then change `endpointURL` back, and take the base backups.
+
+## Recover the databases from Garage
+
+A `Cluster` restores itself from Garage when it is created
+([Bootstrap](../../infrastructure/storage/postgres.md#bootstrap)). One that was
+created while Garage was away is stuck on that, so let Flux create it again.
+**Only for a database that is lost:** this deletes its volumes.
+
+```bash
+kubectl -n <namespace> get objectstore <app>-postgres-backup -o jsonpath='{.spec.configuration.endpointURL}{"\n"}'
+kubectl -n <namespace> delete clusters.postgresql.cnpg.io <app>-postgres
+flux -n <namespace> reconcile kustomization <app>
+kubectl -n <namespace> get clusters.postgresql.cnpg.io <app>-postgres -w
+```
+
+Then restart the app and take a base backup.
+
+## Restore a database from a dump
+
+1. Load the B2 key as [above](#garage-on-another-machine), but with the
+   password and bucket of the dumps:
+
+    ```bash
+    export RESTIC_PASSWORD="$(op read 'op://homelab/BackBlaze B2/Backup Database/password')"
+    export RESTIC_REPOSITORY=b2:vwn-io-truenas-backup-database
+    ```
+
+2. Restore the app's dumps. `last/<app>-latest.dump` is a link to the newest:
+
+    ```bash
+    src="$(mise exec restic -- restic snapshots latest --json | jq -r '.[-1].paths[0]')"
+    mise exec restic -- restic restore "latest:${src}/<app>/last" --target ~/dumps/<app>
+    ```
+
+3. **Give the app an empty database.** Its `Cluster` can't start from Garage,
+   so label the app's Flux Kustomization `components.postgres/cnpg: init` in
+   its `ks.yaml` and merge that. Then delete the stuck `Cluster` as
+   [above](#recover-the-databases-from-garage).
+4. Load the dump, and restart the app:
+
+    ```bash
+    just k8s database restore <namespace> <app> ~/dumps/<app>/<app>-latest.dump
+    ```
+
+5. **Once Garage is back**, take a base backup and remove the label. Left in
+   place, it turns the next rebuild into an empty database.
+
+## Common mistakes
+
+- **Deleting a database that still runs**, to "restore" it. Its data is on the
+  nodes, and newer than any backup.
+- **Turning a B2 task on before its dataset is restored.** See step 4 of
+  [Rebuild the NAS](#rebuild-the-nas).
+- **Starting Garage on an empty folder.** It starts without an error, as a new
+  node with no buckets and no keys, and every backup fails with an access
+  error.
+- **Skipping the base backups afterwards.** Everything looks healthy, but a
+  restore stops at the gap in the WAL.
