@@ -108,4 +108,4 @@ VIP
 
 WAL
 :   Write-Ahead Log, PostgreSQL's change log. CNPG archives it next to the base backups,
-    on Backblaze B2 or Garage on the NAS, for point-in-time recovery.
+    in Garage on the NAS, for point-in-time recovery.

@@ -177,7 +177,7 @@ TrueCloud Backup tasks (_Data Protection_ in TrueNAS) send these datasets to Bac
 | `B2 - Backup Database` | `Backup/Database` | `vwn-io-truenas-backup-database` | 04:30 | 7 |
 | `B2 - Apps Garage` | `Apps/garage` | `vwn-io-truenas-apps`, folder `/garage` | 05:20, 11:20, 17:20, 23:20 | 28 |
 
-**No other dataset is copied off-site**, `Homes`, `Media` and `Cluster/nfs` included. The databases also have their own copy in B2 ([Backups](backups.md)).
+**No other dataset is copied off-site**, `Homes`, `Media` and `Cluster/nfs` included.
 
 All tasks use the `Backblaze B2` credentials, folder `/` unless the table says otherwise, a snapshot of the dataset, and the cache in `truecloud-cache`. Each has its own restic password, kept in 1Password: without it the bucket can't be read.
 
