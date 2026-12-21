@@ -11,6 +11,7 @@ spec:
     - ../../../../components/dragonfly/authentication
     - ../../../../components/kopiur/backup
     - ../../../../components/postgres
+    - ../../../../components/postgres/garage
   dependsOn:
     - name: litellm-operator
     - name: rook-ceph-cluster
