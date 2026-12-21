@@ -41,9 +41,11 @@ nodes' disks if it takes days.
 
 ## What you need
 
-- 1Password, item `BackBlaze B2` in `homelab`: the B2 key, and the restic
-  password of each task in its own section. Without that password a bucket
-  can't be read.
+- 1Password, item `BackBlaze B2` in `homelab`: the B2 key in the section
+  `B2 key`, and the restic password of each task in its own section. Without
+  that password a bucket can't be read. A lost B2 key can be replaced: create
+  a new one in the Backblaze web console. The section `EC2/S3 Credentials` is
+  for leaf.cloud, not B2.
 - 1Password, item `garage`: `RPC_SECRET` and `ADMIN_TOKEN`.
 - restic, for reading B2 without TrueNAS: `mise exec restic -- restic`.
 
@@ -86,8 +88,8 @@ address the nodes can reach. WSL's own address isn't one.
 1. Load the B2 key and the password of the `Apps` section:
 
     ```bash
-    export B2_ACCOUNT_ID="$(op item get 'BackBlaze B2' --vault homelab --fields 'label=access key' --reveal)"
-    export B2_ACCOUNT_KEY="$(op item get 'BackBlaze B2' --vault homelab --fields 'label=secret key' --reveal)"
+    export B2_ACCOUNT_ID="$(op read 'op://homelab/BackBlaze B2/B2 key/key id')"
+    export B2_ACCOUNT_KEY="$(op read 'op://homelab/BackBlaze B2/B2 key/application key')"
     export RESTIC_PASSWORD="$(op read 'op://homelab/BackBlaze B2/Apps/password')"
     export RESTIC_REPOSITORY=b2:vwn-io-truenas-apps:garage
     ```
