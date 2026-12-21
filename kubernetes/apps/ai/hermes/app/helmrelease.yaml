@@ -93,6 +93,7 @@ spec:
               MISE_CONFIG_DIR: /opt/data/.config/mise
               MISE_DATA_DIR: /opt/data/.local/share/mise
               MISE_DISABLE_UPDATE_WARNING: "1"
+              MISE_PROMPT: "0"
               MISE_STATE_DIR: /opt/data/.local/state/mise
               PATH: /opt/hermes/bin:/opt/hermes/.venv/bin:/opt/data/.local/bin:/opt/data/.local/share/mise/shims:/opt/mise:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
               S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: "1"
