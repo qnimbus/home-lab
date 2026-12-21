@@ -189,6 +189,19 @@ All tasks use the `Backblaze B2` credentials, folder `/` unless the table says o
 - **A bucket can't be renamed.** After renaming a dataset, a bucket with the new name means a new restic repository, which uploads the whole dataset again; the old bucket keeps its data until it is deleted.
 - **Each run reads the whole dataset**, changed or not, because every run starts from a new snapshot path. That is why the NAS is busy, and its CPU warm, after midnight.
 
+## The TrueNAS configuration
+
+The users, shares, tasks, cron jobs, network settings and saved credentials are in TrueNAS's own configuration, on its boot disk. A copy is in 1Password, item `truenas-config` in `homelab-restricted`. It doesn't hold the pool, the datasets, their ACLs or any data.
+
+**Save a new copy after changing any of those, and after every TrueNAS update.** Nothing does it automatically:
+
+1. _System → General Settings → Manage Configuration → Download File_, with _Export Password Secret Seed_ on. Without the seed, the saved passwords and keys can't be read back.
+2. Replace the copy, and delete the file: with the seed, anyone who has it can read those passwords.
+
+    ```sh
+    op document edit truenas-config <file> --vault homelab-restricted --file-name "$(basename <file>)"
+    ```
+
 ## Cron jobs
 
 | Job | Runs | Command |
