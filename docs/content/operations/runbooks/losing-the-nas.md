@@ -44,8 +44,7 @@ nodes' disks if it takes days.
 - 1Password, item `BackBlaze B2` in `homelab`: a read-only B2 key in
   the section `B2 Application key`, and the restic password of each task in its own section. Without
   that password a bucket can't be read. A lost B2 key can be replaced: create
-  a new one in the Backblaze web console. The section `EC2/S3 Credentials` is
-  for leaf.cloud, not B2.
+  a new one in the Backblaze web console.
 - 1Password, item `garage`: `RPC_SECRET` and `ADMIN_TOKEN`.
 - restic, for reading B2 without TrueNAS: `mise exec restic -- restic`.
 
