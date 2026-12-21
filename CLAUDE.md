@@ -59,8 +59,8 @@ Each app lives at `kubernetes/apps/<namespace>/<app>/`. Scaffold a new one with 
 
 - `cluster-settings`: the per-namespace wiring above; it also pulls in `alerts`.
 - `alerts`: a Flux `Provider` + `Alert` per namespace that sends Flux errors to Alertmanager. An `Alert` only sees its own namespace.
-- `postgres`: a dedicated CNPG cluster per app, parameterized via the consuming `ks.yaml`'s `postBuild.substitute`.
-- `dragonfly`: a dedicated Dragonfly per app (`${APP}-dragonfly`), plus an optional `authentication` sub-component. The operator lives in `apps/database/dragonfly`.
+- `database/postgres`: a dedicated CNPG cluster per app, parameterized via the consuming `ks.yaml`'s `postBuild.substitute`.
+- `database/dragonfly`: a dedicated Dragonfly per app (`${APP}-dragonfly`), plus an optional `authentication` sub-component. The operator lives in `apps/database/dragonfly`.
 - `kopiur/backup`: a PVC per app that is backed up to the NAS and refilled from the latest backup when created.
 - `gateway-oidc`: a Pocket ID login on the app's HTTPRoute `${APP}`, through an Envoy Gateway `SecurityPolicy` (see the `gateway-login` convention).
 - `gpu`: a `ResourceClaimTemplate` (`${APP}-gpu`) for the Intel GPU.
@@ -124,7 +124,7 @@ Every policy, and every pod in a class that doesn't have one yet, is listed on t
 - **Once a policy selects a pod, all other traffic in that direction is dropped.** `CiliumEgressPolicyDenied` and `CiliumIngressPolicyDenied` fire on every drop and name both ends, so a missing rule shows up as an alert, not only as a timeout.
 - **Hostname rules (`toFQDNs`) need the DNS rule** (`rules: dns: [{matchPattern: "*"}]`) on the policy's CoreDNS entry, and CoreDNS without `autopath`, which is why it has none.
 
-Policies an operator or chart would create stay off: Flux, Dragonfly and Rook's are switched off, gone, or deleted by a postRenderer patch, because they don't appear in Git and drop traffic nobody planned for. Don't re-enable them; `kubernetes/apps/flux-system/README.md` and `kubernetes/components/dragonfly/README.md` say what broke, and the docs site's [Rook-Ceph](docs/content/infrastructure/storage/ceph.md) page how the ceph-csi-operator's is removed. A chart that ships a policy without a switch to turn it off gets the same patch: a `$patch: delete` with `target: {kind: NetworkPolicy}`, which does nothing when the chart renders none. A patch that names the policy without a `target` fails the Helm upgrade when nothing matches.
+Policies an operator or chart would create stay off: Flux, Dragonfly and Rook's are switched off, gone, or deleted by a postRenderer patch, because they don't appear in Git and drop traffic nobody planned for. Don't re-enable them; `kubernetes/apps/flux-system/README.md` and `kubernetes/components/database/dragonfly/README.md` say what broke, and the docs site's [Rook-Ceph](docs/content/infrastructure/storage/ceph.md) page how the ceph-csi-operator's is removed. A chart that ships a policy without a switch to turn it off gets the same patch: a `$patch: delete` with `target: {kind: NetworkPolicy}`, which does nothing when the chart renders none. A patch that names the policy without a `target` fails the Helm upgrade when nothing matches.
 
 Accepted exception: an operator policy that can't be told to skip, where deleting it only makes the operator recreate it. Only the user decides on a new one.
 

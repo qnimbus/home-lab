@@ -4,10 +4,10 @@ Workflow automation: n8n, and WAHA, a self-hosted WhatsApp HTTP API. Both are in
 
 ## Apps
 
-| App  | What it does                               | Notes                                                                                                                    |
-| ---- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| n8n  | Workflow automation, with a runner sidecar | `n8n.${DOMAIN_CLUSTER}`; Postgres ([`components/postgres`](../../components/postgres/README.md)), kopiur-backed `~/.n8n` |
-| waha | WhatsApp HTTP API (CORE edition, GOWS)     | `waha.${DOMAIN_CLUSTER}`; kopiur-backed session store ([`components/kopiur`](../../components/kopiur/README.md))         |
+| App  | What it does                               | Notes                                                                                                                                      |
+| ---- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| n8n  | Workflow automation, with a runner sidecar | `n8n.${DOMAIN_CLUSTER}`; Postgres ([`components/database/postgres`](../../components/database/postgres/README.md)), kopiur-backed `~/.n8n` |
+| waha | WhatsApp HTTP API (CORE edition, GOWS)     | `waha.${DOMAIN_CLUSTER}`; kopiur-backed session store ([`components/kopiur`](../../components/kopiur/README.md))                           |
 
 ## How it fits together
 
@@ -40,7 +40,7 @@ To pair WAHA with a phone, open the dashboard at `waha.${DOMAIN_CLUSTER}/dashboa
 - **Settings pinned ahead of n8n's announced default changes** (the 2.42 startup deprecation notice): `N8N_RUNNERS_TASK_TIMEOUT` keeps the 5-minute timeout where the new default is 1 minute, and must be equal in both containers. `N8N_UNVERIFIED_PACKAGES_ENABLED` and the two `N8N_COMPRESSION_NODE_MAX_*` limits adopt the new, tighter defaults early. No community packages are installed.
 - **`N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "false"`**: `fsGroup` already makes the volume group-writable, and n8n's own permission check on top of that gives false positives at boot on some volume backends.
 - **Execution pruning** (`EXECUTIONS_DATA_*`) keeps 7 days or 50000 executions. Without it the history table in Postgres grows without bound.
-- **`dependsOn: []` in the HelmRelease is not empty boilerplate**: `components/postgres` appends to it and fails when it is missing.
+- **`dependsOn: []` in the HelmRelease is not empty boilerplate**: `components/database/postgres` appends to it and fails when it is missing.
 
 ### waha
 

@@ -121,7 +121,7 @@ shares the `node-exporter` job (`instance="truenas"`).
 | nut-exporter                                            | `UpsLowBattery`                | warning  | A UPS battery is below 50% for 1 minute                                                                                           |
 | nut-exporter                                            | `UpsLowRuntime`                | critical | A UPS is on battery with less than 10 minutes left, for 1 minute                                                                  |
 | nut-exporter                                            | `UpsOnBattery`                 | warning  | A UPS runs on battery                                                                                                             |
-| [`components/postgres`](../../platforms/kubernetes/components.md) | `PostgresDumpMissed`           | critical | An app's nightly `pg_dump` to the NAS hasn't succeeded in 25 hours, for 15 minutes. One rule per app with `backup-local`          |
+| [`components/database/postgres`](../../platforms/kubernetes/components.md) | `PostgresDumpMissed`           | critical | An app's nightly `pg_dump` to the NAS hasn't succeeded in 25 hours, for 15 minutes. One rule per app with `backup-local`          |
 | tuppr                                                   | `KubernetesUpgradePending`     | warning  | A `KubernetesUpgrade` is `Pending` for 15 minutes                                                                                 |
 | tuppr                                                   | `TalosUpgradePending`          | warning  | A `TalosUpgrade` is `Pending` for 15 minutes; a schematic or install-image mismatch parks it there                                |
 

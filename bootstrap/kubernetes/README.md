@@ -66,7 +66,7 @@ graph LR
 ## Data restore
 
 Bootstrap itself restores no application data. CNPG clusters built from
-`kubernetes/components/postgres` recover from their Barman backups by default
+`kubernetes/components/database/postgres` recover from their Barman backups by default
 once Flux applies them (a Kustomization labelled `components.postgres/cnpg=init`
 starts empty instead). There is no volume-level restore: the old VolSync/restic
 repositories on the NAS are the only PVC backups.

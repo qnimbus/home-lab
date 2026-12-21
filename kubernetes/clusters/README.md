@@ -4,14 +4,14 @@ Flux's entry point for the cluster. The FluxInstance syncs `./kubernetes/cluster
 
 ## Defaults patched onto every app
 
-| Patch                                                                                           | Applies to                                              | Opt out                                                                                          |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `postBuild.substituteFrom` `cluster-settings`                                                   | every Flux Kustomization                                | label the Kustomization `substitution.flux.home.arpa/disabled: "true"`                           |
-| `deletionPolicy: WaitForTermination`, `retryInterval: 2m`, `timeout: 15m`                       | every Flux Kustomization                                | none                                                                                             |
-| install/upgrade `CreateReplace` CRDs, install `RetryOnFailure`, `maxHistory: 3`, `timeout: 15m` | every HelmRelease                                       | CRDs only: label the HelmRelease `crds.flux.home.arpa/disabled: "true"`                          |
-| upgrade `RemediateOnFailure` (roll back a failed upgrade)                                       | every HelmRelease                                       | label the HelmRelease `rollback.flux.home.arpa/disabled: "true"`                                 |
-| `driftDetection.mode: enabled`                                                                  | every HelmRelease                                       | label the HelmRelease `drift-detection.flux.home.arpa/disabled: "true"`                          |
-| CNPG `Cluster` bootstraps with `initdb` instead of Barman recovery                              | Kustomizations labelled `components.postgres/cnpg=init` | remove the label once the first backup exists (see [postgres](../components/postgres/README.md)) |
+| Patch                                                                                           | Applies to                                              | Opt out                                                                                                   |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `postBuild.substituteFrom` `cluster-settings`                                                   | every Flux Kustomization                                | label the Kustomization `substitution.flux.home.arpa/disabled: "true"`                                    |
+| `deletionPolicy: WaitForTermination`, `retryInterval: 2m`, `timeout: 15m`                       | every Flux Kustomization                                | none                                                                                                      |
+| install/upgrade `CreateReplace` CRDs, install `RetryOnFailure`, `maxHistory: 3`, `timeout: 15m` | every HelmRelease                                       | CRDs only: label the HelmRelease `crds.flux.home.arpa/disabled: "true"`                                   |
+| upgrade `RemediateOnFailure` (roll back a failed upgrade)                                       | every HelmRelease                                       | label the HelmRelease `rollback.flux.home.arpa/disabled: "true"`                                          |
+| `driftDetection.mode: enabled`                                                                  | every HelmRelease                                       | label the HelmRelease `drift-detection.flux.home.arpa/disabled: "true"`                                   |
+| CNPG `Cluster` bootstraps with `initdb` instead of Barman recovery                              | Kustomizations labelled `components.postgres/cnpg=init` | remove the label once the first backup exists (see [postgres](../components/database/postgres/README.md)) |
 
 To find the opt-outs in use: `grep -rl "flux.home.arpa/disabled" kubernetes/apps`.
 
