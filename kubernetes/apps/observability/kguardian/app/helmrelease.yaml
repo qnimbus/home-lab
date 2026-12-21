@@ -9,7 +9,6 @@ spec:
   chartRef:
     kind: OCIRepository
     name: kguardian
-  dependsOn: []
   values:
     ai:
       baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
@@ -29,12 +28,11 @@ spec:
         retention:
           deadPodDays: 2
     database:
-      databaseName: kguardian
-      enabled: false
-      existingSecret: kguardian-postgres-app
-      external:
-        host: kguardian-postgres-rw.observability.svc.cluster.local
-      user: kguardian
+      persistence:
+        storageClassName: openebs-hostpath
+      resources:
+        limits:
+          memory: 1Gi
     frontend:
       allowedHosts:
         - kguardian.${DOMAIN_CLUSTER}
