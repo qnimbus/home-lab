@@ -243,7 +243,12 @@ Each upstream has its own path, so `ghcr.io/<image>` is
   manifest format, among them Ceph's and most of `registry.k8s.io`. Without it
   zot refuses them with a 503.
 - **`stream` can't be combined with `maxRetries`.** Without `stream`, zot
-  downloads a whole image before it answers.
+  downloads a whole image before it answers, and containerd gives up on it
+  after 30 seconds.
+- **`maxConcurrentStreams` is far above its default of 32.** It counts layers
+  over all images together, and one image can have dozens. An image over the
+  limit isn't streamed, with the same 30-second timeout as a result.
+  `reqConcurrent` raises the 3 downloads at a time zot allows per upstream.
 - **Its data is in the `Apps/zot` dataset**, which must exist, owned by `apps`
   (568), or the deploy fails. It has no snapshots and no off-site copy: the
   cache refills itself.
