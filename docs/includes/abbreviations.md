@@ -12,6 +12,8 @@
 *[B2s]: Backblaze B2, the object storage the NAS copies its backups to, off-site.
 *[Barman]: The PostgreSQL backup tool CNPG uses, through its Barman Cloud plugin, to write base backups and WAL to Garage.
 *[Barmans]: The PostgreSQL backup tool CNPG uses, through its Barman Cloud plugin, to write base backups and WAL to Garage.
+*[base backup]: A full physical copy of a PostgreSQL cluster.
+*[base backups]: A full physical copy of a PostgreSQL cluster.
 *[BGP]: Border Gateway Protocol.
 *[BGPs]: Border Gateway Protocol.
 *[CiliumNetworkPolicy]: The Cilium resource that limits what a pod may send (egress) or receive (ingress).
@@ -36,6 +38,8 @@
 *[doco-cds]: The tool that deploys the NAS's Docker Compose stacks from this repository: GitOps for the NAS.
 *[DRA]: Dynamic Resource Allocation, the Kubernetes API the Intel GPU driver uses to hand iGPUs to pods.
 *[DRAs]: Dynamic Resource Allocation, the Kubernetes API the Intel GPU driver uses to hand iGPUs to pods.
+*[Dragonfly]: A Redis-compatible in-memory store.
+*[Dragonflys]: A Redis-compatible in-memory store.
 *[DSR]: Direct Server Return.
 *[DSRs]: Direct Server Return.
 *[ECMP]: Equal-Cost Multi-Path routing.
@@ -64,6 +68,8 @@
 *[HTTPRoutes]: The Gateway API resource that sends a hostname to an app's Service, through one of the gateways.
 *[Hubble]: Cilium's flow observer, which sees every connection and every drop on each node.
 *[Hubbles]: Cilium's flow observer, which sees every connection and every drop on each node.
+*[KEDA]: Kubernetes Event-driven Autoscaling.
+*[KEDAs]: Kubernetes Event-driven Autoscaling.
 *[konflate]: A Flux PR previewer that posts rendered diffs as comments and status checks.
 *[konflates]: A Flux PR previewer that posts rendered diffs as comments and status checks.
 *[kopia]: The deduplicating, encrypted backup tool kopiur runs for every app volume.
@@ -102,6 +108,8 @@
 *[OOMs]: Out Of Memory.
 *[OSD]: Object Storage Daemon, the Ceph process that stores data on one drive.
 *[OSDs]: Object Storage Daemon, the Ceph process that stores data on one drive.
+*[PDB]: PodDisruptionBudget: how many of an app's pods a node drain may evict at once.
+*[PDBs]: PodDisruptionBudget: how many of an app's pods a node drain may evict at once.
 *[Pocket ID]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
 *[Pocket IDs]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
 *[Pod Security Standards]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.

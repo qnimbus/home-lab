@@ -41,6 +41,11 @@ Barman { #barman }
     write base backups and WAL to Garage. Upstream:
     [pgbarman.org](https://pgbarman.org).
 
+base backup { #base-backup }
+:   A full physical copy of a PostgreSQL cluster. A restore starts from one
+    and replays the WAL after it, to any point in the retention window. See
+    [PostgreSQL](../infrastructure/storage/postgres.md#backups).
+
 BGP { #bgp }
 :   Border Gateway Protocol. Used here to announce LoadBalancer VIPs from
     the nodes and the NAS to the UDM.
@@ -93,6 +98,11 @@ doco-cd { #doco-cd }
 DRA { #dra }
 :   Dynamic Resource Allocation, the Kubernetes API the Intel GPU driver uses
     to hand iGPUs to pods.
+
+Dragonfly { #dragonfly }
+:   A Redis-compatible in-memory store. An app gets its own from the
+    `database/dragonfly` component. Upstream:
+    [dragonflydb.io](https://www.dragonflydb.io).
 
 DSR { #dsr }
 :   Direct Server Return. Cilium's load-balancing mode, where replies go
@@ -156,6 +166,11 @@ Hubble { #hubble }
 :   Cilium's flow observer, which sees every connection and every drop on
     each node. The `just k8s cilium` recipes and the policy drop alerts read
     it.
+
+KEDA { #keda }
+:   Kubernetes Event-driven Autoscaling. It scales an app to zero when idle
+    (the `keda/http-scaler` component), or while the NAS is down
+    (`keda/nfs-scaler`, `keda/smb-scaler`). Upstream: [keda.sh](https://keda.sh).
 
 konflate { #konflate }
 :   A Flux PR previewer that posts rendered diffs as comments and status checks.
@@ -238,6 +253,11 @@ OOM { #oom }
 OSD { #osd }
 :   Object Storage Daemon, the Ceph process that stores data on one drive.
     Each node gives one NVMe drive to Ceph, so there is one OSD per node.
+
+PDB { #pdb }
+:   PodDisruptionBudget: how many of an app's pods a node drain may evict at
+    once. A single-instance database runs without one, or it would block every
+    drain.
 
 Pocket ID { #pocket-id }
 :   The identity provider, which signs people in with passkeys; apps sign in
