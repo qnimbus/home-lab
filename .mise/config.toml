@@ -9,7 +9,7 @@ TALOSCONFIG = "{{config_root}}/talosconfig"
 pypi.uvx = true
 
 [tools]
-"aqua:cilium/hubble" = "1.20.5"
+"aqua:cilium/hubble" = "1.20.6"
 "cloudflared" = "2026.12.2"
 "crane" = "0.22.1"
 "etcd" = "3.6.14"
