@@ -10,30 +10,30 @@ The platform has two halves, both driven from this one Git repository:
 - **The cluster**: five bare-metal nodes running [Talos Linux](https://www.talos.dev), three control-plane nodes and two workers. All five run workloads, and each gives an NVMe drive to a Rook-Ceph cluster for block storage. Flux reconciles it from [`kubernetes/`](https://github.com/qnimbus/home-lab/tree/main/kubernetes).
 - **The NAS**: a TrueNAS SCALE host with ZFS for bulk storage, shared with the cluster over NFS and SMB, and the destination of its backups. It also runs a few Docker Compose stacks from [`docker/nas/`](https://github.com/qnimbus/home-lab/tree/main/docker/nas), deployed by doco-cd: services that sit next to the storage, or that must keep working when the cluster is down (BGP, Traefik, DNS records, the LLM servers on its GPU).
 
+What the cluster uses on the NAS:
+
 ```mermaid
-graph LR
-    git["GitHub: main"]
-    op["1Password"]
-    internet(["Internet"]) --> cf["Cloudflare"]
-    lan(["LAN clients"]) --> udm["UDM"]
+graph TD
     subgraph cluster["Talos cluster"]
-        flux["Flux"] --> apps["Apps"]
-        tunnel["cloudflared"] --> ext["envoy-external"] --> apps
-        int["envoy-internal"] --> apps
+        apps["Apps"] --> ceph[("Rook-Ceph: block volumes")]
     end
     subgraph nas["NAS"]
-        doco["doco-cd"] --> stacks["Compose stacks"]
-        zfs["ZFS: NFS, SMB, Garage"]
+        zfs[("ZFS: NFS and SMB shares")]
+        stacks["Compose stacks: Garage, llama.cpp, ..."]
     end
-    git --> flux
-    git --> doco
-    op -- "External Secrets" --> apps
-    op --> doco
-    cf --> tunnel
-    udm --> int
-    udm -. "BGP" .- cluster
-    udm -. "BGP" .- nas
-    apps -- "volumes, backups" --> zfs
+    apps -- "bulk volumes, PVC backups" --> zfs
+    apps -- "database backups (S3), model calls" --> stacks
+```
+
+How traffic reaches the apps:
+
+```mermaid
+graph TD
+    internet(["Internet"]) --> tunnel["Cloudflare Tunnel"] --> ext["envoy-external"]
+    lan(["LAN"]) --> udm["UDM"] --> int["envoy-internal"]
+    ext --> apps["Apps in the cluster"]
+    int --> apps
+    lan --> traefik["Traefik"] --> stacks["Compose stacks on the NAS"]
 ```
 
 Nobody runs `kubectl apply` or `docker compose up` to deploy: merging to `main` is the deploy. [GitOps](gitops.md) has how a commit gets there.
