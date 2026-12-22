@@ -15,7 +15,7 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `AI/models` | Models for the [llama.cpp stack](../../platforms/docker/index.md) | POSIX | `apps:builtin_administrators` | Local, read-only in the containers |
 | `Apps` | Data of apps that run on the NAS, one `<app>/` each | POSIX | `apps:builtin_administrators` | Local |
 | `Apps/garage` | The buckets of [Garage](../../platforms/docker/index.md#03-garage), in `meta/` and `data/`. A dataset of its own for its snapshots | POSIX | `apps:builtin_administrators` | Local, through Garage's S3 API |
-| `Apps/zot` | The image cache of [zot](../../platforms/docker/index.md#04-zot). A dataset of its own for its quota, 100 GiB | POSIX | `apps:builtin_administrators` | Local, through zot |
+| `Apps/zot` | The image cache of [zot](../../platforms/docker/index.md#04-zot). A dataset of its own for its 100 GiB refquota, a limit on its own data that doesn't count snapshots | POSIX | `apps:builtin_administrators` | Local, through zot |
 | `Backup` | Nothing itself, only the datasets below | NFSv4 | `root:builtin_administrators` | Local |
 | `Backup/Apps` | Backups the cluster's apps write, one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Backup/Database` | [Postgres dumps](postgres.md#nas-dumps), one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
@@ -199,8 +199,19 @@ The users, shares, tasks, cron jobs, network settings and saved credentials are 
 | Job | Runs | Command |
 | --- | --- | --- |
 | `Remove empty kopiur folders` | 00:00 on the 1st, as `root` | `find /mnt/tank/Backup/Kopiur -mindepth 2 -type d -empty -mmin +1440 -delete` |
+| `S.M.A.R.T. Test: Hourly SMART test of NVMEs` | Every hour at :00, as `root`, output hidden | `midclt call disk.smart_test SHORT '[...]'`, with the serials of the two Samsung 990 PRO disks of the special vdev |
 
 Kopia deletes a file but never the folder it was in, so the repository's two levels of folders fill up with empty ones, about 260,000 in its first three months. The job only removes folders that have been empty and unchanged for a day, and kopia creates a folder again when it needs it. Errors are mailed; normal output is not.
+
+## Init scripts
+
+TrueNAS runs these at every boot (_System → Advanced Settings → Init/Shutdown Scripts_). The disabled ones there are kept for reference and don't run.
+
+| Script | When | What it does |
+| --- | --- | --- |
+| `TrueCloud provider patch (S3/B2)` | Pre Init | Runs `/mnt/tank/Tools/truenas-truecloud-patch/patch/apply.sh`, which adds B2 to the off-site tasks ([Off-site backups](#off-site-backups)) |
+| `Let node-exporter read the CPU energy counters (RAPL)` | Post Init | `chmod o+r` on the two `intel-rapl` `energy_uj` files, so node-exporter can report the CPU's power ([`observability/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/README.md)) |
+| `Reserve ZFS ARC cache minimum 14GiB` | Post Init | Sets `zfs_arc_sys_free` to 14 GiB, so the ARC shrinks before a model load runs the NAS out of memory ([llama.cpp Tuning](../../platforms/docker/llama-tuning.md#the-memory-zfs-keeps-free)) |
 
 ## Renaming a dataset
 
