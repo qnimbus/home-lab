@@ -13,6 +13,11 @@ Adding a term: write it with its slug as anchor, `Term { #term }`, make its
 first sentence stand on its own, and run
 [`just docs glossary`](just-recipes.md#just-docs) to regenerate the tooltips.
 
+1Password Connect { #1password-connect }
+:   The API server in the cluster through which External Secrets reads the
+    `homelab` vault. Upstream:
+    [1Password Connect](https://developer.1password.com/docs/connect/).
+
 app-template { #app-template }
 :   The [bjw-s Helm chart](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)
     almost every app is deployed with.
@@ -72,10 +77,23 @@ ECMP { #ecmp }
 :   Equal-Cost Multi-Path routing. The UDM spreads traffic for a VIP across
     every node that announces it.
 
+ExternalSecret { #externalsecret }
+:   The External Secrets resource that creates a Kubernetes Secret from
+    1Password items. It reads them through the `onepassword`
+    ClusterSecretStore, which points at 1Password Connect.
+
 flate { #flate }
 :   A tool that renders a Flux Kustomization locally, with components and
     substitutions, exactly as Flux would. Upstream:
     [home-operations/flate](https://github.com/home-operations/flate).
+
+Flux Operator { #flux-operator }
+:   The operator that installs and upgrades Flux itself, from a
+    FluxInstance. Upstream: [fluxoperator.dev](https://fluxoperator.dev).
+
+FluxInstance { #fluxinstance }
+:   The resource the Flux Operator reads: which Flux version runs, and the
+    repository, branch and path it syncs from.
 
 FRR { #frr }
 :   [FRRouting](https://frrouting.org), the routing daemon that speaks BGP on
@@ -90,6 +108,11 @@ Gateway API { #gateway-api }
 :   The Kubernetes API for routing traffic into the cluster, which Envoy
     Gateway implements. There are two gateways: `envoy-internal` for the LAN
     and `envoy-external` for the internet.
+
+GitOps { #gitops }
+:   Running infrastructure from what is in Git: a merge to `main` is the
+    deploy, and controllers (Flux, doco-cd) make the cluster and the NAS match
+    the repository.
 
 HelmRelease { #helmrelease }
 :   The Flux resource that installs and upgrades a Helm chart, with its
@@ -167,6 +190,11 @@ Pod Security Standards { #pod-security-standards }
     limit what a pod may ask of its host. Each namespace's level is set by
     labels on its Namespace.
 
+PushSecret { #pushsecret }
+:   The External Secrets resource that writes a Kubernetes Secret into
+    1Password, the reverse of an ExternalSecret. The gateways' TLS
+    certificates are kept in 1Password this way.
+
 PVC { #pvc }
 :   PersistentVolumeClaim, an app's request for a volume. Most are backed by
     the `ceph-block` StorageClass and backed up by Kopiur.
@@ -174,6 +202,11 @@ PVC { #pvc }
 RBD { #rbd }
 :   RADOS Block Device, Ceph's block storage. It backs the `ceph-block`
     StorageClass.
+
+Renovate { #renovate }
+:   The bot that opens a pull request for every new version of a chart,
+    image, GitHub Action or tool the repository pins. Upstream:
+    [docs.renovatebot.com](https://docs.renovatebot.com).
 
 schematic { #schematic }
 :   A Talos [Image Factory](https://factory.talos.dev) definition (system

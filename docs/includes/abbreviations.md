@@ -1,5 +1,7 @@
 <!-- Generated from docs/content/reference/glossary.md by `just docs glossary`: don't edit. -->
 
+*[1Password Connect]: The API server in the cluster through which External Secrets reads the homelab vault.
+*[1Password Connects]: The API server in the cluster through which External Secrets reads the homelab vault.
 *[app-template]: The bjw-s Helm chart almost every app is deployed with.
 *[app-templates]: The bjw-s Helm chart almost every app is deployed with.
 *[ASN]: Autonomous System Number, the identifier of a BGP speaker.
@@ -26,14 +28,21 @@
 *[DSRs]: Direct Server Return.
 *[ECMP]: Equal-Cost Multi-Path routing.
 *[ECMPs]: Equal-Cost Multi-Path routing.
+*[ExternalSecret]: The External Secrets resource that creates a Kubernetes Secret from 1Password items.
+*[ExternalSecrets]: The External Secrets resource that creates a Kubernetes Secret from 1Password items.
 *[flate]: A tool that renders a Flux Kustomization locally, with components and substitutions, exactly as Flux would.
 *[flates]: A tool that renders a Flux Kustomization locally, with components and substitutions, exactly as Flux would.
+*[Flux Operator]: The operator that installs and upgrades Flux itself, from a FluxInstance.
+*[Flux Operators]: The operator that installs and upgrades Flux itself, from a FluxInstance.
+*[FluxInstance]: The resource the Flux Operator reads: which Flux version runs, and the repository, branch and path it syncs from.
+*[FluxInstances]: The resource the Flux Operator reads: which Flux version runs, and the repository, branch and path it syncs from.
 *[FRR]: FRRouting, the routing daemon that speaks BGP on the UDM and, in a container, on the NAS.
 *[FRRs]: FRRouting, the routing daemon that speaks BGP on the UDM and, in a container, on the NAS.
 *[Garage]: The S3-compatible object store on the NAS, in the 03-garage stack, where CNPG keeps its PostgreSQL backups.
 *[Garages]: The S3-compatible object store on the NAS, in the 03-garage stack, where CNPG keeps its PostgreSQL backups.
 *[Gateway API]: The Kubernetes API for routing traffic into the cluster, which Envoy Gateway implements.
 *[Gateway APIs]: The Kubernetes API for routing traffic into the cluster, which Envoy Gateway implements.
+*[GitOps]: Running infrastructure from what is in Git: a merge to main is the deploy, and controllers (Flux, doco-cd) make the cluster and the NAS match the repository.
 *[HelmRelease]: The Flux resource that installs and upgrades a Helm chart, with its values.
 *[HelmReleases]: The Flux resource that installs and upgrades a Helm chart, with its values.
 *[HTTPRoute]: The Gateway API resource that sends a hostname to an app's Service, through one of the gateways.
@@ -67,10 +76,14 @@
 *[Pocket ID]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
 *[Pocket IDs]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
 *[Pod Security Standards]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.
+*[PushSecret]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
+*[PushSecrets]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
 *[PVC]: PersistentVolumeClaim, an app's request for a volume.
 *[PVCs]: PersistentVolumeClaim, an app's request for a volume.
 *[RBD]: RADOS Block Device, Ceph's block storage.
 *[RBDs]: RADOS Block Device, Ceph's block storage.
+*[Renovate]: The bot that opens a pull request for every new version of a chart, image, GitHub Action or tool the repository pins.
+*[Renovates]: The bot that opens a pull request for every new version of a chart, image, GitHub Action or tool the repository pins.
 *[schematic]: A Talos Image Factory definition (system extensions and kernel arguments).
 *[schematics]: A Talos Image Factory definition (system extensions and kernel arguments).
 *[special vdev]: A ZFS vdev that holds a pool's metadata on faster disks.
