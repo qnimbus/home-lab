@@ -31,6 +31,11 @@ BGP { #bgp }
 :   Border Gateway Protocol. Used here to announce LoadBalancer VIPs from
     the nodes and the NAS to the UDM.
 
+CiliumNetworkPolicy { #ciliumnetworkpolicy }
+:   The Cilium resource that limits what a pod may send (egress) or receive
+    (ingress). Once one selects a pod, everything it doesn't allow in that
+    direction is dropped. See [Network Policies](../infrastructure/networking/network-policies.md).
+
 cluster-apps { #cluster-apps }
 :   The top-level Flux Kustomization, which applies everything under
     `kubernetes/apps` and patches cluster-wide defaults onto every
@@ -96,6 +101,10 @@ FluxInstance { #fluxinstance }
 :   The resource the Flux Operator reads: which Flux version runs, and the
     repository, branch and path it syncs from.
 
+FQDN { #fqdn }
+:   Fully qualified domain name, a full hostname such as `api.github.com`. A
+    `toFQDNs` rule allows egress to the addresses a name resolves to.
+
 FRR { #frr }
 :   [FRRouting](https://frrouting.org), the routing daemon that speaks BGP on
     the UDM and, in a container, on the NAS.
@@ -123,6 +132,11 @@ HTTPRoute { #httproute }
 :   The Gateway API resource that sends a hostname to an app's Service,
     through one of the gateways. Each app keeps it in its own
     `httproute.yaml`.
+
+Hubble { #hubble }
+:   Cilium's flow observer, which sees every connection and every drop on
+    each node. The `just k8s cilium` recipes and the policy drop alerts read
+    it.
 
 konflate { #konflate }
 :   A Flux PR previewer that posts rendered diffs as comments and status checks.

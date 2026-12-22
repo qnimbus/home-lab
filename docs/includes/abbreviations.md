@@ -8,6 +8,8 @@
 *[ASNs]: Autonomous System Number, the identifier of a BGP speaker.
 *[BGP]: Border Gateway Protocol.
 *[BGPs]: Border Gateway Protocol.
+*[CiliumNetworkPolicy]: The Cilium resource that limits what a pod may send (egress) or receive (ingress).
+*[CiliumNetworkPolicys]: The Cilium resource that limits what a pod may send (egress) or receive (ingress).
 *[cluster-apps]: The top-level Flux Kustomization, which applies everything under kubernetes/apps and patches cluster-wide defaults onto every Kustomization and HelmRelease below it.
 *[cluster-appses]: The top-level Flux Kustomization, which applies everything under kubernetes/apps and patches cluster-wide defaults onto every Kustomization and HelmRelease below it.
 *[cluster-settings]: The ConfigMap in every namespace that Flux substitutes ${VAR} variables from, such as ${DOMAIN_APP}.
@@ -38,6 +40,8 @@
 *[Flux Operators]: The operator that installs and upgrades Flux itself, from a FluxInstance.
 *[FluxInstance]: The resource the Flux Operator reads: which Flux version runs, and the repository, branch and path it syncs from.
 *[FluxInstances]: The resource the Flux Operator reads: which Flux version runs, and the repository, branch and path it syncs from.
+*[FQDN]: Fully qualified domain name, a full hostname such as api.github.com.
+*[FQDNs]: Fully qualified domain name, a full hostname such as api.github.com.
 *[FRR]: FRRouting, the routing daemon that speaks BGP on the UDM and, in a container, on the NAS.
 *[FRRs]: FRRouting, the routing daemon that speaks BGP on the UDM and, in a container, on the NAS.
 *[Garage]: The S3-compatible object store on the NAS, in the 03-garage stack, where CNPG keeps its PostgreSQL backups.
@@ -50,6 +54,8 @@
 *[HelmReleases]: The Flux resource that installs and upgrades a Helm chart, with its values.
 *[HTTPRoute]: The Gateway API resource that sends a hostname to an app's Service, through one of the gateways.
 *[HTTPRoutes]: The Gateway API resource that sends a hostname to an app's Service, through one of the gateways.
+*[Hubble]: Cilium's flow observer, which sees every connection and every drop on each node.
+*[Hubbles]: Cilium's flow observer, which sees every connection and every drop on each node.
 *[konflate]: A Flux PR previewer that posts rendered diffs as comments and status checks.
 *[konflates]: A Flux PR previewer that posts rendered diffs as comments and status checks.
 *[Kopiur]: A Kopia-based PVC backup operator that also restores a PVC when it is created.
