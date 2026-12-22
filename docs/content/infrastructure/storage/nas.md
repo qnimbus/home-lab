@@ -20,14 +20,12 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `Backup/Database` | [Postgres dumps](postgres.md#nas-dumps), one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Backup/Devices` | Backups of computers and other devices, one folder each. For now only a `README.md` | NFSv4 | `root:builtin_administrators` | SMB |
 | `Backup/Kopiur` | The [kopiur repository](backups.md#the-repository-on-the-nas) | NFSv4 | `kubernetes:kubernetes` | NFS |
-| `Cluster/backup` | Former place of the app backups and Postgres dumps. Nothing writes to it | POSIX | `kubernetes:kubernetes` | NFS |
-| `Cluster/kopiur` | Former place of the kopiur repository. Nothing writes to it | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Cluster/nfs` | Volumes of the [`nfs` StorageClass](index.md#the-nfs-storageclass) | POSIX | `kubernetes:kubernetes` | NFS |
 | `Documents` | The Paperless documents | NFSv4 | `root:builtin_administrators` | SMB |
 | `Homes` | Home directories of the NAS's users | NFSv4 | `root:root` | Local |
 | `Media` | Downloads and the media library | NFSv4 | `apps:builtin_users` | SMB and NFS |
 | `Photos` | Photos | NFSv4 | `root:builtin_administrators` | SMB |
-| `Tools` | Scripts, and the [TrueCloud patch](#off-site-backups) | POSIX | `root:apps` | SMB |
+| `Tools` | Scripts, and the [TrueCloud patch](#off-site-backups) | POSIX | `root:apps` | Local |
 | `truecloud-cache` | Cache of the off-site tasks | POSIX | `root:root` | Local |
 | `Unsorted` | Old data, still to be sorted | NFSv4 | `root:builtin_administrators` | SMB |
 
@@ -78,9 +76,7 @@ Every entry allows; there are no deny entries. _Inherited_ means new files and f
 | `Media` | Full | Full | Everyone: Read | Yes |
 | `Backup`, `Backup/Devices`, `Photos`, `Unsorted` | Full | Full | None | Yes |
 | `Backup/Apps`, `Backup/Database`, `Backup/Kopiur` | Full | Read | None | Yes |
-| `Cluster/backup` | rwx | rwx | None | Yes |
 | `Cluster/nfs` | rwx | r-x | None | No |
-| `Cluster/kopiur` | Full | Read | None | No |
 | `Apps`, `AI/models` | rwx | rwx | Everyone: r-x | Yes |
 | `Tools` | rwx | r-x | Everyone: r-x | Yes |
 
@@ -120,7 +116,6 @@ The JSON's `acl` list is what `filesystem.setacl` takes as `dacl`, so save it be
 | `Documents` | `/mnt/tank/Documents` | People, and Paperless through a [static PV](index.md#smb) |
 | `Media` | `/mnt/tank/Media` | People |
 | `Photos` | `/mnt/tank/Photos` | Administrators |
-| `Tools` | `/mnt/tank/Tools` | Administrators |
 | `Unsorted` | `/mnt/tank/Unsorted` | Administrators |
 
 The `Documents` share only lets `builtin_users` in, which includes every SMB account, and `Devices`, `Photos` and `Unsorted` only `builtin_administrators`. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
@@ -132,8 +127,6 @@ The `Documents` share only lets `builtin_users` in, which includes every SMB acc
 | `/mnt/tank/Backup/Apps` | `kubernetes:kubernetes` | Backups made by Plex, Sonarr, Radarr, Prowlarr and SABnzbd |
 | `/mnt/tank/Backup/Database` | `kubernetes:kubernetes` | Postgres dumps |
 | `/mnt/tank/Backup/Kopiur` | `kubernetes:kubernetes` | [kopiur](backups.md#kopiur) |
-| `/mnt/tank/Cluster/backup` | `kubernetes:kubernetes` | Nothing |
-| `/mnt/tank/Cluster/kopiur` | `kubernetes:kubernetes` | Nothing |
 | `/mnt/tank/Cluster/nfs` | `kubernetes:kubernetes` | `csi-driver-nfs` |
 | `/mnt/tank/Media` | `apps:builtin_administrators` | Plex, Sonarr, Radarr and SABnzbd |
 
@@ -150,15 +143,13 @@ Snapshots undo a mistake, but are on the same pool as the data. All are taken at
 | `Apps/garage` | 10 days | — |
 | `Backup/Apps`, `Backup/Database`, `Backup/Kopiur` | 10 days | — |
 | `Backup/Devices` | 10 days | 1 year |
-| `Cluster/backup` | 10 days | — |
-| `Cluster/kopiur` | 10 days | — |
 | `Documents` | 10 days | 1 year |
 | `Homes` | 10 days | 1 year |
 | `Media` | 1 week | — |
 | `Photos` | 10 days | 1 year |
 | `Unsorted` | 10 days | 1 year |
 
-`Cluster` has both tasks too, but they don't include its child datasets, which hold all the data. The other datasets have no snapshots.
+The other datasets have no snapshots: `AI/models` and `Cluster/nfs` hold nothing that can't be downloaded or rebuilt.
 
 To get a file back, copy it from `/mnt/tank/<dataset>/.zfs/snapshot/<snapshot>/`. Don't roll back the dataset: that undoes everything written to it since.
 
