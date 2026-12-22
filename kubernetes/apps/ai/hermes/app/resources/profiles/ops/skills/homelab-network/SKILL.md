@@ -34,6 +34,12 @@ Not for: the cluster (`homelab-health`), or Home Assistant.
   parameters in `arguments` (only `unifi_tool_index`, below, is called
   directly):
   `{"tool": "unifi_list_events", "arguments": {"within_hours": 24}}`.
+- Where a step runs reads together, they go in one `unifi_read`: pass
+  `calls` instead of `tool`, a list of up to 25
+  `{"tool": ..., "arguments": ...}`.
+  The results come back in the same order under `data.results`, each with
+  its own `result`. One read failing doesn't fail the others, so check
+  `success` in every `result`, not only the outer one.
 - **Only use `unifi_read`, and only for tools whose name starts with
   `unifi_get_` or `unifi_list_`.** It refuses any tool that changes
   something before it reaches the controller. Never look for `unifi_change`
@@ -128,9 +134,10 @@ Not for: the cluster (`homelab-health`), or Home Assistant.
 An alert names two addresses, not what happened. Trace it before reporting.
 
 - `unifi_get_traffic_flows` with `risk: "high"`, `within_hours: 24`,
-  `page_size: 25`, then the same with `risk: "medium"`. One risk per call:
-  without it, the risky flows are left out. Each flow's `policies[].name` is
-  the rule that matched, `source` and `destination` the real addresses.
+  `page_size: 25`, and the same with `risk: "medium"`: two `calls` in one
+  `unifi_read`. One risk per read: without it, the risky flows are left
+  out. Each flow's `policies[].name` is the rule that matched, `source` and
+  `destination` the real addresses.
 - **Who started it?** An alert "from <internet address> to <device>" is often
   the answer to a request the device made. Query the flows once more with
   `destination_ip: "<internet address>"` (`page_size: 10`): an `outgoing`
@@ -156,8 +163,9 @@ An alert names two addresses, not what happened. Trace it before reporting.
 
 ### 6. Switch ports
 
-Link state and speed, every switch, every run: `unifi_get_device_details`
-with `mac_address` (from step 2), `summary: true`, `include: "ports"`.
+Link state and speed, every switch, every run, in one `unifi_read`: a
+`calls` entry per switch below, each `unifi_get_device_details` with its
+`mac_address` (from step 2), `summary: true`, `include: "ports"`.
 Finding: a port below is down (`up: false`) or slower than listed. Read `up`
 first: an empty SFP+ port still says 10000.
 
@@ -241,18 +249,19 @@ report. It looks for what can't wait until the morning check. Outages aren't
 its job: Prometheus alerts on an offline device, an internet uplink and the
 switch ports that matter.
 
-Four calls, all with `within_hours: 3`. Runs are two hours apart, so an event
-can show up twice: report it once.
+Four reads, all with `within_hours: 3`, as four `calls` in one `unifi_read`.
+Runs are two hours apart, so an event can show up twice: report it once.
 
 1. `unifi_list_events` with `severities: ["HIGH", "VERY_HIGH"]`,
    `limit: 100`. Leave out the Known noise and `DEVICE_UNREACHABLE`. A
    `THREAT_DETECTED*` event doesn't name the rule that matched: judge it by
    the flows in 2. Report anything else.
-2. `unifi_get_traffic_flows` with `risk: "high"`, `page_size: 25`, then the
-   same with `risk: "medium"`. Judge by rule and direction, as in step 5 of
-   the Procedure. Leave out only reputation-list hits on an answer to a small,
-   regular request; the morning check counts those. A threat event without a
-   matching flow is reported as "cause unknown".
+2. `unifi_get_traffic_flows` with `risk: "high"`, `page_size: 25`, and the
+   same with `risk: "medium"` (two of the four calls). Judge by rule and
+   direction, as in step 5 of the Procedure. Leave out only reputation-list
+   hits on an answer to a small, regular request; the morning check counts
+   those. A threat event without a matching flow is reported as "cause
+   unknown".
 3. `unifi_list_events` with `categories: ["AUDIT"]`, `limit: 100`. Report
    access or a change by an account or from an address that step 4 of the
    Procedure doesn't expect, and any change to the firewall, a port forward, a
@@ -269,7 +278,7 @@ to the morning check. An item you would end with "no finding" isn't one.
 No findings left: respond with exactly `[SILENT]` and nothing else. Otherwise
 start with `Network watch:` and number the findings `N1.`, `N2.`, … the worst
 first, each number used once, with the details step 9 asks for. If one
-of the calls failed, nothing is known: follow the Verification section, never
+of the reads failed, nothing is known: follow the Verification section, never
 `[SILENT]`.
 
 ## Known noise
@@ -325,7 +334,7 @@ missing.
 A source you couldn't read is unknown, not healthy.
 
 - Before saying `all healthy`, check that every step returned data
-  (`success: true`).
+  (`success: true`), in each `result` of a batched read too.
 - In a scheduled run, when a step failed (a tool error, a timeout, a refused
   call), start the reply with `[CRON_FAILURE]` on its own line, then say
   which step failed and the error, followed by the report of what you did
