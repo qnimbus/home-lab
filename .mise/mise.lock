@@ -144,51 +144,51 @@ url = "https://github.com/google/go-containerregistry/releases/download/v0.22.1/
 url_api = "https://api.github.com/repos/google/go-containerregistry/releases/assets/543544437"
 
 [[tools.etcd]]
-version = "3.6.14"
+version = "3.7.5"
 backend = "aqua:etcd-io/etcd"
-specifiers = ["3.6.14"]
+specifiers = ["3.7.5"]
 
 [tools.etcd."platforms.linux-arm64"]
-checksum = "sha256:fa1b80565ee6fc2df1ae6f57a508b221f3ecc7d591c317c581cd8281b0842b3e"
+checksum = "sha256:f213bf7cad661ff125d07dae8f9453425861a214e27946eab7d71babba20b9db"
 checksum_source = "mise-versions"
-url = "https://github.com/etcd-io/etcd/releases/download/v3.6.14/etcd-v3.6.14-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/487552146"
+url = "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/887890501"
 
 [tools.etcd."platforms.linux-arm64-musl"]
-checksum = "sha256:fa1b80565ee6fc2df1ae6f57a508b221f3ecc7d591c317c581cd8281b0842b3e"
+checksum = "sha256:f213bf7cad661ff125d07dae8f9453425861a214e27946eab7d71babba20b9db"
 checksum_source = "mise-versions"
-url = "https://github.com/etcd-io/etcd/releases/download/v3.6.14/etcd-v3.6.14-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/487552146"
+url = "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/887890501"
 
 [tools.etcd."platforms.linux-x64"]
-checksum = "sha256:ffe840ff9295808e88cce2794a18a5ac87f12a5203c8314d0bf6aa119b41bac5"
+checksum = "sha256:c94423a71b2fd7ce4f291968ae7d7bc76194ee16b99d2d8a83001f25f64712b4"
 checksum_source = "mise-versions"
-url = "https://github.com/etcd-io/etcd/releases/download/v3.6.14/etcd-v3.6.14-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/487552183"
+url = "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/887890750"
 
 [tools.etcd."platforms.linux-x64-musl"]
-checksum = "sha256:ffe840ff9295808e88cce2794a18a5ac87f12a5203c8314d0bf6aa119b41bac5"
+checksum = "sha256:c94423a71b2fd7ce4f291968ae7d7bc76194ee16b99d2d8a83001f25f64712b4"
 checksum_source = "mise-versions"
-url = "https://github.com/etcd-io/etcd/releases/download/v3.6.14/etcd-v3.6.14-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/487552183"
+url = "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/887890750"
 
 [tools.etcd."platforms.macos-arm64"]
-checksum = "sha256:17b8639cf303fee6c35958278d557263215a9a8f8c15fd89022b5aa67091b228"
+checksum = "sha256:ad1349e367ea960e42d8a13921bec96ed6295024f57a4c287a2a27a73c38495a"
 checksum_source = "mise-versions"
-url = "https://github.com/etcd-io/etcd/releases/download/v3.6.14/etcd-v3.6.14-darwin-amd64.zip"
-url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/487552388"
+url = "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-darwin-amd64.zip"
+url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/887891324"
 
 [tools.etcd."platforms.macos-x64"]
-checksum = "sha256:17b8639cf303fee6c35958278d557263215a9a8f8c15fd89022b5aa67091b228"
+checksum = "sha256:ad1349e367ea960e42d8a13921bec96ed6295024f57a4c287a2a27a73c38495a"
 checksum_source = "mise-versions"
-url = "https://github.com/etcd-io/etcd/releases/download/v3.6.14/etcd-v3.6.14-darwin-amd64.zip"
-url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/487552388"
+url = "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-darwin-amd64.zip"
+url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/887891324"
 
 [tools.etcd."platforms.windows-x64"]
-checksum = "sha256:117a5c7cc0315984388ccffe1f3bd0e95fc2d5663440dea61c27d3fdc0e879b2"
+checksum = "sha256:48c4cf4a13823cef7715c13de14e1709c555476c3eb5d47944fcb942ee926b4b"
 checksum_source = "mise-versions"
-url = "https://github.com/etcd-io/etcd/releases/download/v3.6.14/etcd-v3.6.14-windows-amd64.zip"
-url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/487552231"
+url = "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-windows-amd64.zip"
+url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/887890911"
 
 [[tools.flux-operator]]
 version = "0.65.0"
