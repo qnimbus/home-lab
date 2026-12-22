@@ -381,6 +381,21 @@
   color: var(--md-accent-fg-color);
 }
 
+/* Plain-text tooltips (glossary terms, button titles): larger, airier text
+   than the theme's .55rem, and shown only after a short hover, so they don't
+   flash up while the pointer passes over the text. Hiding stays immediate. */
+
+[role="tooltip"] > .md-tooltip2__inner {
+  max-width: min(100vw - 1.6rem, 24rem);
+  padding: 0.4rem 0.6rem;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.md-tooltip2--active[role="tooltip"] {
+  transition-delay: 0.4s;
+}
+
 /* The theme's own dotted underline on abbr would double the one above */
 
 .md-typeset a.glossary-term abbr {
