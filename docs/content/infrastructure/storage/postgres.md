@@ -181,7 +181,7 @@ The key, `GARAGE_ACCESS_KEY` and `GARAGE_SECRET_KEY` in the `cloudnative-pg` 1Pa
 | --- | --- |
 | `PostgresBaseBackupMissed` | The last successful base backup is older than `POSTGRES_BACKUP_MAX_AGE_HOURS`, for an hour |
 | `WALArchiveBacklog` | More than 10 WAL files wait to be archived, for 15 minutes |
-| `PostgresDumpMissed` | No [NAS dump](#nas-dumps) has succeeded in 25 hours |
+| `PostgresDumpMissed` | No [NAS dump](#nas-dumps) has succeeded in 25 hours, for 15 minutes |
 
 - **An app that backs up less than daily must raise `POSTGRES_BACKUP_MAX_AGE_HOURS`** to its interval plus two hours, or the alert fires between backups. `mail-archiver`, weekly, sets `170`.
 - **A new database fires it too**, until its first base backup: `just k8s db-backup <namespace> <app>`.
@@ -219,7 +219,7 @@ The first two share [cloudnative-pg/ks.yaml](https://github.com/qnimbus/home-lab
 - **Apps wait for an operator through their HelmRelease, not their Kustomization.** Each component patches `dependsOn` onto the app's HelmRelease: `cloudnative-pg` or `dragonfly-operator`, in `database`. Renaming one of these HelmReleases therefore breaks every consumer; find them with `grep -rl "components/database/postgres\|components/database/dragonfly" kubernetes/apps --include=ks.yaml`.
 - **`plugin-barman-cloud` talks to the operator over mutual TLS.** Its chart creates a self-signed `Issuer` and two `Certificate`s, so it needs cert-manager's CRDs and webhook, but no `ClusterIssuer`. Its Kustomization has no `dependsOn` on `cert-manager`: bootstrap installs cert-manager before Flux starts, so it is always there.
 - **Dashboards reach Grafana two ways.** The CNPG chart only renders a ConfigMap (`monitoring.grafanaDashboard.create`), so [grafanadashboard.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/database/cloudnative-pg/operator/app/grafanadashboard.yaml) wraps it in a `GrafanaDashboard`. The Dragonfly chart renders its own `GrafanaDashboard` (`grafanaDashboard.grafanaOperator`). See [observability](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/README.md) for how Grafana selects them.
-- **The alert rules cover every `Cluster` in the cluster**, whichever namespace it is in: [prometheusrule.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/database/cloudnative-pg/operator/app/prometheusrule.yaml) reads the `cnpg_*` metrics the instances export. Backup alerting is the component's business, see [Caveats](#caveats).
+- **The alert rules cover every `Cluster` in the cluster**, whichever namespace it is in: [prometheusrule.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/database/cloudnative-pg/operator/app/prometheusrule.yaml) reads the `cnpg_*` metrics the instances export. Backup alerting is the component's business, see [Alerts](#alerts).
 
 ### Operating
 
