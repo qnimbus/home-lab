@@ -25,12 +25,27 @@ BGP { #bgp }
 :   Border Gateway Protocol. Used here to announce LoadBalancer VIPs from
     the nodes and the NAS to the UDM.
 
+cluster-apps { #cluster-apps }
+:   The top-level Flux Kustomization, which applies everything under
+    `kubernetes/apps` and patches cluster-wide defaults onto every
+    Kustomization and HelmRelease below it.
+
+cluster-settings { #cluster-settings }
+:   The ConfigMap in every namespace that Flux substitutes `${VAR}`
+    variables from, such as `${DOMAIN_APP}`. It comes from the
+    `cluster-settings` component.
+
 CNI { #cni }
 :   Container Network Interface, the plugin that gives pods their network.
     Here that is Cilium.
 
 CNPG { #cnpg }
 :   [CloudNative-PG](https://cloudnative-pg.io), the PostgreSQL operator.
+
+component { #component }
+:   A reusable Kustomize component under `kubernetes/components`, which an
+    app pulls in from its `ks.yaml`: a PostgreSQL cluster, a backed-up PVC, a
+    gateway login.
 
 CRD { #crd }
 :   CustomResourceDefinition. It adds a new resource kind to the Kubernetes
@@ -39,6 +54,11 @@ CRD { #crd }
 CSI { #csi }
 :   Container Storage Interface, the plugin API that storage drivers such as
     Ceph's implement to provision, attach and snapshot volumes.
+
+doco-cd { #doco-cd }
+:   The tool that deploys the NAS's Docker Compose stacks from this
+    repository: GitOps for the NAS. Upstream:
+    [kimdre/doco-cd](https://github.com/kimdre/doco-cd).
 
 DRA { #dra }
 :   Dynamic Resource Allocation, the Kubernetes API the Intel GPU driver uses
@@ -52,33 +72,78 @@ ECMP { #ecmp }
 :   Equal-Cost Multi-Path routing. The UDM spreads traffic for a VIP across
     every node that announces it.
 
-doco-cd { #doco-cd }
-:   [Docker Compose continuous deployment](https://github.com/kimdre/doco-cd).
-    It is GitOps for the NAS stacks.
-
 flate { #flate }
-:   [home-operations/flate](https://github.com/home-operations/flate). It
-    renders a Flux Kustomization locally, with components and substitutions,
-    exactly as Flux would.
+:   A tool that renders a Flux Kustomization locally, with components and
+    substitutions, exactly as Flux would. Upstream:
+    [home-operations/flate](https://github.com/home-operations/flate).
 
 FRR { #frr }
 :   [FRRouting](https://frrouting.org), the routing daemon that speaks BGP on
     the UDM and, in a container, on the NAS.
 
-Kopiur { #kopiur }
-:   [home-operations/kopiur](https://github.com/home-operations/kopiur), a
-    Kopia-based PVC backup operator with volume-populator restores.
+Garage { #garage }
+:   The S3-compatible object store on the NAS, in the `03-garage` stack, where
+    CNPG keeps its PostgreSQL backups. Upstream:
+    [garagehq.deuxfleurs.fr](https://garagehq.deuxfleurs.fr).
+
+Gateway API { #gateway-api }
+:   The Kubernetes API for routing traffic into the cluster, which Envoy
+    Gateway implements. There are two gateways: `envoy-internal` for the LAN
+    and `envoy-external` for the internet.
+
+HelmRelease { #helmrelease }
+:   The Flux resource that installs and upgrades a Helm chart, with its
+    values. Its chart comes from an `OCIRepository`.
+
+HTTPRoute { #httproute }
+:   The Gateway API resource that sends a hostname to an app's Service,
+    through one of the gateways. Each app keeps it in its own
+    `httproute.yaml`.
 
 konflate { #konflate }
 :   A Flux PR previewer that posts rendered diffs as comments and status checks.
 
+Kopiur { #kopiur }
+:   A Kopia-based PVC backup operator that also restores a PVC when it is
+    created. Upstream:
+    [home-operations/kopiur](https://github.com/home-operations/kopiur).
+
+Kustomization { #kustomization }
+:   A Flux `Kustomization` (a `ks.yaml`) applies a path from the repository,
+    with its dependencies, substitutions and components. Not to be confused
+    with a Kustomize `kustomization.yaml`, which lists the manifests in a
+    folder; the Flux Kustomization's path points at one.
+
+LACP { #lacp }
+:   Link Aggregation Control Protocol (802.3ad), which bonds two links into
+    one. The nodes and the NAS bond their two 10 GbE ports this way, as
+    `bond-storage`.
+
+LiteLLM { #litellm }
+:   The gateway every model and MCP call goes through; apps hold a LiteLLM
+    key, never a provider key. Upstream:
+    [BerriAI/litellm](https://github.com/BerriAI/litellm).
+
+MCP { #mcp }
+:   Model Context Protocol, the protocol through which an LLM agent calls
+    tools. The cluster's MCP servers sit behind LiteLLM.
+
+MTU { #mtu }
+:   Maximum Transmission Unit, the largest packet a link carries. The
+    storage network uses 9000 (jumbo frames), the other networks 1500.
+
 NUT { #nut }
-:   [Network UPS Tools](https://networkupstools.org). The UPS serves its
-    status over NUT, and `nut-exporter` turns it into metrics.
+:   [Network UPS Tools](https://networkupstools.org), the protocol the two
+    UPSes serve their status over. `nut-exporter` turns it into metrics.
 
 OCI { #oci }
 :   Open Container Initiative, the standard for container images and the
-    registries that serve them, such as Zot and Spegel.
+    registries that serve them. Helm charts are pulled from OCI registries too,
+    through an `OCIRepository`.
+
+OCIRepository { #ocirepository }
+:   The Flux resource that pulls a Helm chart from an OCI registry and pins
+    its version. Each app keeps it in its own `ocirepository.yaml`.
 
 OIDC { #oidc }
 :   OpenID Connect, the login protocol on top of OAuth 2.0. Pocket ID is the
@@ -90,7 +155,17 @@ OOM { #oom }
     limit (an OOM kill), which the `OomKilled` alert reports.
 
 OSD { #osd }
-:   Object Storage Daemon. One Ceph OSD runs per Micron NVMe drive.
+:   Object Storage Daemon, the Ceph process that stores data on one drive.
+    Each node gives one NVMe drive to Ceph, so there is one OSD per node.
+
+Pocket ID { #pocket-id }
+:   The identity provider, which signs people in with passkeys; apps sign in
+    through it over OIDC. Upstream: [pocket-id.org](https://pocket-id.org).
+
+Pod Security Standards { #pod-security-standards }
+:   The Kubernetes levels `privileged`, `baseline` and `restricted` (PSS) that
+    limit what a pod may ask of its host. Each namespace's level is set by
+    labels on its Namespace.
 
 PVC { #pvc }
 :   PersistentVolumeClaim, an app's request for a volume. Most are backed by
@@ -105,9 +180,17 @@ schematic { #schematic }
     extensions and kernel arguments). Its content hash selects the installer
     image.
 
+special vdev { #special-vdev }
+:   A ZFS vdev that holds a pool's metadata on faster disks. The NAS's
+    data pool has a mirrored pair of NVMe drives as its special vdev.
+
+Spegel { #spegel }
+:   A peer-to-peer image mirror: a node pulls an image from another node that
+    has it, before going to the registry. Upstream: [spegel.dev](https://spegel.dev).
+
 tuppr { #tuppr }
-:   [home-operations/tuppr](https://github.com/home-operations/tuppr), the
-    Talos and Kubernetes upgrade controller.
+:   The controller that upgrades Talos and Kubernetes on the nodes. Upstream:
+    [home-operations/tuppr](https://github.com/home-operations/tuppr).
 
 UDM { #udm }
 :   UniFi Dream Machine (Pro Max), the router and firewall.
@@ -118,3 +201,7 @@ VIP { #vip }
 WAL { #wal }
 :   Write-Ahead Log, PostgreSQL's change log. CNPG archives it next to the base backups,
     in Garage on the NAS, for point-in-time recovery.
+
+ZFS { #zfs }
+:   The filesystem and volume manager of the NAS, which pools its disks,
+    snapshots its datasets and checks every block it reads.

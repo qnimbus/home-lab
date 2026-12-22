@@ -3,27 +3,45 @@
 *[app-template]: The bjw-s Helm chart almost every app is deployed with.
 *[ASN]: Autonomous System Number, the identifier of a BGP speaker.
 *[BGP]: Border Gateway Protocol.
+*[cluster-apps]: The top-level Flux Kustomization, which applies everything under kubernetes/apps and patches cluster-wide defaults onto every Kustomization and HelmRelease below it.
+*[cluster-settings]: The ConfigMap in every namespace that Flux substitutes ${VAR} variables from, such as ${DOMAIN_APP}.
 *[CNI]: Container Network Interface, the plugin that gives pods their network.
 *[CNPG]: CloudNative-PG, the PostgreSQL operator.
+*[component]: A reusable Kustomize component under kubernetes/components, which an app pulls in from its ks.yaml: a PostgreSQL cluster, a backed-up PVC, a gateway login.
 *[CRD]: CustomResourceDefinition.
 *[CSI]: Container Storage Interface, the plugin API that storage drivers such as Ceph's implement to provision, attach and snapshot volumes.
+*[doco-cd]: The tool that deploys the NAS's Docker Compose stacks from this repository: GitOps for the NAS.
 *[DRA]: Dynamic Resource Allocation, the Kubernetes API the Intel GPU driver uses to hand iGPUs to pods.
 *[DSR]: Direct Server Return.
 *[ECMP]: Equal-Cost Multi-Path routing.
-*[doco-cd]: Docker Compose continuous deployment.
-*[flate]: home-operations/flate.
+*[flate]: A tool that renders a Flux Kustomization locally, with components and substitutions, exactly as Flux would.
 *[FRR]: FRRouting, the routing daemon that speaks BGP on the UDM and, in a container, on the NAS.
-*[Kopiur]: home-operations/kopiur, a Kopia-based PVC backup operator with volume-populator restores.
+*[Garage]: The S3-compatible object store on the NAS, in the 03-garage stack, where CNPG keeps its PostgreSQL backups.
+*[Gateway API]: The Kubernetes API for routing traffic into the cluster, which Envoy Gateway implements.
+*[HelmRelease]: The Flux resource that installs and upgrades a Helm chart, with its values.
+*[HTTPRoute]: The Gateway API resource that sends a hostname to an app's Service, through one of the gateways.
 *[konflate]: A Flux PR previewer that posts rendered diffs as comments and status checks.
-*[NUT]: Network UPS Tools.
-*[OCI]: Open Container Initiative, the standard for container images and the registries that serve them, such as Zot and Spegel.
+*[Kopiur]: A Kopia-based PVC backup operator that also restores a PVC when it is created.
+*[Kustomization]: A Flux Kustomization (a ks.yaml) applies a path from the repository, with its dependencies, substitutions and components.
+*[LACP]: Link Aggregation Control Protocol (802.3ad), which bonds two links into one.
+*[LiteLLM]: The gateway every model and MCP call goes through; apps hold a LiteLLM key, never a provider key.
+*[MCP]: Model Context Protocol, the protocol through which an LLM agent calls tools.
+*[MTU]: Maximum Transmission Unit, the largest packet a link carries.
+*[NUT]: Network UPS Tools, the protocol the two UPSes serve their status over.
+*[OCI]: Open Container Initiative, the standard for container images and the registries that serve them.
+*[OCIRepository]: The Flux resource that pulls a Helm chart from an OCI registry and pins its version.
 *[OIDC]: OpenID Connect, the login protocol on top of OAuth 2.0.
 *[OOM]: Out Of Memory.
-*[OSD]: Object Storage Daemon.
+*[OSD]: Object Storage Daemon, the Ceph process that stores data on one drive.
+*[Pocket ID]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
+*[Pod Security Standards]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.
 *[PVC]: PersistentVolumeClaim, an app's request for a volume.
 *[RBD]: RADOS Block Device, Ceph's block storage.
 *[schematic]: A Talos Image Factory definition (system extensions and kernel arguments).
-*[tuppr]: home-operations/tuppr, the Talos and Kubernetes upgrade controller.
+*[special vdev]: A ZFS vdev that holds a pool's metadata on faster disks.
+*[Spegel]: A peer-to-peer image mirror: a node pulls an image from another node that has it, before going to the registry.
+*[tuppr]: The controller that upgrades Talos and Kubernetes on the nodes.
 *[UDM]: UniFi Dream Machine (Pro Max), the router and firewall.
 *[VIP]: Virtual IP.
 *[WAL]: Write-Ahead Log, PostgreSQL's change log.
+*[ZFS]: The filesystem and volume manager of the NAS, which pools its disks, snapshots its datasets and checks every block it reads.
