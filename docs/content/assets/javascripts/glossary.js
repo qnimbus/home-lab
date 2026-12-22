@@ -6,15 +6,16 @@
 // styled `.glossary-term`; the rest keep only the tooltip. A term and its
 // plural share their tooltip, so they count as one. Headings and existing
 // links are left alone. The anchor is the slug of the form on the page
-// (#crds); on the Glossary page a plural's missing anchor falls back to the
-// singular's (#crd), which docs/scripts/glossary.py checks is the term's slug.
+// (#crds, #upses); on the Glossary page a plural's missing anchor falls back to
+// the singular's (#crd, #ups), which docs/scripts/glossary.py checks is the term's slug.
 document$.subscribe(() => {
   const glossary = "/reference/glossary/";
 
   if (location.pathname.endsWith(glossary)) {
     const id = decodeURIComponent(location.hash.slice(1));
     if (id && !document.getElementById(id) && id.endsWith("s")) {
-      document.getElementById(id.slice(0, -1))?.scrollIntoView();
+      const singular = id.endsWith("es") && document.getElementById(id.slice(0, -2));
+      (singular || document.getElementById(id.slice(0, -1)))?.scrollIntoView();
     }
     return;
   }

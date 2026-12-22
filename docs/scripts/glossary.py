@@ -7,8 +7,8 @@
 
 Every page gets that file appended (pymdownx.snippets `auto_append`), so the
 abbr extension turns each term in the prose into an <abbr> whose tooltip is
-the first sentence of its definition. A term that doesn't end in "s" or "S" also
-gets its plural, `<term>s`, with the same tooltip. assets/javascripts/glossary.js
+the first sentence of its definition. Each term also gets its plural, with the
+same tooltip: `<term>s`, or `<term>es` when it ends in "s" (UPS, UPSes). assets/javascripts/glossary.js
 then links the first one on each page to its entry, at /reference/glossary/#<id>.
 
 An entry is a definition-list term with its anchor, `CNPG { #cnpg }`, followed
@@ -82,8 +82,7 @@ def main() -> None:
     forms = []
     for term, tip in entries:
         forms.append((term, tip))
-        if not term.lower().endswith("s"):
-            forms.append((f"{term}s", tip))
+        forms.append((f"{term}es" if term.lower().endswith("s") else f"{term}s", tip))
     body = HEADER + "".join(f"*[{form}]: {tip}\n" for form, tip in forms)
     current = OUT.read_text() if OUT.exists() else ""
     if check:

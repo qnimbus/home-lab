@@ -9,7 +9,9 @@
 *[BGP]: Border Gateway Protocol.
 *[BGPs]: Border Gateway Protocol.
 *[cluster-apps]: The top-level Flux Kustomization, which applies everything under kubernetes/apps and patches cluster-wide defaults onto every Kustomization and HelmRelease below it.
+*[cluster-appses]: The top-level Flux Kustomization, which applies everything under kubernetes/apps and patches cluster-wide defaults onto every Kustomization and HelmRelease below it.
 *[cluster-settings]: The ConfigMap in every namespace that Flux substitutes ${VAR} variables from, such as ${DOMAIN_APP}.
+*[cluster-settingses]: The ConfigMap in every namespace that Flux substitutes ${VAR} variables from, such as ${DOMAIN_APP}.
 *[CNI]: Container Network Interface, the plugin that gives pods their network.
 *[CNIs]: Container Network Interface, the plugin that gives pods their network.
 *[CNPG]: CloudNative-PG, the PostgreSQL operator.
@@ -43,6 +45,7 @@
 *[Gateway API]: The Kubernetes API for routing traffic into the cluster, which Envoy Gateway implements.
 *[Gateway APIs]: The Kubernetes API for routing traffic into the cluster, which Envoy Gateway implements.
 *[GitOps]: Running infrastructure from what is in Git: a merge to main is the deploy, and controllers (Flux, doco-cd) make the cluster and the NAS match the repository.
+*[GitOpses]: Running infrastructure from what is in Git: a merge to main is the deploy, and controllers (Flux, doco-cd) make the cluster and the NAS match the repository.
 *[HelmRelease]: The Flux resource that installs and upgrades a Helm chart, with its values.
 *[HelmReleases]: The Flux resource that installs and upgrades a Helm chart, with its values.
 *[HTTPRoute]: The Gateway API resource that sends a hostname to an app's Service, through one of the gateways.
@@ -63,6 +66,8 @@
 *[MTUs]: Maximum Transmission Unit, the largest packet a link carries.
 *[NUT]: Network UPS Tools, the protocol the two UPSes serve their status over.
 *[NUTs]: Network UPS Tools, the protocol the two UPSes serve their status over.
+*[NVMe]: The interface of fast SSDs on the PCIe bus.
+*[NVMes]: The interface of fast SSDs on the PCIe bus.
 *[OCI]: Open Container Initiative, the standard for container images and the registries that serve them.
 *[OCIs]: Open Container Initiative, the standard for container images and the registries that serve them.
 *[OCIRepository]: The Flux resource that pulls a Helm chart from an OCI registry and pins its version.
@@ -76,6 +81,7 @@
 *[Pocket ID]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
 *[Pocket IDs]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
 *[Pod Security Standards]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.
+*[Pod Security Standardses]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.
 *[PushSecret]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
 *[PushSecrets]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
 *[PVC]: PersistentVolumeClaim, an app's request for a volume.
@@ -86,6 +92,8 @@
 *[Renovates]: The bot that opens a pull request for every new version of a chart, image, GitHub Action or tool the repository pins.
 *[schematic]: A Talos Image Factory definition (system extensions and kernel arguments).
 *[schematics]: A Talos Image Factory definition (system extensions and kernel arguments).
+*[SFP]: Small form-factor pluggable, a port that takes a fibre or copper module; SFP+ is its 10 GbE version.
+*[SFPs]: Small form-factor pluggable, a port that takes a fibre or copper module; SFP+ is its 10 GbE version.
 *[special vdev]: A ZFS vdev that holds a pool's metadata on faster disks.
 *[special vdevs]: A ZFS vdev that holds a pool's metadata on faster disks.
 *[Spegel]: A peer-to-peer image mirror: a node pulls an image from another node that has it, before going to the registry.
@@ -94,8 +102,13 @@
 *[tupprs]: The controller that upgrades Talos and Kubernetes on the nodes.
 *[UDM]: UniFi Dream Machine (Pro Max), the router and firewall.
 *[UDMs]: UniFi Dream Machine (Pro Max), the router and firewall.
+*[UPS]: Uninterruptible power supply.
+*[UPSes]: Uninterruptible power supply.
 *[VIP]: Virtual IP.
 *[VIPs]: Virtual IP.
+*[VLAN]: Virtual LAN, a network kept apart from the others on the same switches.
+*[VLANs]: Virtual LAN, a network kept apart from the others on the same switches.
 *[WAL]: Write-Ahead Log, PostgreSQL's change log.
 *[WALs]: Write-Ahead Log, PostgreSQL's change log.
 *[ZFS]: The filesystem and volume manager of the NAS, which pools its disks, snapshots its datasets and checks every block it reads.
+*[ZFSes]: The filesystem and volume manager of the NAS, which pools its disks, snapshots its datasets and checks every block it reads.

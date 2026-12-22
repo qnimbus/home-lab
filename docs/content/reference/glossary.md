@@ -7,7 +7,8 @@ description: Terms and acronyms used in these docs
 Each term below is marked wherever it appears in the prose of this site: its
 first use on a page links here, and every use shows the first sentence of its
 definition as a tooltip. Terms match exactly, case included, and not inside
-code. A term's plural, the term with an "s", matches too.
+code. A term's plural matches too: the term with an "s", or "es" when it
+ends in "s".
 
 Adding a term: write it with its slug as anchor, `Term { #term }`, make its
 first sentence stand on its own, and run
@@ -159,6 +160,10 @@ NUT { #nut }
 :   [Network UPS Tools](https://networkupstools.org), the protocol the two
     UPSes serve their status over. `nut-exporter` turns it into metrics.
 
+NVMe { #nvme }
+:   The interface of fast SSDs on the PCIe bus. Every node's system disk and
+    Ceph drive is one, as are the NAS's special vdev and boot disk.
+
 OCI { #oci }
 :   Open Container Initiative, the standard for container images and the
     registries that serve them. Helm charts are pulled from OCI registries too,
@@ -213,6 +218,11 @@ schematic { #schematic }
     extensions and kernel arguments). Its content hash selects the installer
     image.
 
+SFP { #sfp }
+:   Small form-factor pluggable, a port that takes a fibre or copper module;
+    SFP+ is its 10 GbE version. Each node and the NAS bond two of
+    them into the storage network.
+
 special vdev { #special-vdev }
 :   A ZFS vdev that holds a pool's metadata on faster disks. The NAS's
     data pool has a mirrored pair of NVMe drives as its special vdev.
@@ -228,8 +238,17 @@ tuppr { #tuppr }
 UDM { #udm }
 :   UniFi Dream Machine (Pro Max), the router and firewall.
 
+UPS { #ups }
+:   Uninterruptible power supply. Two UniFi UPSes keep the rack running
+    through a power cut, and report their state over NUT.
+
 VIP { #vip }
 :   Virtual IP. An address announced over BGP rather than bound to one host.
+
+VLAN { #vlan }
+:   Virtual LAN, a network kept apart from the others on the same switches.
+    There are ten, from SkyNet (10) for the household to Storage (200) for
+    Ceph and the NAS mounts.
 
 WAL { #wal }
 :   Write-Ahead Log, PostgreSQL's change log. CNPG archives it next to the base backups,
