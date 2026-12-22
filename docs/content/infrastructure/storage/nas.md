@@ -15,6 +15,7 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `AI/models` | Models for the [llama.cpp stack](../../platforms/docker/index.md) | POSIX | `apps:builtin_administrators` | Local, read-only in the containers |
 | `Apps` | Data of apps that run on the NAS, one `<app>/` each | POSIX | `apps:builtin_administrators` | Local |
 | `Apps/garage` | The buckets of [Garage](../../platforms/docker/index.md#03-garage), in `meta/` and `data/`. A dataset of its own for its snapshots | POSIX | `apps:builtin_administrators` | Local, through Garage's S3 API |
+| `Apps/zot` | The image cache of [zot](../../platforms/docker/index.md#04-zot). A dataset of its own for its quota, 100 GiB | POSIX | `apps:builtin_administrators` | Local, through zot |
 | `Backup` | Nothing itself, only the datasets below | NFSv4 | `root:builtin_administrators` | Local |
 | `Backup/Apps` | Backups the cluster's apps write, one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
 | `Backup/Database` | [Postgres dumps](postgres.md#nas-dumps), one `<app>/` each | NFSv4 | `kubernetes:kubernetes` | NFS |
@@ -175,7 +176,7 @@ All tasks use the `Backblaze B2` credentials, folder `/` unless the table says o
 - **_Keep last_ counts runs, not days or changes.** A run that finds nothing new is a copy too, so 3 on a nightly task goes back three nights. Every copy shares its unchanged data with the others, so a higher number only costs the space of what changed or was deleted in between.
 - **B2 needs a patch.** TrueNAS itself only offers Storj for these tasks. [truenas-truecloud-patch](https://github.com/sudolulo/truenas-truecloud-patch), in `Tools`, adds B2 and is applied again at every boot. Check that the tasks still run after every TrueNAS update.
 - **The nightly tasks avoid 02:00–03:00**, the hour that is skipped or repeated when the clocks change. `B2 - Backup Database` runs after the Postgres dumps, which start at 03:00 in winter and 04:00 in summer.
-- **A task doesn't back up child datasets.** With _Use snapshot_ on, restic reads the snapshot of the dataset that holds the source path, and a child dataset appears there as an empty folder, without an error. So every dataset gets a task of its own: `Apps/garage` has one, `Apps` has none. A later app in `Apps` gets its own dataset and task, with `/<app>` as the folder in `vwn-io-truenas-apps`.
+- **A task doesn't back up child datasets.** With _Use snapshot_ on, restic reads the snapshot of the dataset that holds the source path, and a child dataset appears there as an empty folder, without an error. So every dataset gets a task of its own: `Apps/garage` has one, `Apps` has none, and `Apps/zot` needs none because its cache refills itself. A later app in `Apps` whose data must be kept gets its own dataset and task, with `/<app>` as the folder in `vwn-io-truenas-apps`.
 - **restic refuses to back up an empty folder**, so `Backup/Devices` keeps its `README.md` until it holds a device's backup.
 - **A bucket can't be renamed.** After renaming a dataset, a bucket with the new name means a new restic repository, which uploads the whole dataset again; the old bucket keeps its data until it is deleted.
 - **Each run reads the whole dataset**, changed or not, because every run starts from a new snapshot path. That is why the NAS is busy, and its CPU warm, after midnight.

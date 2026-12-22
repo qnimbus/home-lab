@@ -27,3 +27,17 @@ spec:
         job: truenas-smartctl-exporter
       targets:
         - "${NAS_LAN_HOST}:9633"
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/monitoring.coreos.com/scrapeconfig_v1alpha1.json
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: truenas-zot
+spec:
+  scrapeInterval: 60s
+  staticConfigs:
+    - labels:
+        instance: truenas
+        job: zot
+      targets:
+        - "${NAS_HOST}:5000"
