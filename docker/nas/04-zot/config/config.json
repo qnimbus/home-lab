@@ -21,7 +21,9 @@
             }
           ],
           "manifestCheckTimeout": "10s",
+          "maxConcurrentStreams": 1024,
           "onDemand": true,
+          "reqConcurrent": 16,
           "stream": true,
           "tlsVerify": true,
           "urls": ["https://registry-1.docker.io"]
@@ -34,7 +36,9 @@
             }
           ],
           "manifestCheckTimeout": "10s",
+          "maxConcurrentStreams": 1024,
           "onDemand": true,
+          "reqConcurrent": 16,
           "stream": true,
           "tlsVerify": true,
           "urls": ["https://ghcr.io"]
@@ -47,7 +51,9 @@
             }
           ],
           "manifestCheckTimeout": "10s",
+          "maxConcurrentStreams": 1024,
           "onDemand": true,
+          "reqConcurrent": 16,
           "stream": true,
           "tlsVerify": true,
           "urls": ["https://registry.k8s.io"]
@@ -60,7 +66,9 @@
             }
           ],
           "manifestCheckTimeout": "10s",
+          "maxConcurrentStreams": 1024,
           "onDemand": true,
+          "reqConcurrent": 16,
           "stream": true,
           "tlsVerify": true,
           "urls": ["https://quay.io"]
