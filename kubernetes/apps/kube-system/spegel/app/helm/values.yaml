@@ -2,3 +2,12 @@
 spegel:
   containerdSock: /run/containerd/containerd.sock
   containerdRegistryConfigPath: /etc/cri/conf.d/hosts
+  # Keeps the zot mirrors Talos writes. Spegel only looks for them under the registries named
+  # here; "_default" (without https://) covers every other registry.
+  mirroredRegistries:
+    - _default
+    - https://docker.io
+    - https://ghcr.io
+    - https://quay.io
+    - https://registry.k8s.io
+  prependExisting: true
