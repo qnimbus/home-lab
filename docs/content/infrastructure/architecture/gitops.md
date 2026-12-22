@@ -122,7 +122,7 @@ Every namespace gets a Flux `Provider` and `Alert` from the [`alerts` component]
 Most updates wait for someone to merge them. A few kinds Renovate merges itself, in two ways:
 
 - **As a pull request, once `validate` passes** (`automergeType: pr`): digest updates of trusted images (bjw-s, home-operations, onedr0p and this repository's own), Traefik digests a day old, patch updates of the media and downloads apps a day old, kube-prometheus-stack minor and patch updates on Monday mornings, and CNPG's PostgreSQL digests on Monday between 06:00 and 10:00.
-- **Straight onto `main`, without a pull request or any check** (`automergeType: branch`, `ignoreTests`): GitHub Actions minor, patch and digest updates (three days old, at once for `actions/*` and `renovatebot/*`), Grafana dashboard revisions, and Renovate preset updates. These only touch workflows and dashboards, not what Flux or doco-cd deploys.
+- **Straight onto `main`, without a pull request or any check** (`automergeType: branch`, `ignoreTests`): GitHub Actions minor, patch and digest updates (three days old, at once for `actions/*` and `renovatebot/*`), Grafana dashboard revisions, and Renovate preset updates. GitHub Actions and presets only change workflows and Renovate's own config. A dashboard revision is a `GrafanaDashboard` under `kubernetes/`, so Flux applies it to the cluster with no check first.
 
 The rules are in [`.renovaterc.json5`](https://github.com/qnimbus/home-lab/blob/main/.renovaterc.json5). An image whose compromise would reach credentials never gets one ([Renovate conventions](../../reference/conventions/renovate.md#a-three-day-hold-where-a-bad-release-costs-most)).
 
