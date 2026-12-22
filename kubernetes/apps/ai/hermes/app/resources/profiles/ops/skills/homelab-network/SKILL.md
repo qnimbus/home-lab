@@ -1,7 +1,7 @@
 ---
 name: homelab-network
 description: Read-only health and security check of the home-lab's UniFi network.
-version: 1.1.1
+version: 1.2.0
 metadata:
   hermes:
     tags: [unifi, network, security, homelab]
@@ -28,14 +28,17 @@ Not for: the cluster (`homelab-health`), or Home Assistant.
 
 ## Quick reference
 
-- The UniFi tools are deferred: find `unifi_execute` with `tool_search`, then
-  run it with `tool_call` and the exact name it returned. Nearly every UniFi
-  tool runs through it, with the tool's name in `tool` and its parameters in
-  `arguments`:
+- The UniFi tools are deferred: find `unifi_read` with `tool_search`, then
+  run it with `tool_call` and the exact name it returned. Every UniFi read
+  in this skill runs through it, with the tool's name in `tool` and its
+  parameters in `arguments` (only `unifi_tool_index`, below, is called
+  directly):
   `{"tool": "unifi_list_events", "arguments": {"within_hours": 24}}`.
-- **Only call tools whose name starts with `unifi_get_` or `unifi_list_`.**
-  `unifi_execute` runs writes too, and some of their gates are open. Never
-  archive, block, rename, restart or update anything from this skill.
+- **Only use `unifi_read`, and only for tools whose name starts with
+  `unifi_get_` or `unifi_list_`.** It refuses any tool that changes
+  something before it reaches the controller. Never look for `unifi_change`
+  or `unifi_disrupt`, and never archive, block, rename, restart or update
+  anything from this skill.
 - Pass only the arguments named here: an unknown one is refused, and the
   error lists the valid ones. For another tool's parameters, call
   `unifi_tool_index` with its `name` and `include_schemas: true`. Never call
