@@ -185,7 +185,7 @@
     {
       // Rebuilds of the same Postgres version (base OS updates). A merge restarts
       // every app's single-instance cluster at once, so merge only in a quiet
-      // window that starts after the last nightly base backup (03:50 UTC) and NAS
+      // window that starts after the last nightly base backup (litellm's, 04:25 UTC) and NAS
       // dump (02:00 UTC). The PR itself opens straight away
       description: "Auto-merge CNPG PostgreSQL digests weekly",
       matchDatasources: ["docker"],
