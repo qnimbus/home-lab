@@ -30,17 +30,21 @@ How the cluster mounts the NAS is on [Storage](index.md#the-nas).
 | `truecloud-cache` | Cache of the off-site tasks | POSIX | `root:root` | Local |
 | `Unsorted` | Old data, still to be sorted | NFSv4 | `root:builtin_administrators` | SMB |
 
-`ix-apps` and the hidden datasets belong to TrueNAS.
+TrueNAS creates and manages three more datasets itself. Leave them alone: don't share them, snapshot them or put data in them.
+
+- **`ix-apps`**, mounted at `/mnt/.ix-apps`: Docker's images, containers and volumes, for the [Compose stacks](../../platforms/docker/index.md).
+- **`.system`**: TrueNAS's own logs, configuration database and Samba state.
+- **`.ix-virt`**: TrueNAS's virtual machines and containers. Empty, because none run.
 
 ### Where new data goes
 
-- **Name a dataset after what it holds**, not after what uses it.
-- **`Apps` is for apps that run on the NAS itself**, as a [Docker stack](../../platforms/docker/index.md). An app in the cluster keeps its live data in the cluster, and only its backups go to the NAS.
-- **`Backup` holds only copies.** Data that exists nowhere else gets a dataset of its own.
-- **A device that backs up to `Devices` gets its own user and folder**, and that user can change only that folder, so one infected device can't wipe the others' backups.
-- **Give `builtin_users` access only where the cluster may come too.** Data that only people need goes to `builtin_administrators`, or a group of its own.
-- **Downloads stay in `Media`.** Hardlinks and instant moves don't work between datasets, so a separate one would turn every import into a full copy.
-- **An NFS export doesn't include child datasets.** A child needs an export of its own, so give apps that share one export a folder each, not a dataset each.
+- **Name a dataset after the data, not the app that uses it:** `Documents`, not `Paperless`. The data outlives the app, and another app may use it too.
+- **`Apps` is only for apps that run on the NAS as a [Docker stack](../../platforms/docker/index.md).** An app in the cluster gets no folder there. Its own data lives in a cluster volume, and its backups go under `Backup`. Data that people use as well, such as `Media` and `Documents`, gets a dataset named after what it holds.
+- **`Backup` holds only copies of data that also exists somewhere else.** Its snapshots, and how long they are kept, assume that the original is elsewhere. Data that exists only on the NAS gets a dataset of its own, outside `Backup`, with snapshots and an off-site task of its own.
+- **Each device that backs up to the `Devices` share gets its own NAS user, and a folder only that user can write to.** A device infected with ransomware can then encrypt or delete its own backups, but not another device's.
+- **Giving `builtin_users` access also gives it to the cluster**, because the cluster's `kubernetes` user is a member of that group. For data only people may reach, use `builtin_administrators` or a group of its own.
+- **Downloads stay in `Media` (`Media/downloads`), next to the library.** Sonarr and Radarr move a finished download into `movies` or `tv`, which is instant inside one dataset. Between two datasets, a move becomes a full copy and a hardlink fails.
+- **An NFS export doesn't show child datasets.** A child dataset appears through its parent's export as an empty folder. That's why the apps backing up to `Backup/Apps` each get a folder in it, not a child dataset.
 
 ## Permissions
 
