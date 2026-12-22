@@ -7,7 +7,7 @@ description: What is backed up, where to and how often, and the kopiur component
 | What | Tool | Destination | When (UTC) | Kept |
 | --- | --- | --- | --- | --- |
 | App volumes (`components/kopiur/backup`) | [kopiur](https://github.com/home-operations/kopiur) (kopia) | NAS, `/mnt/tank/Backup/Kopiur` | Hourly, at a stable minute per app | 24 hourly, 7 daily, 4 weekly, and always the latest 3 |
-| Postgres base backups and WAL ([PostgreSQL](postgres.md#backups)) | CNPG, Barman Cloud plugin | Garage on the NAS, `cnpg` bucket; copied to B2 every 2 hours | Daily base backup at 04:40, WAL continuously | 14 days by default |
+| Postgres base backups and WAL ([PostgreSQL](postgres.md#backups)) | CNPG, Barman Cloud plugin | Garage on the NAS, `cnpg` bucket; copied to B2 every 2 hours | Base backup daily at a time per app (`POSTGRES_BACKUP_SCHEDULE`, default 04:40), mail-archiver's weekly; WAL continuously | 14 days by default, mail-archiver 7 |
 | Postgres dumps ([PostgreSQL](postgres.md#nas-dumps)) | `pg_dump` CronJob | NAS, `/mnt/tank/Backup/Database` | Daily at 02:00 | 7 daily, 4 weekly, 6 monthly |
 | The gateways' TLS certificates | `PushSecret` | 1Password | On every change | Until deleted by hand |
 
@@ -105,7 +105,7 @@ kubectl patch pvc <claim> -n <namespace> --type merge \
 
 kopia skips reading a file whose size and modification time match the previous snapshot, and reuses the old content. A program that overwrites a file in place without moving its mtime is therefore backed up stale, and the backup still reports success. A CSI snapshot (`copyMethod: Snapshot`) doesn't help: the comparison is against the previous kopia snapshot. kopiur confirmed this for MariaDB/InnoDB, whose redo log and Aria logs are rewritten in place while their mtime stays old.
 
-No app on this component needs a fix. Their databases are SQLite, which writes through `write()` and so updates the mtime. The apps with a real database server (`n8n`, `firefly`, `paperless`) use the [postgres component](postgres.md), which CNPG backs up with Barman, not kopia.
+No app on this component needs a fix. Their databases are SQLite, which writes through `write()` and so updates the mtime. The apps with a real database server (`firefly`, `litellm`, `n8n`, `paperless`) use the [postgres component](postgres.md), which CNPG backs up with Barman, not kopia.
 
 An app that keeps such files on its volume (MariaDB/MySQL, or anything that preallocates a file and writes to it through `mmap`) needs `SnapshotPolicy.spec.upload.forceHashPercent: 100`. kopia then re-reads and re-hashes every file on every run. Lower values pick files at random and only bound how long one can stay stale. The cost is a full read of the volume per backup; unchanged data is still not uploaded again. Set it in that app's `ks.yaml`, not for every app:
 
