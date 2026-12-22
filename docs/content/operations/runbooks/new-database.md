@@ -2,7 +2,7 @@
 description: Give an app its own Postgres or Dragonfly, the first time without a backup to restore from
 ---
 
-# New database
+# New Database
 
 Give an app its own Postgres or Dragonfly, the first time without a backup to restore from.
 

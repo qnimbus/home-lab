@@ -2,7 +2,7 @@
 description: kguardian's image vulnerability scanning, turned on and off again after the broker kept running out of memory
 ---
 
-# kguardian supply-chain scanning
+# kguardian Supply-Chain Scanning
 
 On 2026-12-06 kguardian's supply-chain scanning was turned on: it lists the
 packages in every running container, matches them against a vulnerability

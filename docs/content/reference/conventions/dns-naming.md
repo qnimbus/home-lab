@@ -2,7 +2,7 @@
 description: Which DNS zone a new hostname goes under
 ---
 
-# DNS naming
+# DNS Naming
 
 Which zone a new hostname goes under: decided by what answers at the
 address, and which network that address is on.

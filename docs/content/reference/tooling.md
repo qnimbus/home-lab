@@ -2,7 +2,7 @@
 description: The workstation tools mise pins, the pre-commit hooks, validating by hand, and what each GitHub workflow does
 ---
 
-# Tooling & validation
+# Tooling & Validation
 
 The repository is infrastructure, not an application: "correct" means the manifests render and lint cleanly. That is checked in three places: the pre-commit hooks on your machine, the `validate` workflow on every pull request, and [konflate](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/flux-system/konflate) in the cluster, which renders each pull request with flate and posts the diff.
 

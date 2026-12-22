@@ -2,7 +2,7 @@
 description: Warnings and alerts that fire routinely and are not a problem, and how to tell when they are
 ---
 
-# Known noise
+# Known Noise
 
 What fires routinely and resolves on its own, and when it stops being noise.
 The [health check](../runbooks/health-check.md)'s `warning-events.sh` drops

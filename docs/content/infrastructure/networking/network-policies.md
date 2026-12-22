@@ -2,7 +2,7 @@
 description: Which pods have a Cilium network policy, why, which still need one, and how to write and test one
 ---
 
-# Network policies
+# Network Policies
 
 The cluster has no default-deny, and most apps have no policy. A pod gets an **egress allowlist** when it falls in one of three classes:
 

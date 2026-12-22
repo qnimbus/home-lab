@@ -3,7 +3,7 @@ description: Problems already solved, one page each, with the symptom, the cause
 icon: material/lightbulb-on-outline
 ---
 
-# Knowledge base
+# Knowledge Base
 
 Problems that have happened before, one entry each, laid out as symptom, cause
 and fix. To find one from what you see, start at [Don't panic](../index.md#dont-panic),

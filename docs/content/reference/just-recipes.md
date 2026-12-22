@@ -2,7 +2,7 @@
 description: Every just recipe in the repository, by module, generated from the justfiles
 ---
 
-# Just recipes
+# Just Recipes
 
 [`just`](https://just.systems) runs the repository's operational commands. The root [`.justfile`](https://github.com/qnimbus/home-lab/blob/main/.justfile) loads one module per area, and a module can hold its own: `just k8s cilium` lives next to the Cilium app it works on. `just` lists every recipe, `just <module>` one module's.
 

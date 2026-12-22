@@ -2,7 +2,7 @@
 description: Cilium's service topology turned on, so Spegel's NodePort serves image pulls from the node's own Spegel pod
 ---
 
-# Cilium service topology for Spegel
+# Cilium Service Topology for Spegel
 
 On 2026-12-09 Cilium's `loadBalancer.serviceTopology` was turned on. Since
 Spegel 0.8, image pulls were meant to stay on the node that makes them, but

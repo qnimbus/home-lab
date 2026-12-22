@@ -2,7 +2,7 @@
 description: What to do after losing the NAS or its pool, and how to restore a database from the copies in Backblaze B2
 ---
 
-# Restoring after losing the NAS
+# Restoring After Losing the NAS
 
 For when the NAS or its pool `tank` is gone and won't come back with its data.
 What is left is in Backblaze B2: the datasets in the

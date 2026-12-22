@@ -2,7 +2,7 @@
 description: Deploy a new Docker Compose stack to the TrueNAS host through doco-cd
 ---
 
-# Adding a NAS app
+# Adding a NAS App
 
 The short version. The full one is the
 [`add-docker-app`](https://github.com/qnimbus/home-lab/blob/main/.agents/skills/add-docker-app/SKILL.md)

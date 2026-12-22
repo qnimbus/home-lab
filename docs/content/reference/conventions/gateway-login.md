@@ -5,7 +5,7 @@ paths:
   - "kubernetes/components/gateway-oidc/**"
 ---
 
-# Gateway login
+# Gateway Login
 
 How a web UI without a login of its own signs in through Pocket ID: an
 Envoy Gateway `SecurityPolicy` on its route runs the OIDC flow, so the app

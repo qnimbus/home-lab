@@ -2,7 +2,7 @@
 description: Restore an app's PVC from its kopiur backup on the NAS
 ---
 
-# Restoring a volume
+# Restoring a Volume
 
 Restore an app's PVC from its kopiur backup on the NAS.
 

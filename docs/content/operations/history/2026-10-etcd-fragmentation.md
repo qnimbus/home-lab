@@ -2,7 +2,7 @@
 description: etcdDatabaseHighFragmentationRatio firing after waves of Helm upgrades; manual defrags, a Helm history cap and a daily defrag CronJob, compared with bykaj's mitigations
 ---
 
-# etcd fragmentation
+# etcd Fragmentation
 
 From October 2026 `etcdDatabaseHighFragmentationRatio` fired now and then,
 always within an hour or so of a wave of Renovate merges. Nothing broke: the

@@ -2,7 +2,7 @@
 description: Remove an app from the cluster or the NAS without losing data by accident or leaving objects behind
 ---
 
-# Retiring an app
+# Retiring an App
 
 Remove an app from the cluster or the NAS without losing data by accident or leaving objects behind.
 

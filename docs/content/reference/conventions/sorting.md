@@ -5,7 +5,7 @@ paths:
 description: The key order of every YAML key written in the repository, and the exceptions
 ---
 
-# YAML key order
+# YAML Key Order
 
 Applies to every key you write: a new file, or a key added to an existing
 file. Don't move existing keys unless the user asks for the file to be

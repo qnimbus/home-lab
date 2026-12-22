@@ -2,7 +2,7 @@
 description: Deploy a new application to the cluster as a Flux Kustomization and an app-template HelmRelease
 ---
 
-# Adding an app
+# Adding an App
 
 The short version. The full one, with every file's template, is the
 [`add-app`](https://github.com/qnimbus/home-lab/blob/main/.agents/skills/add-app/SKILL.md)

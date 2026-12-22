@@ -27,7 +27,7 @@ nav = [
     ] },
     { "Networking" = [
       "infrastructure/networking/index.md",
-      { "Network policies" = "infrastructure/networking/network-policies.md" },
+      { "Network Policies" = "infrastructure/networking/network-policies.md" },
     ] },
     { "Storage" = [
       "infrastructure/storage/index.md",
@@ -49,7 +49,7 @@ nav = [
     ] },
     { "Docker" = [
       "platforms/docker/index.md",
-      { "llama.cpp tuning" = "platforms/docker/llama-tuning.md" },
+      { "llama.cpp Tuning" = "platforms/docker/llama-tuning.md" },
     ] },
   ] },
   { "Operations" = [
@@ -58,20 +58,20 @@ nav = [
       "operations/runbooks/index.md",
       { "Bootstrap" = "operations/runbooks/bootstrap.md" },
       { "Upgrades" = "operations/runbooks/upgrades.md" },
-      { "Health check" = "operations/runbooks/health-check.md" },
-      { "New database" = "operations/runbooks/new-database.md" },
-      { "Adding an app" = "operations/runbooks/adding-an-app.md" },
-      { "Adding a NAS app" = "operations/runbooks/adding-a-nas-app.md" },
-      { "Retiring an app" = "operations/runbooks/retiring-an-app.md" },
-      { "Restoring a volume" = "operations/runbooks/restoring-a-volume.md" },
-      { "Restoring after losing the NAS" = "operations/runbooks/losing-the-nas.md" },
+      { "Health Check" = "operations/runbooks/health-check.md" },
+      { "New Database" = "operations/runbooks/new-database.md" },
+      { "Adding an App" = "operations/runbooks/adding-an-app.md" },
+      { "Adding a NAS App" = "operations/runbooks/adding-a-nas-app.md" },
+      { "Retiring an App" = "operations/runbooks/retiring-an-app.md" },
+      { "Restoring a Volume" = "operations/runbooks/restoring-a-volume.md" },
+      { "Restoring After Losing the NAS" = "operations/runbooks/losing-the-nas.md" },
       { "Domains" = "operations/runbooks/domains.md" },
     ] },
     { "Alerting" = "operations/alerting/index.md" },
     { "Troubleshooting" = [
       "operations/troubleshooting/index.md",
-      { "Known noise" = "operations/troubleshooting/known-noise.md" },
-      { "Knowledge base" = [
+      { "Known Noise" = "operations/troubleshooting/known-noise.md" },
+      { "Knowledge Base" = [
         "operations/troubleshooting/kb/index.md",
         { "KB-001 :: Hermes can't find its MCP tools" = "operations/troubleshooting/kb/001-hermes-missing-mcp-tools.md" },
         { "KB-002 :: Flux applies {} as null" = "operations/troubleshooting/kb/002-flux-empty-object-null.md" },
@@ -94,11 +94,11 @@ nav = [
     { "History" = [
       "operations/history/index.md",
       { "Incidents" = [
-        { "etcd fragmentation" = "operations/history/2026-10-etcd-fragmentation.md" },
-        { "kguardian supply-chain scanning" = "operations/history/2026-12-kguardian-supply-chain.md" },
+        { "etcd Fragmentation" = "operations/history/2026-10-etcd-fragmentation.md" },
+        { "kguardian Supply-Chain Scanning" = "operations/history/2026-12-kguardian-supply-chain.md" },
       ] },
       { "Migrations" = [
-        { "Cilium service topology for Spegel" = "operations/history/2026-12-cilium-service-topology.md" },
+        { "Cilium Service Topology for Spegel" = "operations/history/2026-12-cilium-service-topology.md" },
       ] },
     ] },
   ] },
@@ -110,18 +110,18 @@ nav = [
     { "Glossary" = "reference/glossary.md" },
     { "Conventions" = [
       "reference/conventions/index.md",
-      { "YAML key order" = "reference/conventions/sorting.md" },
+      { "YAML Key Order" = "reference/conventions/sorting.md" },
       { "Flux Kustomizations" = "reference/conventions/flux-kustomization.md" },
-      { "Helm chart sources" = "reference/conventions/helm-sources.md" },
+      { "Helm Chart Sources" = "reference/conventions/helm-sources.md" },
       { "Helm CRDs" = "reference/conventions/helm-crds.md" },
-      { "Helm values" = "reference/conventions/helm-values.md" },
+      { "Helm Values" = "reference/conventions/helm-values.md" },
       { "ExternalSecrets" = "reference/conventions/external-secrets.md" },
       { "Renovate" = "reference/conventions/renovate.md" },
-      { "mise tools" = "reference/conventions/mise.md" },
-      { "YAML schemas" = "reference/conventions/yaml-schemas.md" },
-      { "DNS naming" = "reference/conventions/dns-naming.md" },
+      { "mise Tools" = "reference/conventions/mise.md" },
+      { "YAML Schemas" = "reference/conventions/yaml-schemas.md" },
+      { "DNS Naming" = "reference/conventions/dns-naming.md" },
       { "Timezones" = "reference/conventions/timezones.md" },
-      { "Gateway login" = "reference/conventions/gateway-login.md" },
+      { "Gateway Login" = "reference/conventions/gateway-login.md" },
     ] },
   ] },
 ]

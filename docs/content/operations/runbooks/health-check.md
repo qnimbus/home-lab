@@ -2,7 +2,7 @@
 description: Check the cluster after a change or when something seems wrong, without changing anything
 ---
 
-# Health check
+# Health Check
 
 A read-only sweep of Flux, workloads, nodes and Ceph. Run it after a merge has
 been applied, or when something seems wrong. The full version, with the

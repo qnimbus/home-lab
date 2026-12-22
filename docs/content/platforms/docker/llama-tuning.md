@@ -1,4 +1,4 @@
-# llama.cpp tuning
+# llama.cpp Tuning
 
 How the presets in
 [`docker/nas/10-llama/config/models.ini`](https://github.com/qnimbus/home-lab/blob/main/docker/nas/10-llama/config/models.ini)

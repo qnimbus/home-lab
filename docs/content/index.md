@@ -54,7 +54,7 @@ GitOps and the occasional questionable engineering decision.
 
     Kubernetes, Talos and Docker.
 
-    [Explore :lucide-arrow-right:](platforms/kubernetes/index.md)
+    [Explore :lucide-arrow-right:](platforms/index.md)
 
 -   :lucide-layers:{ .lg .middle }
 
@@ -68,7 +68,7 @@ GitOps and the occasional questionable engineering decision.
 
     **Secrets**
 
-    Identity, credentials and security.
+    1Password, External Secrets and doco-cd.
 
     [Explore :lucide-arrow-right:](infrastructure/architecture/secrets.md)
 
@@ -86,7 +86,7 @@ GitOps and the occasional questionable engineering decision.
 
     Tooling, commands and conventions.
 
-    [Explore :lucide-arrow-right:](reference/just-recipes.md)
+    [Explore :lucide-arrow-right:](reference/index.md)
 
 </div>
 
