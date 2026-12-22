@@ -166,6 +166,14 @@ MCP { #mcp }
 :   Model Context Protocol, the protocol through which an LLM agent calls
     tools. The cluster's MCP servers sit behind LiteLLM.
 
+mgr { #mgr }
+:   The Ceph manager, which runs the dashboard and the Prometheus metrics
+    modules next to the mons. Two run: one active, one on standby.
+
+mon { #mon }
+:   A Ceph monitor, which keeps the cluster map and decides what is healthy.
+    Three run, and Ceph needs a majority of them.
+
 MTU { #mtu }
 :   Maximum Transmission Unit, the largest packet a link carries. The
     storage network uses 9000 (jumbo frames), the other networks 1500.
@@ -214,6 +222,11 @@ PushSecret { #pushsecret }
     1Password, the reverse of an ExternalSecret. The gateways' TLS
     certificates are kept in 1Password this way.
 
+PV { #pv }
+:   PersistentVolume, the volume itself, which a PVC binds to. A
+    StorageClass creates one per PVC; a static PV, such as an SMB share, is
+    written by hand.
+
 PVC { #pvc }
 :   PersistentVolumeClaim, an app's request for a volume. Most are backed by
     the `ceph-block` StorageClass and backed up by Kopiur.
@@ -245,6 +258,11 @@ Spegel { #spegel }
 :   A peer-to-peer image mirror: a node pulls an image from another node that
     has it, before going to the registry. Upstream: [spegel.dev](https://spegel.dev).
 
+StorageClass { #storageclass }
+:   The Kubernetes resource that says how a PVC's volume is made: `ceph-block`
+    (the default), `openebs-hostpath` or `nfs`. See
+    [Storage](../infrastructure/storage/index.md).
+
 tuppr { #tuppr }
 :   The controller that upgrades Talos and Kubernetes on the nodes. Upstream:
     [home-operations/tuppr](https://github.com/home-operations/tuppr).
@@ -263,6 +281,10 @@ VLAN { #vlan }
 :   Virtual LAN, a network kept apart from the others on the same switches.
     There are ten, from SkyNet (10) for the household to Storage (200) for
     Ceph and the NAS mounts.
+
+VolumeSnapshot { #volumesnapshot }
+:   A point-in-time copy of a Ceph volume, through the `ceph-block-snapshot`
+    class. Kopiur backs up from one, so a backup sees a consistent volume.
 
 WAL { #wal }
 :   Write-Ahead Log, PostgreSQL's change log. CNPG archives it next to the base backups,

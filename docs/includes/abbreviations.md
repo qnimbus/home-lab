@@ -68,6 +68,10 @@
 *[LiteLLMs]: The gateway every model and MCP call goes through; apps hold a LiteLLM key, never a provider key.
 *[MCP]: Model Context Protocol, the protocol through which an LLM agent calls tools.
 *[MCPs]: Model Context Protocol, the protocol through which an LLM agent calls tools.
+*[mgr]: The Ceph manager, which runs the dashboard and the Prometheus metrics modules next to the mons.
+*[mgrs]: The Ceph manager, which runs the dashboard and the Prometheus metrics modules next to the mons.
+*[mon]: A Ceph monitor, which keeps the cluster map and decides what is healthy.
+*[mons]: A Ceph monitor, which keeps the cluster map and decides what is healthy.
 *[MTU]: Maximum Transmission Unit, the largest packet a link carries.
 *[MTUs]: Maximum Transmission Unit, the largest packet a link carries.
 *[NUT]: Network UPS Tools, the protocol the two UPSes serve their status over.
@@ -90,6 +94,8 @@
 *[Pod Security Standardses]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.
 *[PushSecret]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
 *[PushSecrets]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
+*[PV]: PersistentVolume, the volume itself, which a PVC binds to.
+*[PVs]: PersistentVolume, the volume itself, which a PVC binds to.
 *[PVC]: PersistentVolumeClaim, an app's request for a volume.
 *[PVCs]: PersistentVolumeClaim, an app's request for a volume.
 *[RBD]: RADOS Block Device, Ceph's block storage.
@@ -104,6 +110,8 @@
 *[special vdevs]: A ZFS vdev that holds a pool's metadata on faster disks.
 *[Spegel]: A peer-to-peer image mirror: a node pulls an image from another node that has it, before going to the registry.
 *[Spegels]: A peer-to-peer image mirror: a node pulls an image from another node that has it, before going to the registry.
+*[StorageClass]: The Kubernetes resource that says how a PVC's volume is made: ceph-block (the default), openebs-hostpath or nfs.
+*[StorageClasses]: The Kubernetes resource that says how a PVC's volume is made: ceph-block (the default), openebs-hostpath or nfs.
 *[tuppr]: The controller that upgrades Talos and Kubernetes on the nodes.
 *[tupprs]: The controller that upgrades Talos and Kubernetes on the nodes.
 *[UDM]: UniFi Dream Machine (Pro Max), the router and firewall.
@@ -114,6 +122,8 @@
 *[VIPs]: Virtual IP.
 *[VLAN]: Virtual LAN, a network kept apart from the others on the same switches.
 *[VLANs]: Virtual LAN, a network kept apart from the others on the same switches.
+*[VolumeSnapshot]: A point-in-time copy of a Ceph volume, through the ceph-block-snapshot class.
+*[VolumeSnapshots]: A point-in-time copy of a Ceph volume, through the ceph-block-snapshot class.
 *[WAL]: Write-Ahead Log, PostgreSQL's change log.
 *[WALs]: Write-Ahead Log, PostgreSQL's change log.
 *[ZFS]: The filesystem and volume manager of the NAS, which pools its disks, snapshots its datasets and checks every block it reads.
