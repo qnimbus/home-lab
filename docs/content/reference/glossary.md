@@ -342,8 +342,10 @@ VLAN { #vlan }
     Ceph and the NAS mounts.
 
 VolumeSnapshot { #volumesnapshot }
-:   A point-in-time copy of a Ceph volume, through the `ceph-block-snapshot`
-    class. Kopiur backs up from one, so a backup sees a consistent volume.
+:   A point-in-time copy of a volume, made by its CSI driver through a
+    VolumeSnapshotClass. Any CSI driver that supports snapshots can make one;
+    here only Ceph has a class, `ceph-block-snapshot`, which kopiur backs up
+    from so a backup sees a consistent volume.
 
 WAL { #wal }
 :   Write-Ahead Log, PostgreSQL's change log. CNPG archives it next to the base backups,

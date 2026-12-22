@@ -148,8 +148,8 @@
 *[VIPs]: Virtual IP.
 *[VLAN]: Virtual LAN, a network kept apart from the others on the same switches.
 *[VLANs]: Virtual LAN, a network kept apart from the others on the same switches.
-*[VolumeSnapshot]: A point-in-time copy of a Ceph volume, through the ceph-block-snapshot class.
-*[VolumeSnapshots]: A point-in-time copy of a Ceph volume, through the ceph-block-snapshot class.
+*[VolumeSnapshot]: A point-in-time copy of a volume, made by its CSI driver through a VolumeSnapshotClass.
+*[VolumeSnapshots]: A point-in-time copy of a volume, made by its CSI driver through a VolumeSnapshotClass.
 *[WAL]: Write-Ahead Log, PostgreSQL's change log.
 *[WALs]: Write-Ahead Log, PostgreSQL's change log.
 *[ZFS]: The filesystem and volume manager of the NAS, which pools its disks, snapshots its datasets and checks every block it reads.
