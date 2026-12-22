@@ -215,12 +215,14 @@ Its secrets are in the 1Password item `garage`: `RPC_SECRET`, `ADMIN_TOKEN`
 
 [Zot](https://zotregistry.dev) as a read-only pull-through cache for container
 images. It fetches an image from its upstream registry on the first request,
-passes it on while it downloads, and keeps it. Nothing uses it yet: the
-cluster's nodes still pull through Spegel and then straight from upstream.
+passes it on while it downloads, and keeps it. The cluster's nodes ask Spegel
+first, then zot, then the upstream registry, so they keep pulling when the NAS
+is down. How that is set up is in
+[`kubernetes/talos`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/talos/README.md#registry-mirrors).
 
 | Address | Used by |
 | --- | --- |
-| `http://10.200.0.41:5000`, only on the storage network | Prometheus (`/metrics`), and the nodes once they have it as a mirror |
+| `http://10.200.0.41:5000`, only on the storage network | The nodes, and Prometheus (`/metrics`) |
 | `https://registry.vwn.app`, through Traefik | The web UI, and other clients on the LAN |
 
 Each upstream has its own path, so `ghcr.io/<image>` is

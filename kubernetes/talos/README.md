@@ -115,6 +115,28 @@ Verify a template refactor by diffing rendered output before/after, then confirm
 "No changes." on every node — see Gotchas below for why a clean dry-run still isn't a full
 guarantee.
 
+## Registry mirrors
+
+The `RegistryMirrorConfig` documents in `cluster.yaml.j2` send pulls from `docker.io`, `ghcr.io`,
+`quay.io` and `registry.k8s.io` through [zot](../../docs/content/platforms/docker/index.md), the
+image cache on the NAS. containerd tries Spegel first, then zot, then the registry itself.
+
+Talos and Spegel both write to `/etc/cri/conf.d/hosts`. Spegel's init container merges the two when
+its pod starts, so **after applying a change to the mirrors, restart Spegel's pod on that node**:
+Talos deletes the files Spegel wrote. Until the restart, the node pulls through zot but not from
+the other nodes.
+
+```sh
+just talos apply-node <node>
+kubectl -n kube-system delete pod -l app.kubernetes.io/name=spegel \
+    --field-selector spec.nodeName=<node name>
+talosctl -n <node> read /etc/cri/conf.d/hosts/ghcr.io/hosts.toml   # Spegel (:30020), then zot (:5000)
+```
+
+A registry added here also goes in `mirroredRegistries` in
+[Spegel's values](../apps/kube-system/spegel/app/helm/values.yaml), or Spegel drops its mirror, and
+in zot's `config.json`.
+
 ## Schematics
 
 The schematic defines the Image Factory build (system extensions, kernel args). `just talos
