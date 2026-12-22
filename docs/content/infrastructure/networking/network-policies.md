@@ -46,7 +46,14 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `observability/kguardian-llm-bridge` | kguardian's AI assistant and `kguardian` MCP server | both | In: the LiteLLM proxy, kguardian's web UI. Out: CoreDNS, kguardian's broker, the LiteLLM proxy | LLM |
 | `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com`, `c-mds.fidoalliance.org` | Internet, Credentials |
 
-The [AI](../../platforms/kubernetes/ai.md) page, [App Notes → ai](../../platforms/kubernetes/app-notes.md#ai) and [App Notes → Pocket ID](../../platforms/kubernetes/app-notes.md#pocket-id) have each rule and why it is there.
+Why each rule is there:
+
+- **`ai`:** the [AI](../../platforms/kubernetes/ai.md) page and [App Notes → ai](../../platforms/kubernetes/app-notes.md#ai).
+- **`security/pocket-id-egress`:** [App Notes → Pocket ID](../../platforms/kubernetes/app-notes.md#pocket-id).
+- **The Gateway login policies** (`downloads`, Goldilocks, kguardian's web UI): [Components → gateway-oidc](../../platforms/kubernetes/components.md#gateway-oidc).
+- **kguardian's broker and llm-bridge:** [`observability/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/README.md), until the namespace moves to this site.
+- **`workflow-dispatch-egress`:** [`actions-runner-system/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/actions-runner-system/README.md), likewise.
+- **`default/paperless-egress`:** its row above.
 
 **One more policy exists that nobody wrote:** `rook-ceph/rook-ceph.rbd.csi.ceph.com-ctrlplugin`, which the ceph-csi-operator creates and recreates when deleted. It denies all ingress to the RBD controller plugin, which listens on no port. See [Rook-Ceph](../storage/ceph.md#dont-change). Every other operator's or chart's own policy is switched off or deleted: they don't appear in Git and drop traffic nobody planned for.
 
