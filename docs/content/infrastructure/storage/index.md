@@ -36,7 +36,7 @@ The cluster mounts datasets of the NAS over NFS and SMB. The datasets, their per
 `csi-driver-nfs` creates one NAS subdirectory per PVC under `/mnt/tank/Cluster/nfs`.
 
 - **It is scratch space.** `reclaimPolicy: Delete` removes the PVC's NAS subdirectory with it, so nothing precious goes there. Data you can't lose gets a hand-written static PV with `Retain` (see [`default/paperless/app/pv.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/default/paperless/app/pv.yaml)).
-- **Its export is dedicated** rather than shared with the hand-managed `/mnt/tank/Cluster` exports, because the provisioner deletes directories it thinks it owns.
+- **It has an export of its own, and nothing else goes under it**: the provisioner deletes directories it thinks it owns.
 - **Mount options mirror `/etc/nfsmount.conf`** in [`cluster.yaml.j2`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/talos/cluster.yaml.j2), so CSI mounts behave like the direct NFS mounts.
 - **`volumeBindingMode: Immediate`**, since NFS has no topology to wait for.
 
