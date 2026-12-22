@@ -10,21 +10,6 @@ The platform has two halves, both driven from this one Git repository:
 - **The cluster**: five bare-metal nodes running [Talos Linux](https://www.talos.dev), three control-plane nodes and two workers. All five run workloads, and each gives an NVMe drive to a Rook-Ceph cluster for block storage. Flux reconciles it from [`kubernetes/`](https://github.com/qnimbus/home-lab/tree/main/kubernetes).
 - **The NAS**: a TrueNAS SCALE host with ZFS for bulk storage, shared with the cluster over NFS and SMB, and the destination of its backups. It also runs a few Docker Compose stacks from [`docker/nas/`](https://github.com/qnimbus/home-lab/tree/main/docker/nas), deployed by doco-cd: services that sit next to the storage, or that must keep working when the cluster is down (BGP, Traefik, DNS records, the LLM servers on its GPU).
 
-What the cluster uses on the NAS:
-
-```mermaid
-graph TD
-    subgraph cluster["Talos cluster"]
-        apps["Apps"] --> ceph[("Rook-Ceph: block volumes")]
-    end
-    subgraph nas["NAS"]
-        zfs[("ZFS: NFS and SMB shares")]
-        stacks["Compose stacks: Garage, llama.cpp, ..."]
-    end
-    apps -- "bulk volumes, PVC backups" --> zfs
-    apps -- "database backups (S3), model calls" --> stacks
-```
-
 How traffic reaches the apps:
 
 ```mermaid
