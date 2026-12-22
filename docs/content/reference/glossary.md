@@ -19,6 +19,11 @@ first sentence stand on its own, and run
     `homelab` vault. Upstream:
     [1Password Connect](https://developer.1password.com/docs/connect/).
 
+ACL { #acl }
+:   Access control list: who may read or change a file or folder. Each NAS
+    dataset uses POSIX or NFSv4 ACLs, which work over NFS, SMB and locally
+    alike.
+
 app-template { #app-template }
 :   The [bjw-s Helm chart](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)
     almost every app is deployed with.
@@ -74,6 +79,11 @@ CRD { #crd }
 CSI { #csi }
 :   Container Storage Interface, the plugin API that storage drivers such as
     Ceph's implement to provision, attach and snapshot volumes.
+
+dataset { #dataset }
+:   A ZFS filesystem inside the pool, with its own ACLs, snapshots and limits.
+    The NAS has one per kind of data: see
+    [NAS Datasets](../infrastructure/storage/nas.md).
 
 doco-cd { #doco-cd }
 :   The tool that deploys the NAS's Docker Compose stacks from this
@@ -175,6 +185,10 @@ LiteLLM { #litellm }
     key, never a provider key. Upstream:
     [BerriAI/litellm](https://github.com/BerriAI/litellm).
 
+Mapall { #mapall }
+:   A TrueNAS NFS export setting that maps every client user to one NAS user,
+    `kubernetes` for the cluster's exports. Maproot maps only root.
+
 MCP { #mcp }
 :   Model Context Protocol, the protocol through which an LLM agent calls
     tools. The cluster's MCP servers sit behind LiteLLM.
@@ -190,6 +204,10 @@ mon { #mon }
 MTU { #mtu }
 :   Maximum Transmission Unit, the largest packet a link carries. The
     storage network uses 9000 (jumbo frames), the other networks 1500.
+
+NFS { #nfs }
+:   Network File System, the protocol the cluster mounts most NAS datasets
+    over, on the storage network.
 
 NUT { #nut }
 :   [Network UPS Tools](https://networkupstools.org), the protocol the two
@@ -266,6 +284,10 @@ SFP { #sfp }
 :   Small form-factor pluggable, a port that takes a fibre or copper module;
     SFP+ is its 10 GbE version. Each node and the NAS bond two of
     them into the storage network.
+
+SMB { #smb }
+:   Server Message Block, the Windows file-sharing protocol. People reach the
+    NAS's shares over it, and Paperless mounts `Documents` through it.
 
 special vdev { #special-vdev }
 :   A ZFS vdev that holds a pool's metadata on faster disks. The NAS's

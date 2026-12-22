@@ -2,6 +2,8 @@
 
 *[1Password Connect]: The API server in the cluster through which External Secrets reads the homelab vault.
 *[1Password Connects]: The API server in the cluster through which External Secrets reads the homelab vault.
+*[ACL]: Access control list: who may read or change a file or folder.
+*[ACLs]: Access control list: who may read or change a file or folder.
 *[app-template]: The bjw-s Helm chart almost every app is deployed with.
 *[app-templates]: The bjw-s Helm chart almost every app is deployed with.
 *[ASN]: Autonomous System Number, the identifier of a BGP speaker.
@@ -28,6 +30,8 @@
 *[CRDs]: CustomResourceDefinition.
 *[CSI]: Container Storage Interface, the plugin API that storage drivers such as Ceph's implement to provision, attach and snapshot volumes.
 *[CSIs]: Container Storage Interface, the plugin API that storage drivers such as Ceph's implement to provision, attach and snapshot volumes.
+*[dataset]: A ZFS filesystem inside the pool, with its own ACLs, snapshots and limits.
+*[datasets]: A ZFS filesystem inside the pool, with its own ACLs, snapshots and limits.
 *[doco-cd]: The tool that deploys the NAS's Docker Compose stacks from this repository: GitOps for the NAS.
 *[doco-cds]: The tool that deploys the NAS's Docker Compose stacks from this repository: GitOps for the NAS.
 *[DRA]: Dynamic Resource Allocation, the Kubernetes API the Intel GPU driver uses to hand iGPUs to pods.
@@ -72,6 +76,8 @@
 *[LACPs]: Link Aggregation Control Protocol (802.3ad), which bonds two links into one.
 *[LiteLLM]: The gateway every model and MCP call goes through; apps hold a LiteLLM key, never a provider key.
 *[LiteLLMs]: The gateway every model and MCP call goes through; apps hold a LiteLLM key, never a provider key.
+*[Mapall]: A TrueNAS NFS export setting that maps every client user to one NAS user, kubernetes for the cluster's exports.
+*[Mapalls]: A TrueNAS NFS export setting that maps every client user to one NAS user, kubernetes for the cluster's exports.
 *[MCP]: Model Context Protocol, the protocol through which an LLM agent calls tools.
 *[MCPs]: Model Context Protocol, the protocol through which an LLM agent calls tools.
 *[mgr]: The Ceph manager, which runs the dashboard and the Prometheus metrics modules next to the mons.
@@ -80,6 +86,8 @@
 *[mons]: A Ceph monitor, which keeps the cluster map and decides what is healthy.
 *[MTU]: Maximum Transmission Unit, the largest packet a link carries.
 *[MTUs]: Maximum Transmission Unit, the largest packet a link carries.
+*[NFS]: Network File System, the protocol the cluster mounts most NAS datasets over, on the storage network.
+*[NFSes]: Network File System, the protocol the cluster mounts most NAS datasets over, on the storage network.
 *[NUT]: Network UPS Tools, the protocol the two UPSes serve their status over.
 *[NUTs]: Network UPS Tools, the protocol the two UPSes serve their status over.
 *[NVMe]: The interface of fast SSDs on the PCIe bus.
@@ -114,6 +122,8 @@
 *[schematics]: A Talos Image Factory definition (system extensions and kernel arguments).
 *[SFP]: Small form-factor pluggable, a port that takes a fibre or copper module; SFP+ is its 10 GbE version.
 *[SFPs]: Small form-factor pluggable, a port that takes a fibre or copper module; SFP+ is its 10 GbE version.
+*[SMB]: Server Message Block, the Windows file-sharing protocol.
+*[SMBs]: Server Message Block, the Windows file-sharing protocol.
 *[special vdev]: A ZFS vdev that holds a pool's metadata on faster disks.
 *[special vdevs]: A ZFS vdev that holds a pool's metadata on faster disks.
 *[Spegel]: A peer-to-peer image mirror: a node pulls an image from another node that has it, before going to the registry.
