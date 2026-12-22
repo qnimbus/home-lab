@@ -44,7 +44,7 @@ TrueNAS creates and manages three more datasets itself. Leave them alone: don't 
 - **Each device that backs up to the `Devices` share gets its own NAS user, and a folder only that user can write to.** A device infected with ransomware can then encrypt or delete its own backups, but not another device's.
 - **Giving `builtin_users` access also gives it to the cluster**, because the cluster's `kubernetes` user is a member of that group. For data only people may reach, use `builtin_administrators` or a group of its own.
 - **Downloads stay in `Media` (`Media/downloads`), next to the library.** Sonarr and Radarr move a finished download into `movies` or `tv`, which is instant inside one dataset. Between two datasets, a move becomes a full copy and a hardlink fails.
-- **An NFS export doesn't show child datasets.** A child dataset appears through its parent's export as an empty folder. That's why the apps backing up to `Backup/Apps` each get a folder in it, not a child dataset.
+- **Over NFS, a child dataset shows up as an empty folder.** The NAS exports without `crossmnt`, so a client never sees into a dataset below the exported one. That's why the apps backing up to `Backup/Apps` each get a folder in it, not a child dataset. On the NAS itself child datasets work normally, which is why `Apps/garage` and `Apps/zot` can be datasets of their own.
 
 ## Permissions
 
