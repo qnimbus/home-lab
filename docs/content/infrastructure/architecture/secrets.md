@@ -15,7 +15,7 @@ No secret is in Git. Every one lives in 1Password and is read from there by what
 
 An item is found by its title on every path. Titles have to differ in more than case: see [ExternalSecret conventions](../../reference/conventions/external-secrets.md#1password-item-titles-must-differ-in-more-than-case).
 
-## The cluster: External Secrets
+## Kubernetes: External Secrets
 
 The [External Secrets Operator](https://external-secrets.io) turns an `ExternalSecret` into a Kubernetes Secret. It reads the `homelab` vault through [1Password Connect](https://developer.1password.com/docs/connect/), which runs in the cluster, by way of one `ClusterSecretStore`, `onepassword`. The operator, Connect and the store are the [`external-secrets` namespace](#the-external-secrets-namespace).
 
@@ -68,7 +68,7 @@ The recipes are on [Just recipes](../../reference/just-recipes.md#just-k8s).
 - **The operator's CRDs are templated without `helm.sh/resource-policy: keep`**, so uninstalling, renaming or moving the `external-secrets` release deletes every `ExternalSecret` and `PushSecret` in the cluster. That is an accepted exception ([Helm CRDs conventions](../../reference/conventions/helm-crds.md)): Flux re-applies them and the operator refills the Secrets. Use the `helm-crds` skill before touching the release.
 - **A wrong key in a `target.template` renders an empty value, with no error.** The `ExternalSecret` still reports `SecretSynced`. Check the Secret's content, not its status.
 
-## The NAS: doco-cd
+## NAS: doco-cd
 
 A Compose stack's secrets are `op://homelab/<item>/<field>` references under `external_secrets` in [`docker/nas/.doco-cd.yaml`](https://github.com/qnimbus/home-lab/blob/main/docker/nas/.doco-cd.yaml). doco-cd resolves them at every deploy with its own service account and hands them to the stacks as variables, which a compose file uses as `${VAR}`:
 
@@ -79,7 +79,7 @@ external_secrets:
 
 The map is shared by every stack, so the variable name carries the app's prefix and the 1Password field doesn't. The service account token (`homelab/doco-cd/OP_SERVICE_ACCOUNT_TOKEN`) is written to the NAS by `just bootstrap nas`. A new `op://` reference needs nothing on the NAS; a doco-cd change that needs a new secret file there does, and `just bootstrap nas` has to run before it merges.
 
-## The workstation: `op inject`
+## Workstation: `op inject`
 
 The Talos machine configs (`kubernetes/talos/*.j2`) and the bootstrap Secrets contain `op://` references that `op` resolves locally. The root `.justfile`'s `template` recipe renders a template and pipes it through `op inject`; `just talos` and `just bootstrap` use it, and both need a signed-in `op`.
 

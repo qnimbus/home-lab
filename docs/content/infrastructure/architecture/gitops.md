@@ -9,7 +9,7 @@ The cluster and the NAS run whatever is on `main`. Flux applies `kubernetes/` to
 A commit can get there in two ways:
 
 - **Through a pull request**, the usual way. The pull request is checked before it is merged (see below), and `main` only accepts the merge once the `validate` check passes.
-- **By pushing straight to `main`.** The repository's admins may bypass that rule, so the owner can push without a pull request. Flux and doco-cd apply the push like any merge, but none of the checks run first: `validate` runs only after the push, and konflate, Claude Review and Image Pull don't run at all. That makes it a route for an urgent fix, not for everyday changes.
+- **By pushing straight to `main`.** The admin role and a GitHub App are on that rule's bypass list, so the owner can push without a pull request, and so can Renovate for the few updates it merges itself ([below](#automerge)). Flux and doco-cd apply the push like any merge, but none of the checks run first: `validate` runs only after the push, and konflate, Claude Review and Image Pull don't run at all. That makes it a route for an urgent fix, not for everyday changes.
 
 ```mermaid
 graph TD
@@ -28,7 +28,7 @@ graph TD
 A pull request gets these checks:
 
 1. **validate** builds every kustomize overlay under `kubernetes/`, checks the result against the schemas, and builds this site ([Tooling & validation](../../reference/tooling.md#github-actions) has every workflow).
-2. **konflate** renders the pull request in the cluster and posts a check and a comment with the diff of what Flux would change. Only pull requests labelled `area/kubernetes` are rendered.
+2. **konflate** renders the pull request in the cluster and posts a check and a comment with the diff of what Flux would change. Only pull requests labelled `area/kubernetes` that aren't drafts are rendered.
 3. **Claude Review** posts a verdict comment, which `just github merge` shows before it merges. In a Claude Code session, `/pr-steward` watches a pull request until it is merged or closed: it rebases it when it conflicts, fixes failing checks, works through the verdict's findings, replying in each thread, and asks for a fresh review with `/bot-review`. It never merges.
 4. **Image Pull** pulls the images the change adds onto one node, for a pull request that touches `kubernetes/`. After the merge, Spegel serves them from there to the other nodes, so new pods don't wait for the registry.
 
@@ -107,15 +107,24 @@ Every namespace gets a Flux `Provider` and `Alert` from the [`alerts` component]
 
 [doco-cd](https://github.com/kimdre/doco-cd) runs on the NAS and deploys every directory one level under `docker/nas/` as a Compose stack, configured by [`docker/nas/.doco-cd.yaml`](https://github.com/qnimbus/home-lab/blob/main/docker/nas/.doco-cd.yaml). It reads the public repository over HTTPS without credentials. A push to `main` reaches it through a GitHub webhook relayed by the cluster's `network/doco-cd-webhook` route, and it polls every hour in case the webhook is missed.
 
-- **A removed directory is a removed stack** (`auto_discovery.delete`). Renaming or renumbering one deletes and recreates the stack, anonymous volumes included: the `NN-` prefix only orders them.
+- **A removed directory is a removed stack** (`auto_discovery.delete`). Renaming or renumbering one deletes and recreates the stack, which then starts with new, empty volumes unless its data is on a dataset ([Docker](../../platforms/docker/index.md#how-stacks-are-deployed) has why): the `NN-` prefix only orders them.
 - **doco-cd deploys itself** (`99-doco-cd`). A merged change to it replaces the container, and the old one comes back if the new one never turns healthy.
-- **Secrets are `op://` references** that doco-cd resolves at every deploy ([Secrets](secrets.md#the-nas-doco-cd)). A doco-cd change that needs a new secret file on the NAS needs `just bootstrap nas` run before it merges.
+- **Secrets are `op://` references** that doco-cd resolves at every deploy ([Secrets](secrets.md#nas-doco-cd)). A doco-cd change that needs a new secret file on the NAS needs `just bootstrap nas` run before it merges.
 
 [Docker](../../platforms/docker/index.md) lists the stacks, and the [Adding a NAS app](../../operations/runbooks/adding-a-nas-app.md) runbook has how to add one.
 
-## Dependency updates: Renovate
+## Dependencies: Renovate
 
-[Renovate](https://docs.renovatebot.com) runs as a scheduled GitHub workflow (`renovate.yaml`) with [`.renovaterc.json5`](https://github.com/qnimbus/home-lab/blob/main/.renovaterc.json5), which extends [`home-operations/renovate-presets`](https://github.com/home-operations/renovate-presets): the shared defaults, including which managers run and which files each one scans. It opens a pull request for every chart, image, GitHub Action, mise tool and Talos or Kubernetes version, and they go through the same checks as any other change. [Renovate conventions](../../reference/conventions/renovate.md) has when a version needs a `# renovate:` comment, how pre-releases that look like releases are held back, and which images wait three days before Renovate proposes them.
+[Renovate](https://docs.renovatebot.com) runs every hour as a GitHub workflow (`renovate.yaml`) on GitHub's runners. The cluster's `workflow-dispatch` CronJob starts it, because GitHub skips most runs of a scheduled workflow; the workflow's own schedule is only the fallback. It reads [`.renovaterc.json5`](https://github.com/qnimbus/home-lab/blob/main/.renovaterc.json5), which extends [`home-operations/renovate-presets`](https://github.com/home-operations/renovate-presets): the shared defaults, including which managers run and which files each one scans. It opens a pull request for every chart, image, GitHub Action, mise tool and Talos or Kubernetes version, which goes through the same checks as any other change; only the few updates under [Automerge](#automerge) skip that. [Renovate conventions](../../reference/conventions/renovate.md) has when a version needs a `# renovate:` comment, how pre-releases that look like releases are held back, and which images wait three days before Renovate proposes them.
+
+### Automerge
+
+Most updates wait for someone to merge them. A few kinds Renovate merges itself, in two ways:
+
+- **As a pull request, once `validate` passes** (`automergeType: pr`): digest updates of trusted images (bjw-s, home-operations, onedr0p and this repository's own), Traefik digests a day old, patch updates of the media and downloads apps a day old, kube-prometheus-stack minor and patch updates on Monday mornings, and CNPG's PostgreSQL digests on Monday between 06:00 and 10:00.
+- **Straight onto `main`, without a pull request or any check** (`automergeType: branch`, `ignoreTests`): GitHub Actions minor, patch and digest updates (three days old, at once for `actions/*` and `renovatebot/*`), Grafana dashboard revisions, and Renovate preset updates. These only touch workflows and dashboards, not what Flux or doco-cd deploys.
+
+The rules are in [`.renovaterc.json5`](https://github.com/qnimbus/home-lab/blob/main/.renovaterc.json5). An image whose compromise would reach credentials never gets one ([Renovate conventions](../../reference/conventions/renovate.md#a-three-day-hold-where-a-bad-release-costs-most)).
 
 A merged Talos or Kubernetes version is rolled out to the nodes by tuppr: see [Upgrades](../../operations/runbooks/upgrades.md).
 
@@ -124,5 +133,5 @@ A merged Talos or Kubernetes version is rolled out to the nodes by tuppr: see [U
 Every 2 hours the [Yanked Images](https://github.com/qnimbus/home-lab/blob/main/.github/workflows/yanked-images.yaml) workflow asks each registry whether it still has every image and OCI chart the repository pins, by tag and by digest: the images flate renders for the cluster (chart defaults included), the `docker/nas` Compose images, and every `ocirepository.yaml`. Upstreams rarely delete a published release. When they do, it has often been withdrawn as compromised, as LiteLLM v1.107.0 was ([BerriAI/litellm#47826](https://github.com/BerriAI/litellm/issues/47826)).
 
 - **Only a not-found opens an issue.** A registry that answers `MANIFEST_UNKNOWN` or `NAME_UNKNOWN` gets one `type/security` issue per reference, naming the files that pin it and what to do next. Rate limits, authentication and network errors only warn.
-- **It runs on GitHub**, so it keeps working while the cluster is down.
+- **It runs on GitHub's runners**, started on time by the cluster's `workflow-dispatch` CronJob. While the cluster is down only the workflow's own schedule starts it, which GitHub mostly skips.
 - **[`just github yanked-images`](../../reference/just-recipes.md#just-github) runs the same check locally**, without opening issues.

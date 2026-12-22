@@ -22,7 +22,7 @@ own hardware (the host and disk exporters, llama.cpp on its GPU).
 - auto-discovers stacks one directory deep under `docker/nas/`
 - deletes stacks whose directory disappears
 - resolves `op://` secrets from 1Password and passes them to Compose as
-  `${VAR}` (see [Secrets](../../infrastructure/architecture/secrets.md#the-nas-doco-cd))
+  `${VAR}` (see [Secrets](../../infrastructure/architecture/secrets.md#nas-doco-cd))
 
 Each stack is `docker/nas/NN-<app>/docker-compose.yaml`, with its image tags
 inline for Renovate's `docker-compose` manager. The `NN-` prefix only sorts the
