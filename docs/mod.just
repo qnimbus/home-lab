@@ -16,6 +16,11 @@ apps check='':
     uv run --script "{{ source_directory() }}/scripts/applications.py" {{ check }}
 
 [arg('check', long='check', value='--check')]
+[doc('Regenerate the glossary tooltips in docs/includes/abbreviations.md from the Glossary page (--check: only verify)')]
+glossary check='':
+    uv run --script "{{ source_directory() }}/scripts/glossary.py" {{ check }}
+
+[arg('check', long='check', value='--check')]
 [doc('Regenerate the Just recipes page from the justfiles (--check: only verify)')]
 recipes check='':
     uv run --script "{{ source_directory() }}/scripts/recipes.py" {{ check }}

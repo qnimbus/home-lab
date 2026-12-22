@@ -358,3 +358,33 @@
 .md-content__inner:has(.clustrs-hero) .md-content__button {
   display: none;
 }
+
+
+
+/* --------------------------------------------------
+ * 7. Glossary terms
+ * -------------------------------------------------- */
+
+/* The first use of a glossary term on a page links to its entry
+   (assets/javascripts/glossary.js): text colour, with a dotted accent
+   underline, so it reads as a term rather than an ordinary link. */
+
+.md-typeset a.glossary-term {
+  color: inherit;
+  text-decoration: underline dotted var(--md-accent-fg-color);
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.2em;
+}
+
+.md-typeset a.glossary-term:hover,
+.md-typeset a.glossary-term:focus {
+  color: var(--md-accent-fg-color);
+}
+
+/* The theme's own dotted underline on abbr would double the one above */
+
+.md-typeset a.glossary-term abbr {
+  border-bottom: none;
+  text-decoration: none;
+  cursor: inherit;
+}

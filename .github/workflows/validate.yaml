@@ -69,6 +69,10 @@ jobs:
       - name: Check the docs recipe page
         run: lefthook run pre-commit --all-files --command docs-recipes
 
+      # Same command as the pre-commit hook: the glossary tooltips match the Glossary page.
+      - name: Check the docs glossary tooltips
+        run: lefthook run pre-commit --all-files --command docs-glossary
+
       # Same flags as `just docs build`. --strict fails on warnings, which include broken links
       # and anchors between pages.
       - name: Build the docs site

@@ -50,6 +50,7 @@ The docs site at docs.clustrs.dev. Source: [`docs/mod.just`](https://github.com/
 | --- | --- |
 | `just docs apps [--check]` | Regenerate the app tables on the Applications page from kubernetes/apps (--check: only verify). |
 | `just docs build` | Build the docs site strictly, like CI. |
+| `just docs glossary [--check]` | Regenerate the glossary tooltips in docs/includes/abbreviations.md from the Glossary page (--check: only verify). |
 | `just docs recipes [--check]` | Regenerate the Just recipes page from the justfiles (--check: only verify). |
 | `just docs serve` | Serve the docs site locally with live reload. |
 

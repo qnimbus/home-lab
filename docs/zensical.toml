@@ -11,6 +11,7 @@ repo_name = "qnimbus/home-lab"
 docs_dir = "content"
 edit_uri = "edit/main/docs/content/"
 extra_css = ["assets/css/branding.css"]
+extra_javascript = ["assets/javascripts/glossary.js"]
 copyright = "Copyright &copy; 2027 Bas van Wetten<br/><em>~ Enterprise Architecture. Residential Address ~</em>"
 
 nav = [
@@ -213,6 +214,13 @@ pygments_lang_class = true
 [project.markdown_extensions.pymdownx.magiclink]
 [project.markdown_extensions.pymdownx.mark]
 [project.markdown_extensions.pymdownx.smartsymbols]
+# Appends the glossary's terms to every page, for the abbr extension
+# (scripts/glossary.py). Both base paths, because just runs Zensical from docs/
+# and CI from docs/ too, but a plain `zensical build` may start at the root.
+[project.markdown_extensions.pymdownx.snippets]
+auto_append = ["includes/abbreviations.md"]
+base_path = [".", "docs"]
+check_paths = true
 [project.markdown_extensions.pymdownx.superfences]
 custom_fences = [
   { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },

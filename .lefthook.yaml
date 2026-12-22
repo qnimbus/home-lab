@@ -49,6 +49,16 @@ pre-commit:
         - "docs/scripts/applications.py"
       run: uv run --quiet --script docs/scripts/applications.py --check
 
+    # The glossary tooltips in docs/includes/abbreviations.md are generated from
+    # the Glossary page; this fails until `just docs glossary` has been run and
+    # every entry has its slug as anchor.
+    docs-glossary:
+      glob:
+        - "docs/content/reference/glossary.md"
+        - "docs/includes/abbreviations.md"
+        - "docs/scripts/glossary.py"
+      run: uv run --quiet --script docs/scripts/glossary.py --check
+
     # The recipe tables in docs/content/reference/just-recipes.md are generated
     # from the justfiles; this fails until `just docs recipes` has been run and
     # every public recipe has a [doc].
