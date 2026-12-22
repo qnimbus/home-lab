@@ -1,0 +1,27 @@
+---
+networks:
+  apps:
+    external: true
+services:
+  zot:
+    container_name: zot
+    image: ghcr.io/project-zot/zot-linux-amd64:v2.1.24@sha256:9988964dc3f76fed99ad9097d096724d2ebce996643de27fc3915c83491b5a91
+    labels:
+      dexd.enabled: "true"
+      traefik.enable: "true"
+      traefik.http.routers.zot.entrypoints: websecure
+      traefik.http.routers.zot.rule: Host(`registry.vwn.app`)
+      traefik.http.services.zot.loadbalancer.server.port: "5000"
+    networks:
+      - apps
+    ports:
+      - "10.200.0.41:5000:5000"
+    restart: unless-stopped
+    user: "568:568"
+    volumes:
+      - ./config/config.json:/etc/zot/config.json:ro
+      - bind:
+          create_host_path: false
+        source: /mnt/tank/Apps/zot
+        target: /var/lib/registry
+        type: bind

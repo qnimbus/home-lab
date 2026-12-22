@@ -211,6 +211,46 @@ Its secrets are in the 1Password item `garage`: `RPC_SECRET`, `ADMIN_TOKEN`
 (Garage's admin API, which garage-ui uses too), `OIDC_CLIENT_ID` and
 `OIDC_CLIENT_SECRET`.
 
+### `04-zot`
+
+[Zot](https://zotregistry.dev) as a read-only pull-through cache for container
+images. It fetches an image from its upstream registry on the first request,
+passes it on while it downloads, and keeps it. Nothing uses it yet: the
+cluster's nodes still pull through Spegel and then straight from upstream.
+
+| Address | Used by |
+| --- | --- |
+| `http://10.200.0.41:5000`, only on the storage network | Prometheus (`/metrics`), and the nodes once they have it as a mirror |
+| `https://registry.vwn.app`, through Traefik | The web UI, and other clients on the LAN |
+
+Each upstream has its own path, so `ghcr.io/<image>` is
+`registry.vwn.app/ghcr/<image>`:
+
+| Upstream | Path |
+| --- | --- |
+| `docker.io` | `/docker-hub`, with `library/` for an official image |
+| `ghcr.io` | `/ghcr` |
+| `registry.k8s.io` | `/k8s` |
+| `quay.io` | `/quay` |
+
+- **No login, and nobody can push or delete.** Anyone on the LAN can browse
+  the images and pull through it, so only public images belong here. It has no
+  secrets.
+- **An image is removed 90 days after its last pull** and fetched again when
+  someone asks for it. An image pulled by digest is stored without its tag, so
+  the web UI doesn't show the tag.
+- **`compat: docker2s2` is needed** for images that still use Docker's own
+  manifest format, among them Ceph's and most of `registry.k8s.io`. Without it
+  zot refuses them with a 503.
+- **`stream` can't be combined with `maxRetries`.** Without `stream`, zot
+  downloads a whole image before it answers.
+- **Its data is in the `Apps/zot` dataset**, which must exist, owned by `apps`
+  (568), or the deploy fails. It has no snapshots and no off-site copy: the
+  cache refills itself.
+- **Zot doesn't repair damaged files**, for example after a power loss
+  ([zot#4815](https://github.com/project-zot/zot/issues/4815)): the image keeps
+  failing. Stop the container, empty `/mnt/tank/Apps/zot` and start it again.
+
 ### `09-exporters`
 
 `node-exporter` (host network, port 9100) and `smartctl-exporter`

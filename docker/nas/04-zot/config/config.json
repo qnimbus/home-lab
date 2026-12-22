@@ -1,0 +1,118 @@
+{
+  "distSpecVersion": "1.1.1",
+  "extensions": {
+    "metrics": {
+      "enable": true,
+      "prometheus": {
+        "path": "/metrics"
+      }
+    },
+    "search": {
+      "enable": true
+    },
+    "sync": {
+      "enable": true,
+      "registries": [
+        {
+          "content": [
+            {
+              "destination": "/docker-hub",
+              "prefix": "**"
+            }
+          ],
+          "manifestCheckTimeout": "10s",
+          "onDemand": true,
+          "stream": true,
+          "tlsVerify": true,
+          "urls": ["https://registry-1.docker.io"]
+        },
+        {
+          "content": [
+            {
+              "destination": "/ghcr",
+              "prefix": "**"
+            }
+          ],
+          "manifestCheckTimeout": "10s",
+          "onDemand": true,
+          "stream": true,
+          "tlsVerify": true,
+          "urls": ["https://ghcr.io"]
+        },
+        {
+          "content": [
+            {
+              "destination": "/k8s",
+              "prefix": "**"
+            }
+          ],
+          "manifestCheckTimeout": "10s",
+          "onDemand": true,
+          "stream": true,
+          "tlsVerify": true,
+          "urls": ["https://registry.k8s.io"]
+        },
+        {
+          "content": [
+            {
+              "destination": "/quay",
+              "prefix": "**"
+            }
+          ],
+          "manifestCheckTimeout": "10s",
+          "onDemand": true,
+          "stream": true,
+          "tlsVerify": true,
+          "urls": ["https://quay.io"]
+        }
+      ]
+    },
+    "ui": {
+      "enable": true
+    }
+  },
+  "http": {
+    "accessControl": {
+      "metrics": {
+        "anonymousPolicy": ["read"]
+      },
+      "repositories": {
+        "**": {
+          "anonymousPolicy": ["read"]
+        }
+      }
+    },
+    "address": "0.0.0.0",
+    "compat": ["docker2s2"],
+    "externalUrl": "https://registry.vwn.app",
+    "port": "5000"
+  },
+  "log": {
+    "level": "info"
+  },
+  "storage": {
+    "gc": true,
+    "gcDelay": "1h",
+    "gcInterval": "24h",
+    "retention": {
+      "delay": "24h",
+      "policies": [
+        {
+          "deleteReferrers": true,
+          "deleteUntagged": true,
+          "keepTags": [
+            {
+              "patterns": [".*"],
+              "pulledWithin": "2160h"
+            }
+          ],
+          "keepUntagged": {
+            "pulledWithin": "2160h"
+          },
+          "repositories": ["**"]
+        }
+      ]
+    },
+    "rootDirectory": "/var/lib/registry"
+  }
+}
