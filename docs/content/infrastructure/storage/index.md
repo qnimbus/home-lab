@@ -50,7 +50,7 @@ Use it for an app's own data when that data is:
 - **read-mostly**: settings and state that change now and then, not constantly, and no SQLite database the app keeps open;
 - **rebuildable**: losing it means reconfiguring the app, not losing data you can't get back.
 
-For data like this, Ceph's replication, snapshots and backups cost more than they're worth. Each `ceph-block` volume also adds Ceph client traffic on the nodes, which is a trigger for `CephNodeNetworkPacketDrops` on the nodes with `e1000e` NICs. The volume holds only the app's own state: large shared data, such as a media library or download staging area, belongs on a raw `type: nfs` mount in the HelmRelease.
+For data like this, Ceph's replication, snapshots and backups cost more than they're worth. The volume holds only the app's own state: large shared data, such as a media library or download staging area, belongs on a raw `type: nfs` mount in the HelmRelease.
 
 **Not a good fit:**
 
@@ -111,10 +111,3 @@ SMB has no StorageClass, because every share needs its own source path and crede
 An app with a NAS mount hangs on a stale mount when the NAS stops answering. The [`keda/nfs-scaler` and `keda/smb-scaler`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/keda/README.md) components scale such an app to zero instead, driven by blackbox-exporter's TCP probes of the NAS's NFS (`:2049`) and SMB (`:445`) ports, and back up when the probe recovers.
 
 **They watch the NFS and SMB services, not a share or export.** The probe only checks that the port accepts a connection. An export or share that is disabled, renamed or refuses access while its service still runs doesn't scale anything down: a running app keeps failing on its mount, and a new pod stays in `ContainerCreating`. To take one dataset offline on purpose, stop the apps that use it first.
-
-## Pages in this section
-
-- [Rook-Ceph](ceph.md): the Ceph cluster, its upgrades and the settings not to change
-- [Backups](backups.md): what is backed up where, and the kopiur component
-- [NAS Datasets](nas.md): what is on the NAS, its permissions and shares, its snapshots and off-site backups
-- [PostgreSQL](postgres.md): a CNPG cluster per app, its backups, and the database operators
