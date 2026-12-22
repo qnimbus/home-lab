@@ -4,13 +4,14 @@ description: Which pods have a Cilium network policy, why, which still need one,
 
 # Network Policies
 
-The cluster has no default-deny, and most apps have no policy. A pod gets an **egress allowlist** when it falls in one of three classes:
+The cluster has no default-deny, and most apps have no policy. A pod gets an **egress allowlist** when it falls in one of the first three classes, and an **ingress** policy in the fourth:
 
 | Class                    | Means                                                                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Credentials**          | It holds credentials to an outside account that cost money or reach beyond the app: a paid API key, a GitHub App key, a Cloudflare, Tailscale or UniFi token, 1Password, the backup repository |
 | **LLM**                  | It runs an LLM agent, serves one tools, or acts on what a model returns                                                                                   |
 | **Internet**             | It is reachable from the internet: an HTTPRoute on `envoy-external`                                                                                       |
+| **Gateway login**        | Ingress only. It sits behind the [`gateway-oidc`](../../platforms/kubernetes/components.md#gateway-oidc) login, so an `<app>-ingress` policy admits only the gateway, the kubelet's probes and the apps that call it, and nothing reaches it without signing in |
 
 A policy also limits **ingress** only where a server without authentication of its own sits behind one that has it, as the MCP servers do behind LiteLLM: then only that front may connect.
 
@@ -22,28 +23,28 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 
 | Policy                   | Selects                          | Limits         | Allows                                                                                       | Class       |
 | ------------------------ | -------------------------------- | -------------- | -------------------------------------------------------------------------------------------- | ----------- |
-| `ai/litellm-egress`      | the LiteLLM proxy                | egress         | CoreDNS, its Postgres, its Dragonfly, Traefik on the NAS, the model providers, `mcp.context7.com` and `mcp.kagi.com` by name, the MCP server pods, kguardian's llm-bridge, the `envoy-external` pods (Pocket ID) | Credentials |
+| `actions-runner-system/workflow-dispatch-egress` | the `workflow-dispatch` CronJobs | egress | CoreDNS, `api.github.com` | Credentials |
 | `ai/alertmanager-mcp`    | the `alertmanager` MCP server    | both           | In: the LiteLLM proxy. Out: CoreDNS, Alertmanager, `GET` on `/api/v2/` only                  | LLM         |
 | `ai/flux-mcp`            | the `flux` MCP server            | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/flux-operate-mcp`    | the `flux_operate` MCP server    | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/hermes-egress`       | Hermes                           | egress         | CoreDNS, the LiteLLM proxy, `signal-cli`, the `envoy-external` pods (Pocket ID), `models.dev`, Hermes' catalogs, and GitHub, `mise-versions.jdx.dev` and Sigstore's trust root for mise | LLM         |
-| `ai/signal-cli`          | the Signal daemon Hermes chats through | both     | In: Hermes, the kubelet's probes. Out: CoreDNS, `**.signal.org`                              | LLM, Credentials |
 | `ai/home-assistant-mcp`  | the `home_assistant` MCP server  | both           | In: the LiteLLM proxy. Out: Home Assistant's port 8123                                       | LLM, Credentials |
 | `ai/home-assistant-read-mcp` | the `home_assistant_read` MCP server | both   | In: the LiteLLM proxy. Out: Home Assistant's port 8123                                       | LLM, Credentials |
 | `ai/kubectl-mcp`         | the `kubectl` MCP server         | both           | In: the LiteLLM proxy. Out: the Kubernetes API                                               | LLM         |
 | `ai/kubesearch-mcp`      | the `kubesearch` MCP server      | both           | In: the LiteLLM proxy. Out: CoreDNS, GitHub                                                  | LLM         |
+| `ai/litellm-egress`      | the LiteLLM proxy                | egress         | CoreDNS, its Postgres, its Dragonfly, Traefik on the NAS, the model providers, `mcp.context7.com` and `mcp.kagi.com` by name, the MCP server pods, kguardian's llm-bridge, the `envoy-external` pods (Pocket ID) | Credentials |
+| `ai/signal-cli`          | the Signal daemon Hermes chats through | both     | In: Hermes, the kubelet's probes. Out: CoreDNS, `**.signal.org`                              | LLM, Credentials |
 | `ai/unifi-network-mcp`   | the `unifi_network` MCP server   | both           | In: the LiteLLM proxy. Out: CoreDNS, the UniFi gateway                                       | LLM, Credentials |
+| `default/paperless-egress` | paperless, with its Gotenberg and Tika sidecars | egress | CoreDNS, its Postgres, its Dragonfly, the LiteLLM proxy, the `envoy-external` pods (Pocket ID), `raw.githubusercontent.com` (the Dutch OCR model, at startup), `imap.gmail.com` on 993 (mail fetching). Not `api.github.com`: the update check is off | LLM |
 | `downloads/prowlarr-ingress` | Prowlarr | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api`, Sonarr, Radarr and the kubelet's probes | Gateway login |
 | `downloads/radarr-ingress` | Radarr | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api` and `/feed`, Configarr, Prowlarr, Seerr and the kubelet's probes | Gateway login |
 | `downloads/sabnzbd-ingress` | Sabnzbd | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api`, Sonarr, Radarr and the kubelet's probes | Gateway login |
 | `downloads/sonarr-ingress` | Sonarr | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api` and `/feed`, Configarr, Prowlarr, Seerr and the kubelet's probes | Gateway login |
 | `observability/goldilocks-dashboard-ingress` | Goldilocks' dashboard | ingress | `envoy-internal`, which signs users in through Pocket ID, and the kubelet's probes | Gateway login |
 | `observability/kguardian-broker-ingress` | kguardian's broker, which holds everything it recorded | ingress | kguardian's web UI and llm-bridge, and its controllers, which run on the host network (`host`, `remote-node`, `kube-apiserver`) | LLM |
-| `observability/kguardian-frontend-ingress` | kguardian's web UI | ingress | `envoy-internal`, which signs users in through Pocket ID, and the kubelet's probes | LLM |
+| `observability/kguardian-frontend-ingress` | kguardian's web UI | ingress | `envoy-internal`, which signs users in through Pocket ID, and the kubelet's probes | Gateway login |
 | `observability/kguardian-llm-bridge` | kguardian's AI assistant and `kguardian` MCP server | both | In: the LiteLLM proxy, kguardian's web UI. Out: CoreDNS, kguardian's broker, the LiteLLM proxy | LLM |
-| `default/paperless-egress` | paperless, with its Gotenberg and Tika sidecars | egress | CoreDNS, its Postgres, its Dragonfly, the LiteLLM proxy, the `envoy-external` pods (Pocket ID), `raw.githubusercontent.com` (the Dutch OCR model, at startup), `imap.gmail.com` on 993 (mail fetching). Not `api.github.com`: the update check is off | LLM |
 | `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com`, `c-mds.fidoalliance.org` | Internet, Credentials |
-| `actions-runner-system/workflow-dispatch-egress` | the `workflow-dispatch` CronJobs | egress | CoreDNS, `api.github.com` | Credentials |
 
 The [AI](../../platforms/kubernetes/ai.md) page, [App Notes → ai](../../platforms/kubernetes/app-notes.md#ai) and [App Notes → Pocket ID](../../platforms/kubernetes/app-notes.md#pocket-id) have each rule and why it is there.
 
@@ -59,15 +60,19 @@ Pods in a class that have no policy, roughly in the order to do them. Each gets 
 | `external-secrets/onepassword-connect`                 | Credentials           | Reads every item in the `homelab` vault                                                                 |
 | `default/paperless-gpt`                                | LLM                   | Acts on what the NAS models return                                                                      |
 | `flux-system/flux-receiver` (notification-controller)  | Internet, Credentials | GitHub token                                                                                            |
+| `flux-system/source-controller`                        | Credentials           | The GitHub App key Flux reads the repository with                                                       |
 | `observability/kromgo`                                 | Internet              | Only needs Prometheus                                                                                   |
 | `default/whoami`                                       | Internet              | Needs nothing                                                                                           |
 | `mail/smtp-relay`                                      | Credentials           | Resend keys: sends as our domains                                                                       |
+| `default/mail-archiver`                                | Credentials           | The archived mail accounts' credentials, kept in its database                                           |
 | `system/kopiur`                                        | Credentials           | Every backup's repository password                                                                      |
+| Each app's CNPG instances (`<app>-postgres`)           | Credentials           | The Garage S3 keys of the database backups, from the [postgres component](../storage/postgres.md)       |
 | `actions-runner-system/actions-runner-controller`      | Credentials           | GitHub App key; the runners it starts run CI jobs                                                        |
 | `cert-manager`, `network/external-dns` (Cloudflare), `network/cloudflare-tunnel`, `system/crd-schema-publisher`, `default/homepage` | Credentials | Cloudflare tokens |
 | `network/external-dns` (UniFi), `observability/unpoller`, `default/unifi-voucher-site` | Credentials | UniFi credentials                                                  |
 | `network/tailscale-operator`                           | Credentials           | Tailscale OAuth client                                                                                  |
 | `media/plex`                                           | Internet              | Reaches plex.tv, its relays and metadata providers, plus multicast discovery: the hardest to allowlist  |
+| `automation/n8n`, `automation/waha`, `observability/alertmanager` | Credentials? | Not decided whether they belong in the class: n8n keeps its workflows' credentials, waha a WhatsApp session, Alertmanager a Pushover token |
 
 A new app in a class gets its policy in the same change that adds it.
 
