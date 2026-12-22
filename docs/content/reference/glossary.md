@@ -27,6 +27,15 @@ ASN { #asn }
 :   Autonomous System Number, the identifier of a BGP speaker. The UDM is
     64513, Cilium 64514 and the NAS 64515.
 
+B2 { #b2 }
+:   Backblaze B2, the object storage the NAS copies its backups to, off-site.
+    Upstream: [backblaze.com](https://www.backblaze.com/cloud-storage).
+
+Barman { #barman }
+:   The PostgreSQL backup tool CNPG uses, through its Barman Cloud plugin, to
+    write base backups and WAL to Garage. Upstream:
+    [pgbarman.org](https://pgbarman.org).
+
 BGP { #bgp }
 :   Border Gateway Protocol. Used here to announce LoadBalancer VIPs from
     the nodes and the NAS to the UDM.
@@ -141,6 +150,10 @@ Hubble { #hubble }
 konflate { #konflate }
 :   A Flux PR previewer that posts rendered diffs as comments and status checks.
 
+kopia { #kopia }
+:   The deduplicating, encrypted backup tool kopiur runs for every app volume.
+    Its repository is on the NAS. Upstream: [kopia.io](https://kopia.io).
+
 Kopiur { #kopiur }
 :   A Kopia-based PVC backup operator that also restores a PVC when it is
     created. Upstream:
@@ -239,6 +252,10 @@ Renovate { #renovate }
 :   The bot that opens a pull request for every new version of a chart,
     image, GitHub Action or tool the repository pins. Upstream:
     [docs.renovatebot.com](https://docs.renovatebot.com).
+
+restic { #restic }
+:   The encrypted backup tool TrueNAS's cloud backup tasks run to copy datasets
+    to B2. Upstream: [restic.net](https://restic.net).
 
 schematic { #schematic }
 :   A Talos [Image Factory](https://factory.talos.dev) definition (system

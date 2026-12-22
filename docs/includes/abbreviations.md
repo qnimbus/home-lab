@@ -6,6 +6,10 @@
 *[app-templates]: The bjw-s Helm chart almost every app is deployed with.
 *[ASN]: Autonomous System Number, the identifier of a BGP speaker.
 *[ASNs]: Autonomous System Number, the identifier of a BGP speaker.
+*[B2]: Backblaze B2, the object storage the NAS copies its backups to, off-site.
+*[B2s]: Backblaze B2, the object storage the NAS copies its backups to, off-site.
+*[Barman]: The PostgreSQL backup tool CNPG uses, through its Barman Cloud plugin, to write base backups and WAL to Garage.
+*[Barmans]: The PostgreSQL backup tool CNPG uses, through its Barman Cloud plugin, to write base backups and WAL to Garage.
 *[BGP]: Border Gateway Protocol.
 *[BGPs]: Border Gateway Protocol.
 *[CiliumNetworkPolicy]: The Cilium resource that limits what a pod may send (egress) or receive (ingress).
@@ -58,6 +62,8 @@
 *[Hubbles]: Cilium's flow observer, which sees every connection and every drop on each node.
 *[konflate]: A Flux PR previewer that posts rendered diffs as comments and status checks.
 *[konflates]: A Flux PR previewer that posts rendered diffs as comments and status checks.
+*[kopia]: The deduplicating, encrypted backup tool kopiur runs for every app volume.
+*[kopias]: The deduplicating, encrypted backup tool kopiur runs for every app volume.
 *[Kopiur]: A Kopia-based PVC backup operator that also restores a PVC when it is created.
 *[Kopiurs]: A Kopia-based PVC backup operator that also restores a PVC when it is created.
 *[Kustomization]: A Flux Kustomization (a ks.yaml) applies a path from the repository, with its dependencies, substitutions and components.
@@ -102,6 +108,8 @@
 *[RBDs]: RADOS Block Device, Ceph's block storage.
 *[Renovate]: The bot that opens a pull request for every new version of a chart, image, GitHub Action or tool the repository pins.
 *[Renovates]: The bot that opens a pull request for every new version of a chart, image, GitHub Action or tool the repository pins.
+*[restic]: The encrypted backup tool TrueNAS's cloud backup tasks run to copy datasets to B2.
+*[restics]: The encrypted backup tool TrueNAS's cloud backup tasks run to copy datasets to B2.
 *[schematic]: A Talos Image Factory definition (system extensions and kernel arguments).
 *[schematics]: A Talos Image Factory definition (system extensions and kernel arguments).
 *[SFP]: Small form-factor pluggable, a port that takes a fibre or copper module; SFP+ is its 10 GbE version.
