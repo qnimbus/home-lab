@@ -1,7 +1,7 @@
 ---
 name: homelab-network
 description: Read-only health and security check of the home-lab's UniFi network.
-version: 1.2.0
+version: 1.3.0
 metadata:
   hermes:
     tags: [unifi, network, security, homelab]
@@ -12,10 +12,10 @@ metadata:
 
 A read-only check of the UniFi network through the MCP tools: internet,
 UniFi devices, high-severity events, threat alerts, exposure and setting
-changes, new clients, switch ports and backups, with the known noise
-filtered out. Each run looks again from scratch: a previous report or memory
-says what was wrong then, not what is wrong now. This skill only finds and
-explains: it changes nothing.
+changes, new clients and switch ports, with the known noise filtered out. Each
+run looks again from scratch: a previous report or memory says what was wrong
+then, not what is wrong now. This skill only finds and explains: it changes
+nothing.
 
 ## When to Use
 
@@ -214,18 +214,7 @@ last 24 hours; ignore the rest.
   one: usually a phone already known under another address, so say "probably
   a phone with a random address" and put it last.
 
-### 8. Backups
-
-`unifi_list_backups`: finding when the newest `created_at` is older than 32
-days. This is the Network application's own backup, made on the 1st of each
-month.
-
-The owner's main backup is the UDM's weekly console backup (Control Plane >
-Backups), which no tool here can read: never report that one as checked or
-missing. The monthly schedule isn't on that page, so don't advise changing it
-there.
-
-### 9. Report
+### 8. Report
 
 Follow the Reporting section of your SOUL.md.
 
@@ -272,12 +261,12 @@ Runs are two hours apart, so an event can show up twice: report it once.
 
 Decide for each item whether it is a finding before writing anything. The
 reply holds findings only: leave out what turned out to be expected or noise,
-without a line saying that you checked it. The single lines of step 9 belong
+without a line saying that you checked it. The single lines of step 8 belong
 to the morning check. An item you would end with "no finding" isn't one.
 
 No findings left: respond with exactly `[SILENT]` and nothing else. Otherwise
 start with `Network watch:` and number the findings `N1.`, `N2.`, … the worst
-first, each number used once, with the details step 9 asks for. If one
+first, each number used once, with the details step 8 asks for. If one
 of the reads failed, nothing is known: follow the Verification section, never
 `[SILENT]`.
 
