@@ -14,8 +14,7 @@ spec:
     available_on_public_internet: false
     description: >-
       The home network's UniFi gateway: devices, clients, networks, WiFi,
-      firewall, port forwards, routing and VPN. Reads, and changes what its
-      policy gates allow.
+      firewall, port forwards, routing and VPN. Read-only.
   proxyRef: litellm
   transport: http
   workload:
@@ -34,6 +33,8 @@ spec:
         value: ""
       - name: UNIFI_NETWORK_HOST
         value: gateway.lan.home.${DOMAIN_IO}
+      - name: UNIFI_NETWORK_READ_ONLY
+        value: "true"
       - name: UNIFI_NETWORK_VERIFY_SSL
         value: "true"
       - name: UNIFI_NETWORK_WEBSOCKET_ENABLED

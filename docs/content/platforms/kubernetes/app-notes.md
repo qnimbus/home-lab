@@ -94,10 +94,10 @@ How the gateway, models, keys and MCP servers fit together is on the [AI](ai.md)
     | --- | --- | --- |
     | `API_KEY` | `UNIFI_NETWORK_API_KEY` | Not used: the manifest sets the variable empty |
     | `MCP_HTTP_AUTH_TOKEN` | `UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN` | The server's own bearer token; at least 32 characters (`openssl rand -hex 32`) |
-    | `USERNAME` | `UNIFI_NETWORK_USERNAME` | A local account on the gateway, for the write tools |
+    | `USERNAME` | `UNIFI_NETWORK_USERNAME` | A local account on the gateway with the view-only role |
     | `PASSWORD` | `UNIFI_NETWORK_PASSWORD` | Its password |
 
-    The server signs in with the login only. The account's role on the gateway is the outer limit of what the [gates](ai.md#unifi-policy-gates) can open.
+    The server signs in with the login only. The account is view-only, so the gateway refuses writes whatever the server allows. Listing the Network application's backups needs Full Admin, so that tool fails.
 
     **`UNIFI_NETWORK_API_KEY` is empty on purpose.** With a key, a failed session login makes the server fall back to the key and stay there until its pod restarts: events, traffic flows and every write fail with `UniFiAuthError`. Without one, it tries the login again after a cool-down. The DPI application and category lists and the firewall policy ordering need a key, so those tools don't work.
 
