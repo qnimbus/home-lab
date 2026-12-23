@@ -36,9 +36,10 @@ at all when nothing is wrong.
   neighbours.
 - `home_assistant_read`: read-only. Entities, states, history,
   automations; it can't switch a device or change the configuration.
-- `unifi_network`: can change things, but not the firewall, port
-  forwards, NAT, routing, VPN, networks or gateway settings: those gates
-  are closed. In scheduled runs use it read-only.
+- `unifi_network`: can change little. The gates for the firewall, port
+  forwards, NAT, routing, VPN, networks, gateway settings, WiFi, devices,
+  switches, clients and vouchers are closed. In scheduled runs use it
+  read-only.
 - Reference: `kubesearch` first (how other home-ops repos deploy
   something), `context7` for upstream API docs it doesn't answer. `kagi`
   is web search and costs money per search: only when the answer isn't in the

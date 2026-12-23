@@ -45,7 +45,7 @@ spec:
       - name: UNIFI_POLICY_NETWORK_ACL_RULES_UPDATE
         value: "false"
       - name: UNIFI_POLICY_NETWORK_CLIENTS_UPDATE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_CLIENT_GROUPS_CREATE
         value: "true"
       - name: UNIFI_POLICY_NETWORK_CLIENT_GROUPS_DELETE
@@ -59,9 +59,9 @@ spec:
       - name: UNIFI_POLICY_NETWORK_CONTENT_FILTERS_UPDATE
         value: "true"
       - name: UNIFI_POLICY_NETWORK_DEVICES_CREATE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_DEVICES_UPDATE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_DNS_CREATE
         value: "true"
       - name: UNIFI_POLICY_NETWORK_DNS_DELETE
@@ -119,11 +119,11 @@ spec:
       - name: UNIFI_POLICY_NETWORK_SNMP_UPDATE
         value: "true"
       - name: UNIFI_POLICY_NETWORK_SWITCH_CREATE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_SWITCH_DELETE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_SWITCH_UPDATE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_SYSTEM_CREATE
         value: "false"
       - name: UNIFI_POLICY_NETWORK_SYSTEM_DELETE
@@ -139,9 +139,9 @@ spec:
       - name: UNIFI_POLICY_NETWORK_USERGROUPS_UPDATE
         value: "true"
       - name: UNIFI_POLICY_NETWORK_VOUCHERS_CREATE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_VOUCHERS_DELETE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_VPN_CLIENTS_DELETE
         value: "false"
       - name: UNIFI_POLICY_NETWORK_VPN_CLIENTS_UPDATE
@@ -149,11 +149,11 @@ spec:
       - name: UNIFI_POLICY_NETWORK_VPN_SERVERS_UPDATE
         value: "false"
       - name: UNIFI_POLICY_NETWORK_WLANS_CREATE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_WLANS_DELETE
-        value: "true"
+        value: "false"
       - name: UNIFI_POLICY_NETWORK_WLANS_UPDATE
-        value: "true"
+        value: "false"
     envFrom:
       - secretRef:
           name: unifi-network-mcp-secret

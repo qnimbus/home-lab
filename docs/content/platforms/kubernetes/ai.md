@@ -176,12 +176,13 @@ Operator-run servers are `LiteLLMMCPServer` resources with a `workload`, which t
 
 ### UniFi policy gates
 
-`unifi-network-mcp` checks a gate before every write, named `UNIFI_POLICY_NETWORK_<CATEGORY>_<ACTION>`, with `CREATE`, `UPDATE` or `DELETE` as the action. Every gate the server has is set in [`litellmmcpserver.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/ai/litellm/mcp/servers/unifi-network/litellmmcpserver.yaml), `"true"` except the categories below that reach past the house, which are `"false"`. Opening or closing a category is a change between the two in Git, for every action it has.
+`unifi-network-mcp` checks a gate before every write, named `UNIFI_POLICY_NETWORK_<CATEGORY>_<ACTION>`, with `CREATE`, `UPDATE` or `DELETE` as the action. Every gate the server has is set in [`litellmmcpserver.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/ai/litellm/mcp/servers/unifi-network/litellmmcpserver.yaml), `"false"` for the two groups of categories below and `"true"` for the rest. Opening or closing a category is a change between the two in Git, for every action it has.
 
 - **A gate not set allows.** The server checks the category's gate, then `UNIFI_POLICY_NETWORK_<ACTION>`, then `UNIFI_POLICY_<ACTION>`, and allows when none is set. A category a new version adds is open until it gets a gate here: the server logs a warning at startup for a gate variable it doesn't know, not for a category without one.
 - **`UNIFI_NETWORK_READ_ONLY=true`** refuses every write whatever the gates say, for turning writes off in one line.
 - **Writes ask first by default.** A write tool called without `confirm: true` returns a preview of the change; an agent repeats the call to apply it. It is no barrier against an agent, only against a mistaken call.
 - **The categories that reach past the house are closed:** `PORT_FORWARDS`, `FIREWALL_POLICIES` (firewall groups and zones too), `NAT_RULES`, `ACL_RULES`, `NETWORKS`, `ROUTES`, `TRAFFIC_ROUTES` and `OON_POLICIES` (both route clients out through a WAN or VPN), `VPN_SERVERS`, `VPN_CLIENTS`, `GATEWAY_SETTINGS` (UPnP, which lets any LAN device open a port forward, and geo-IP filtering) and `SYSTEM` (the IPS and its suppressions, next to backups and mDNS). A change there can expose a service to the internet, route traffic around the gateway's rules or weaken what inspects it. Closed for both teams: make those changes in the UniFi app. Still open, and close to this line: `DNS` (a local record can point a LAN name at an outside address) and `DYNAMIC_DNS`.
+- **WiFi, devices, switches, clients and vouchers are closed too:** `WLANS` (AP groups too), `DEVICES`, `SWITCH`, `CLIENTS` and `VOUCHERS`. A change there can cut the house off, let someone in or restart hardware. The gates are per category, so this also closes harmless writes such as renaming a client or locating a device. Claude Code and Hermes can still read all of it.
 - **Close a category by setting its gates to `"false"`, never by deleting them.** A missing gate allows. For the same reason, an action a new version adds to a closed category (a `ROUTES_DELETE`) is open until it gets a `"false"` gate here.
 - **The list comes from the image.** To see a new version's gates, read `permission_category` and `permission_action` from `unifi_network_mcp/tools_manifest.json` in it, with `categories.py`'s map from category to name.
 
@@ -191,12 +192,12 @@ Some servers return text nobody here wrote, and others act on the house and the 
 
 | Brings in outside text | Acts |
 | --- | --- |
-| `kagi` (web pages), `kubesearch` (other people's repositories), `context7` (third-party library docs) | `home_assistant` (devices and configuration), `unifi_network` (the network's configuration; the firewall, port forwards, routing and VPN only through the UniFi app), `flux_operate` (reconcile, suspend, scale down, restart, delete a pod) |
+| `kagi` (web pages), `kubesearch` (other people's repositories), `context7` (third-party library docs) | `home_assistant` (devices and configuration), `unifi_network` (what the open [policy gates](#unifi-policy-gates) allow, such as DNS records; the firewall, routing, WiFi and devices only through the UniFi app), `flux_operate` (reconcile, suspend, scale down, restart, delete a pod) |
 
 Both teams have both kinds, deliberately:
 
 - **`claude-code`** has `kubesearch`, `context7`, `home_assistant` and `unifi_network`. Claude Code asks before each tool call unless it has been allowed, so a person sees the action first. An "always allow" for a `home_assistant` or `unifi_network` tool gives that up.
-- **`hermes`** has every server but `home_assistant`, and is meant to run without anyone watching. Its Home Assistant is `home_assistant_read`, so an injected instruction can't switch a device or change the configuration. On the network it can change what the open [policy gates](#unifi-policy-gates) allow (WiFi, clients, devices, DNS), not what reaches past the house. On the cluster, the [admission policies](#fixing-the-cluster-through-an-agent) bound it to suspending, scaling down, restarting or deleting pods: enough to take an app offline, not to change what runs.
+- **`hermes`** has every server but `home_assistant`, and is meant to run without anyone watching. Its Home Assistant is `home_assistant_read`, so an injected instruction can't switch a device or change the configuration. On the network it can change what the open [policy gates](#unifi-policy-gates) allow (DNS, QoS, content filters, client groups), not WiFi, devices or what reaches past the house. On the cluster, the [admission policies](#fixing-the-cluster-through-an-agent) bound it to suspending, scaling down, restarting or deleting pods: enough to take an app offline, not to change what runs.
 
 What limits the damage:
 
