@@ -92,12 +92,14 @@ How the gateway, models, keys and MCP servers fit together is on the [AI](ai.md)
 
     | Field | Secret key | For |
     | --- | --- | --- |
-    | `API_KEY` | `UNIFI_NETWORK_API_KEY` | The gateway's API (UniFi Network, Settings > Control Plane > Integrations) |
+    | `API_KEY` | `UNIFI_NETWORK_API_KEY` | Not used: the manifest sets the variable empty |
     | `MCP_HTTP_AUTH_TOKEN` | `UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN` | The server's own bearer token; at least 32 characters (`openssl rand -hex 32`) |
     | `USERNAME` | `UNIFI_NETWORK_USERNAME` | A local account on the gateway, for the write tools |
     | `PASSWORD` | `UNIFI_NETWORK_PASSWORD` | Its password |
 
-    Every tool that changes something needs the login; the API key alone only reads. The account's role on the gateway is the outer limit of what the [gates](ai.md#unifi-policy-gates) can open.
+    The server signs in with the login only. The account's role on the gateway is the outer limit of what the [gates](ai.md#unifi-policy-gates) can open.
+
+    **`UNIFI_NETWORK_API_KEY` is empty on purpose.** With a key, a failed session login makes the server fall back to the key and stay there until its pod restarts: events, traffic flows and every write fail with `UniFiAuthError`. Without one, it tries the login again after a cool-down. The DPI application and category lists and the firewall policy ordering need a key, so those tools don't work.
 
 - **`home-assistant-mcp-secret`** comes from the 1Password item `home-assistant-mcp`, every field prefixed with `HOMEASSISTANT_`: its field `TOKEN` becomes `HOMEASSISTANT_TOKEN`, a long-lived access token of a Home Assistant user of its own. That user's rights are the server's: an administrator can change the configuration, an ordinary user only control devices. `HOMEASSISTANT_URL` is the plain-HTTP address the gateway's `home-assistant` Backend also uses.
 - **The servers that run Python tools don't check for updates**: `FASTMCP_CHECK_FOR_UPDATES=off` on `kubectl` and both Home Assistant servers, and `HA_MCP_DISABLE_UPDATE_CHECK` on both Home Assistant servers. Their policies would drop the call to PyPI. `HA_MCP_DISABLE_SETTINGS_UI` turns off ha-mcp's web settings page, so its configuration stays in Git.
