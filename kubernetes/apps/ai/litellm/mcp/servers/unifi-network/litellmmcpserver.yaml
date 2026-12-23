@@ -30,6 +30,8 @@ spec:
         value: "true"
       - name: UNIFI_MCP_PORT
         value: "3000"
+      - name: UNIFI_NETWORK_API_KEY
+        value: ""
       - name: UNIFI_NETWORK_HOST
         value: gateway.lan.home.${DOMAIN_IO}
       - name: UNIFI_NETWORK_VERIFY_SSL
