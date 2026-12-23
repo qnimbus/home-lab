@@ -42,7 +42,7 @@ TrueNAS creates and manages three more datasets itself. Leave them alone: don't 
 - **`Apps` is only for apps that run on the NAS as a [Docker stack](../../platforms/docker/index.md).** An app in the cluster gets no folder there. Its own data lives in a cluster volume, and its backups go under `Backup`. Data that people use as well, such as `Media` and `Documents`, gets a dataset named after what it holds.
 - **`Backup` holds only copies of data that also exists somewhere else.** Its snapshots, and how long they are kept, assume that the original is elsewhere. Data that exists only on the NAS gets a dataset of its own, outside `Backup`, with snapshots and an off-site task of its own.
 - **Each device that backs up to the `Devices` share gets its own NAS user, and a folder only that user can write to.** A device infected with ransomware can then encrypt or delete its own backups, but not another device's.
-- **Giving `builtin_users` access also gives it to the cluster**, because the cluster's `kubernetes` user is a member of that group. For data only people may reach, use `builtin_administrators` or a group of its own.
+- **Give the cluster access as the `kubernetes` user, never through a group of people.** It is in no group but its own, so access for `builtin_users` never reaches the cluster by accident. A share it mounts gets `kubernetes` in its share ACL, and each folder it uses an ACL entry for it.
 - **Downloads stay in `Media` (`Media/downloads`), next to the library.** Sonarr and Radarr move a finished download into `movies` or `tv`, which is instant inside one dataset. Between two datasets, a move becomes a full copy and a hardlink fails.
 - **Over NFS, a child dataset shows up as an empty folder.** The NAS exports without `crossmnt`, so a client never sees into a dataset below the exported one. That's why the apps backing up to `Backup/Apps` each get a folder in it, not a child dataset. On the NAS itself child datasets work normally, which is why `Apps/garage` and `Apps/zot` can be datasets of their own.
 
@@ -55,7 +55,7 @@ TrueNAS creates and manages three more datasets itself. Leave them alone: don't 
 | `apps` | 568 | Containers on the NAS, and everything written to `Media` over NFS |
 | `kubernetes` | 3001 | The cluster, over NFS and SMB. Can't log in to a shell |
 | `builtin_administrators` | group 544 | Administrators |
-| `builtin_users` | group 545 | Everyone with SMB access, **the cluster's `kubernetes` included** |
+| `builtin_users` | group 545 | People with SMB access. Not the cluster: `kubernetes` gets entries of its own |
 
 ### Which ACL type
 
@@ -123,7 +123,7 @@ The JSON's `acl` list is what `filesystem.setacl` takes as `dacl`, so save it be
 | `Photos` | `/mnt/tank/Photos` | Administrators |
 | `Unsorted` | `/mnt/tank/Unsorted` | Administrators |
 
-The `Documents` share only lets `builtin_users` in, which includes every SMB account, and `Devices`, `Photos` and `Unsorted` only `builtin_administrators`. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
+The `Documents` share only lets in `builtin_users` and the `kubernetes` user (for Paperless), and `Devices`, `Photos` and `Unsorted` only `builtin_administrators`. The other shares allow everyone, so there the ACL alone decides. `Media` has the _Multi-protocol_ purpose, because NFS clients write to the same files; the others have the default one.
 
 ### NFS
 
