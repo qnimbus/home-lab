@@ -8,6 +8,8 @@
 *[ACMEs]: The protocol Let's Encrypt issues certificates over.
 *[admission policy]: A ValidatingAdmissionPolicy: a rule the API server checks on every request, before anything is stored.
 *[admission policys]: A ValidatingAdmissionPolicy: a rule the API server checks on every request, before anything is stored.
+*[Alertmanager]: Receives the alerts from Prometheus and vmalert, groups them, mutes the ones a silence or a firing critical covers, and sends the rest to Pushover.
+*[Alertmanagers]: Receives the alerts from Prometheus and vmalert, groups them, mutes the ones a silence or a firing critical covers, and sends the rest to Pushover.
 *[app-template]: The bjw-s Helm chart almost every app is deployed with.
 *[app-templates]: The bjw-s Helm chart almost every app is deployed with.
 *[ASN]: Autonomous System Number, the identifier of a BGP speaker.
@@ -130,8 +132,12 @@
 *[Pocket IDs]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
 *[Pod Security Standards]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.
 *[Pod Security Standardses]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.
+*[PrometheusRule]: The resource that holds Prometheus alert and recording rules.
+*[PrometheusRules]: The resource that holds Prometheus alert and recording rules.
 *[prompt injection]: Instructions hidden in text a model reads, such as a web page or a repository, that steer what it does next.
 *[prompt injections]: Instructions hidden in text a model reads, such as a web page or a repository, that steer what it does next.
+*[Pushover]: The notification service that delivers alerts to a phone.
+*[Pushovers]: The notification service that delivers alerts to a phone.
 *[PushSecret]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
 *[PushSecrets]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
 *[PV]: PersistentVolume, the volume itself, which a PVC binds to.
@@ -172,6 +178,8 @@
 *[UDMs]: UniFi Dream Machine (Pro Max), the router and firewall.
 *[UPS]: Uninterruptible power supply.
 *[UPSes]: Uninterruptible power supply.
+*[VictoriaLogs]: The cluster's log store.
+*[VictoriaLogses]: The cluster's log store.
 *[VIP]: Virtual IP.
 *[VIPs]: Virtual IP.
 *[virtual key]: A LiteLLM API key with its own list of models, MCP servers (through its team) and budget.
