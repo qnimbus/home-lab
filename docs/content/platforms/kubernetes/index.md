@@ -84,18 +84,10 @@ yamllint --config-file .yamllint.yaml kubernetes/apps/<namespace>/<app>
 mise exec -- just k8s apply-ks <namespace> <app>   # render with flate and apply, before merging
 ```
 
-A pull request gets a rendered diff from konflate and the same checks in CI.
-
-## Pages in this section
-
-- [Talos](talos.md): the machine configuration and node operations.
-- [Components](components.md): the reusable kustomize components apps pull in.
-- [Applications](applications.md): every app Flux deploys, generated from the
-  repository.
-- [App Notes](app-notes.md): per-app settings and gotchas the manifests don't
-  show.
-- [AI](ai.md): the LiteLLM gateway, its models, keys and MCP servers, and the
-  Hermes agent.
+A pull request gets a rendered diff from konflate, and CI renders and
+schema-checks every Kustomization. CI doesn't run yamllint: only the
+pre-commit hook does, so a commit made with the hooks skipped reaches `main`
+unlinted.
 
 Which pods have a network policy, and why, is on
 [Network policies](../../infrastructure/networking/network-policies.md).
