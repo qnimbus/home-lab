@@ -6,6 +6,8 @@
 *[ACLs]: Access control list: who may read or change a file or folder.
 *[ACME]: The protocol Let's Encrypt issues certificates over.
 *[ACMEs]: The protocol Let's Encrypt issues certificates over.
+*[admission policy]: A ValidatingAdmissionPolicy: a rule the API server checks on every request, before anything is stored.
+*[admission policys]: A ValidatingAdmissionPolicy: a rule the API server checks on every request, before anything is stored.
 *[app-template]: The bjw-s Helm chart almost every app is deployed with.
 *[app-templates]: The bjw-s Helm chart almost every app is deployed with.
 *[ASN]: Autonomous System Number, the identifier of a BGP speaker.
@@ -90,6 +92,8 @@
 *[LACPs]: Link Aggregation Control Protocol (802.3ad), which bonds two links into one.
 *[LiteLLM]: The gateway every model and MCP call goes through; apps hold a LiteLLM key, never a provider key.
 *[LiteLLMs]: The gateway every model and MCP call goes through; apps hold a LiteLLM key, never a provider key.
+*[llama.cpp]: The inference server that runs the models on the NAS's GPU, as the 10-llama Compose stack.
+*[llama.cpps]: The inference server that runs the models on the NAS's GPU, as the 10-llama Compose stack.
 *[Mapall]: A TrueNAS NFS export setting that maps every client user to one NAS user, kubernetes for the cluster's exports.
 *[Mapalls]: A TrueNAS NFS export setting that maps every client user to one NAS user, kubernetes for the cluster's exports.
 *[MCP]: Model Context Protocol, the protocol through which an LLM agent calls tools.
@@ -124,6 +128,8 @@
 *[Pocket IDs]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
 *[Pod Security Standards]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.
 *[Pod Security Standardses]: The Kubernetes levels privileged, baseline and restricted (PSS) that limit what a pod may ask of its host.
+*[prompt injection]: Instructions hidden in text a model reads, such as a web page or a repository, that steer what it does next.
+*[prompt injections]: Instructions hidden in text a model reads, such as a web page or a repository, that steer what it does next.
 *[PushSecret]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
 *[PushSecrets]: The External Secrets resource that writes a Kubernetes Secret into 1Password, the reverse of an ExternalSecret.
 *[PV]: PersistentVolume, the volume itself, which a PVC binds to.
@@ -162,6 +168,8 @@
 *[UPSes]: Uninterruptible power supply.
 *[VIP]: Virtual IP.
 *[VIPs]: Virtual IP.
+*[virtual key]: A LiteLLM API key with its own list of models, MCP servers (through its team) and budget.
+*[virtual keys]: A LiteLLM API key with its own list of models, MCP servers (through its team) and budget.
 *[VLAN]: Virtual LAN, a network kept apart from the others on the same switches.
 *[VLANs]: Virtual LAN, a network kept apart from the others on the same switches.
 *[VolumeSnapshot]: A point-in-time copy of a volume, made by its CSI driver through a VolumeSnapshotClass.

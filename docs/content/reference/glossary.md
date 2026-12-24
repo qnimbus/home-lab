@@ -28,6 +28,11 @@ ACME { #acme }
 :   The protocol Let's Encrypt issues certificates over. cert-manager speaks it
     for every certificate in the cluster.
 
+admission policy { #admission-policy }
+:   A `ValidatingAdmissionPolicy`: a rule the API server checks on every
+    request, before anything is stored. Two of them limit what the
+    `flux_operate` MCP server may change.
+
 app-template { #app-template }
 :   The [bjw-s Helm chart](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)
     almost every app is deployed with.
@@ -220,6 +225,11 @@ LiteLLM { #litellm }
     key, never a provider key. Upstream:
     [BerriAI/litellm](https://github.com/BerriAI/litellm).
 
+llama.cpp { #llama-cpp }
+:   The inference server that runs the models on the NAS's GPU, as the
+    `10-llama` Compose stack. Upstream:
+    [llama.cpp](https://github.com/ggml-org/llama.cpp).
+
 Mapall { #mapall }
 :   A TrueNAS NFS export setting that maps every client user to one NAS user,
     `kubernetes` for the cluster's exports. Maproot maps only root.
@@ -291,6 +301,11 @@ Pod Security Standards { #pod-security-standards }
 :   The Kubernetes levels `privileged`, `baseline` and `restricted` (PSS) that
     limit what a pod may ask of its host. Each namespace's level is set by
     labels on its Namespace.
+
+prompt injection { #prompt-injection }
+:   Instructions hidden in text a model reads, such as a web page or a
+    repository, that steer what it does next. See
+    [AI](../platforms/kubernetes/ai.md#prompt-injection).
 
 PushSecret { #pushsecret }
 :   The External Secrets resource that writes a Kubernetes Secret into
@@ -373,6 +388,11 @@ UPS { #ups }
 
 VIP { #vip }
 :   Virtual IP. An address announced over BGP rather than bound to one host.
+
+virtual key { #virtual-key }
+:   A LiteLLM API key with its own list of models, MCP servers (through its
+    team) and budget. Every client gets one as a `LiteLLMVirtualKey`; none gets
+    a provider's key. See [AI](../platforms/kubernetes/ai.md#keys-and-teams).
 
 VLAN { #vlan }
 :   Virtual LAN, a network kept apart from the others on the same switches.
