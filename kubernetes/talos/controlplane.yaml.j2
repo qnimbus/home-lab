@@ -14,14 +14,6 @@ cluster:
   aggregatorCA:
     crt: op://homelab-restricted/talos/CLUSTER_AGGREGATORCA_CRT
     key: op://homelab-restricted/talos/CLUSTER_AGGREGATORCA_KEY
-  etcd:
-    ca:
-      crt: op://homelab-restricted/talos/CLUSTER_ETCD_CA_CRT
-      key: op://homelab-restricted/talos/CLUSTER_ETCD_CA_KEY
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
-    advertisedSubnets:
-      - 10.60.0.0/24
   serviceAccount:
     key: op://homelab-restricted/talos/CLUSTER_SERVICEACCOUNT_KEY
   # Legacy field, kept as-is: confirmed live on the cluster today (no
@@ -41,6 +33,21 @@ cluster:
   # counts: that field maps to .machine.nodeTaints, unrelated, and empty maps
   # are silently dropped by Go's `omitempty` anyway.)
   allowSchedulingOnControlPlanes: true
+---
+# The document takes PEM, but 1Password holds the CA base64-encoded, as the
+# legacy fields want it: render-config decodes both values.
+apiVersion: v1alpha1
+kind: EtcdCAConfig
+issuingCA:
+  cert: op://homelab-restricted/talos/CLUSTER_ETCD_CA_CRT
+  key: op://homelab-restricted/talos/CLUSTER_ETCD_CA_KEY
+---
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
+advertisedSubnets:
+  - 10.60.0.0/24
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
