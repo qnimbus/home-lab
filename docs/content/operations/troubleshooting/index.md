@@ -64,6 +64,8 @@ The symptom ladder: start from what you see and follow the most likely
 
 - A Hermes scheduled check fails with `tool discovery returned no matching
   tools` while the MCP servers run: [KB-001](kb/001-hermes-missing-mcp-tools.md)
+- Every Hermes call to one MCP server fails with `MCPError: Session not found`:
+  [KB-017](kb/017-litellm-stale-mcp-session.md)
 
 ### Renovate and local tooling
 
