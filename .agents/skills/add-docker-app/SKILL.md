@@ -189,11 +189,12 @@ A `network_mode: host` container can't join `apps`, so these labels don't work f
 
 ### Other ports
 
-Only for what isn't HTTP behind Traefik: another protocol, or a metrics port Prometheus scrapes.
+Only for what isn't HTTP behind Traefik: another protocol, a metrics port Prometheus scrapes, or a port only the cluster uses.
 
 - **TCP** can go through Traefik, with `traefik.tcp.routers.<app>.*` labels, on an entrypoint of its own. That takes a new entrypoint and published port in `02-traefik`, which restarts Traefik for every app. Don't put a catch-all ``HostSNI(`*`)`` router on an existing entrypoint: it takes all the plain traffic there. For one app, publishing the port directly is usually simpler.
 - **UDP** is published directly. A protocol that answers from a new port, such as TFTP, breaks behind Traefik's UDP proxy.
 - **Publish on the NAS's LAN address** (`"10.10.0.41:<port>:<port>"`), not on Traefik's `10.10.2.100`: only Traefik's own container has the policy route that address needs (see `00-frr`).
+- **A port only the cluster uses goes on the storage address** (`"10.200.0.41:<port>:<port>"`), HTTP included, without Traefik: the nodes reach the NAS over the storage network. `03-garage` (S3 on 3900) and `04-zot` (5000) do this.
 
 ```bash
 grep -rn -A4 "ports:" docker/nas/ --include=*.yaml   # ports already taken by stacks
