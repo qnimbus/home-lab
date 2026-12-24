@@ -32,7 +32,8 @@ render-config node:
         role="workers"
     fi
     talosctl machineconfig patch <(just template "{{ source_directory() }}/cluster.yaml.j2" -D "schematic=${SCHEMATIC}" -D "talos_version=${TALOS_VERSION}" -D "k8s_version=${K8S_VERSION}") \
-        -p @<(just template "{{ source_directory() }}/${role}.yaml.j2" -D "schematic=${SCHEMATIC}" -D "talos_version=${TALOS_VERSION}" -D "k8s_version=${K8S_VERSION}") \
+        -p @<(just template "{{ source_directory() }}/${role}.yaml.j2" -D "schematic=${SCHEMATIC}" -D "talos_version=${TALOS_VERSION}" -D "k8s_version=${K8S_VERSION}" \
+            | yq '(select(.kind == "EtcdCAConfig") | .issuingCA[]) |= @base64d') \
         -p @<(just template "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2")
 
 [confirm('Reset node ' + node + ' [y|N] ?')]

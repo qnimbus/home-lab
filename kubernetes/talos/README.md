@@ -1,7 +1,7 @@
 # Talos
 
 Declarative [Talos Linux](https://www.talos.dev) machine configuration for the cluster, built from
-composable multi-document Jinja2 templates (requires **Talos >= 1.14**) and resolved live against
+composable multi-document Jinja2 templates (requires **Talos >= 1.15**) and resolved live against
 1Password. Nothing here is applied automatically — configs are rendered on demand and pushed to
 nodes with `talosctl`.
 
@@ -90,7 +90,8 @@ talosctl machineconfig patch <(cluster.yaml.j2) \
 ```
 
 Each layer passes through `minijinja-cli` (strict Jinja templating) and `op inject` (1Password
-resolution) before `talosctl` merges them. Later patches strategically merge into earlier ones:
+resolution) before `talosctl` merges them. The role layer then has the etcd CA decoded from base64,
+because `EtcdCAConfig` takes PEM while 1Password holds base64. Later patches strategically merge into earlier ones:
 documents with the same kind/name are deep-merged, new documents are appended.
 
 - **Directory placement is the single source of truth for a node's role.** The role patch is
