@@ -33,6 +33,11 @@ admission policy { #admission-policy }
     request, before anything is stored. Two of them limit what the
     `flux_operate` MCP server may change.
 
+Alertmanager { #alertmanager }
+:   Receives the alerts from Prometheus and vmalert, groups them, mutes the
+    ones a silence or a firing `critical` covers, and sends the rest to
+    Pushover. See [Alerting](../operations/alerting/index.md).
+
 app-template { #app-template }
 :   The [bjw-s Helm chart](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)
     almost every app is deployed with.
@@ -307,10 +312,18 @@ Pod Security Standards { #pod-security-standards }
     limit what a pod may ask of its host. Each namespace's level is set by
     labels on its Namespace.
 
+PrometheusRule { #prometheusrule }
+:   The resource that holds Prometheus alert and recording rules. Prometheus
+    loads every one in the cluster, with no selector labels.
+
 prompt injection { #prompt-injection }
 :   Instructions hidden in text a model reads, such as a web page or a
     repository, that steer what it does next. See
     [AI](../platforms/kubernetes/ai.md#prompt-injection).
+
+Pushover { #pushover }
+:   The notification service that delivers alerts to a phone. Alertmanager
+    sends to it at high priority. Upstream: [pushover.net](https://pushover.net).
 
 PushSecret { #pushsecret }
 :   The External Secrets resource that writes a Kubernetes Secret into
@@ -398,6 +411,11 @@ UDM { #udm }
 UPS { #ups }
 :   Uninterruptible power supply. Two UniFi UPSes keep the rack running
     through a power cut, and report their state over NUT.
+
+VictoriaLogs { #victorialogs }
+:   The cluster's log store. fluent-bit ships every container's log to it, and
+    the NAS sends its syslog. vmalert runs the log alert rules against it.
+    Upstream: [victoriametrics.com](https://docs.victoriametrics.com/victorialogs/).
 
 VIP { #vip }
 :   Virtual IP. An address announced over BGP rather than bound to one host.
