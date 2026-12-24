@@ -154,7 +154,7 @@ Every name, including the S3 path, derives from `${APP}`, so a rename creates a 
 
     A hand-written list of kinds misses whatever a component adds, such as `components/database/dragonfly`'s PodMonitor. Objects an operator created carry no Flux label and go with their owner.
 
-7. To drop the `KOPIUR_CLAIM` pin later, first check what the claim holds. An empty claim, or one with only derived data, can switch straight away, because the new claim starts empty. Real data has to be copied across first. The old claim isn't pruned (it's create-once), so delete it by hand. Its kopia snapshots and policies stay in the repository, because deleting a schedule defaults to `onScheduleDelete: Retain`. Delete them in the Kopia UI (`kopia.${DOMAIN_CLUSTER}`, see [Backups](backups.md#the-kopia-ui)), or with the CLI from `nas-kopia-ui`'s pod:
+7. To drop the `KOPIUR_CLAIM` pin later, first check what the claim holds. An empty claim, or one with only derived data, can switch straight away, because the new claim starts empty. Real data has to be copied across first. The old claim isn't pruned, so delete it by hand: Flux never patched it, because the claim is `IfNotPresent` and already existed, so it still carries the old Kustomization's labels, and Flux prunes only objects labelled as its own. Its kopia snapshots and policies stay in the repository, because deleting a schedule defaults to `onScheduleDelete: Retain`. Delete them in the Kopia UI (`kopia.${DOMAIN_CLUSTER}`, see [Backups](backups.md#the-kopia-ui)), or with the CLI from `nas-kopia-ui`'s pod:
 
     ```bash
     kubectl -n system exec deploy/nas-kopia-ui -- kopia snapshot delete --all-snapshots-for-source <claim>@<ns>:/pvc/<claim> --delete
