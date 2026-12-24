@@ -112,6 +112,12 @@ ECMP { #ecmp }
 :   Equal-Cost Multi-Path routing. The UDM spreads traffic for a VIP across
     every node that announces it.
 
+Envoy Gateway { #envoy-gateway }
+:   The Gateway API implementation behind the cluster's two gateways,
+    `envoy-internal` and `envoy-external`. It also runs the Pocket ID login of
+    the `gateway-oidc` component. Upstream:
+    [gateway.envoyproxy.io](https://gateway.envoyproxy.io).
+
 ExternalSecret { #externalsecret }
 :   The External Secrets resource that creates a Kubernetes Secret from
     1Password items. It reads them through the `onepassword`
@@ -300,6 +306,11 @@ schematic { #schematic }
     extensions and kernel arguments). Its content hash selects the installer
     image.
 
+SecurityPolicy { #securitypolicy }
+:   Envoy Gateway's resource that adds authentication to a route. The
+    `gateway-oidc` component uses one to put a Pocket ID login in front of an
+    HTTPRoute.
+
 SFP { #sfp }
 :   Small form-factor pluggable, a port that takes a fibre or copper module;
     SFP+ is its 10 GbE version. Each node and the NAS bond two of
@@ -321,6 +332,11 @@ StorageClass { #storageclass }
 :   The Kubernetes resource that says how a PVC's volume is made: `ceph-block`
     (the default), `openebs-hostpath` or `nfs`. See
     [Storage](../infrastructure/storage/index.md).
+
+Talos { #talos }
+:   Talos Linux, the operating system on every node: immutable, with no shell
+    or SSH, and configured only through its API (`talosctl`). Upstream:
+    [talos.dev](https://www.talos.dev).
 
 tuppr { #tuppr }
 :   The controller that upgrades Talos and Kubernetes on the nodes. Upstream:
@@ -350,6 +366,10 @@ VolumeSnapshot { #volumesnapshot }
 WAL { #wal }
 :   Write-Ahead Log, PostgreSQL's change log. CNPG archives it next to the base backups,
     in Garage on the NAS, for point-in-time recovery.
+
+yamllint { #yamllint }
+:   The YAML linter the pre-commit hook runs with `.yamllint.yaml`. CI doesn't
+    run it. Upstream: [yamllint](https://github.com/adrienverge/yamllint).
 
 ZFS { #zfs }
 :   The filesystem and volume manager of the NAS, which pools its disks,

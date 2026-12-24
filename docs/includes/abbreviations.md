@@ -44,6 +44,8 @@
 *[DSRs]: Direct Server Return.
 *[ECMP]: Equal-Cost Multi-Path routing.
 *[ECMPs]: Equal-Cost Multi-Path routing.
+*[Envoy Gateway]: The Gateway API implementation behind the cluster's two gateways, envoy-internal and envoy-external.
+*[Envoy Gateways]: The Gateway API implementation behind the cluster's two gateways, envoy-internal and envoy-external.
 *[ExternalSecret]: The External Secrets resource that creates a Kubernetes Secret from 1Password items.
 *[ExternalSecrets]: The External Secrets resource that creates a Kubernetes Secret from 1Password items.
 *[flate]: A tool that renders a Flux Kustomization locally, with components and substitutions, exactly as Flux would.
@@ -128,6 +130,8 @@
 *[restics]: The encrypted backup tool TrueNAS's cloud backup tasks run to copy datasets to B2.
 *[schematic]: A Talos Image Factory definition (system extensions and kernel arguments).
 *[schematics]: A Talos Image Factory definition (system extensions and kernel arguments).
+*[SecurityPolicy]: Envoy Gateway's resource that adds authentication to a route.
+*[SecurityPolicys]: Envoy Gateway's resource that adds authentication to a route.
 *[SFP]: Small form-factor pluggable, a port that takes a fibre or copper module; SFP+ is its 10 GbE version.
 *[SFPs]: Small form-factor pluggable, a port that takes a fibre or copper module; SFP+ is its 10 GbE version.
 *[SMB]: Server Message Block, the Windows file-sharing protocol.
@@ -138,6 +142,8 @@
 *[Spegels]: A peer-to-peer image mirror: a node pulls an image from another node that has it, before going to the registry.
 *[StorageClass]: The Kubernetes resource that says how a PVC's volume is made: ceph-block (the default), openebs-hostpath or nfs.
 *[StorageClasses]: The Kubernetes resource that says how a PVC's volume is made: ceph-block (the default), openebs-hostpath or nfs.
+*[Talos]: Talos Linux, the operating system on every node: immutable, with no shell or SSH, and configured only through its API (talosctl).
+*[Taloses]: Talos Linux, the operating system on every node: immutable, with no shell or SSH, and configured only through its API (talosctl).
 *[tuppr]: The controller that upgrades Talos and Kubernetes on the nodes.
 *[tupprs]: The controller that upgrades Talos and Kubernetes on the nodes.
 *[UDM]: UniFi Dream Machine (Pro Max), the router and firewall.
@@ -152,5 +158,7 @@
 *[VolumeSnapshots]: A point-in-time copy of a volume, made by its CSI driver through a VolumeSnapshotClass.
 *[WAL]: Write-Ahead Log, PostgreSQL's change log.
 *[WALs]: Write-Ahead Log, PostgreSQL's change log.
+*[yamllint]: The YAML linter the pre-commit hook runs with .yamllint.yaml.
+*[yamllints]: The YAML linter the pre-commit hook runs with .yamllint.yaml.
 *[ZFS]: The filesystem and volume manager of the NAS, which pools its disks, snapshots its datasets and checks every block it reads.
 *[ZFSes]: The filesystem and volume manager of the NAS, which pools its disks, snapshots its datasets and checks every block it reads.
