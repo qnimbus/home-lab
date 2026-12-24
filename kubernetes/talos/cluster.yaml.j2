@@ -85,12 +85,6 @@ searchDomains:
   disableDefault: true
 ---
 apiVersion: v1alpha1
-kind: StaticHostConfig
-name: 10.60.0.2
-hostnames:
-  - kube-vip.home.arpa
----
-apiVersion: v1alpha1
 kind: DiscoveryServiceConfig
 name: default
 endpoint: https://discovery.talos.dev/
