@@ -1,3 +1,7 @@
+---
+description: How the llama.cpp presets on the NAS got their settings, what was measured, and how to measure again
+---
+
 # llama.cpp Tuning
 
 How the presets in
@@ -69,7 +73,11 @@ and don't fix the bug.
   file then passes through the page cache and the ARC while the GPU claims its
   own copy: 17 GiB and 32 GiB with 24 GiB still to load.
 - **`load-mode = none` lowers the risk, it doesn't remove it.** It has loaded
-  the 35B models over 30 times without that error.
+  the 35B models over 30 times without that error. It is set in `[*]` for
+  every chat preset. llama.cpp's default, `auto`, maps the file unless the GPU
+  can't load that way. Today the Vulkan backend says an integrated GPU like
+  the 890M can't (b13597), so `auto` gives `none` too, but a llama.cpp update
+  could change that without a word in Git.
 - **Keep the ZFS reserve below.** Without it, free memory drops to about 1 GiB
   during a load.
 
