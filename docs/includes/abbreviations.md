@@ -100,6 +100,8 @@
 *[MCPs]: Model Context Protocol, the protocol through which an LLM agent calls tools.
 *[mgr]: The Ceph manager, which runs the dashboard and the Prometheus metrics modules next to the mons.
 *[mgrs]: The Ceph manager, which runs the dashboard and the Prometheus metrics modules next to the mons.
+*[mmap]: Mapping a file into memory instead of reading it in.
+*[mmaps]: Mapping a file into memory instead of reading it in.
 *[mon]: A Ceph monitor, which keeps the cluster map and decides what is healthy.
 *[mons]: A Ceph monitor, which keeps the cluster map and decides what is healthy.
 *[MTU]: Maximum Transmission Unit, the largest packet a link carries.
@@ -144,6 +146,8 @@
 *[Renovates]: The bot that opens a pull request for every new version of a chart, image, GitHub Action or tool the repository pins.
 *[restic]: The encrypted backup tool TrueNAS's cloud backup tasks run to copy datasets to B2.
 *[restics]: The encrypted backup tool TrueNAS's cloud backup tasks run to copy datasets to B2.
+*[S3]: Amazon's object storage API, which many other stores speak too.
+*[S3s]: Amazon's object storage API, which many other stores speak too.
 *[schematic]: A Talos Image Factory definition (system extensions and kernel arguments).
 *[schematics]: A Talos Image Factory definition (system extensions and kernel arguments).
 *[SecurityPolicy]: Envoy Gateway's resource that adds authentication to a route.
@@ -160,6 +164,8 @@
 *[StorageClasses]: The Kubernetes resource that says how a PVC's volume is made: ceph-block (the default), openebs-hostpath or nfs.
 *[Talos]: Talos Linux, the operating system on every node: immutable, with no shell or SSH, and configured only through its API (talosctl).
 *[Taloses]: Talos Linux, the operating system on every node: immutable, with no shell or SSH, and configured only through its API (talosctl).
+*[Traefik]: The reverse proxy in front of every Compose stack on the NAS.
+*[Traefiks]: The reverse proxy in front of every Compose stack on the NAS.
 *[tuppr]: The controller that upgrades Talos and Kubernetes on the nodes.
 *[tupprs]: The controller that upgrades Talos and Kubernetes on the nodes.
 *[UDM]: UniFi Dream Machine (Pro Max), the router and firewall.
@@ -180,3 +186,5 @@
 *[yamllints]: The YAML linter the pre-commit hook runs with .yamllint.yaml.
 *[ZFS]: The filesystem and volume manager of the NAS, which pools its disks, snapshots its datasets and checks every block it reads.
 *[ZFSes]: The filesystem and volume manager of the NAS, which pools its disks, snapshots its datasets and checks every block it reads.
+*[Zot]: The read-only pull-through cache for container images on the NAS.
+*[Zots]: The read-only pull-through cache for container images on the NAS.

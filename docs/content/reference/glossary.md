@@ -242,6 +242,11 @@ mgr { #mgr }
 :   The Ceph manager, which runs the dashboard and the Prometheus metrics
     modules next to the mons. Two run: one active, one on standby.
 
+mmap { #mmap }
+:   Mapping a file into memory instead of reading it in. llama.cpp can load a
+    model that way, but on the NAS that once panicked the kernel, so its presets
+    set `load-mode = none`.
+
 mon { #mon }
 :   A Ceph monitor, which keeps the cluster map and decides what is healthy.
     Three run, and Ceph needs a majority of them.
@@ -338,6 +343,10 @@ restic { #restic }
 :   The encrypted backup tool TrueNAS's cloud backup tasks run to copy datasets
     to B2. Upstream: [restic.net](https://restic.net).
 
+S3 { #s3 }
+:   Amazon's object storage API, which many other stores speak too. Garage
+    serves it on the NAS, and CNPG writes its backups through it.
+
 schematic { #schematic }
 :   A Talos [Image Factory](https://factory.talos.dev) definition (system
     extensions and kernel arguments). Its content hash selects the installer
@@ -374,6 +383,10 @@ Talos { #talos }
 :   Talos Linux, the operating system on every node: immutable, with no shell
     or SSH, and configured only through its API (`talosctl`). Upstream:
     [talos.dev](https://www.talos.dev).
+
+Traefik { #traefik }
+:   The reverse proxy in front of every Compose stack on the NAS. It holds the
+    `*.vwn.app` wildcard certificate. Upstream: [traefik.io](https://traefik.io).
 
 tuppr { #tuppr }
 :   The controller that upgrades Talos and Kubernetes on the nodes. Upstream:
@@ -416,3 +429,8 @@ yamllint { #yamllint }
 ZFS { #zfs }
 :   The filesystem and volume manager of the NAS, which pools its disks,
     snapshots its datasets and checks every block it reads.
+
+Zot { #zot }
+:   The read-only pull-through cache for container images on the NAS. The
+    nodes try Spegel first, then Zot, then the upstream registry. Upstream:
+    [zotregistry.dev](https://zotregistry.dev).
