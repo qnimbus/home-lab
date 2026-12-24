@@ -56,7 +56,7 @@ services:
       GARAGE_UI_GARAGE_REGION: garage
       GARAGE_UI_SERVER_HOST: 0.0.0.0
       GARAGE_UI_SERVER_ROOT_URL: https://garage.vwn.app
-    image: docker.io/noooste/garage-ui:v0.15.0@sha256:da606f64b19dd298f89dc72b6e1018f82d7165f1744c86d9a5c75ba54c971634
+    image: docker.io/noooste/garage-ui:v0.15.1@sha256:83ad2c70ecd62a70e475496accce2899e2fd0dca6ab5ff9460024f64a1dcdabd
     labels:
       dexd.enabled: "true"
       traefik.enable: "true"
