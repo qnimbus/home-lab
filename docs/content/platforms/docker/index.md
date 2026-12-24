@@ -200,10 +200,12 @@ subdomains.
 - **garage-ui signs in only through Pocket ID**, with the OIDC client
   `garage-ui` (callback `https://garage.vwn.app/auth/oidc/callback`). Only the
   Pocket ID group `administrators` gets in, checked twice: the client is
-  restricted to it in Pocket ID, and garage-ui checks the `groups` claim. The
-  second check is not enough on its own: without an `access_control` section,
-  garage-ui gives every user who signs in full access. Its password and token
-  logins are off. A restart signs everyone out, as its signing key isn't kept.
+  restricted to it in Pocket ID, and garage-ui refuses a sign-in whose
+  `groups` claim lacks `GARAGE_UI_AUTH_OIDC_ADMIN_ROLE`. Whoever gets in has
+  full access. Don't add an `access_control` section: it replaces that check
+  with per-team permissions, and lets in users who match no team. Its password
+  and token logins are off. A restart signs everyone out, as its signing key
+  isn't kept.
 - **When the cluster is down**, garage-ui can't sign anyone in, but S3 keeps
   working, and so does `docker exec garage /garage ...`.
 
@@ -319,7 +321,8 @@ preset that points at it.
   reply. LiteLLM's `nas/Qwen3.6-35B-A3B-Thinking` adds it, with the thinking
   sampling values (see [AI](../kubernetes/ai.md#nas)). Both modes share the
   instance's one slot, so a long thinking reply makes paperless wait.
-- **Never use `load-mode = mmap`**: loading a 35B model that way
+- **`load-mode = none` is set for every chat preset** (in `[*]`). Never use
+  `mmap`: loading a 35B model that way
   [can panic the kernel](llama-tuning.md#loading-can-crash-the-nas).
 - **Vision needs a projector (`mmproj`)** next to the model file.
   `Qwen3.6-35B-A3B` reads images with `mmproj-Qwen3.6-35B-A3B-F16.gguf`
@@ -369,8 +372,8 @@ preset that points at it.
 
 doco-cd itself, with `SELF_UPDATE_ENABLED=true`. When a deploy changes this
 stack, a Renovate version bump included, doco-cd replaces its own container.
-It uses the `applier` strategy, because `container_name` rules out a
-zero-downtime `scale_out`: a throwaway copy of doco-cd
+Its default strategy, `auto`, picks the `applier`, because `container_name`
+rules out a zero-downtime `scale_out`: a throwaway copy of doco-cd
 recreates the container, waits for its healthcheck, and restores the
 previous container if the new one never turns healthy. Webhook requests may
 get a `503` meanwhile, and the hourly poll catches up. A self-update that
