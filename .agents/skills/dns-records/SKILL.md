@@ -5,6 +5,8 @@ description: Use when adding, renaming or removing a hostname or DNS record — 
 
 # DNS records: zones and how to declare them
 
+**Changing this skill?** Its short version for people is the runbook `docs/content/operations/runbooks/domains.md`. When a step, command or common mistake here changes, change the runbook in the same commit.
+
 Which zone a name goes under, and the rules a name must follow, are in `docs/content/reference/conventions/dns-naming.md`. This skill holds the network zones, how each kind of record is declared, and the names that predate the scheme.
 
 ## Networks
