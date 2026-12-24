@@ -256,7 +256,7 @@ Labels, owner references and finalizers stay as they are. Both admission policie
 
 That covers reconciling, suspending and resuming, scaling down and restarting, and deleting a stuck pod for its controller to recreate. Scaling back up is refused: that, and anything that loses data or can't be undone (deleting a PVC, a Flux object), stays a job for a workstation. Anything more is refused by the API server, and the refusal names the policy. A tool that needs more belongs in Git, not in a wider role.
 
-`flux-mcp-read` lists API groups one by one. RBAC can only add, so a wildcard would include Secrets. It covers every group the cluster serves except `certificates.k8s.io`, `generators.external-secrets.io`, `litellm.home-operations.com`, `flowcontrol.apiserver.k8s.io`, `storagemigration.k8s.io` and `hermes.ai`. A new CRD group is invisible to `flux`, `flux_operate` and `kubectl` until it is added there.
+`flux-mcp-read` lists API groups one by one. RBAC can only add, so a wildcard would include Secrets. It covers every group the cluster serves except `certificates.k8s.io`, `generators.external-secrets.io`, `litellm.home-operations.com`, `flowcontrol.apiserver.k8s.io`, `storagemigration.k8s.io` and `hermes.ai`, and the three that have nothing to list (`authentication.k8s.io`, `authorization.k8s.io`, `external.metrics.k8s.io`). A new CRD group is invisible to `flux`, `flux_operate` and `kubectl` until it is added there.
 
 Check the policies with server-side dry runs as the service account; admission runs on a dry run too:
 
