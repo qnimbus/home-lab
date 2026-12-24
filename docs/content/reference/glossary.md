@@ -24,6 +24,10 @@ ACL { #acl }
     dataset uses POSIX or NFSv4 ACLs, which work over NFS, SMB and locally
     alike.
 
+ACME { #acme }
+:   The protocol Let's Encrypt issues certificates over. cert-manager speaks it
+    for every certificate in the cluster.
+
 app-template { #app-template }
 :   The [bjw-s Helm chart](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)
     almost every app is deployed with.
@@ -89,6 +93,11 @@ dataset { #dataset }
 :   A ZFS filesystem inside the pool, with its own ACLs, snapshots and limits.
     The NAS has one per kind of data: see
     [NAS Datasets](../infrastructure/storage/nas.md).
+
+DNS-01 { #dns-01 }
+:   The ACME challenge that proves control of a domain with a TXT record.
+    cert-manager writes it through Cloudflare, so nothing has to be reachable
+    from the internet.
 
 doco-cd { #doco-cd }
 :   The tool that deploys the NAS's Docker Compose stacks from this
@@ -162,6 +171,11 @@ GitOps { #gitops }
 HelmRelease { #helmrelease }
 :   The Flux resource that installs and upgrades a Helm chart, with its
     values. Its chart comes from an `OCIRepository`.
+
+Hermes { #hermes }
+:   The always-on ops agent in the `ai` namespace, with chat, scheduled jobs
+    and a shell, on LiteLLM's models and MCP servers. See
+    [AI](../platforms/kubernetes/ai.md#hermes).
 
 HTTPRoute { #httproute }
 :   The Gateway API resource that sends a hostname to an app's Service,
@@ -260,6 +274,10 @@ OSD { #osd }
 :   Object Storage Daemon, the Ceph process that stores data on one drive.
     Each node gives one NVMe drive to Ceph, so there is one OSD per node.
 
+passkey { #passkey }
+:   A WebAuthn credential kept on a device or in a password manager, used
+    instead of a password. The only way to sign in to Pocket ID.
+
 PDB { #pdb }
 :   PodDisruptionBudget: how many of an app's pods a node drain may evict at
     once. A single-instance database runs without one, or it would block every
@@ -291,6 +309,10 @@ PVC { #pvc }
 RBD { #rbd }
 :   RADOS Block Device, Ceph's block storage. It backs the `ceph-block`
     StorageClass.
+
+Reloader { #reloader }
+:   Restarts a workload when a Secret or ConfigMap it uses changes, so a
+    rotated credential takes effect without a manual restart.
 
 Renovate { #renovate }
 :   The bot that opens a pull request for every new version of a chart,

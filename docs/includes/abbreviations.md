@@ -4,6 +4,8 @@
 *[1Password Connects]: The API server in the cluster through which External Secrets reads the homelab vault.
 *[ACL]: Access control list: who may read or change a file or folder.
 *[ACLs]: Access control list: who may read or change a file or folder.
+*[ACME]: The protocol Let's Encrypt issues certificates over.
+*[ACMEs]: The protocol Let's Encrypt issues certificates over.
 *[app-template]: The bjw-s Helm chart almost every app is deployed with.
 *[app-templates]: The bjw-s Helm chart almost every app is deployed with.
 *[ASN]: Autonomous System Number, the identifier of a BGP speaker.
@@ -34,6 +36,8 @@
 *[CSIs]: Container Storage Interface, the plugin API that storage drivers such as Ceph's implement to provision, attach and snapshot volumes.
 *[dataset]: A ZFS filesystem inside the pool, with its own ACLs, snapshots and limits.
 *[datasets]: A ZFS filesystem inside the pool, with its own ACLs, snapshots and limits.
+*[DNS-01]: The ACME challenge that proves control of a domain with a TXT record.
+*[DNS-01s]: The ACME challenge that proves control of a domain with a TXT record.
 *[doco-cd]: The tool that deploys the NAS's Docker Compose stacks from this repository: GitOps for the NAS.
 *[doco-cds]: The tool that deploys the NAS's Docker Compose stacks from this repository: GitOps for the NAS.
 *[DRA]: Dynamic Resource Allocation, the Kubernetes API the Intel GPU driver uses to hand iGPUs to pods.
@@ -66,6 +70,8 @@
 *[GitOpses]: Running infrastructure from what is in Git: a merge to main is the deploy, and controllers (Flux, doco-cd) make the cluster and the NAS match the repository.
 *[HelmRelease]: The Flux resource that installs and upgrades a Helm chart, with its values.
 *[HelmReleases]: The Flux resource that installs and upgrades a Helm chart, with its values.
+*[Hermes]: The always-on ops agent in the ai namespace, with chat, scheduled jobs and a shell, on LiteLLM's models and MCP servers.
+*[Hermeses]: The always-on ops agent in the ai namespace, with chat, scheduled jobs and a shell, on LiteLLM's models and MCP servers.
 *[HTTPRoute]: The Gateway API resource that sends a hostname to an app's Service, through one of the gateways.
 *[HTTPRoutes]: The Gateway API resource that sends a hostname to an app's Service, through one of the gateways.
 *[Hubble]: Cilium's flow observer, which sees every connection and every drop on each node.
@@ -110,6 +116,8 @@
 *[OOMs]: Out Of Memory.
 *[OSD]: Object Storage Daemon, the Ceph process that stores data on one drive.
 *[OSDs]: Object Storage Daemon, the Ceph process that stores data on one drive.
+*[passkey]: A WebAuthn credential kept on a device or in a password manager, used instead of a password.
+*[passkeys]: A WebAuthn credential kept on a device or in a password manager, used instead of a password.
 *[PDB]: PodDisruptionBudget: how many of an app's pods a node drain may evict at once.
 *[PDBs]: PodDisruptionBudget: how many of an app's pods a node drain may evict at once.
 *[Pocket ID]: The identity provider, which signs people in with passkeys; apps sign in through it over OIDC.
@@ -124,6 +132,8 @@
 *[PVCs]: PersistentVolumeClaim, an app's request for a volume.
 *[RBD]: RADOS Block Device, Ceph's block storage.
 *[RBDs]: RADOS Block Device, Ceph's block storage.
+*[Reloader]: Restarts a workload when a Secret or ConfigMap it uses changes, so a rotated credential takes effect without a manual restart.
+*[Reloaders]: Restarts a workload when a Secret or ConfigMap it uses changes, so a rotated credential takes effect without a manual restart.
 *[Renovate]: The bot that opens a pull request for every new version of a chart, image, GitHub Action or tool the repository pins.
 *[Renovates]: The bot that opens a pull request for every new version of a chart, image, GitHub Action or tool the repository pins.
 *[restic]: The encrypted backup tool TrueNAS's cloud backup tasks run to copy datasets to B2.
