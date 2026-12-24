@@ -23,6 +23,8 @@ Every backed-up app volume in the cluster comes from the [`kopiur/backup`](https
 grep -rl components/kopiur/backup kubernetes/apps --include=ks.yaml   # every app that uses it
 ```
 
+To put a volume back to an earlier backup, see the runbook [Restoring a volume](../../operations/runbooks/restoring-a-volume.md).
+
 The operator and the `nas` `ClusterRepository` are in [`system/kopiur`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system/kopiur).
 
 ### What it creates
