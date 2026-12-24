@@ -5,6 +5,8 @@ description: Use when adding a Helm chart that ships CRDs, changing a value that
 
 # Helm-installed CRDs: checks and procedures
 
+**Changing this skill?** Its removal steps for people are in the runbook `docs/content/operations/runbooks/retiring-an-app.md`. When the pre-move check or the cleanup changes, change the runbook in the same commit.
+
 The rules are in `docs/content/reference/conventions/helm-crds.md`. This skill holds the steps for the three tasks where those rules bite. `$TMP` is a scratch directory.
 
 ## Which kind of CRD does a chart ship?
