@@ -47,6 +47,9 @@ Find what uses it with
 - **Signing out** at `/oauth2/logout` clears the gateway's session cookies for that
   host. The Pocket ID session stays signed in, so the next visit gets in
   without a prompt.
-- **Anything that reaches the Service directly skips the login.** Each app
-  on the component also gets an `<app>-ingress` policy that admits only the
-  gateway and the kubelet.
+- **Anything that reaches the Service directly skips the login.** So each
+  app on the component also gets an `<app>-ingress` policy, written by hand
+  in its own `ciliumnetworkpolicy.yaml`: it admits only the gateway, the
+  kubelet's probes and the apps that call it (Sonarr and Radarr call
+  SABnzbd, for example). See the Gateway login class on
+  [Network policies](../../infrastructure/networking/network-policies.md).
