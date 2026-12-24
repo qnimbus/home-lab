@@ -27,8 +27,6 @@ How the gateway, the models, the keys and the MCP servers fit together is on the
 
 ### LiteLLM
 
-How the gateway, models, keys and MCP servers fit together is on the [AI](ai.md) page; these are the gotchas.
-
 - **Sign-in.** The Admin UI signs in through Pocket ID, with the OIDC client `LiteLLM` (callback `https://litellm.${DOMAIN_CLUSTER}/sso/callback`, PKCE on). The `GENERIC_*` variables on the `LiteLLMProxy` configure it, with endpoints from `https://${DOMAIN_ID}/.well-known/openid-configuration`; the client's ID and secret are `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in the `litellm` 1Password item.
     - **The login page goes straight to Pocket ID** (`auto_redirect_ui_login_to_sso`), and **no username or password works for `/login`**: not the master key, not a database user. `disable_password_login_when_sso_enabled` blocks every password, but LiteLLM applies it only while the SSO settings are complete. `disable_env_credential_login` blocks the master key and `UI_USERNAME`/`UI_PASSWORD` unconditionally, so a missing client ID or secret doesn't bring the master-key login back.
     - **The role comes from the custom claim `litellm_role`** (`GENERIC_USER_ROLE_ATTRIBUTE`), set on the user or group in Pocket ID: `proxy_admin` for full access. It is read on every sign-in and overrides the role in the database, so change it in Pocket ID, not in the Admin UI. Without the claim a user keeps their stored role, and a new one gets `internal_user_viewer`.
