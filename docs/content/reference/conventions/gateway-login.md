@@ -61,9 +61,10 @@ them, the Secret never appears and the route stops serving until it does.
 
 - **Only the route.** A pod that calls the app's Service directly never
   meets the policy. So the pod behind the route also gets an ingress policy,
-  `<app>-ingress`, that admits the gateway's pods and the kubelet's probes
-  (`fromEntities: [host]`) and nothing else, as `kguardian-frontend-ingress`
-  does: a server without authentication behind one that has it (see
+  `<app>-ingress`, that admits the gateway's pods, the kubelet's probes
+  (`fromEntities: [host]`) and the apps that call it, and nothing else, as
+  `kguardian-frontend-ingress` does (and `sabnzbd-ingress`, which Sonarr and
+  Radarr call): a server without authentication behind one that has it (see
   [network policies](../../infrastructure/networking/network-policies.md)). Propose it with
   the component, in the same change. A Tailscale ingress
   (`className: tailscale`, as `seerr` has) is such a way around the
