@@ -28,6 +28,7 @@ rules:
       - apiregistration.k8s.io
       - apps
       - autoscaling
+      - autoscaling.k8s.io
       - barmancloud.cnpg.io
       - batch
       - ceph.rook.io
@@ -50,6 +51,7 @@ rules:
       - helm.toolkit.fluxcd.io
       - http.keda.sh
       - keda.sh
+      - kguardian.dev
       - kopiur.home-operations.com
       - kustomize.toolkit.fluxcd.io
       - metrics.k8s.io
