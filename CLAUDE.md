@@ -86,6 +86,7 @@ A [Zensical](https://zensical.org) site (`docs/zensical.toml`, pages in `docs/co
 - **Links** from a page to repository files are full GitHub URLs, because the site can't link outside `docs/content`. Links between pages stay relative, and `just docs build` (`zensical build --strict`, also run in validate) fails on a broken one.
 - **The app tables** in `docs/content/platforms/kubernetes/applications.md` are generated from `kubernetes/apps` by `docs/scripts/applications.py` (`just docs apps`): one row per app directory, with its exposure (from the gateways its routes use) and the components its `ks.yaml` pulls in. Only the Purpose column is written by hand. A new app gets `TODO`, and the `docs-apps` hook fails until it is filled in. A new component needs a label in the script's `COMPONENTS`.
 - **oxfmt skips `docs/content/`.** Python-Markdown needs 4-space indents for nested lists and admonitions, and reformatting the generated tables would fail `docs-apps` and `docs-recipes`.
+- **Glossary terms are highlighted and linked on every page.** `docs/content/reference/glossary.md` holds the entries (`Term { #slug }` and a `:   ` definition, sorted case-insensitively). `just docs glossary` (`docs/scripts/glossary.py`) generates `docs/includes/abbreviations.md` from it, which the snippets extension appends to every page: Python-Markdown's `abbr` turns each term, and its plural, into a tooltip with the first sentence of its definition, and `assets/javascripts/glossary.js` links the first one on each page to its entry. The `docs-glossary` hook fails while that file is out of date or an anchor isn't its term's slug. Add a term when a page uses one a reader may not know.
 - **It is published to GitHub Pages at `https://docs.clustrs.dev`** by `.github/workflows/docs.yaml` on every push to `main` that touches `docs/` or the zensical pin. Pull requests only build it, in validate. The custom domain is set in the repository's Pages settings; the DNS records are in `qnimbus/infrastructure` (see `dns-naming`). Preview locally with `just docs serve`.
 
 ### GitOps flow
@@ -110,11 +111,12 @@ The docs site's [Secrets](docs/content/infrastructure/architecture/secrets.md) p
 
 ### Network policies
 
-The cluster has **no default-deny**, and most apps have no policy. A pod gets an egress allowlist when it falls in one of these classes:
+The cluster has **no default-deny**, and most apps have no policy. A pod gets an egress allowlist when it falls in one of the first three classes, and an ingress policy in the fourth:
 
 - **It holds credentials to an outside account that cost money or reach beyond the app:** a paid API key, a GitHub App key, a Cloudflare, Tailscale or UniFi token, 1Password, the backup repository.
 - **It runs an LLM agent, serves one tools, or acts on what a model returns.**
 - **It is reachable from the internet:** an HTTPRoute on `envoy-external`.
+- **It sits behind the gateway login** (`components/gateway-oidc`): ingress only, an `<app>-ingress` policy that admits the gateway, the kubelet's probes and the apps that call it, so nothing reaches the app without signing in.
 
 A policy also limits ingress only where a server without authentication of its own sits behind one that has it, as the MCP servers do behind LiteLLM: then only that front may connect.
 
