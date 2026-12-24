@@ -141,7 +141,7 @@ Nobody gets the master key: the operator uses it (`apiAccess`) to manage keys th
 | `kguardian` | `observability/kguardian` | `minimax/MiniMax-M3`; $5 per 30 days | — |
 | `paperless` | `default/paperless` | `nas/Qwen3.6-35B-A3B`, `nas/harrier-oss-v1-0.6b` | — |
 | `paperless-gpt` | `default/paperless-gpt` | `nas/Qwen3.6-35B-A3B`, `nas/GLM-OCR` | — |
-| `prometheus` | `ai/litellm` (Secret `litellm-prometheus`) | none | —; it scrapes `/metrics` (see [Monitoring](#monitoring)) |
+| `litellm-prometheus` | `ai/litellm` (user `prometheus`) | none | —; it scrapes `/metrics` (see [Monitoring](#monitoring)) |
 
 - **Consumer keys** are declared in the consuming app's own `app/` folder, with `proxyNamespace: ai`, `proxyRef: litellm` and only the models it needs. The app reads the Secret and points at `http://litellm.ai.svc.cluster.local:4000/v1`.
 - **Consumer apps depend on `litellm-operator`, not `litellm`, on purpose:** they only need the CRD, and depending on the proxy would hold back every reconcile of the app while LiteLLM, its Postgres or Dragonfly is unhealthy. On a fresh install the key waits for the proxy and Flux retries.
