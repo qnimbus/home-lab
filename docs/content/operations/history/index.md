@@ -13,7 +13,7 @@ this site describe the current state, and leave the past to Git.
 
 | Date | Incident | Impact |
 | --- | --- | --- |
-| 2026-12 | [kguardian supply-chain scanning](2026-12-kguardian-supply-chain.md) | image vulnerability scanning turned off again after kguardian\'s broker kept running out of memory. |
+| 2026-12 | [kguardian supply-chain scanning](2026-12-kguardian-supply-chain.md) | Image vulnerability scanning turned off again: kguardian's broker kept running out of memory |
 | 2026-10 | [etcd fragmentation](2026-10-etcd-fragmentation.md) | Recurring alert, no outage |
 
 ## Migrations
