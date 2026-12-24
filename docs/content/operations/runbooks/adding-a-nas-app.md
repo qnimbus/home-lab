@@ -42,7 +42,9 @@ fallback). Merging is the deploy.
    the file with a top-level `configs:` block.
 4. **Expose it:** join the external `apps` network and add the Traefik and
    `dexd.enabled` labels for `<app>.vwn.app`. Publish no HTTP port. Another
-   protocol's port is published on `10.10.0.41`. Traefik adds no login: use
+   protocol's port is published on `10.10.0.41`. A port only the cluster uses
+   goes on the storage address `10.200.0.41` instead, without Traefik, as
+   Garage's S3 API and Zot do. Traefik adds no login: use
    the app's own, through Pocket ID where it supports OIDC.
 5. **Data that must be kept** goes on a dataset, `/mnt/tank/Apps/<app>/<vol>`,
    created in TrueNAS before the merge. Mount it with
