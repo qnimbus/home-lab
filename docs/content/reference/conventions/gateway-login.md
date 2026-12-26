@@ -9,7 +9,7 @@ paths:
 
 How a web UI without a login of its own signs in through Pocket ID: an
 Envoy Gateway `SecurityPolicy` on its route runs the OIDC flow, so the app
-needs no change. The first is `observability/kguardian`.
+needs no change.
 
 ## When
 
