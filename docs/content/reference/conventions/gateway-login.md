@@ -13,13 +13,16 @@ needs no change.
 
 ## When
 
-- **A route to a UI with no login of its own gets one**, on `envoy-internal`
-  as well as `envoy-external`: the LAN and the tailnet aren't a login.
-- **An app that speaks OIDC itself uses its own login instead** (`paperless`,
-  LiteLLM's Admin UI). It then knows who signed in, for roles and audit; the
-  gateway can only let a person in or not.
-- **Not a chart's `oauth2-proxy` or ext-auth option** (kguardian's
-  `frontend.sso`): Envoy Gateway does OIDC itself, with nothing extra to run.
+- **The app has no login of its own: add the gateway login.** Do this on
+  `envoy-internal` as well as `envoy-external`, because being on the LAN or
+  the tailnet doesn't identify anyone.
+    - If the app's chart offers single sign-on through `oauth2-proxy` or
+      external auth (kguardian's `frontend.sso`), leave that off. Envoy
+      Gateway handles OIDC itself, so there's no extra proxy to run.
+- **The app supports OIDC: connect it to Pocket ID, and don't add the gateway
+  login** (`paperless`, LiteLLM's Admin UI). The app then knows who signed
+  in, so it can assign roles and keep an audit trail. The gateway can only let
+  someone in or keep them out.
 
 ## The component
 
