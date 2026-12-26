@@ -112,3 +112,21 @@ The component adds:
   the app's Service directly, without signing in. So each app on this
   component also needs an ingress policy that limits which pods may connect:
   see [what the login doesn't cover](../../reference/conventions/gateway-login.md#what-it-doesnt-cover).
+
+## kopiur
+
+A volume that is backed up hourly to the NAS, and refilled from the latest
+backup when it is created. Usage, variables and sizing:
+[Backups → Kopiur](../../infrastructure/storage/backups.md#kopiur).
+
+## nfs
+
+A volume on the NAS for small, rebuildable app state. **It has no backups, and
+deleting its PVC deletes the data.** When to use it, usage and variables:
+[Storage → The nfs component](../../infrastructure/storage/index.md#the-nfs-component).
+
+## postgres
+
+A CloudNative-PG cluster per app, backed up to Garage and dumped nightly to the
+NAS. Usage, variables and recovery:
+[PostgreSQL](../../infrastructure/storage/postgres.md).
