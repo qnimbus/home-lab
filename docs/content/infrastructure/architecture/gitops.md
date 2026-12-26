@@ -101,7 +101,7 @@ Later, each chart's HelmRelease takes over its CRDs and keeps them up to date. T
 
 ### Errors
 
-Every namespace gets a Flux `Provider` and `Alert` from the [`alerts` component](../../platforms/kubernetes/components.md), which send reconcile errors to Alertmanager ([Alerting](../../operations/alerting/index.md)). An `Alert` only sees its own namespace.
+Every namespace gets a Flux `Provider` and `Alert` from the [`alerts` component](../../platforms/kubernetes/components.md#alerts), which send reconcile errors to Alertmanager ([Alerting](../../operations/alerting/index.md)). An `Alert` only sees its own namespace.
 
 ## NAS: doco-cd
 
