@@ -31,7 +31,7 @@ search for one component, by its folder under `kubernetes/components`:
 | [`dragonfly`](#dragonfly) | A Redis-compatible cache per app |
 | [`gateway-oidc`](#gateway-oidc) | A Pocket ID login in front of an app's route |
 | [`gpu`](#gpu) | A claim on the node's Intel GPU |
-| [`keda`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/keda/README.md) | Scales an app to zero while idle or while the NAS is unreachable |
+| [`keda`](#keda) | Scales an app to zero while idle or while the NAS is unreachable |
 | [`kopiur`](../../infrastructure/storage/backups.md#kopiur) | A volume with hourly backups to the NAS |
 | [`nfs`](../../infrastructure/storage/index.md#the-nfs-component) | A volume on the NAS without backups |
 | [`postgres`](../../infrastructure/storage/postgres.md) | A CloudNative-PG database per app |
@@ -219,6 +219,66 @@ controllers:
   the same time.
 - **A pod stays `Pending`** until its claim can be allocated, as when the driver
   isn't running.
+
+## keda
+
+Three components that scale an app to zero with KEDA:
+
+| Component | Scales the app to zero |
+| --- | --- |
+| `http-scaler` | After 30 minutes without requests; the next request starts it |
+| `nfs-scaler` | While the NAS doesn't answer on NFS |
+| `smb-scaler` | While the NAS doesn't answer on SMB |
+
+**An app takes only one**, or its own `scaledobject.yaml`, because KEDA allows
+one `ScaledObject` per workload. Each targets the workload named `${APP}`.
+
+Whichever you take, the app's HelmRelease must ignore `/spec/replicas` in drift
+detection, or Flux puts the replicas back.
+
+### http-scaler
+
+For a tool a person opens now and then, not a service other workloads call:
+the first request after an idle period waits for the pod to start.
+
+```yaml
+spec:
+  components:
+    - ../../../../components/keda/http-scaler
+  dependsOn:
+    - name: keda-add-ons-http
+      namespace: system
+  postBuild:
+    substitute:
+      APP: *app
+```
+
+The app also needs, as
+[pgAdmin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin/app)
+has:
+
+- **An `InterceptorRoute` named `${APP}`**, scaling on `requestRate`. On
+  concurrency the app never starts: the cold-start placeholder answers too fast
+  to be counted. The `dependsOn` above is for this CRD.
+- **An HTTPRoute that points at `keda-add-ons-http-interceptor-proxy`** in
+  `system`, not at the app's Service.
+- **Its namespace in the add-on's
+  [ReferenceGrant](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/system/keda/app-http-add-on/referencegrant.yaml).**
+  Without it the browser gets a 500 and the app never starts.
+- **`gethomepage.dev/external: "true"` on the HTTPRoute**, if it has a Homepage
+  tile. Otherwise the tile shows an error while the app is scaled down. Don't
+  use `siteMonitor` instead: its requests wake the app.
+
+### nfs-scaler and smb-scaler
+
+For an app that is useless, or harmful, without its NAS share. Take the one for
+the protocol it mounts, and set `APP`; nothing else is needed. Removing it
+restores the app's own replica count.
+
+Both follow the
+[blackbox probes](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/blackbox-exporter/app/probes.yaml)
+of the NAS. Their 30-second cooldown keeps one failed probe from restarting the
+app.
 
 ## kopiur
 
