@@ -4,22 +4,37 @@ description: The reusable kustomize components that apps pull in from their ks.y
 
 # Components
 
-!!! note "Placeholder"
+Reusable [kustomize components](https://kubectl.docs.kubernetes.io/guides/config_management/components/)
+in [`kubernetes/components`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components).
+An app pulls one in from its `ks.yaml` and sets its variables there:
 
-    Each component's README is the reference until it moves here. The
-    [Applications](applications.md) tables show which app uses which.
+```yaml
+spec:
+  components:
+    - ../../../../components/gpu
+  postBuild:
+    substitute:
+      APP: *app
+```
 
-| Component | Documentation |
+`cluster-settings` is the exception: each namespace's `kustomization.yaml`
+pulls it in, and `alerts` with it.
+
+The [Applications](applications.md) tables show which app uses which. To
+search for one component, by its folder under `kubernetes/components`:
+`grep -rl components/<folder> kubernetes/apps`.
+
+| Component | What it does |
 | --- | --- |
-| `alerts` | [`components/alerts`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/alerts/README.md) |
-| `cluster-settings` | [`components/cluster-settings`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/cluster-settings/README.md) |
-| `dragonfly` | [below](#dragonfly) |
-| `gateway-oidc` | [below](#gateway-oidc) |
-| `gpu` | [`components/gpu`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/gpu/README.md) |
-| `keda` | [`components/keda`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/keda/README.md) |
-| `kopiur` | [Backups → Kopiur](../../infrastructure/storage/backups.md#kopiur) |
-| `nfs` | [Storage → The nfs component](../../infrastructure/storage/index.md#the-nfs-component) |
-| `postgres` | [PostgreSQL](../../infrastructure/storage/postgres.md) |
+| [`alerts`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/alerts/README.md) | Sends a namespace's Flux errors to Alertmanager |
+| [`cluster-settings`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/cluster-settings/README.md) | Gives a namespace the cluster-wide `${VAR}` values |
+| [`dragonfly`](#dragonfly) | A Redis-compatible cache per app |
+| [`gateway-oidc`](#gateway-oidc) | A Pocket ID login in front of an app's route |
+| [`gpu`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/gpu/README.md) | A claim on the node's Intel GPU |
+| [`keda`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/keda/README.md) | Scales an app to zero while idle or while the NAS is unreachable |
+| [`kopiur`](../../infrastructure/storage/backups.md#kopiur) | A volume with hourly backups to the NAS |
+| [`nfs`](../../infrastructure/storage/index.md#the-nfs-component) | A volume on the NAS without backups |
+| [`postgres`](../../infrastructure/storage/postgres.md) | A CloudNative-PG database per app |
 
 ## dragonfly
 
@@ -86,9 +101,6 @@ The component adds:
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
 | `APP` | yes | — | Names the route, the 1Password item, and the policy and Secret |
-
-Find what uses it with
-`grep -rl components/gateway-oidc kubernetes/apps --include=ks.yaml`.
 
 - **Create the Pocket ID client before merging**, or the route answers with
   an error instead of the app: see
