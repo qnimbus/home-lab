@@ -28,10 +28,13 @@ through Envoy Gateway's OIDC support: the app needs no change. When an app
 gets it, and what it doesn't cover, is set by this repository's
 [Gateway login convention](../../reference/conventions/gateway-login.md).
 
-| Resource | Name | Purpose |
-| --- | --- | --- |
-| `SecurityPolicy` | `${APP}` | Runs the OIDC flow on every request to the HTTPRoute `${APP}` |
-| `ExternalSecret` | `${APP}-oidc` | The Secret `${APP}-oidc` (`client-id`, `client-secret`), from `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in the 1Password item `${APP}` |
+The component adds:
+
+- **`SecurityPolicy` `${APP}`:** runs the OIDC flow on every request to the
+  HTTPRoute `${APP}`.
+- **`ExternalSecret` `${APP}-oidc`:** creates the Secret `${APP}-oidc`
+  (`client-id`, `client-secret`) from `OIDC_CLIENT_ID` and
+  `OIDC_CLIENT_SECRET` in the 1Password item `${APP}`.
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
