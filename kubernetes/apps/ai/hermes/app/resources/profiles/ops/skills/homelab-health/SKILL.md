@@ -150,7 +150,9 @@ repo), the network (`homelab-network`) or Home Assistant (its own tools).
     older than 14 days is a finding, so it doesn't stay on the NAS
     forgotten: the owner deletes it once the upgrade it was taken for has
     held.
-- CloudNativePG databases (no alert covers their backups):
+- CloudNativePG databases (`PostgresBaseBackupMissed` fires when a
+  cluster's last successful base backup is too old or its metric is
+  missing):
   - `Cluster`s (`clusters.postgresql.cnpg.io`): `status.phase` must be
     `Cluster in healthy state`, and the `ContinuousArchiving` condition
     `True` (WAL reaches the backup store).
@@ -159,8 +161,10 @@ repo), the network (`homelab-network`) or Home Assistant (its own tools).
     `status.nextScheduleTime`. Schedules differ (most daily, some weekly),
     so don't assume an age: each cluster's newest `completed` backup must
     have finished after its `lastScheduleTime` (a run that started under
-    an hour ago may still be going). A `nextScheduleTime` more than an hour
-    in the past means the schedule stopped firing.
+    an hour ago may still be going). A manual backup counts: a scheduled run
+    with no `Backup` object of its own is not a finding when a newer
+    `completed` backup exists. A `nextScheduleTime` more than an hour in the
+    past means the schedule stopped firing.
   - `Backup`s (`backups.postgresql.cnpg.io`): namespace, `spec.cluster.name`,
     `status.phase`, `status.startedAt`, `status.stoppedAt` and the creation
     time. A `failed` backup is a finding only when no `completed` one of the
