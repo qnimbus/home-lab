@@ -4,7 +4,7 @@ description: A dedicated CloudNative-PG cluster per app, its backups, and the da
 
 # PostgreSQL
 
-There is no shared database server. The [`postgres`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/database/postgres) component gives each app its own CloudNative-PG `Cluster`, and the operators behind it are in the [`database`](#the-database-namespace) namespace. A Redis-compatible cache comes from the [`dragonfly`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/dragonfly/README.md) component instead. The [New database](../../operations/runbooks/new-database.md) runbook will have the steps for a new one.
+There is no shared database server. The [`postgres`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/database/postgres) component gives each app its own CloudNative-PG `Cluster`, and the operators behind it are in the [`database`](#the-database-namespace) namespace. A Redis-compatible cache comes from the [`dragonfly`](../../platforms/kubernetes/components.md#dragonfly) component instead. The [New database](../../operations/runbooks/new-database.md) runbook will have the steps for a new one.
 
 Each `Cluster` is backed up to Garage on the NAS and dumped nightly to the NAS as well ([Backups](#backups)). Every app database in the cluster comes from this component:
 
@@ -201,7 +201,7 @@ A second, independent copy: the `${APP}-postgres-backup-local` CronJob ([postgre
 
 ## The database namespace
 
-The database operators, and pgAdmin to look inside the databases. Nothing in [`kubernetes/apps/database`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database) is a database: each app gets its own instance, in its own namespace, by pulling in a component, `postgres` for a CloudNative-PG `Cluster` with its backups, [`dragonfly`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/dragonfly/README.md) for a Redis-compatible `Dragonfly`.
+The database operators, and pgAdmin to look inside the databases. Nothing in [`kubernetes/apps/database`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database) is a database: each app gets its own instance, in its own namespace, by pulling in a component, `postgres` for a CloudNative-PG `Cluster` with its backups, [`dragonfly`](../../platforms/kubernetes/components.md#dragonfly) for a Redis-compatible `Dragonfly`.
 
 ### Apps
 

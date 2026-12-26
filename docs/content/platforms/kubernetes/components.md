@@ -13,13 +13,60 @@ description: The reusable kustomize components that apps pull in from their ks.y
 | --- | --- |
 | `alerts` | [`components/alerts`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/alerts/README.md) |
 | `cluster-settings` | [`components/cluster-settings`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/cluster-settings/README.md) |
-| `dragonfly` | [`components/database/dragonfly`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/dragonfly/README.md) |
+| `dragonfly` | [below](#dragonfly) |
 | `gateway-oidc` | [below](#gateway-oidc) |
 | `gpu` | [`components/gpu`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/gpu/README.md) |
 | `keda` | [`components/keda`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/keda/README.md) |
 | `kopiur` | [Backups → Kopiur](../../infrastructure/storage/backups.md#kopiur) |
 | `nfs` | [Storage → The nfs component](../../infrastructure/storage/index.md#the-nfs-component) |
 | `postgres` | [PostgreSQL](../../infrastructure/storage/postgres.md) |
+
+## dragonfly
+
+Gives an app its own Dragonfly, a Redis-compatible cache, run by the operator
+in [`database`](../../infrastructure/storage/postgres.md#the-database-namespace).
+
+The component adds:
+
+- **`Dragonfly` `${APP}-dragonfly`:** one replica, at
+  `${APP}-dragonfly.<namespace>.svc:6379`.
+- **`PodMonitor` `${APP}-dragonfly`:** scrapes its metrics on port 9999.
+- **A `dependsOn` on the app's HelmRelease**, for `dragonfly-operator` in
+  `database`.
+
+In the app's `ks.yaml`:
+
+```yaml
+spec:
+  components:
+    - ../../../../components/database/dragonfly
+  postBuild:
+    substitute:
+      APP: *app
+```
+
+For a password, also add
+`../../../../components/database/dragonfly/authentication`.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `APP` | yes | Names the instance and its PodMonitor |
+| `DRAGONFLY_PASSWORD_SECRET` | with `authentication` | Secret whose `password` key is the password |
+
+- **Nothing is persisted.** A restarted pod starts empty.
+- **The HelmRelease needs a `spec.dependsOn`**, even an empty one
+  (`dependsOn: []`). The component appends to it and fails without it.
+- **Add a health check** for the `Dragonfly` (`status.phase == 'Ready'`) when
+  the app can't start without it, as
+  [paperless](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/default/paperless/ks.yaml)
+  does.
+- **The component ships no network policy.** An ingress policy on the instance
+  must admit everything that connects: the app, the operator and Prometheus.
+  A rule for only one of them, such as metrics, cuts off the others.
+- **Instances in one namespace must spread evenly over the nodes.** A pod that
+  can't stays `Pending`.
+- **Version checks are off** (`--version_check=false`), so Dragonfly sends no
+  daily usage report to `version.dragonflydb.io`.
 
 ## gateway-oidc
 
