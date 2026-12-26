@@ -59,17 +59,25 @@ them, the Secret never appears and the route stops serving until it does.
 
 ## What it doesn't cover
 
-- **Only the route.** A pod that calls the app's Service directly never
-  meets the policy. So the pod behind the route also gets an ingress policy,
-  `<app>-ingress`, that admits the gateway's pods, the kubelet's probes
-  (`fromEntities: [host]`) and the apps that call it, and nothing else, as
-  `kguardian-frontend-ingress` does (and `sabnzbd-ingress`, which Sonarr and
-  Radarr call): a server without authentication behind one that has it (see
-  [network policies](../../infrastructure/networking/network-policies.md)). Propose it with
-  the component, in the same change. A Tailscale ingress
-  (`className: tailscale`, as `seerr` has) is such a way around the
-  gateway: don't give one to an app behind the login.
-- **Only browsers.** An API client, a webhook or a mobile app gets a
-  redirect to Pocket ID instead of an answer. Paths such a client uses go on
-  a second HTTPRoute, `<app>-api`, which the component leaves alone, and
-  the app has to authenticate them itself.
+**Callers inside the cluster.** A pod that calls the app's Service directly
+never meets the policy. So propose an ingress policy with the component, in
+the same change:
+
+- `<app>-ingress`, on the pod behind the route.
+- It admits the gateway's pods, the kubelet's probes (`fromEntities: [host]`)
+  and the apps that call it, and nothing else. `sabnzbd-ingress` admits Sonarr
+  and Radarr this way (see [network policies](../../infrastructure/networking/network-policies.md)).
+
+**Tailscale.** A Tailscale ingress (`className: tailscale`, as `seerr` has)
+goes around the gateway. Don't give one to an app behind the login.
+
+**Clients that aren't browsers.** An API client, a webhook or a mobile app
+gets a redirect to Pocket ID instead of an answer. Put the paths it uses on a
+second HTTPRoute, `<app>-api`:
+
+- Give it the same `hostnames` and `parentRefs` as `<app>`, and `matches` for
+  those paths only, as
+  [Sonarr's `httproute.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/downloads/sonarr/app/httproute.yaml)
+  does for `/api` and `/feed`.
+- The component leaves this route alone, so **the app has to authenticate
+  those paths itself**.
