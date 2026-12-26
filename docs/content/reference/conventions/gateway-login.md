@@ -68,7 +68,8 @@ created, and the route answers with an error instead of the app.
 never meets the policy. So propose an ingress policy with the component, in
 the same change:
 
-- `<app>-ingress`, on the pod behind the route.
+- `<app>-ingress`, in the app's `ciliumnetworkpolicy.yaml`, on the pod behind
+  the route.
 - It admits the gateway's pods, the kubelet's probes (`fromEntities: [host]`)
   and the apps that call it, and nothing else. `sabnzbd-ingress` admits Sonarr
   and Radarr this way (see [network policies](../../infrastructure/networking/network-policies.md)).
