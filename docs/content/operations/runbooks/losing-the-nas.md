@@ -102,8 +102,10 @@ nodes' disks if it takes days.
 
 ## Garage on another machine
 
-For a database that can't wait for the NAS. The machine needs Docker and an
-address the nodes can reach. WSL's own address isn't one.
+For a database that can't wait for the NAS. The machine needs Docker, an x86-64
+CPU (Garage's LMDB database
+[doesn't move between architectures](https://garagehq.deuxfleurs.fr/documentation/reference-manual/configuration/))
+and an address the nodes can reach. WSL's own address isn't one.
 
 1. Load the B2 key and the password of the `Apps` section:
 
@@ -145,9 +147,18 @@ address the nodes can reach. WSL's own address isn't one.
    to `http://<address>:3900` and merge that. Every database then also
    archives there.
 5. [Recover the databases](#recover-the-databases-from-garage).
-6. **Once the NAS is back**, stop the container and copy its `meta/` and
-   `data/` to `/mnt/tank/Apps/garage` instead of the copy from B2: it is
-   newer. Then change `endpointURL` back, and take the base backups.
+6. **Once the NAS is back**, [rebuild it](#rebuild-the-nas) up to step 7, but
+   fill `Apps/garage` from this machine instead of from B2: this copy is newer.
+    1. Stop Garage here with `docker stop garage-restore`, and on the NAS with
+       `docker stop garage` if it already runs there. Copying a running Garage's
+       database, or over it, can corrupt it.
+    2. Empty `meta/` and `data/` in `/mnt/tank/Apps/garage`, so the two copies
+       don't mix, and copy yours into them. Then run
+       `sudo chown -R 568:568 /mnt/tank/Apps/garage` on the NAS.
+    3. Start Garage on the NAS (rebuild step 6, or `docker start garage` if you
+       stopped it) and check it (step 7).
+    4. Change `endpointURL` back, then do rebuild steps 9 and 10. Keep
+       `~/garage-restore` until the base backups succeed.
 
 ## Recover the databases from Garage
 
