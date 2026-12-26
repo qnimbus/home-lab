@@ -53,9 +53,13 @@ spec:
 
 ## Before merging
 
-Create the Pocket ID client (name `<app>`, the callback above, the allowed
-groups) and put its ID and secret in the 1Password item. Merged without
-them, the Secret never appears and the route stops serving until it does.
+Do both steps first. Merged without them, the Secret `<app>-oidc` can't be
+created, and the route answers with an error instead of the app.
+
+1. Create the Pocket ID client: name `<app>`, callback
+   `https://<host>/oauth2/callback`, and the allowed user groups.
+2. Put its ID and secret in the 1Password item `<app>`, as `OIDC_CLIENT_ID`
+   and `OIDC_CLIENT_SECRET`.
 
 ## What it doesn't cover
 
