@@ -50,7 +50,7 @@ Why each rule is there:
 
 - **`ai`:** the [AI](../../platforms/kubernetes/ai.md) page and [App Notes → ai](../../platforms/kubernetes/app-notes.md#ai).
 - **`security/pocket-id-egress`:** [App Notes → Pocket ID](../../platforms/kubernetes/app-notes.md#pocket-id).
-- **The Gateway login policies** (`downloads`, Goldilocks, kguardian's web UI): [Components → gateway-oidc](../../platforms/kubernetes/components.md#gateway-oidc).
+- **The Gateway login policies** (`downloads`, Goldilocks, kguardian's web UI): [Gateway login → What it doesn't cover](../../reference/conventions/gateway-login.md#what-it-doesnt-cover).
 - **kguardian's broker and llm-bridge:** [`observability/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/README.md), until the namespace moves to this site.
 - **`workflow-dispatch-egress`:** [`actions-runner-system/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/actions-runner-system/README.md), likewise.
 - **`default/paperless-egress`:** its row above.
