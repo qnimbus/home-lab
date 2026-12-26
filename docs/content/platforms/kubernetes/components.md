@@ -236,6 +236,10 @@ one `ScaledObject` per workload. Each targets the workload named `${APP}`.
 Whichever you take, the app's HelmRelease must ignore `/spec/replicas` in drift
 detection, or Flux puts the replicas back.
 
+The components contain fixed addresses: `http-scaler` points at the HTTP add-on
+in `system`, and `nfs-scaler` and `smb-scaler` query Prometheus in
+`observability`. If you move either service, update the components that use it.
+
 ### http-scaler
 
 For a tool a person opens now and then, not a service other workloads call:
