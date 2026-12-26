@@ -57,6 +57,20 @@
       ],
       versioningTemplate: "{{{versioning}}}",
     },
+    {
+      // The newest n8n release that isn't a GitHub pre-release, kept in this
+      // file as the cap on the n8n images (see "Keep n8n off betas")
+      customType: "regex",
+      description: "n8n's newest stable release",
+      managerFilePatterns: ["/^\\.renovaterc\\.json5$/"],
+      // Not the preset's `datasource=… depName=…` comment, which its regex
+      // manager would match as well
+      matchStrings: ['// n8n stable release cap\\n\\s+allowedVersions: "<=(?<currentValue>[^"]+)"'],
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "n8n-io/n8n",
+      extractVersionTemplate: "^n8n@(?<version>.+)$",
+      versioningTemplate: "semver",
+    },
   ],
   //
   // ── Package rule overrides ──────────────────────────────────────────
@@ -83,6 +97,31 @@
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/home-operations/charts-mirror/ceph-csi-drivers"],
       allowedVersions: "<=1.1.1",
+    },
+    {
+      // n8n ships each new minor as betas and promotes a later patch to stable.
+      // Only GitHub marks the betas (pre-release), and the image tags don't, so
+      // the images are capped at the newest release that isn't one. Renovate
+      // raises the cap itself (customManagers); don't edit it for an upgrade.
+      // No release age on the images: a cap that is still too young would let
+      // an older beta under it through. The wait is on the cap instead
+      description: "Keep n8n off betas",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["docker.io/n8nio/n8n", "docker.io/n8nio/runners"],
+      // n8n stable release cap
+      allowedVersions: "<=3.7.4",
+    },
+    {
+      // Raising the cap changes no deployment: the image bump is still a PR
+      description: "Raise n8n's cap a week after a stable release",
+      matchDatasources: ["github-releases"],
+      matchFileNames: [".renovaterc.json5"],
+      matchPackageNames: ["n8n-io/n8n"],
+      minimumReleaseAge: "7 days",
+      commitMessageTopic: "n8n stable release cap",
+      automerge: true,
+      automergeType: "branch",
+      ignoreTests: true,
     },
     {
       // The image also carries older date tags (v2026.9.24) that sort above
@@ -337,12 +376,7 @@
     },
     {
       // The runners sidecar must match n8n's version exactly, or the task
-      // broker rejects it — never merge one without the other.
-      // n8n ships each new minor as a beta (a GitHub pre-release, the `beta`
-      // tag) and promotes a patch of it to stable about a week later. The
-      // version tags don't show the difference, so the wait stands in for
-      // the promotion. Only Docker Hub gives Renovate release timestamps,
-      // so keep the images off ghcr.io/n8n-io
+      // broker rejects it — never merge one without the other
       description: "n8n Group",
       groupName: "n8n",
       matchDatasources: ["docker"],
@@ -351,7 +385,6 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
-      minimumReleaseAge: "7 days",
     },
     {
       // Same release published twice: the container image the workflow runs
