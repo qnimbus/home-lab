@@ -30,7 +30,7 @@ search for one component, by its folder under `kubernetes/components`:
 | [`cluster-settings`](#cluster-settings) | Gives a namespace the cluster-wide `${VAR}` values |
 | [`dragonfly`](#dragonfly) | A Redis-compatible cache per app |
 | [`gateway-oidc`](#gateway-oidc) | A Pocket ID login in front of an app's route |
-| [`gpu`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/gpu/README.md) | A claim on the node's Intel GPU |
+| [`gpu`](#gpu) | A claim on the node's Intel GPU |
 | [`keda`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/keda/README.md) | Scales an app to zero while idle or while the NAS is unreachable |
 | [`kopiur`](../../infrastructure/storage/backups.md#kopiur) | A volume with hourly backups to the NAS |
 | [`nfs`](../../infrastructure/storage/index.md#the-nfs-component) | A volume on the NAS without backups |
@@ -183,6 +183,42 @@ The component adds:
   the app's Service directly, without signing in. So each app on this
   component also needs an ingress policy that limits which pods may connect:
   see [what the login doesn't cover](../../reference/conventions/gateway-login.md#what-it-doesnt-cover).
+
+## gpu
+
+Gives an app a claim on the Intel GPU of its node, for transcoding and other
+GPU work, through Dynamic Resource Allocation and the
+[Intel GPU resource driver](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system/intel-gpu-resource-driver).
+
+The component adds the `ResourceClaimTemplate` `${APP}-gpu`: a claim per pod on
+every `gpu.intel.com` device of its node.
+
+Add it in `ks.yaml` as [above](#components), with `APP` set. Then, in the app's
+`helmrelease.yaml` (app-template), name the claim on the pod and hand it to the
+container:
+
+```yaml
+defaultPodOptions:
+  resourceClaims:
+    - name: gpu
+      resourceClaimTemplateName: "${APP}-gpu"
+controllers:
+  <app>:
+    containers:
+      app:
+        resources:
+          claims:
+            - name: gpu
+```
+
+- **The namespace needs the label `resource.kubernetes.io/admin-access: "true"`.**
+  The claim sets `adminAccess: true`, which Kubernetes rejects elsewhere, as
+  [`media`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/media/namespace.yaml)
+  shows.
+- **The GPU isn't reserved:** with `adminAccess`, another claim can use it at
+  the same time.
+- **A pod stays `Pending`** until its claim can be allocated, as when the driver
+  isn't running.
 
 ## kopiur
 
