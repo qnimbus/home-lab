@@ -35,18 +35,16 @@ spec:
       APP: *app
 ```
 
-- **It protects the HTTPRoute named `${APP}`**, the whole route. It adds
-  the `SecurityPolicy` `${APP}` and the ExternalSecret `${APP}-oidc`, which
-  reads `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` from the 1Password item
-  `${APP}`. Those fields carry no prefix: the template names the Secret's
-  keys, so no `rewrite` is needed.
-- **Don't write the policy by hand.** An app whose route or item doesn't fit
-  the component's names gets its route or item renamed, or the component a
-  variable, not a copy.
-- **The other `oidc` fields stay at Envoy's defaults.** The callback is
-  `https://<host>/oauth2/callback` on the route's own hostname, and the
-  scope is `openid`. Only the logout path is set, to `/oauth2/logout`: the
-  default `/logout` would hide an app's own `/logout` behind the gateway.
+- **It protects the whole HTTPRoute `${APP}`**, with the client ID and secret
+  from the 1Password item `${APP}`.
+- **Don't write the policy by hand.** If an app's route or item doesn't fit
+  those names, rename the route or item, or give the component a variable.
+  Don't copy it.
+- **Leave the other `oidc` fields at Envoy's defaults.** Besides the provider
+  and client, the component sets only the logout path, to `/oauth2/logout`:
+  the default `/logout` would hide an app's own `/logout` behind the gateway.
+  The callback stays `https://<host>/oauth2/callback` on the route's own
+  hostname, and the scope `openid`.
 - **Restrict who may sign in in Pocket ID**, with the client's allowed user
   groups, not in the policy. Pocket ID refuses everyone else before a token
   is issued.
