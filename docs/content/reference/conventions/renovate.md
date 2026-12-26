@@ -66,9 +66,14 @@ with a comment saying why:
 
 - `allowedVersions` when a whole major is pre-release (Sonarr `<5`). Raise
   it by hand once the major is stable.
-- `minimumReleaseAge` when each new minor starts as a beta and is promoted
-  on a schedule (n8n, `7 days`). It needs release timestamps, so the image
-  comes from a registry that gives them: Docker Hub does, GHCR doesn't.
+- A cap that Renovate raises itself when each new minor starts as betas
+  (n8n). A custom manager reads the newest GitHub release that isn't a
+  pre-release into the rule's `allowedVersions`, and automerges it after
+  `7 days`. The images get no `minimumReleaseAge`: while the cap's version
+  is too young, Renovate would take an older beta below it.
+
+A release age alone doesn't keep betas out. It only delays them, and n8n's
+betas turn old enough before the patch that gets promoted does.
 
 ## A three-day hold where a bad release costs most
 
