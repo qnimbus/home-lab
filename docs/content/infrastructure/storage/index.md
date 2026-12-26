@@ -108,6 +108,6 @@ SMB has no StorageClass, because every share needs its own source path and crede
 
 ### When the NAS is down
 
-An app with a NAS mount hangs on a stale mount when the NAS stops answering. The [`keda/nfs-scaler` and `keda/smb-scaler`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/keda/README.md) components scale such an app to zero instead, driven by blackbox-exporter's TCP probes of the NAS's NFS (`:2049`) and SMB (`:445`) ports, and back up when the probe recovers.
+An app with a NAS mount hangs on a stale mount when the NAS stops answering. The [`keda/nfs-scaler` and `keda/smb-scaler`](../../platforms/kubernetes/components.md#nfs-scaler-and-smb-scaler) components scale such an app to zero instead, driven by blackbox-exporter's TCP probes of the NAS's NFS (`:2049`) and SMB (`:445`) ports, and back up when the probe recovers.
 
 **They watch the NFS and SMB services, not a share or export.** The probe only checks that the port accepts a connection. An export or share that is disabled, renamed or refuses access while its service still runs doesn't scale anything down: a running app keeps failing on its mount, and a new pod stays in `ContainerCreating`. To take one dataset offline on purpose, stop the apps that use it first.
