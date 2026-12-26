@@ -27,7 +27,7 @@ search for one component, by its folder under `kubernetes/components`:
 | Component | What it does |
 | --- | --- |
 | [`alerts`](#alerts) | Sends a namespace's Flux errors to Alertmanager |
-| [`cluster-settings`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/cluster-settings/README.md) | Gives a namespace the cluster-wide `${VAR}` values |
+| [`cluster-settings`](#cluster-settings) | Gives a namespace the cluster-wide `${VAR}` values |
 | [`dragonfly`](#dragonfly) | A Redis-compatible cache per app |
 | [`gateway-oidc`](#gateway-oidc) | A Pocket ID login in front of an app's route |
 | [`gpu`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/gpu/README.md) | A claim on the node's Intel GPU |
@@ -65,6 +65,47 @@ To test it, apply a throwaway Kustomization with a `path` that doesn't exist,
 then check Alertmanager. `kubectl -n flux-system logs deploy/notification-controller`
 should show `dispatching event` with no `failed to send notification` after it.
 Delete the Kustomization afterwards.
+
+## cluster-settings
+
+Gives a namespace the `cluster-settings` ConfigMap, the cluster-wide values
+behind Flux's `${VAR}` substitution, and pulls in [`alerts`](#alerts).
+
+In the namespace's `kustomization.yaml`:
+
+```yaml
+components:
+  - ../../components/cluster-settings
+```
+
+That is all: `cluster-apps`
+[adds the substitution](../../infrastructure/architecture/gitops.md#cluster-wide-defaults)
+to every Flux Kustomization, which looks the ConfigMap up in its own
+namespace. The lookup is optional, so leaving the component out raises no error
+for the missing ConfigMap.
+
+[`configmap.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/cluster-settings/configmap.yaml)
+lists the values. By name:
+
+| Keys | Hold |
+| --- | --- |
+| `DOMAIN_*` | DNS zones: see [DNS naming](../../reference/conventions/dns-naming.md) |
+| `*_HOST` | Addresses of devices outside the cluster, one per network |
+| `*_CIDR` | Networks, for allow-lists |
+| `LB_IP_*` | Reserved LoadBalancer addresses |
+| `CLUSTER_TIMEZONE` | For apps that need local time: see [Timezones](../../reference/conventions/timezones.md) |
+
+- **Everything here is public plaintext.** A value that mustn't be committed
+  comes [from an ExternalSecret](../../infrastructure/architecture/secrets.md)
+  instead.
+- **An undefined variable becomes an empty string**, without an error. Check
+  the render after adding one.
+- **`MAIL_FROM_ADDRESS` must be under `notifications.vanwetten.id`.** The
+  [SMTP relay](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/mail)
+  rejects other sender domains, and Resend rejects a `From` outside the key's
+  verified domain.
+- **A changed value applies right away:** the ConfigMap's watch label
+  reconciles the Kustomizations that use it.
 
 ## dragonfly
 
