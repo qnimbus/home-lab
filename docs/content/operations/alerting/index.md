@@ -179,7 +179,7 @@ badge counts what Alertmanager has active.
 ## Outside the rules
 
 - **Flux:** every namespace's `Alert` and `Provider` from
-  [`components/alerts`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/alerts)
+  [`components/alerts`](../../platforms/kubernetes/components.md#alerts)
   send `error` events of its Kustomizations, HelmReleases and sources to
   Alertmanager, apart from passing network errors. An `Alert` only sees its
   own namespace.

@@ -26,7 +26,7 @@ search for one component, by its folder under `kubernetes/components`:
 
 | Component | What it does |
 | --- | --- |
-| [`alerts`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/alerts/README.md) | Sends a namespace's Flux errors to Alertmanager |
+| [`alerts`](#alerts) | Sends a namespace's Flux errors to Alertmanager |
 | [`cluster-settings`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/cluster-settings/README.md) | Gives a namespace the cluster-wide `${VAR}` values |
 | [`dragonfly`](#dragonfly) | A Redis-compatible cache per app |
 | [`gateway-oidc`](#gateway-oidc) | A Pocket ID login in front of an app's route |
@@ -35,6 +35,36 @@ search for one component, by its folder under `kubernetes/components`:
 | [`kopiur`](../../infrastructure/storage/backups.md#kopiur) | A volume with hourly backups to the NAS |
 | [`nfs`](../../infrastructure/storage/index.md#the-nfs-component) | A volume on the NAS without backups |
 | [`postgres`](../../infrastructure/storage/postgres.md) | A CloudNative-PG database per app |
+
+## alerts
+
+Sends Flux reconciliation errors to Alertmanager, which
+[pushes them to a phone](../../operations/alerting/index.md#routing). There is
+nothing to add: [`cluster-settings`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/cluster-settings/kustomization.yaml)
+pulls it into every namespace.
+
+Each namespace gets:
+
+- **`Provider` `alertmanager`:** posts to kube-prometheus-stack's Alertmanager
+  in `observability`.
+- **`Alert` `alertmanager`:** `error` events from every `FluxInstance`,
+  `GitRepository`, `HelmRelease`, `Kustomization` and `OCIRepository`.
+
+It is one per namespace because an `Alert` only sees its own namespace: an
+event source takes no wildcard namespace.
+
+- **The address needs the `/api/v2/alerts/` path.** Alertmanager's root
+  answers `405 Method Not Allowed`.
+- **A wrong address fails silently**, because a `Provider` has no status. Look
+  for `failed to send notification` in the `notification-controller` logs.
+- **Some errors are dropped:** failed DNS lookups of GitHub, TCP dial timeouts
+  and unreachable hosts, which clear on the next retry, and messages matching
+  `waiting.*socket`.
+
+To test it, apply a throwaway Kustomization with a `path` that doesn't exist,
+then check Alertmanager. `kubectl -n flux-system logs deploy/notification-controller`
+should show `dispatching event` with no `failed to send notification` after it.
+Delete the Kustomization afterwards.
 
 ## dragonfly
 
