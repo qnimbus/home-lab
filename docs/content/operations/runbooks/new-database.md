@@ -7,8 +7,8 @@ description: Give an app its own Postgres or Dragonfly, the first time without a
 Give an app a database of its own: a CNPG Postgres cluster from the
 `database/postgres` component, or a Dragonfly (Redis-compatible) from
 `database/dragonfly`. Every app gets its own; there is no shared server. The
-details are on [PostgreSQL](../../infrastructure/storage/postgres.md) and in
-the [Dragonfly component's README](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/database/dragonfly/README.md).
+details are on [PostgreSQL](../../infrastructure/storage/postgres.md) and on
+[Components → dragonfly](../../platforms/kubernetes/components.md#dragonfly).
 
 ## Postgres
 
