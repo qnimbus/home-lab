@@ -40,10 +40,9 @@ gets it, and what it doesn't cover, is set by this repository's
 Find what uses it with
 `grep -rl components/gateway-oidc kubernetes/apps --include=ks.yaml`.
 
-- **Create the Pocket ID client before merging**: name `${APP}`, callback
-  `https://<host>/oauth2/callback`, and the allowed user groups. Put its ID
-  and secret in the item. Until both are there the Secret doesn't exist,
-  and the route answers with an error instead of the app.
+- **Create the Pocket ID client before merging**, or the route answers with
+  an error instead of the app: see
+  [Gateway login](../../reference/conventions/gateway-login.md#before-merging).
 - **Signing out** at `/oauth2/logout` clears the gateway's session cookies for that
   host. The Pocket ID session stays signed in, so the next visit gets in
   without a prompt.
