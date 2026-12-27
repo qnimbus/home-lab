@@ -4,15 +4,16 @@
 // <abbr> carrying its definition as tooltip (docs/includes/abbreviations.md,
 // generated from the Glossary page). The first one per page becomes a link,
 // styled `.glossary-term`; the rest keep only the tooltip. A term and its
-// plural share their tooltip, so they count as one. A term inside a link loses
-// its <abbr>, so its underline and popup don't compete with the link. Headings
-// are never linked. The anchor is the slug of the form on the page
+// plural share their tooltip, so they count as one. A term in a link or a
+// heading is never linked and loses its <abbr>, so it has no underline or popup
+// there. The anchor is the slug of the form on the page
 // (#crds, #upses); on the Glossary page a plural's missing anchor falls back to
 // the singular's (#crd, #ups), which docs/scripts/glossary.py checks is the term's slug.
 document$.subscribe(() => {
   const glossary = "/reference/glossary/";
 
-  for (const abbr of document.querySelectorAll(".md-content article a:not(.glossary-term) abbr")) {
+  const unmarked = ":is(a:not(.glossary-term), h1, h2, h3, h4, h5, h6) abbr";
+  for (const abbr of document.querySelectorAll(`.md-content article ${unmarked}`)) {
     abbr.replaceWith(...abbr.childNodes);
   }
 
@@ -29,7 +30,7 @@ document$.subscribe(() => {
   const seen = new Set();
 
   for (const abbr of document.querySelectorAll(".md-content article abbr")) {
-    if (seen.has(abbr.title) || abbr.closest("a, h1, h2, h3, h4, h5, h6")) continue;
+    if (seen.has(abbr.title) || abbr.closest("a")) continue;
     seen.add(abbr.title);
 
     const link = document.createElement("a");
