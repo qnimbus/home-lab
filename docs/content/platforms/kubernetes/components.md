@@ -222,14 +222,17 @@ controllers:
             - name: gpu
 ```
 
-- **The namespace needs the label `resource.kubernetes.io/admin-access: "true"`.**
-  The claim sets `adminAccess: true`, which Kubernetes rejects elsewhere, as
-  [`media`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/media/namespace.yaml)
-  shows.
-- **The GPU isn't reserved:** with `adminAccess`, another claim can use it at
-  the same time.
-- **A pod stays `Pending`** until its claim can be allocated, as when the driver
-  isn't running.
+- **Label the app's namespace `resource.kubernetes.io/admin-access: "true"`.**
+  The claim asks for admin access to the GPU (`adminAccess: true`), which
+  Kubernetes allows only in a namespace with this label. Without it, Kubernetes
+  rejects the `ResourceClaimTemplate`. For an example, see the
+  [`media` namespace](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/media/namespace.yaml).
+- **Several pods can use the same GPU at once.** An admin-access claim doesn't
+  reserve the GPU, so other pods can claim it too. Nothing divides its capacity
+  between them.
+- **A pod that stays `Pending` may be waiting for the GPU.** It can't start
+  until Kubernetes allocates its claim. Check that the Intel GPU resource driver
+  is running on the node and that the node has an Intel GPU.
 
 ## keda
 
