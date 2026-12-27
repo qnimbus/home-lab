@@ -276,6 +276,10 @@ address in the component too. For example, if Prometheus moves from
 `observability` to `monitoring`, replace `.observability.` with `.monitoring.` in
 the `serverAddress` of both `nfs-scaler` and `smb-scaler`.
 
+Moving the KEDA HTTP add-on out of `system` takes more than that. In each app
+that uses `http-scaler`, also change `system` to the new namespace in the
+`backendRefs` of its HTTPRoute and in the `dependsOn` of its `ks.yaml`.
+
 ### http-scaler
 
 Source: [`components/keda/http-scaler`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/http-scaler)
