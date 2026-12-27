@@ -251,11 +251,30 @@ Three components that scale an app to zero with KEDA:
 one `ScaledObject` per workload. Each targets the workload named `${APP}`.
 
 Whichever you take, the app's HelmRelease must ignore `/spec/replicas` in drift
-detection, or Flux puts the replicas back.
+detection. Otherwise Flux undoes KEDA's scaling by restoring the replica count.
+Add this to the app's `helmrelease.yaml`:
 
-The components contain fixed addresses: `http-scaler` points at the HTTP add-on
-in `system`, and `nfs-scaler` and `smb-scaler` query Prometheus in
-`observability`. If you move either service, update the components that use it.
+```yaml
+spec:
+  driftDetection:
+    ignore:
+      - paths: ["/spec/replicas"]
+        target:
+          kind: Deployment
+```
+
+The components reach other services at fixed addresses, set in each component's
+`scaledobject.yaml`:
+
+- `http-scaler`, setting `scalerAddress`:
+  `keda-add-ons-http-external-scaler.system:9090`
+- `nfs-scaler` and `smb-scaler`, setting `serverAddress`:
+  `http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090`
+
+If you rename one of these services or move it to another namespace, change the
+address in the component too. For example, if Prometheus moves from
+`observability` to `monitoring`, replace `.observability.` with `.monitoring.` in
+the `serverAddress` of both `nfs-scaler` and `smb-scaler`.
 
 ### http-scaler
 
