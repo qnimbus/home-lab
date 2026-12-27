@@ -7,7 +7,7 @@ description: Terms and acronyms used in these docs
 Each term below is marked wherever it appears in the prose of this site: its
 first use on a page links here, and every use shows the first sentence of its
 definition as a tooltip. Terms match exactly, case included, and not inside
-code. A term's plural matches too: the term with an "s", or "es" when it
+code or links. A term's plural matches too: the term with an "s", or "es" when it
 ends in "s".
 
 Adding a term: write it with its slug as anchor, `Term { #term }`, make its
