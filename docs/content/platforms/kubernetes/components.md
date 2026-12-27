@@ -228,8 +228,9 @@ controllers:
   rejects the `ResourceClaimTemplate`. For an example, see the
   [`media` namespace](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/media/namespace.yaml).
 - **Several pods can use the same GPU at once.** An admin-access claim doesn't
-  reserve the GPU, so other pods can claim it too. Nothing divides its capacity
-  between them.
+  reserve the GPU, so other pods can claim it too. Kubernetes doesn't divide its
+  capacity between them: the node's graphics driver takes turns running their
+  work, so a busy pod slows the others down.
 - **A pod that stays `Pending` may be waiting for the GPU.** It can't start
   until Kubernetes allocates its claim. Check that the Intel GPU resource driver
   is running on the node and that the node has an Intel GPU.
