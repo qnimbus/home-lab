@@ -263,23 +263,6 @@ spec:
           kind: Deployment
 ```
 
-The components reach other services at fixed addresses, set in each component's
-`scaledobject.yaml`:
-
-- `http-scaler`, setting `scalerAddress`:
-  `keda-add-ons-http-external-scaler.system:9090`
-- `nfs-scaler` and `smb-scaler`, setting `serverAddress`:
-  `http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090`
-
-If you rename one of these services or move it to another namespace, change the
-address in the component too. For example, if Prometheus moves from
-`observability` to `monitoring`, replace `.observability.` with `.monitoring.` in
-the `serverAddress` of both `nfs-scaler` and `smb-scaler`.
-
-Moving the KEDA HTTP add-on out of `system` takes more than that. In each app
-that uses `http-scaler`, also change `system` to the new namespace in the
-`backendRefs` of its HTTPRoute and in the `dependsOn` of its `ks.yaml`.
-
 ### http-scaler
 
 [:simple-github: components/keda/http-scaler](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/http-scaler){ .source-link }
@@ -320,14 +303,37 @@ has:
 [:simple-github: components/keda/nfs-scaler](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/nfs-scaler){ .source-link }
 [:simple-github: components/keda/smb-scaler](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/smb-scaler){ .source-link }
 
-For an app that is useless, or harmful, without its NAS share. Take the one for
-the protocol it mounts, and set `APP`; nothing else is needed. Removing it
-restores the app's own replica count.
+For an app that is useless, or harmful, without its NAS share. To add one:
 
-Both follow the
+1. In `ks.yaml`, add the component for the protocol the app mounts, as
+   [above](#components), with `APP` set.
+2. In `helmrelease.yaml`, [ignore `/spec/replicas`](#keda).
+
+Removing the component restores the app's own replica count.
+
+Both scale on the
 [blackbox probes](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/blackbox-exporter/app/probes.yaml)
-of the NAS. Their 30-second cooldown keeps one failed probe from restarting the
-app.
+of the NAS. Their cooldown is 30 seconds, the same as the probe interval, so
+even one failed probe may restart the app.
+
+### Moving a service the components use
+
+The components reach other services at fixed addresses, set in each component's
+`scaledobject.yaml`:
+
+- `http-scaler`, setting `scalerAddress`:
+  `keda-add-ons-http-external-scaler.system:9090`
+- `nfs-scaler` and `smb-scaler`, setting `serverAddress`:
+  `http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090`
+
+If you rename one of these services or move it to another namespace, change the
+address in the component too. For example, if Prometheus moves from
+`observability` to `monitoring`, replace `.observability.` with `.monitoring.` in
+the `serverAddress` of both `nfs-scaler` and `smb-scaler`.
+
+Moving the KEDA HTTP add-on out of `system` takes more than that. In each app
+that uses `http-scaler`, also change `system` to the new namespace in the
+`backendRefs` of its HTTPRoute and in the `dependsOn` of its `ks.yaml`.
 
 ## kopiur
 
