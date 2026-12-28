@@ -63,10 +63,44 @@ event source takes no wildcard namespace.
   and unreachable hosts, which clear on the next retry, and messages matching
   `waiting.*socket`.
 
-To test it, apply a throwaway Kustomization with a `path` that doesn't exist,
-then check Alertmanager. `kubectl -n flux-system logs deploy/notification-controller`
-should show `dispatching event` with no `failed to send notification` after it.
-Delete the Kustomization afterwards.
+To test it, create a Kustomization that is bound to fail, because its `path`
+doesn't exist. **This sends a real notification to the phone.**
+
+1. Create it:
+
+    ```bash
+    kubectl apply -f - <<'EOF'
+    apiVersion: kustomize.toolkit.fluxcd.io/v1
+    kind: Kustomization
+    metadata:
+      name: alert-test
+      namespace: default
+    spec:
+      interval: 10m
+      path: ./does-not-exist
+      prune: false
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+    EOF
+    ```
+
+2. After a minute, read the controller's logs:
+
+    ```bash
+    kubectl -n flux-system logs deploy/notification-controller --since=5m
+    ```
+
+    It worked if the log shows `dispatching event` for `alert-test`, with no
+    `failed to send notification` after it, and Alertmanager shows an alert for
+    `alert-test`.
+
+3. Delete it:
+
+    ```bash
+    kubectl -n default delete kustomization alert-test
+    ```
 
 ## cluster-settings
 
