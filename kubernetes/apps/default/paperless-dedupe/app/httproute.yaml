@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: paperless-dedupe
+  annotations:
+    gethomepage.dev/description: "Duplicate document finder"
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: "Documents"
+    gethomepage.dev/icon: "mdi-file-compare"
+    gethomepage.dev/name: "Paperless Dedupe"
+spec:
+  hostnames:
+    - "paperless-dedupe.${DOMAIN_CLUSTER}"
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+      sectionName: https
+  rules:
+    - backendRefs:
+        - name: paperless-dedupe
+          port: 3000
