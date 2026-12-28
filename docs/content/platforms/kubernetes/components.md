@@ -17,24 +17,28 @@ spec:
       APP: *app
 ```
 
-`cluster-settings` is the exception: each namespace's `kustomization.yaml`
-pulls it in, and `alerts` with it.
+`cluster-settings` is the exception: it goes in each namespace's
+`kustomization.yaml`, not in `ks.yaml`, and it brings `alerts` with it.
 
-The [Applications](applications.md) tables show which app uses which. To
-search for one component, by its folder under `kubernetes/components`:
-`grep -rl components/<folder> kubernetes/apps`.
+The [Applications](applications.md) tables show which app uses which component.
+To list the apps that use one, search for its folder under
+`kubernetes/components`, for example:
+
+```bash
+grep -rl components/database/dragonfly kubernetes/apps
+```
 
 | Component | What it does |
 | --- | --- |
 | [`alerts`](#alerts) | Sends a namespace's Flux errors to Alertmanager |
 | [`cluster-settings`](#cluster-settings) | Gives a namespace the cluster-wide `${VAR}` values |
-| [`dragonfly`](#dragonfly) | A Redis-compatible cache per app |
+| [`database/dragonfly`](#dragonfly) | A Redis-compatible cache per app |
 | [`gateway-oidc`](#gateway-oidc) | A Pocket ID login in front of an app's route |
 | [`gpu`](#gpu) | A claim on the node's Intel GPU |
 | [`keda`](#keda) | Scales an app to zero while idle or while the NAS is unreachable |
-| [`kopiur`](../../infrastructure/storage/backups.md#kopiur) | A volume with hourly backups to the NAS |
+| [`kopiur/backup`](../../infrastructure/storage/backups.md#kopiur) | A volume with hourly backups to the NAS |
 | [`nfs`](../../infrastructure/storage/index.md#the-nfs-component) | A volume on the NAS without backups |
-| [`postgres`](../../infrastructure/storage/postgres.md) | A CloudNative-PG database per app |
+| [`database/postgres`](../../infrastructure/storage/postgres.md) | A CloudNative-PG database per app |
 
 ## alerts
 
