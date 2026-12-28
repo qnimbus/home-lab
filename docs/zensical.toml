@@ -65,6 +65,7 @@ nav = [
       { "Adding a NAS App" = "operations/runbooks/adding-a-nas-app.md" },
       { "Retiring an App" = "operations/runbooks/retiring-an-app.md" },
       { "Restoring a Volume" = "operations/runbooks/restoring-a-volume.md" },
+      { "Wiping a Volume" = "operations/runbooks/wiping-a-volume.md" },
       { "Restoring After Losing the NAS" = "operations/runbooks/losing-the-nas.md" },
       { "Domains" = "operations/runbooks/domains.md" },
     ] },
