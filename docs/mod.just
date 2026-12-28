@@ -2,9 +2,12 @@ set default-list
 set quiet
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-[doc('Serve the docs site locally with live reload')]
-serve:
-    zensical serve -f "{{ source_directory() }}/zensical.toml"
+[arg('diff', long='diff', value='--diff')]
+[arg('base', long='base')]
+[arg('addr', long='addr')]
+[doc('Serve the docs site locally with live reload (--diff: show what changed since --base in red and green; --addr: where to listen)')]
+serve diff='' base='origin/main' addr='localhost:8000':
+    if [[ -n '{{ diff }}' ]]; then uv run --script "{{ source_directory() }}/scripts/diff_preview.py" --base '{{ base }}' --addr '{{ addr }}'; else zensical serve -f "{{ source_directory() }}/zensical.toml" -a '{{ addr }}'; fi
 
 [doc('Build the docs site strictly, like CI')]
 build:
