@@ -180,18 +180,21 @@ For a password, also add
 | `DRAGONFLY_PASSWORD_SECRET` | with `authentication` | Secret whose `password` key is the password |
 
 - **Nothing is persisted.** A restarted pod starts empty.
+- **Each instance holds up to 512 MiB**, its memory limit. When it is full,
+  writes fail with an out-of-memory error: old entries aren't evicted.
 - **The HelmRelease needs a `spec.dependsOn`**, even an empty one
-  (`dependsOn: []`). The component appends to it and fails without it.
+  (`dependsOn: []`). The component adds an entry to it, and fails without it.
 - **Add a health check** for the `Dragonfly` (`status.phase == 'Ready'`) when
   the app can't start without it, as
   [paperless](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/default/paperless/ks.yaml)
   does.
-- **The component ships no network policy.** An ingress policy on the instance
-  must admit everything that connects: the app, the operator and Prometheus.
-  A rule for only one of them, such as metrics, cuts off the others.
-- **Dragonflies in one namespace are kept on different nodes** as far as
-  possible: no node gets two more of them than another. A new pod stays
-  `Pending` if only a fuller node has room for it.
+- **The component adds no network policy.** If you add an ingress policy for the
+  instance, allow all three of its clients: the app, the Dragonfly operator and
+  Prometheus. A rule for only one, such as Prometheus for metrics, blocks the
+  other two.
+- **Instances in one namespace are spread across nodes.** The number on any two
+  nodes differs by at most one. A new pod that would break this stays `Pending`,
+  even when a fuller node has room for it.
 - **Version checks are off** (`--version_check=false`), so Dragonfly sends no
   daily usage report to `version.dragonflydb.io`.
 
