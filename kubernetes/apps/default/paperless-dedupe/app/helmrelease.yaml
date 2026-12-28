@@ -24,9 +24,8 @@ spec:
         containers:
           app:
             image:
-              # Own build of 1.7.0 with PAPERLESS_PUBLIC_URL (upstream PR 1484), until a release has it
-              repository: ghcr.io/qnimbus/paperless-ngx-dedupe
-              tag: 1.7.0-public-url@sha256:d05fb83628f0fd0e2ef8ab6171c18b4a2766acd2a376e289979a100dda1a0f46
+              repository: ghcr.io/rknightion/paperless-ngx-dedupe
+              tag: 1.8.0@sha256:4fecdf814357e35576ffeb6bed56cd477a067b14bb423cc6838540c926fc78ae
             # Skips the image's entrypoint, which needs root to change user
             command:
               - tini

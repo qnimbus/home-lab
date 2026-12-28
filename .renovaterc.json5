@@ -193,14 +193,6 @@
       matchPackageNames: ["ghcr.io/ggml-org/llama.cpp"],
       versioning: "regex:^server-vulkan-b(?<major>\\d+)$",
     },
-    {
-      // A test build from the fork's live-test branch, not a release. Without
-      // this, the trusted-digest rule below would deploy every rebuild of it
-      description: "Don't update the paperless-dedupe test build",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/qnimbus/paperless-ngx-dedupe"],
-      enabled: false,
-    },
     //
     // Auto-merge rules
     //
