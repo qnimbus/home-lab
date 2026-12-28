@@ -350,7 +350,7 @@ signs every app's tokens. See [Network policies](../../infrastructure/networking
 | CoreDNS | 53 | Lookups, through Cilium's DNS proxy for the hostname rules |
 | `mail/smtp-relay` pods | 2525 | Mail. The Service's port 25 is translated to the pod's 2525 before the policy sees it |
 | `download.maxmind.com` | 443 | The GeoLite2 City download, refreshed every 14 days |
-| `mm-prod-geoip-databases.a2649acb697e2c09b632799562c076f2.r2.cloudflarestorage.com` | 443 | MaxMind redirects the download to a presigned URL in this bucket |
+| MaxMind's download bucket on Cloudflare R2 | 443 | `download.maxmind.com` redirects the download here, to a presigned URL |
 | `raw.githubusercontent.com` | 443 | The icon library (`ICON_LIBRARY_URL`): its index, and the logos picked from it |
 | `c-mds.fidoalliance.org` | 443 | Names and icons of passkey providers (`FIDO_CMDS_URL`), fetched by a cron job |
 
