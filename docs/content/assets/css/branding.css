@@ -425,9 +425,11 @@
 
 /* The theme lets inline code break mid-word, which splits names such as
    CLUSTER_TIMEZONE in narrow table columns. Keep names in the first column
-   whole: a table that then doesn't fit scrolls inside itself. */
+   whole, except on phones, where that squeezes the other columns. */
 
-.md-typeset table:not([class]) td:first-child code {
-  word-break: normal;
-  overflow-wrap: normal;
+@media screen and (min-width: 45em) {
+  .md-typeset table:not([class]) td:first-child code {
+    word-break: normal;
+    overflow-wrap: normal;
+  }
 }
