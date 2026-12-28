@@ -403,3 +403,22 @@
   text-decoration: none;
   cursor: inherit;
 }
+
+/* A section's link to its source folder: an outlined chip with the GitHub
+   icon, so it stands out under the heading (components.md). */
+
+.md-typeset a.source-link {
+  display: inline-block;
+  margin: 0 0.4rem 0.2rem 0;
+  padding: 0.1rem 0.5rem;
+  border: 0.05rem solid var(--md-accent-fg-color);
+  border-radius: 1rem;
+  font-family: var(--md-code-font-family);
+  font-size: 0.65rem;
+  text-decoration: none;
+}
+
+.md-typeset a.source-link:hover,
+.md-typeset a.source-link:focus-visible {
+  background-color: var(--md-accent-fg-color--transparent);
+}

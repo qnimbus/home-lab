@@ -38,7 +38,7 @@ search for one component, by its folder under `kubernetes/components`:
 
 ## alerts
 
-Source: [`components/alerts`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/alerts)
+[:simple-github: components/alerts](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/alerts){ .source-link }
 
 Sends Flux reconciliation errors to Alertmanager, which
 [pushes them to a phone](../../operations/alerting/index.md#routing). There is
@@ -70,7 +70,7 @@ Delete the Kustomization afterwards.
 
 ## cluster-settings
 
-Source: [`components/cluster-settings`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/cluster-settings)
+[:simple-github: components/cluster-settings](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/cluster-settings){ .source-link }
 
 Gives a namespace the `cluster-settings` ConfigMap, the cluster-wide values
 behind Flux's `${VAR}` substitution, and pulls in [`alerts`](#alerts).
@@ -113,7 +113,7 @@ lists the values. By name:
 
 ## dragonfly
 
-Source: [`components/database/dragonfly`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/database/dragonfly)
+[:simple-github: components/database/dragonfly](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/database/dragonfly){ .source-link }
 
 Gives an app its own Dragonfly, a Redis-compatible cache, run by the operator
 in [`database`](../../infrastructure/storage/postgres.md#the-database-namespace).
@@ -163,7 +163,7 @@ For a password, also add
 
 ## gateway-oidc
 
-Source: [`components/gateway-oidc`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/gateway-oidc)
+[:simple-github: components/gateway-oidc](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/gateway-oidc){ .source-link }
 
 Puts a Pocket ID login in front of a web UI that has no login of its own,
 through Envoy Gateway's OIDC support: the app needs no change. When an app
@@ -195,7 +195,7 @@ The component adds:
 
 ## gpu
 
-Source: [`components/gpu`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/gpu)
+[:simple-github: components/gpu](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/gpu){ .source-link }
 
 Gives an app a claim on the Intel GPU of its node, for transcoding and other
 GPU work, through Dynamic Resource Allocation and the
@@ -237,7 +237,7 @@ controllers:
 
 ## keda
 
-Source: [`components/keda`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda)
+[:simple-github: components/keda](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda){ .source-link }
 
 Three components that scale an app to zero with KEDA:
 
@@ -282,7 +282,7 @@ that uses `http-scaler`, also change `system` to the new namespace in the
 
 ### http-scaler
 
-Source: [`components/keda/http-scaler`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/http-scaler)
+[:simple-github: components/keda/http-scaler](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/http-scaler){ .source-link }
 
 For a tool a person opens now and then, not a service other workloads call:
 the first request after an idle period waits for the pod to start.
@@ -317,8 +317,8 @@ has:
 
 ### nfs-scaler and smb-scaler
 
-Source: [`components/keda/nfs-scaler`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/nfs-scaler) and
-[`components/keda/smb-scaler`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/smb-scaler)
+[:simple-github: components/keda/nfs-scaler](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/nfs-scaler){ .source-link }
+[:simple-github: components/keda/smb-scaler](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/keda/smb-scaler){ .source-link }
 
 For an app that is useless, or harmful, without its NAS share. Take the one for
 the protocol it mounts, and set `APP`; nothing else is needed. Removing it
@@ -331,7 +331,7 @@ app.
 
 ## kopiur
 
-Source: [`components/kopiur/backup`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/kopiur/backup)
+[:simple-github: components/kopiur/backup](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/kopiur/backup){ .source-link }
 
 A volume that is backed up hourly to the NAS, and refilled from the latest
 backup when it is created. Usage, variables and sizing:
@@ -339,7 +339,7 @@ backup when it is created. Usage, variables and sizing:
 
 ## nfs
 
-Source: [`components/nfs`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/nfs)
+[:simple-github: components/nfs](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/nfs){ .source-link }
 
 A volume on the NAS for small, rebuildable app state. **It has no backups, and
 deleting its PVC deletes the data.** When to use it, usage and variables:
@@ -347,7 +347,7 @@ deleting its PVC deletes the data.** When to use it, usage and variables:
 
 ## postgres
 
-Source: [`components/database/postgres`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/database/postgres)
+[:simple-github: components/database/postgres](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/database/postgres){ .source-link }
 
 A CloudNative-PG cluster per app, backed up to Garage and dumped nightly to the
 NAS. Usage, variables and recovery:
