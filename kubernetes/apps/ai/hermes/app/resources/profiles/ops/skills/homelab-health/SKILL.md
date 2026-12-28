@@ -1,7 +1,7 @@
 ---
 name: homelab-health
 description: Read-only health sweep of the home-lab cluster.
-version: 1.13.0
+version: 1.13.1
 metadata:
   hermes:
     tags: [kubernetes, flux, ceph, alertmanager, homelab]
@@ -54,6 +54,11 @@ repo), the network (`homelab-network`) or Home Assistant (its own tools).
   characters per kind): `status.conditions[?(@.type=='Ready')].status`,
   `status.conditions[?(@.type=='Ready')].message` and `spec.suspend` are
   enough to find what isn't Ready.
+- Flux `apiVersion`s, exactly, with no leading space:
+  `kustomize.toolkit.fluxcd.io/v1`, `helm.toolkit.fluxcd.io/v2`,
+  `source.toolkit.fluxcd.io/v1`. `no matches for  <group>` (two spaces) means
+  your value started with a space: fix it and call again, don't report Flux
+  as unreadable.
 - Field selectors only work on a few fields: `metadata.name` and
   `metadata.namespace` everywhere, `status.phase` on Pods but not on PVCs.
   When one is refused, list just the columns you need
