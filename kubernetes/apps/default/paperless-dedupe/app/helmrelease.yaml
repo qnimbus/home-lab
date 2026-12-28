@@ -42,7 +42,7 @@ spec:
               - ./telemetry.cjs
               - build
             env:
-              AI_ENABLED: "true"
+              AI_ENABLED: "false"
               AI_OPENAI_API_KEY:
                 valueFrom:
                   secretKeyRef:
