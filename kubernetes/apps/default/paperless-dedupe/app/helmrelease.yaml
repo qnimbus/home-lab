@@ -11,6 +11,12 @@ spec:
     name: paperless-dedupe
   values:
     defaultPodOptions:
+      # The app fetches public model prices before every AI run. Its policy drops that, so fail it
+      # in the pod instead of raising an egress alert; a NAS model needs no prices
+      hostAliases:
+        - ip: 127.0.0.1
+          hostnames:
+            - raw.githubusercontent.com
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
@@ -36,6 +42,18 @@ spec:
               - ./telemetry.cjs
               - build
             env:
+              AI_ENABLED: "true"
+              AI_OPENAI_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    key: api-key
+                    name: paperless-dedupe-litellm
+              # llama.cpp is used through Chat Completions, not the Responses API
+              AI_OPENAI_API_STYLE: chat
+              AI_OPENAI_BASE_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              # The default for reprocessing one document is 60s: too short when the NAS has to
+              # load the model first. As long as LiteLLM waits
+              AI_OPENAI_TIMEOUT_MS: "600000"
               ORIGIN: "https://paperless-dedupe.${DOMAIN_CLUSTER}"
               PAPERLESS_PUBLIC_URL: "https://paperless.${DOMAIN_CLUSTER}"
               PAPERLESS_READ_ONLY: "false"
