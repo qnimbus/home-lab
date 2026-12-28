@@ -52,6 +52,8 @@ For a satisfactory unit, give one sentence explaining why it should stay. For a 
 
 **Wait for agreement on this unit.** A question or a request for revisions is not approval. Revise the preview when needed. After an agreed keep or deferral, record the outcome without an empty commit. Move forward only after agreement on the current unit.
 
+When the user wants to see a proposal in the browser, write it to the page without committing, run `just docs serve --diff --base=HEAD` and give the URL. A preview is not approval: if the proposal is rejected, revert only those lines.
+
 ## 3. Apply and verify
 
 1. Recheck the source against the approved preview. If it changed materially, reconcile it with the user before editing.
