@@ -32,13 +32,13 @@ grep -rl components/database/dragonfly kubernetes/apps
 | --- | --- |
 | [`alerts`](#alerts) | Sends a namespace's Flux errors to Alertmanager |
 | [`cluster-settings`](#cluster-settings) | Gives a namespace the cluster-wide `${VAR}` values |
-| [`database/dragonfly`](#dragonfly) | A Redis-compatible cache per app |
+| [<code>database/<wbr>dragonfly</code>](#dragonfly) | A Redis-compatible cache per app |
 | [`gateway-oidc`](#gateway-oidc) | A Pocket ID login in front of an app's route |
 | [`gpu`](#gpu) | A claim on the node's Intel GPU |
 | [`keda`](#keda) | Scales an app to zero while idle or while the NAS is unreachable |
-| [`kopiur/backup`](../../infrastructure/storage/backups.md#kopiur) | A volume with hourly backups to the NAS |
+| [<code>kopiur/<wbr>backup</code>](../../infrastructure/storage/backups.md#kopiur) | A volume with hourly backups to the NAS |
 | [`nfs`](../../infrastructure/storage/index.md#the-nfs-component) | A volume on the NAS without backups |
-| [`database/postgres`](../../infrastructure/storage/postgres.md) | A CloudNative-PG database per app |
+| [<code>database/<wbr>postgres</code>](../../infrastructure/storage/postgres.md) | A CloudNative-PG database per app |
 
 ## alerts
 
