@@ -118,9 +118,9 @@ components:
 
 That is all: `cluster-apps`
 [adds the substitution](../../infrastructure/architecture/gitops.md#cluster-wide-defaults)
-to every Flux Kustomization, which looks the ConfigMap up in its own
-namespace. The lookup is optional, so leaving the component out raises no error
-for the missing ConfigMap.
+to every Flux Kustomization, which reads the ConfigMap from its own namespace.
+**If a namespace lacks the component, Flux reports no error:** the lookup is
+optional, so nothing warns you that the values are missing.
 
 [`configmap.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/components/cluster-settings/configmap.yaml)
 lists the values. By name:
@@ -128,7 +128,7 @@ lists the values. By name:
 | Keys | Hold |
 | --- | --- |
 | `DOMAIN_*` | DNS zones: see [DNS naming](../../reference/conventions/dns-naming.md) |
-| `*_HOST` | Addresses of devices outside the cluster, one per network |
+| `*_HOST` | Addresses of devices outside the cluster, one key per network the device is on<br>(`NAS_HOST`, `NAS_LAN_HOST`) |
 | `*_CIDR` | Networks, for allow-lists |
 | `LB_IP_*` | Reserved LoadBalancer addresses |
 | `CLUSTER_TIMEZONE` | For apps that need local time: see [Timezones](../../reference/conventions/timezones.md) |
@@ -138,10 +138,9 @@ lists the values. By name:
   instead.
 - **An undefined variable becomes an empty string**, without an error. Check
   the render after adding one.
-- **`MAIL_FROM_ADDRESS` must be under `notifications.vanwetten.id`.** The
+- **Keep `MAIL_FROM_ADDRESS` in the `notifications.vanwetten.id` domain.** The
   [SMTP relay](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/mail)
-  rejects other sender domains, and Resend rejects a `From` outside the key's
-  verified domain.
+  and Resend both reject mail sent from another domain.
 - **A changed value applies right away:** the ConfigMap's watch label
   reconciles the Kustomizations that use it.
 
