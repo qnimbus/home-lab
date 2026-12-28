@@ -66,6 +66,7 @@ until the page is up to date and every app has a purpose.
 | [homepage](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/homepage) | Homepage dashboard | internal | — |
 | [mail-archiver](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/mail-archiver) | Mail Archiver, IMAP mailbox archive and search | internal | postgres |
 | [paperless](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless) | Paperless-ngx, document archive with OCR | internal | backup, dragonfly, postgres, scale-to-zero (SMB) |
+| [paperless-dedupe](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless-dedupe) | Near-duplicate document finder for Paperless | internal | backup, gateway login |
 | [paperless-gpt](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless-gpt) | LLM metadata suggestions for Paperless | internal | backup, scale-to-zero (SMB) |
 | [unifi-voucher-site](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/unifi-voucher-site) | Guest Wi-Fi voucher portal | internal | scale-to-zero (HTTP) |
 | [wallos](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/wallos) | Wallos, subscription tracker | internal | backup |

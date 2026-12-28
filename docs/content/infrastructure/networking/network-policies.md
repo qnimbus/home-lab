@@ -35,6 +35,7 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `ai/litellm-egress`      | the LiteLLM proxy                | egress         | CoreDNS, its Postgres, its Dragonfly, Traefik on the NAS, the model providers, `mcp.context7.com` and `mcp.kagi.com` by name, the MCP server pods, kguardian's llm-bridge, the `envoy-external` pods (Pocket ID) | Credentials |
 | `ai/signal-cli`          | the Signal daemon Hermes chats through | both     | In: Hermes, the kubelet's probes. Out: CoreDNS, `**.signal.org`                              | LLM, Credentials |
 | `ai/unifi-network-mcp`   | the `unifi_network` MCP server   | both           | In: the LiteLLM proxy. Out: CoreDNS, the UniFi gateway                                       | LLM, Credentials |
+| `default/paperless-dedupe` | paperless-dedupe, which holds a Paperless API token and the text of every document | both | In: `envoy-internal`, which signs users in through Pocket ID, and the kubelet's probes. Out: CoreDNS, paperless | Credentials, Gateway login |
 | `default/paperless-egress` | paperless, with its Gotenberg and Tika sidecars | egress | CoreDNS, its Postgres, its Dragonfly, the LiteLLM proxy, the `envoy-external` pods (Pocket ID), `raw.githubusercontent.com` (the Dutch OCR model, at startup), `imap.gmail.com` on 993 (mail fetching). Not `api.github.com`: the update check is off | LLM |
 | `downloads/prowlarr-ingress` | Prowlarr | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api`, Sonarr, Radarr and the kubelet's probes | Gateway login |
 | `downloads/radarr-ingress` | Radarr | ingress | `envoy-internal`, which signs users in through Pocket ID except on `/api` and `/feed`, Configarr, Prowlarr, Seerr and the kubelet's probes | Gateway login |
@@ -53,7 +54,7 @@ Why each rule is there:
 - **The Gateway login policies** (`downloads`, Goldilocks, kguardian's web UI): [Gateway login → What it doesn't cover](../../reference/conventions/gateway-login.md#what-it-doesnt-cover).
 - **kguardian's broker and llm-bridge:** [`observability/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/README.md), until the namespace moves to this site.
 - **`workflow-dispatch-egress`:** [`actions-runner-system/README.md`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/actions-runner-system/README.md), likewise.
-- **`default/paperless-egress`:** its row above.
+- **`default/paperless-dedupe` and `default/paperless-egress`:** their rows above.
 
 **One more policy exists that nobody wrote:** `rook-ceph/rook-ceph.rbd.csi.ceph.com-ctrlplugin`, which the ceph-csi-operator creates and recreates when deleted. It denies all ingress to the RBD controller plugin, which listens on no port. See [Rook-Ceph](../storage/ceph.md#dont-change). Every other operator's or chart's own policy is switched off or deleted: they don't appear in Git and drop traffic nobody planned for.
 

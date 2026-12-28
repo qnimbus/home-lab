@@ -1,0 +1,77 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: paperless-dedupe
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: paperless-dedupe
+  values:
+    defaultPodOptions:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+    controllers:
+      paperless-dedupe:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/rknightion/paperless-ngx-dedupe
+              tag: 1.7.0@sha256:352411181140c2128d5e65c4b6facf6accecd82dfeede1201f669bc879f79008
+            # Skips the image's entrypoint, which needs root to change user
+            command:
+              - tini
+              - --
+              - node
+              - --disable-warning=DEP0040
+              - --require
+              - ./telemetry.cjs
+              - build
+            env:
+              ORIGIN: "https://paperless-dedupe.${DOMAIN_CLUSTER}"
+              PAPERLESS_READ_ONLY: "true"
+              PAPERLESS_URL: http://paperless:8000
+            envFrom:
+              - secretRef:
+                  name: paperless-dedupe-secret
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: &port 3000
+              readiness: *probes
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+    persistence:
+      data:
+        existingClaim: "${KOPIUR_CLAIM:=${APP}}"
+        globalMounts:
+          - path: /app/data
+      tmpfs:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    service:
+      app:
+        ports:
+          http:
+            port: *port
