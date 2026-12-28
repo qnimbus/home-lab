@@ -237,8 +237,9 @@ Gives an app a claim on the Intel GPU of its node, for transcoding and other
 GPU work, through Dynamic Resource Allocation and the
 [Intel GPU resource driver](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system/intel-gpu-resource-driver).
 
-The component adds the `ResourceClaimTemplate` `${APP}-gpu`: a claim per pod on
-every `gpu.intel.com` device of its node.
+The component adds the `ResourceClaimTemplate` `${APP}-gpu`. From it,
+Kubernetes makes a claim for each of the app's pods, and that claim covers every
+Intel GPU on the pod's node.
 
 Add it in `ks.yaml` as [above](#components), with `APP` set. Then, in the app's
 `helmrelease.yaml` (app-template), name the claim on the pod and hand it to the
