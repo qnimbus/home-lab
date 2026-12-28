@@ -124,7 +124,17 @@ older than 120 hours as too old.
 ## Upstream
 
 - [kguardian#2073](https://github.com/kguardian-dev/kguardian/issues/2073)
-  (open, no answer): Jobs no CronJob owns pile up as one workload per run.
+  (open): Jobs no CronJob owns pile up as one workload per run. Two fixes
+  were merged on 2026-12-27, neither released as of 2026-12-28; both are
+  listed for broker 1.21.0:
+    - [#2195](https://github.com/kguardian-dev/kguardian/pull/2195) ranks
+      each package once per container in the CVE summary rebuild (61 s to
+      14 s in upstream's test, on PostgreSQL 16).
+    - [#2197](https://github.com/kguardian-dev/kguardian/pull/2197) prunes
+      finished one-off Jobs and bare pods from the image inventory
+      (`workload_containers`) after a day
+      (`broker.imageInventory.retention.finishedRunDays`). It doesn't roll
+      Jobs up to their owner, or touch `workload_syscalls`.
 - [#1780](https://github.com/kguardian-dev/kguardian/pull/1780) saw the same
   pile-up ("about 400 finished Jobs") and only hid them from the workload
   list and moved live workloads to the front of the snapshot.
@@ -145,7 +155,8 @@ older than 120 hours as too old.
 - The upstream README sizes the broker of its reference cluster at 512Mi
   request and 2Gi limit, twice the chart's default limit. The documentation
   says nothing about the broker's memory with supply-chain scanning on.
-- The project has merged nothing but dependency updates since 2026-11-01.
+- On 2026-12-09 the project had merged nothing but dependency updates since
+  2026-11-01.
 
 ## Other clusters
 
@@ -195,11 +206,15 @@ which only called the broker for image signature results.
 
 ## Before trying it again
 
-- **Old Jobs have to go away.** Either kguardian fixes #2073 or prunes
-  `workload_syscalls`, or a cleanup job also removes Job rows from
-  `workload_syscalls`, `runtime_executables` and the `workload_profile_*`
-  tables. Then check that the snapshot's `computed=` count in the broker log
-  stays near the number of live workloads.
+- **Old Jobs still pile up in the snapshot.** Run broker 1.21.0 or later, and
+  check the image: the chart pins its own broker tag. It drops finished Jobs
+  from the image inventory, but the snapshot also takes workloads from
+  `workload_syscalls`, which nothing prunes. Those profiles should be much
+  lighter without image data: about 2,000 of them ran at 70 MiB on
+  2026-12-05. That isn't tested, and `runtime_executables` keeps its rows for
+  30 days, so watch the snapshot's `computed=` count in the broker log next
+  to the broker's memory. Delete from kguardian's tables only if memory
+  follows the count.
 - **Give the broker room:** 512Mi request and 2Gi limit, as upstream's
   reference cluster has, and raise `broker.readMemoryBudgetMb` with it.
 - **Give Grype room:** a volume bigger than 8Gi, or one that removes the old
