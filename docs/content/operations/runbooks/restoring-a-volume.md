@@ -29,6 +29,19 @@ holds bad data: after a failed upgrade, say.
     ```bash
     flux -n <namespace> suspend kustomization <app>
     flux -n <namespace> suspend helmrelease <app>
+    ```
+
+    If the app has a `keda` component in its `ks.yaml`, pause its
+    `ScaledObject`, or KEDA starts the app again. The name is `<app>-nfs-scaler`,
+    `<app>-smb-scaler`, or `<app>` for `http-scaler`:
+
+    ```bash
+    kubectl -n <namespace> annotate scaledobject <name> autoscaling.keda.sh/paused-replicas=0
+    ```
+
+    Then scale down:
+
+    ```bash
     kubectl -n <namespace> scale deploy/<app> --replicas=0
     ```
 
@@ -80,8 +93,14 @@ holds bad data: after a failed upgrade, say.
     flux -n <namespace> resume kustomization <app>
     ```
 
-    Flux sets the replicas back. Check the app, then run the
-    [health check](health-check.md).
+    Flux sets the replicas back. If you paused a `ScaledObject`, remove the
+    annotation:
+
+    ```bash
+    kubectl -n <namespace> annotate scaledobject <name> autoscaling.keda.sh/paused-replicas-
+    ```
+
+    Check the app, then run the [health check](health-check.md).
 
 ## Common mistakes
 
