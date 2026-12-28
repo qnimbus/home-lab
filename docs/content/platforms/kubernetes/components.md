@@ -214,9 +214,8 @@ The component adds:
   (`client-id`, `client-secret`) from `OIDC_CLIENT_ID` and
   `OIDC_CLIENT_SECRET` in the 1Password item `${APP}`.
 
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| `APP` | yes | — | Names the route, the 1Password item, and the policy and Secret |
+The only variable is `APP`, which is required. It names the route, the 1Password
+item, the policy and the Secret.
 
 - **Create the Pocket ID client before merging**, or the route answers with
   an error instead of the app: see
