@@ -12,9 +12,6 @@ backup.
 
 Before you start:
 
-- **The app's data on this volume is gone afterwards**, its accounts and
-  settings included. For `pocket-id` that is every user, passkey and OIDC
-  client.
 - **The backups keep the old data** until retention removes them, about four
   weeks, and the pinned one from step 1 until you delete it.
 - **Only the volume is emptied.** An app's Postgres database has its own
