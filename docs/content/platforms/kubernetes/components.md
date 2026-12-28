@@ -318,21 +318,22 @@ spec:
       APP: *app
 ```
 
-The app also needs, as
-[pgAdmin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin/app)
-has:
+The app also needs the following. For a working example, see
+[pgAdmin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin/app).
 
-- **An `InterceptorRoute` named `${APP}`**, scaling on `requestRate`. On
-  concurrency the app never starts: the cold-start placeholder answers too fast
-  to be counted. The `dependsOn` above is for this CRD.
-- **An HTTPRoute that points at `keda-add-ons-http-interceptor-proxy`** in
-  `system`, not at the app's Service.
-- **Its namespace in the add-on's
-  [ReferenceGrant](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/system/keda/app-http-add-on/referencegrant.yaml).**
-  Without it the browser gets a 500 and the app never starts.
-- **`gethomepage.dev/external: "true"` on the HTTPRoute**, if it has a Homepage
-  tile. Otherwise the tile shows an error while the app is scaled down. Don't
-  use `siteMonitor` instead: its requests wake the app.
+- **An `InterceptorRoute` named `${APP}`** that scales on `requestRate`. Don't
+  scale on concurrency: the app then never starts, because the "starting" page
+  answers too fast to be counted. The `dependsOn` above makes sure this
+  resource type exists first.
+- **An HTTPRoute that sends traffic to `keda-add-ons-http-interceptor-proxy`**
+  in `system`, instead of to the app's Service.
+- **Permission for that route to reach the proxy.** Add the app's namespace to
+  the add-on's
+  [`ReferenceGrant`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/system/keda/app-http-add-on/referencegrant.yaml).
+  Without it, the browser gets a 500 and the app never starts.
+- **`gethomepage.dev/external: "true"` on the HTTPRoute**, if the app has a
+  Homepage tile. Without it, the tile shows an error while the app is scaled
+  down. Don't use `siteMonitor` instead: its requests wake the app.
 
 ### nfs-scaler and smb-scaler
 
