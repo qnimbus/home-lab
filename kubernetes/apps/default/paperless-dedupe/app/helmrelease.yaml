@@ -38,7 +38,7 @@ spec:
             env:
               ORIGIN: "https://paperless-dedupe.${DOMAIN_CLUSTER}"
               PAPERLESS_PUBLIC_URL: "https://paperless.${DOMAIN_CLUSTER}"
-              PAPERLESS_READ_ONLY: "true"
+              PAPERLESS_READ_ONLY: "false"
               PAPERLESS_URL: http://paperless:8000
             envFrom:
               - secretRef:
