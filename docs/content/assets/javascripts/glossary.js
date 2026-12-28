@@ -21,7 +21,10 @@ document$.subscribe(() => {
     const id = decodeURIComponent(location.hash.slice(1));
     if (id && !document.getElementById(id) && id.endsWith("s")) {
       const singular = id.endsWith("es") && document.getElementById(id.slice(0, -2));
-      (singular || document.getElementById(id.slice(0, -1)))?.scrollIntoView();
+      const entry = singular || document.getElementById(id.slice(0, -1));
+      // Moving the address there, rather than scrolling, gives the entry the
+      // theme's offset for the sticky header
+      if (entry) location.replace(`#${entry.id}`);
     }
     return;
   }
