@@ -43,7 +43,7 @@ TrueNAS creates and manages three more datasets itself. Leave them alone: don't 
 - **`Backup` holds only copies of data that also exists somewhere else.** Its snapshots, and how long they are kept, assume that the original is elsewhere. Data that exists only on the NAS gets a dataset of its own, outside `Backup`, with snapshots and an off-site task of its own.
 - **Each device that backs up to the `Devices` share gets its own NAS user, and a folder only that user can write to.** A device infected with ransomware can then encrypt or delete its own backups, but not another device's.
 - **Give the cluster access as the `kubernetes` user, never through a group of people.** It is in no group but its own, so access for `builtin_users` never reaches the cluster by accident. A share it mounts gets `kubernetes` in its share ACL, and each folder it uses an ACL entry for it.
-- **Downloads stay in `Media` (`Media/downloads`), next to the library.** Sonarr and Radarr move a finished download into `movies` or `tv`, which is instant inside one dataset. Between two datasets, a move becomes a full copy and a hardlink fails.
+- **Downloads stay in `Media` (`Media/downloads`), next to the library.** Sonarr, Radarr and Lidarr move a finished download into `tv`, `movies` or `music`, which is instant inside one dataset. Between two datasets, a move becomes a full copy and a hardlink fails.
 - **Over NFS, a child dataset shows up as an empty folder.** The NAS exports without `crossmnt`, so a client never sees into a dataset below the exported one. That's why the apps backing up to `Backup/Apps` each get a folder in it, not a child dataset. On the NAS itself child datasets work normally, which is why `Apps/garage` and `Apps/zot` can be datasets of their own.
 
 ## Permissions
@@ -129,11 +129,11 @@ The `Documents` share only lets in `builtin_users` and the `kubernetes` user (fo
 
 | Export | Every client becomes | Used by |
 | --- | --- | --- |
-| `/mnt/tank/Backup/Apps` | `kubernetes:kubernetes` | Backups made by Plex, Sonarr, Radarr, Prowlarr and SABnzbd |
+| `/mnt/tank/Backup/Apps` | `kubernetes:kubernetes` | Backups made by Plex, Sonarr, Radarr, Lidarr, Prowlarr and SABnzbd |
 | `/mnt/tank/Backup/Database` | `kubernetes:kubernetes` | Postgres dumps |
 | `/mnt/tank/Backup/Kopiur` | `kubernetes:kubernetes` | [kopiur](backups.md#kopiur) |
 | `/mnt/tank/Cluster/nfs` | `kubernetes:kubernetes` | `csi-driver-nfs` |
-| `/mnt/tank/Media` | `apps:builtin_administrators` | Plex, Sonarr, Radarr and SABnzbd |
+| `/mnt/tank/Media` | `apps:builtin_administrators` | Plex, Sonarr, Radarr, Lidarr and SABnzbd |
 
 - **Exports are only open to the storage network**, `10.200.0.0/24`.
 - **The exports under `Backup` work although `Backup` itself is closed to `kubernetes`**: a client mounts the dataset directly. TrueNAS may refuse to save an ACL there because of it; `"options": {"validate_effective_acl": false}` on `filesystem.setacl` skips that check.

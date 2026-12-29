@@ -20,6 +20,9 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: radarr
             app.kubernetes.io/name: radarr
+        - matchLabels:
+            app.kubernetes.io/instance: lidarr
+            app.kubernetes.io/name: lidarr
       toPorts:
         - ports:
             - port: "8080"

@@ -148,6 +148,14 @@
       allowedVersions: "<5",
     },
     {
+      // Lidarr's 4.x is still a GitHub pre-release, but the registry gives
+      // Renovate no way to tell. Raise the cap by hand once v4 is stable
+      description: "Keep Lidarr on version 3.x",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/home-operations/lidarr"],
+      allowedVersions: "<4",
+    },
+    {
       // Gotenberg 9 moved /forms/pdfengines/* to /forms/pdf/* and dropped the
       // pdfa field, but paperless-ngx talks to it through gotenberg-client, which
       // still speaks the Gotenberg 8 API. Raise the cap by hand once a
@@ -254,6 +262,7 @@
       matchDatasources: ["docker"],
       matchUpdateTypes: ["patch"],
       matchPackageNames: [
+        "ghcr.io/home-operations/lidarr",
         "ghcr.io/home-operations/plex",
         "ghcr.io/home-operations/prowlarr",
         "ghcr.io/home-operations/radarr",
