@@ -71,8 +71,8 @@ the same change:
 - `<app>-ingress`, in the app's `ciliumnetworkpolicy.yaml`, on the pod behind
   the route.
 - It admits the gateway's pods, the kubelet's probes (`fromEntities: [host]`)
-  and the apps that call it, and nothing else. `sabnzbd-ingress` admits Sonarr
-  and Radarr this way (see [network policies](../../infrastructure/networking/network-policies.md)).
+  and the apps that call it, and nothing else. `sabnzbd-ingress` admits Sonarr,
+  Radarr and Lidarr this way (see [network policies](../../infrastructure/networking/network-policies.md)).
 
 **Tailscale.** A Tailscale ingress (`className: tailscale`, as `seerr` has)
 goes around the gateway. Don't give one to an app behind the login.
