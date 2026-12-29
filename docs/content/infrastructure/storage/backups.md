@@ -126,8 +126,6 @@ patches:
 
     A `spec.patches` in an app's `ks.yaml` is **silently dropped**, because `cluster-apps` replaces that list with its own. The backups would go on reporting success while holding stale files.
 
-`--force-hash` can't go in `kopiaArgs`: kopiur's webhook refuses any flag it already sets from a field.
-
 ## The repository on the NAS
 
 The `nas` `ClusterRepository` is a kopia repository on the NAS's NFS export `/mnt/tank/Backup/Kopiur`, open to every namespace. Full maintenance runs daily around 03:00, quick maintenance hourly.
