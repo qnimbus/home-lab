@@ -109,7 +109,7 @@ kopia skips reading a file whose size and modification time match the previous s
 
 No app on this component needs a fix. Their databases are SQLite, which writes through `write()` and so updates the mtime. The apps with a real database server (`firefly`, `litellm`, `n8n`, `paperless`) use the [postgres component](postgres.md), which CNPG backs up with Barman, not kopia.
 
-An app that keeps such files on its volume (MariaDB/MySQL, or anything that preallocates a file and writes to it through `mmap`) needs `SnapshotPolicy.spec.upload.forceHashPercent: 100`. kopia then re-reads and re-hashes every file on every run. Lower values pick files at random and only bound how long one can stay stale. The cost is a full read of the volume per backup; unchanged data is still not uploaded again. Set it in that app's `app/kustomization.yaml`, not for every app. A `spec.patches` in its `ks.yaml` doesn't work: `cluster-apps` replaces that list with its own.
+An app that keeps such files on its volume (MariaDB/MySQL, or anything that preallocates a file and writes to it through `mmap`) needs `SnapshotPolicy.spec.upload.forceHashPercent: 100`. kopia then re-reads and re-hashes every file on every run. Lower values pick files at random and only bound how long one can stay stale. The cost is a full read of the volume per backup; unchanged data is still not uploaded again. Turn it on only for the app that needs it: set in the component, every app would pay that cost. Add this patch to `app/kustomization.yaml` in the app's folder:
 
 ```yaml
 patches:
@@ -121,6 +121,10 @@ patches:
       group: kopiur.home-operations.com
       kind: SnapshotPolicy
 ```
+
+!!! warning "Don't put this patch in `ks.yaml`"
+
+    A `spec.patches` in an app's `ks.yaml` is **silently dropped**, because `cluster-apps` replaces that list with its own. The backups would go on reporting success while holding stale files.
 
 `--force-hash` can't go in `kopiaArgs`: kopiur's webhook refuses any flag it already sets from a field.
 
