@@ -77,7 +77,8 @@ until the page is up to date and every app has a purpose.
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [configarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/configarr) | Syncs TRaSH quality profiles and custom formats into Sonarr and Radarr | — | — |
-| [prowlarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/prowlarr) | Indexer proxy for Sonarr and Radarr | internal | backup, gateway login, scale-to-zero (NFS) |
+| [lidarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/lidarr) | Music automation | internal | backup, gateway login, scale-to-zero (NFS) |
+| [prowlarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/prowlarr) | Indexer proxy for Sonarr, Radarr and Lidarr | internal | backup, gateway login, scale-to-zero (NFS) |
 | [radarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/radarr) | Movie automation | internal | backup, gateway login, scale-to-zero (NFS) |
 | [sabnzbd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sabnzbd) | Usenet downloader | internal | backup, gateway login, scale-to-zero (NFS) |
 | [seerr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/seerr) | Request portal for films and series | internal | backup |

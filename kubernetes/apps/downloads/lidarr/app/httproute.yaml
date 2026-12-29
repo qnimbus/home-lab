@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: lidarr
+  annotations:
+    gethomepage.dev/description: "Music automation"
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: "Downloads"
+    gethomepage.dev/icon: "lidarr"
+    gethomepage.dev/name: "Lidarr"
+spec:
+  hostnames:
+    - "lidarr.${DOMAIN_CLUSTER}"
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+      sectionName: https
+  rules:
+    - backendRefs:
+        - name: lidarr
+          port: 8686
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: lidarr-api
+spec:
+  hostnames:
+    - "lidarr.${DOMAIN_CLUSTER}"
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+      sectionName: https
+  rules:
+    - backendRefs:
+        - name: lidarr
+          port: 8686
+      matches:
+        - path:
+            type: PathPrefix
+            value: /api
+        - path:
+            type: PathPrefix
+            value: /feed
