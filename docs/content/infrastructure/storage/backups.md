@@ -109,17 +109,17 @@ kopia skips reading a file whose size and modification time match the previous s
 
 No app on this component needs a fix. Their databases are SQLite, which writes through `write()` and so updates the mtime. The apps with a real database server (`firefly`, `litellm`, `n8n`, `paperless`) use the [postgres component](postgres.md), which CNPG backs up with Barman, not kopia.
 
-An app that keeps such files on its volume (MariaDB/MySQL, or anything that preallocates a file and writes to it through `mmap`) needs `SnapshotPolicy.spec.upload.forceHashPercent: 100`. kopia then re-reads and re-hashes every file on every run. Lower values pick files at random and only bound how long one can stay stale. The cost is a full read of the volume per backup; unchanged data is still not uploaded again. Set it in that app's `ks.yaml`, not for every app:
+An app that keeps such files on its volume (MariaDB/MySQL, or anything that preallocates a file and writes to it through `mmap`) needs `SnapshotPolicy.spec.upload.forceHashPercent: 100`. kopia then re-reads and re-hashes every file on every run. Lower values pick files at random and only bound how long one can stay stale. The cost is a full read of the volume per backup; unchanged data is still not uploaded again. Set it in that app's `app/kustomization.yaml`, not for every app. A `spec.patches` in its `ks.yaml` doesn't work: `cluster-apps` replaces that list with its own.
 
 ```yaml
-spec:
-  patches:
-    - patch: |
-        - op: add
-          path: /spec/upload/forceHashPercent
-          value: 100
-      target:
-        kind: SnapshotPolicy
+patches:
+  - patch: |-
+      - op: add
+        path: /spec/upload/forceHashPercent
+        value: 100
+    target:
+      group: kopiur.home-operations.com
+      kind: SnapshotPolicy
 ```
 
 `--force-hash` can't go in `kopiaArgs`: kopiur's webhook refuses any flag it already sets from a field.
