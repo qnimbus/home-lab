@@ -13,7 +13,7 @@ backup.
 Before you start:
 
 - **The backups keep the old data** until retention removes them, about four
-  weeks, and the pinned one from step 1 until you delete it.
+  weeks, and the pinned one from step 2 until you delete it.
 - **Only the volume is emptied.** An app's Postgres database has its own
   reset: [Starting over with an empty database](../../infrastructure/storage/postgres.md#starting-over-with-an-empty-database).
 
@@ -21,14 +21,7 @@ Before you start:
 
 ## Steps
 
-1. **Take a backup** that retention keeps, to undo the wipe with. The command
-   waits until it has finished:
-
-    ```bash
-    just k8s kopiur backup <namespace> <claim>
-    ```
-
-2. **Stop Flux and the app**:
+1. **Stop Flux and the app**:
 
     ```bash
     flux -n <namespace> suspend kustomization <app>
@@ -50,6 +43,14 @@ Before you start:
     ```
 
     Wait until the pod is gone.
+
+2. **Take a backup** to undo the wipe with, now that nothing writes to the
+   volume. Retention keeps it. The command waits until it has finished; go on
+   only if it reports that the snapshot succeeded:
+
+    ```bash
+    just k8s kopiur backup <namespace> <claim>
+    ```
 
 3. **Wipe the volume.** Delete its files, which is enough to start the app
    over:
@@ -84,8 +85,8 @@ Before you start:
     [health check](health-check.md).
 
 To undo the wipe, follow [Restoring a volume](restoring-a-volume.md) with the
-backup from step 1. Once you no longer need it, delete its `Snapshot` with the
-command step 1 printed, which deletes the backup too.
+backup from step 2. Once you no longer need it, delete its `Snapshot` with the
+command step 2 printed, which deletes the backup too.
 
 ## Reformatting
 
