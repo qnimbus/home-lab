@@ -131,27 +131,26 @@ spec:
       target:
         group: kustomize.toolkit.fluxcd.io
         kind: Kustomization
+    # Appends to spec.patches: setting the list would replace the HelmRelease defaults above.
     - patch: |-
-        apiVersion: kustomize.toolkit.fluxcd.io/v1
-        kind: Kustomization
-        metadata:
-          name: not-used
-        spec:
-          patches:
-            - patch: |-
-                - op: replace
-                  path: /spec/bootstrap
-                  value:
-                    initdb:
-                      database: ${POSTGRES_DATABASE:=${APP}}
-                      owner: ${POSTGRES_USERNAME:=${APP}}
-                - op: remove
-                  path: /spec/externalClusters
-              target:
-                group: postgresql.cnpg.io
-                kind: Cluster
-                version: v1
+        - op: add
+          path: /spec/patches/-
+          value:
+            patch: |-
+              - op: replace
+                path: /spec/bootstrap
+                value:
+                  initdb:
+                    database: ${POSTGRES_DATABASE:=${APP}}
+                    owner: ${POSTGRES_USERNAME:=${APP}}
+              - op: remove
+                path: /spec/externalClusters
+            target:
+              group: postgresql.cnpg.io
+              kind: Cluster
+              version: v1
       target:
+        group: kustomize.toolkit.fluxcd.io
         kind: Kustomization
         labelSelector: components.postgres/cnpg=init
   path: ./kubernetes/apps
