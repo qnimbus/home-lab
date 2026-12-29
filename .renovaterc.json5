@@ -148,8 +148,10 @@
       allowedVersions: "<5",
     },
     {
-      // Lidarr's 4.x is still a GitHub pre-release, but the registry gives
-      // Renovate no way to tell. Raise the cap by hand once v4 is stable
+      // The image follows Lidarr's develop channel, so this doesn't keep out
+      // pre-releases: it only keeps Lidarr off the 4.x major, whose database
+      // migration is unlikely to be reversible. Raise the cap by hand once v4
+      // is stable
       description: "Keep Lidarr on version 3.x",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/home-operations/lidarr"],
