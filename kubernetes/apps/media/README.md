@@ -4,13 +4,13 @@ Audiobookshelf serves audiobooks, ebooks and podcasts; Navidrome streams the mus
 
 ## Apps
 
-| Kustomization  | What it does                                              | Notes                                                                                      |
-| -------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| audiobookshelf | Audiobook, ebook and podcast server                       | `audiobookshelf.${DOMAIN_CLUSTER}` and the tailnet, `/config` backed up by kopiur          |
-| navidrome      | Music server for the web and Subsonic apps                | `navidrome.${DOMAIN_CLUSTER}` and the tailnet, `/data` backed up by kopiur                 |
-| plex           | Plex Media Server                                         | GPU via [components/gpu](../../components/gpu/), `/config` backed up by kopiur             |
-| plex-tools     | `plex-image-cleanup`, a CronJob that prunes unused images | Runs in `MODE: remove` on Plex's config volume, so it is pinned to the node Plex runs on   |
-| tautulli       | Tautulli, play history and statistics for Plex            | `tautulli.${DOMAIN_CLUSTER}` only, `/config` backed up by kopiur. `TZ` set: it dates plays |
+| Kustomization  | What it does                                              | Notes                                                                                                                                  |
+| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| audiobookshelf | Audiobook, ebook and podcast server                       | `audiobookshelf.${DOMAIN_CLUSTER}` and the tailnet, `/config` backed up by kopiur. `TZ` set: it dates listening sessions and schedules |
+| navidrome      | Music server for the web and Subsonic apps                | `navidrome.${DOMAIN_CLUSTER}` and the tailnet, `/data` backed up by kopiur                                                             |
+| plex           | Plex Media Server                                         | GPU via [components/gpu](../../components/gpu/), `/config` backed up by kopiur                                                         |
+| plex-tools     | `plex-image-cleanup`, a CronJob that prunes unused images | Runs in `MODE: remove` on Plex's config volume, so it is pinned to the node Plex runs on                                               |
+| tautulli       | Tautulli, play history and statistics for Plex            | `tautulli.${DOMAIN_CLUSTER}` only, `/config` backed up by kopiur. `TZ` set: it dates plays                                             |
 
 ## How it fits together
 

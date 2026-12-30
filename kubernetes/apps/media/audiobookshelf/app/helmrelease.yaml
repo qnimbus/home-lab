@@ -33,6 +33,7 @@ spec:
               CONFIG_PATH: /config
               METADATA_PATH: /config/metadata
               PORT: &port 8080
+              TZ: "${CLUSTER_TIMEZONE}"
             probes:
               startup:
                 enabled: true
