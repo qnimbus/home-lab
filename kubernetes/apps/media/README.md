@@ -1,11 +1,12 @@
 # media
 
-Plex, with hardware transcoding on the nodes' Intel GPUs, its library on the NAS and its own state on Ceph. The namespace carries the `resource.kubernetes.io/admin-access` label, which the GPU claim's `adminAccess: true` needs to be admitted.
+Navidrome streams the music library; Plex, with hardware transcoding on the nodes' Intel GPUs, its library on the NAS and its own state on Ceph. The namespace carries the `resource.kubernetes.io/admin-access` label, which the GPU claim's `adminAccess: true` needs to be admitted.
 
 ## Apps
 
 | Kustomization | What it does                                              | Notes                                                                                      |
 | ------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| navidrome     | Music server for the web and Subsonic apps                | `navidrome.${DOMAIN_CLUSTER}` and the tailnet, `/data` backed up by kopiur                 |
 | plex          | Plex Media Server                                         | GPU via [components/gpu](../../components/gpu/), `/config` backed up by kopiur             |
 | plex-tools    | `plex-image-cleanup`, a CronJob that prunes unused images | Runs in `MODE: remove` on Plex's config volume, so it is pinned to the node Plex runs on   |
 | tautulli      | Tautulli, play history and statistics for Plex            | `tautulli.${DOMAIN_CLUSTER}` only, `/config` backed up by kopiur. `TZ` set: it dates plays |
@@ -37,6 +38,23 @@ The LoadBalancer addresses have no DNS name: clients learn them from plex.tv. Pl
 Both NFS exports squash every client to a NAS user, so Plex's UID 1000 doesn't have to exist there.
 
 **NAS down, Plex off.** [`components/keda/nfs-scaler`](../../components/keda/README.md) scales Plex to zero while the blackbox `nas-nfs` probe fails, and back when it recovers. The HelmRelease ignores drift on `/spec/replicas`, otherwise Flux would scale it back up within the hour.
+
+## Navidrome
+
+**Ways in.** `navidrome.${DOMAIN_CLUSTER}` on the LAN and `navidrome.${DOMAIN_TAILSCALE}` on the tailnet (a Tailscale Ingress tagged `tag:plex`, as [Seerr's](../downloads/README.md) is, so the ACLs can't tell the three apart). Nothing public. It has its own login, not the gateway's: Subsonic apps can't get through that.
+
+**Storage.** The database is on a `ceph-block` claim backed up by kopiur. The library is `music` under `/mnt/tank/Media`, mounted read-only; Lidarr fills it. A scan runs every hour, because a change another NFS client makes raises no file event. The artwork and transcoding cache is an `emptyDir`, rebuilt after a restart.
+
+**Sign-in with Pocket ID** uses the [OIDC Login plugin](https://github.com/navidrome/oidc-plugin). The `oidc-plugin` init container downloads it to `/data/plugins` and checks its sha256, so GitHub has to be reachable only when the pinned version changes or the volume is new. Its settings live in Navidrome's database, not in Git, and are set once:
+
+1. Open Navidrome and create the `admin` user. Whoever opens it first gets to do that.
+2. In Pocket ID, create a client `navidrome` with both callback URLs: `https://navidrome.${DOMAIN_CLUSTER}/auth/plugin/oidc-login/pocketid/callback` and the same path on `navidrome.${DOMAIN_TAILSCALE}`.
+3. Under Plugins → OIDC Login, add a provider: ID `pocketid`, issuer `https://${DOMAIN_ID}`, the client's ID and secret, username claim `preferred_username`.
+4. Allow all users, turn on **Create new users**, save and enable the plugin. Who may sign in is then decided by the Pocket ID client's allowed groups.
+
+**Subsonic apps** can't use Pocket ID. Each user creates an API key in the user menu under Players & API keys, or sets a password, and gives the app that.
+
+**`PASSWORD_ENCRYPTION_KEY`** (1Password item `navidrome`) encrypts the stored passwords. Don't change it: Navidrome can't read them with another key.
 
 ## Operating
 

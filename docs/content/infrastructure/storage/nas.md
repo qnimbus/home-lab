@@ -133,7 +133,7 @@ The `Documents` share only lets in `builtin_users` and the `kubernetes` user (fo
 | `/mnt/tank/Backup/Database` | `kubernetes:kubernetes` | Postgres dumps |
 | `/mnt/tank/Backup/Kopiur` | `kubernetes:kubernetes` | [kopiur](backups.md#kopiur) |
 | `/mnt/tank/Cluster/nfs` | `kubernetes:kubernetes` | `csi-driver-nfs` |
-| `/mnt/tank/Media` | `apps:builtin_administrators` | Plex, Sonarr, Radarr, Lidarr and SABnzbd |
+| `/mnt/tank/Media` | `apps:builtin_administrators` | Plex, Sonarr, Radarr, Lidarr, SABnzbd and Navidrome |
 
 - **Exports are only open to the storage network**, `10.200.0.0/24`.
 - **The exports under `Backup` work although `Backup` itself is closed to `kubernetes`**: a client mounts the dataset directly. TrueNAS may refuse to save an ACL there because of it; `"options": {"validate_effective_acl": false}` on `filesystem.setacl` skips that check.

@@ -58,6 +58,17 @@
       versioningTemplate: "{{{versioning}}}",
     },
     {
+      // Its own marker, so the preset's `# renovate:` regex doesn't take the
+      // version and checksum for one value
+      customType: "regex",
+      description: "Release files pinned by version and sha256",
+      managerFilePatterns: ["/^kubernetes/apps/media/navidrome/app/helmrelease\\.yaml$/"],
+      matchStrings: [
+        "# renovate-attachment: (?<depName>\\S+)\\n\\s+\\S+: (?<currentValue>v[^@\\s]+)@sha256:(?<currentDigest>[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "github-release-attachments",
+    },
+    {
       // The newest n8n release that isn't a GitHub pre-release, kept in this
       // file as the cap on the n8n images (see "Keep n8n off betas")
       customType: "regex",
