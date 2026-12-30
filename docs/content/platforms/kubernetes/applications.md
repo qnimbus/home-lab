@@ -120,6 +120,7 @@ until the page is up to date and every app has a purpose.
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
+| [audiobookshelf](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/audiobookshelf) | Audiobook, ebook and podcast server | internal | backup, scale-to-zero (NFS) |
 | [navidrome](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/navidrome) | Music server for the web and Subsonic apps | internal | backup, scale-to-zero (NFS) |
 | [plex](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/plex) | Plex Media Server, and a CronJob that prunes its unused images | external | backup, gpu, scale-to-zero (NFS) |
 | [tautulli](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/tautulli) | Tautulli, play history and statistics for Plex | internal | backup |
