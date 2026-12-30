@@ -1,15 +1,16 @@
 # media
 
-Navidrome streams the music library; Plex, with hardware transcoding on the nodes' Intel GPUs, its library on the NAS and its own state on Ceph. The namespace carries the `resource.kubernetes.io/admin-access` label, which the GPU claim's `adminAccess: true` needs to be admitted.
+Audiobookshelf serves audiobooks, ebooks and podcasts; Navidrome streams the music library; Plex, with hardware transcoding on the nodes' Intel GPUs, its library on the NAS and its own state on Ceph. The namespace carries the `resource.kubernetes.io/admin-access` label, which the GPU claim's `adminAccess: true` needs to be admitted.
 
 ## Apps
 
-| Kustomization | What it does                                              | Notes                                                                                      |
-| ------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| navidrome     | Music server for the web and Subsonic apps                | `navidrome.${DOMAIN_CLUSTER}` and the tailnet, `/data` backed up by kopiur                 |
-| plex          | Plex Media Server                                         | GPU via [components/gpu](../../components/gpu/), `/config` backed up by kopiur             |
-| plex-tools    | `plex-image-cleanup`, a CronJob that prunes unused images | Runs in `MODE: remove` on Plex's config volume, so it is pinned to the node Plex runs on   |
-| tautulli      | Tautulli, play history and statistics for Plex            | `tautulli.${DOMAIN_CLUSTER}` only, `/config` backed up by kopiur. `TZ` set: it dates plays |
+| Kustomization  | What it does                                              | Notes                                                                                      |
+| -------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| audiobookshelf | Audiobook, ebook and podcast server                       | `audiobookshelf.${DOMAIN_CLUSTER}` and the tailnet, `/config` backed up by kopiur          |
+| navidrome      | Music server for the web and Subsonic apps                | `navidrome.${DOMAIN_CLUSTER}` and the tailnet, `/data` backed up by kopiur                 |
+| plex           | Plex Media Server                                         | GPU via [components/gpu](../../components/gpu/), `/config` backed up by kopiur             |
+| plex-tools     | `plex-image-cleanup`, a CronJob that prunes unused images | Runs in `MODE: remove` on Plex's config volume, so it is pinned to the node Plex runs on   |
+| tautulli       | Tautulli, play history and statistics for Plex            | `tautulli.${DOMAIN_CLUSTER}` only, `/config` backed up by kopiur. `TZ` set: it dates plays |
 
 ## How it fits together
 
@@ -38,6 +39,19 @@ The LoadBalancer addresses have no DNS name: clients learn them from plex.tv. Pl
 Both NFS exports squash every client to a NAS user, so Plex's UID 1000 doesn't have to exist there.
 
 **NAS down, Plex off.** [`components/keda/nfs-scaler`](../../components/keda/README.md) scales Plex to zero while the blackbox `nas-nfs` probe fails, and back when it recovers. The HelmRelease ignores drift on `/spec/replicas`, otherwise Flux would scale it back up within the hour.
+
+## Audiobookshelf
+
+**Ways in.** `audiobookshelf.${DOMAIN_CLUSTER}` on the LAN and `audiobookshelf.${DOMAIN_TAILSCALE}` on the tailnet (a Tailscale Ingress tagged `tag:plex`). Nothing public. It has its own login, not the gateway's: its mobile apps can't get through that. The web client lives under `/audiobookshelf`, the app's default base path, and `/` redirects there.
+
+**Storage.** The database and metadata (covers, authors, Audiobookshelf's own backups) are on one `ceph-block` claim backed up by kopiur, mounted at `/config`. The libraries are `audiobooks`, `books` and `podcasts` under `/mnt/tank/Media`, mounted at the same names and writable, so uploads, metadata embedding and podcast downloads work. A folder that doesn't exist yet is created when the pod starts. The caches are an `emptyDir`.
+
+**First setup**, stored in the database, not in Git:
+
+1. Open Audiobookshelf and create the root user. Whoever opens it first gets to do that.
+2. Add the libraries, with the folders `/audiobooks`, `/books` and `/podcasts`. Turn on each library's periodic scan: a change another NFS client makes raises no file event.
+3. In Pocket ID, create a client `audiobookshelf` with these callback URLs, on both `https://audiobookshelf.${DOMAIN_CLUSTER}` and `https://audiobookshelf.${DOMAIN_TAILSCALE}`: `/audiobookshelf/auth/openid/callback` and `/audiobookshelf/auth/openid/mobile-redirect`.
+4. Under Settings → Authentication, enable OpenID Connect: issuer `https://${DOMAIN_ID}` (then auto-populate), the client's ID and secret, web redirect URL subfolder `/audiobookshelf`, match existing users by username, and auto register on. Who may sign in is then decided by the Pocket ID client's allowed groups.
 
 ## Navidrome
 
