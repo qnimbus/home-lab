@@ -44,7 +44,7 @@ Both NFS exports squash every client to a NAS user, so Plex's UID 1000 doesn't h
 
 **Ways in.** `audiobookshelf.${DOMAIN_CLUSTER}` on the LAN and `audiobookshelf.${DOMAIN_TAILSCALE}` on the tailnet (a Tailscale Ingress tagged `tag:plex`). Nothing public. It has its own login, not the gateway's: its mobile apps can't get through that. The web client lives under `/audiobookshelf`, the app's default base path, and `/` redirects there.
 
-**Storage.** The database and metadata (covers, authors, Audiobookshelf's own backups) are on one `ceph-block` claim backed up by kopiur, mounted at `/config`. The libraries are `audiobooks`, `books` and `podcasts` under `/mnt/tank/Media`, mounted at the same names and writable, so uploads, metadata embedding and podcast downloads work. A folder that doesn't exist yet is created when the pod starts. The caches are an `emptyDir`.
+**Storage.** The database and metadata (covers, authors, Audiobookshelf's own backups) are on one `ceph-block` claim backed up by kopiur, mounted at `/config`. The libraries are `audiobooks`, `books` and `podcasts` under `/mnt/tank/Media`, mounted at the same names and writable, so uploads, metadata embedding and podcast downloads work. A folder that doesn't exist yet is created when the pod starts. Nothing may be mounted below `/config`: the kubelet would create the folders above the mount as root, and the app couldn't write in them. Only the web client's cache, outside `/config`, is an `emptyDir`.
 
 **First setup**, stored in the database, not in Git:
 
