@@ -57,6 +57,12 @@ format above.
 If unsure whether a manager covers a field, check
 `docs.renovatebot.com/modules/manager/<name>/` before adding a comment.
 
+A file downloaded from a GitHub release, pinned by version and checksum
+(Navidrome's OIDC plugin), has its own marker,
+`# renovate-attachment: <owner>/<repo>`, above a `<version>@sha256:<sum>`
+value. A manager in `.renovaterc.json5` updates both and matches only the
+files it lists.
+
 ## Betas that look like releases
 
 Some projects push pre-releases to the registry under ordinary version tags,
