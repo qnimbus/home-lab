@@ -435,3 +435,18 @@
     overflow-wrap: normal;
   }
 }
+
+/* The app tables are wide for a phone. Tighten them there, so that Uses
+   stays on screen. */
+
+@media screen and (max-width: 44.9375em) {
+  .app-tables table:not([class]) {
+    font-size: 0.6rem;
+  }
+
+  .app-tables table:not([class]) th,
+  .app-tables table:not([class]) td {
+    min-width: 0;
+    padding: 0.6em 0.4em;
+  }
+}
