@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: docker.io/devlikeapro/waha
-              tag: gows-2026.11.1@sha256:21fe3a3be3f500764ab7705609ad045e147845726423e896a90f7ba4ca179b76
+              tag: gows-2026.12.1@sha256:34b3b517ebf10e38e79a885913122c5f1e541cb9f51a7cd181d0f7869eb08d2e
             env:
               WAHA_API_KEY:
                 valueFrom:
