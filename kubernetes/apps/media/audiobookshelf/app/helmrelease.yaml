@@ -81,9 +81,6 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /app/client-react/.next/cache
-            subPath: client
-          - path: /config/metadata/cache
-            subPath: server
       config:
         existingClaim: "${KOPIUR_CLAIM:=${APP}}"
         globalMounts:
