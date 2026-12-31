@@ -38,7 +38,12 @@ The same two locks as slskd, with a WireGuard device and forwarded port of its o
 
 **First login** is `admin` with the temporary password from `kubectl -n vpn logs deploy/qbittorrent -c app`. Set your own under Options → WebUI, or it changes at every restart.
 
-**Torrent indexers are searched from your own address.** Prowlarr is not behind the VPN: its searches and `.torrent` fetches leave through your connection. Only the torrent traffic itself goes through AirVPN.
+**Torrent indexers go through the tunnel too**, by way of gluetun's HTTP proxy on port 8888, which only Prowlarr may reach (it has no login). Set it up in Prowlarr:
+
+1. Settings → Indexers → Indexer Proxies: add **HTTP**, host `qbittorrent.vpn.svc.cluster.local`, port `8888`, tag `vpn`.
+2. Give every torrent indexer the tag `vpn`. One without it is searched from your own address, with no warning. Usenet indexers stay untagged.
+
+The proxy is up only while qBittorrent's pod is.
 
 ## Operating
 

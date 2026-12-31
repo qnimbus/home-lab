@@ -36,7 +36,8 @@ spec:
               tag: v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
             restartPolicy: Always
             env:
-              FIREWALL_INPUT_PORTS: "8080"
+              FIREWALL_INPUT_PORTS: "8080,8888"
+              HTTPPROXY: "on"
             envFrom:
               - secretRef:
                   name: qbittorrent-vpn-secret
@@ -156,3 +157,5 @@ spec:
         ports:
           http:
             port: *port
+          proxy:
+            port: 8888

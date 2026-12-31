@@ -22,6 +22,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: prowlarr
+            app.kubernetes.io/name: prowlarr
+            io.kubernetes.pod.namespace: downloads
+      toPorts:
+        - ports:
+            - port: "8888"
+              protocol: TCP
     - fromEntities:
         - host
       toPorts:
