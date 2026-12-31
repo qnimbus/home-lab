@@ -191,97 +191,97 @@ url = "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-wind
 url_api = "https://api.github.com/repos/etcd-io/etcd/releases/assets/887890911"
 
 [[tools.flux-operator]]
-version = "0.65.0"
+version = "0.66.0"
 backend = "aqua:controlplaneio-fluxcd/flux-operator"
-specifiers = ["0.65.0"]
+specifiers = ["0.66.0"]
 
 [tools.flux-operator."platforms.linux-arm64"]
-checksum = "sha256:f112ee1a96e735a492b39f82b7084e4c1146f601dece3919e3c283bd0af190b7"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator_0.65.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863018"
+checksum = "sha256:d00e79647cdbb7e7f296d9ddc0a8cdf2e76faffdd6709f0d6656771b091ca303"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator_0.66.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612500"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.linux-arm64-musl"]
-checksum = "sha256:f112ee1a96e735a492b39f82b7084e4c1146f601dece3919e3c283bd0af190b7"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator_0.65.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863018"
+checksum = "sha256:d00e79647cdbb7e7f296d9ddc0a8cdf2e76faffdd6709f0d6656771b091ca303"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator_0.66.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612500"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.linux-x64"]
-checksum = "sha256:c80fbf938cb8e107b397805d5d2407ad2eb64250c5e9a6c5343f99d2a79be2a2"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator_0.65.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863016"
+checksum = "sha256:8657f7efa18ac6622f9917ab3aa753f03fb879b51987c72dc9489f730c732930"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator_0.66.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612495"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.linux-x64-musl"]
-checksum = "sha256:c80fbf938cb8e107b397805d5d2407ad2eb64250c5e9a6c5343f99d2a79be2a2"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator_0.65.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863016"
+checksum = "sha256:8657f7efa18ac6622f9917ab3aa753f03fb879b51987c72dc9489f730c732930"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator_0.66.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612495"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.macos-arm64"]
-checksum = "sha256:8fa11434e2a2fc6c7a796126dc63bc3fc40e9c6c7ce784996a6fbab6dd1e291f"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator_0.65.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863042"
+checksum = "sha256:127b9b7defa1e7ae7d51722416695f79def84775f4638c45147a055673616bcb"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator_0.66.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612504"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.macos-x64"]
-checksum = "sha256:c04913fb51cabd05200d5959d553ec8ba7c8fbc32d61244e4028ce6881620e83"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator_0.65.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863021"
+checksum = "sha256:6ceabe0857f98a711beaef82216047b1e16911f1623020095a4a17cd390b93e1"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator_0.66.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612496"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.windows-x64"]
-checksum = "sha256:f36d59c4a64dd1ee52b43d6f44e2927495146f68ede237603bb66b85d7f566f5"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator_0.65.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863271"
+checksum = "sha256:6c3b01de33f3804743b13da67c94224fa3ea35729ed49391f18f66b8a3138993"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator_0.66.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971613146"
 provenance = "github-attestations"
 
 [[tools.flux-operator-mcp]]
-version = "0.65.0"
+version = "0.66.0"
 backend = "aqua:controlplaneio-fluxcd/flux-operator/flux-operator-mcp"
-specifiers = ["0.65.0"]
+specifiers = ["0.66.0"]
 
 [tools.flux-operator-mcp."platforms.linux-arm64"]
-checksum = "sha256:64a54a506f552fa60d1d54b68512915cb1c93b4c28114488707dbdeac08840c4"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator-mcp_0.65.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863179"
+checksum = "sha256:47bbbb9862fae3728be7c556efc00aebf9a7e0300660ba89da9aaba2ce5bc23b"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator-mcp_0.66.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612658"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.linux-arm64-musl"]
-checksum = "sha256:64a54a506f552fa60d1d54b68512915cb1c93b4c28114488707dbdeac08840c4"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator-mcp_0.65.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863179"
+checksum = "sha256:47bbbb9862fae3728be7c556efc00aebf9a7e0300660ba89da9aaba2ce5bc23b"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator-mcp_0.66.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612658"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.linux-x64"]
-checksum = "sha256:ca8162e3481f00c7245cd9b50e82c251e08bcca7af1f99de249237b126861ce0"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator-mcp_0.65.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863176"
+checksum = "sha256:0858a3b47d1ba8790c0142e661b78c3f0e823b5d2a404d899b614c6693e96322"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator-mcp_0.66.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612670"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.linux-x64-musl"]
-checksum = "sha256:ca8162e3481f00c7245cd9b50e82c251e08bcca7af1f99de249237b126861ce0"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator-mcp_0.65.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863176"
+checksum = "sha256:0858a3b47d1ba8790c0142e661b78c3f0e823b5d2a404d899b614c6693e96322"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator-mcp_0.66.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612670"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.macos-arm64"]
-checksum = "sha256:c888f5eaa412e380261139b2be428d0ec8a7cc3c3dafa2db2181b70c2fba7800"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator-mcp_0.65.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863142"
+checksum = "sha256:1d5f0569bc70258790c8342896ceeefc0312e6b31ea954d6be3aca8a1db5528a"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator-mcp_0.66.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612673"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.macos-x64"]
-checksum = "sha256:fc428430f5ada051ad4c447d8e5f72653c83c36cbb81e9cdf2ae15c2f724b77b"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator-mcp_0.65.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863145"
+checksum = "sha256:562100c477b668630605e94e200cd609f54e9a67c609259b1c380bf6cfe61f96"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator-mcp_0.66.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612835"
 provenance = "github-attestations"
 
 [tools.flux-operator-mcp."platforms.windows-x64"]
-checksum = "sha256:0694b080c96dea4654f75a1a42bcf547ecc14a753cb1f75204e9191df9dcf3b9"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator-mcp_0.65.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863322"
+checksum = "sha256:8a25506c55c2f9d0a2c649649ae28509f20985d42690b1a0c80aeffd5243d061"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator-mcp_0.66.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971613411"
 provenance = "github-attestations"
 
 [[tools.flux2]]
