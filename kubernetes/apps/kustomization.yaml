@@ -21,3 +21,4 @@ resources:
   - ./downloads
   - ./ai
   - ./security
+  - ./vpn

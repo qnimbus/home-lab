@@ -1,0 +1,163 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: slskd
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: slskd
+  driftDetection:
+    ignore:
+      - paths: ["/spec/replicas"]
+        target:
+          kind: Deployment
+  values:
+    defaultPodOptions:
+      dnsConfig:
+        nameservers: ["127.0.0.1"]
+      dnsPolicy: None
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+    controllers:
+      slskd:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          folders:
+            image:
+              repository: &repository ghcr.io/slskd/slskd
+              tag: &tag 0.26.2@sha256:d0963a3e5b16facd295bf4f2156dad0182f246b1b21a032cae12f5494c694843
+            command: ["mkdir", "-p", "/downloads/complete", "/downloads/incomplete"]
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 32Mi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+          gluetun:
+            image:
+              repository: ghcr.io/qdm12/gluetun
+              tag: v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
+            restartPolicy: Always
+            env:
+              FIREWALL_INPUT_PORTS: "5030"
+            envFrom:
+              - secretRef:
+                  name: slskd-vpn-secret
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: &healthcheck ["/gluetun-entrypoint", "healthcheck"]
+                  failureThreshold: 30
+                  timeoutSeconds: 10
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: *healthcheck
+                  timeoutSeconds: 10
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              runAsGroup: 0
+              runAsNonRoot: false
+              runAsUser: 0
+              capabilities:
+                add:
+                  - CHOWN
+                  - NET_ADMIN
+                drop: ["ALL"]
+        containers:
+          app:
+            image:
+              repository: *repository
+              tag: *tag
+            env:
+              DOTNET_BUNDLE_EXTRACT_BASE_DIR: /tmp/.net
+              SLSKD_APP_DIR: /app
+              SLSKD_DOWNLOADS_DIR: /downloads/complete
+              SLSKD_INCOMPLETE_DIR: /downloads/incomplete
+              SLSKD_NO_DISK_LOGGER: "true"
+              SLSKD_NO_HTTPS: "true"
+              SLSKD_NO_VERSION_CHECK: "true"
+              SLSKD_SHARED_DIR: /shared
+            envFrom:
+              - secretRef:
+                  name: slskd-secret
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 30
+                  httpGet:
+                    path: /health
+                    port: &port 5030
+                  timeoutSeconds: 5
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  timeoutSeconds: 5
+              readiness: *probes
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 1Gi
+            securityContext: *securityContext
+    persistence:
+      config:
+        existingClaim: "${KOPIUR_CLAIM:=${APP}}"
+        advancedMounts:
+          slskd:
+            app:
+              - path: /app
+      media:
+        type: nfs
+        path: /mnt/tank/Media
+        server: "${NAS_HOST}"
+        advancedMounts:
+          slskd:
+            app:
+              - path: /downloads
+                subPath: downloads/slskd
+              - path: /shared
+                subPath: soulsync
+                readOnly: true
+            folders:
+              - path: /downloads
+                subPath: downloads/slskd
+      tmpfs:
+        type: emptyDir
+        advancedMounts:
+          slskd:
+            app:
+              - path: /tmp
+    service:
+      app:
+        ports:
+          http:
+            port: *port

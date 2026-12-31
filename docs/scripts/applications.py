@@ -49,6 +49,7 @@ COMPONENTS = {
     "database/postgres": "postgres",
     "database/postgres/single-instance": "postgres",
     "gateway-oidc": "gateway login",
+    "gluetun": "VPN",
     "gpu": "gpu",
     "keda/http-scaler": "scale-to-zero (HTTP)",
     "keda/nfs-scaler": "scale-to-zero (NFS)",

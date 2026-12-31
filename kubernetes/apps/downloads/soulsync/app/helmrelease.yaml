@@ -78,11 +78,11 @@ spec:
             subPath: soulsync
           - path: /mnt/media/downloads
             subPath: downloads
+          - path: /app/downloads
+            subPath: downloads/slskd/complete
       scratch:
         type: emptyDir
         globalMounts:
-          - path: /app/downloads
-            subPath: downloads
           - path: /app/logs
             subPath: logs
           - path: /app/Staging

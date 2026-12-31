@@ -34,6 +34,7 @@ grep -rl components/database/dragonfly kubernetes/apps
 | [`cluster-settings`](#cluster-settings) | Gives a namespace the cluster-wide `${VAR}` values |
 | [<code>database/<wbr>dragonfly</code>](#dragonfly) | A Redis-compatible cache per app |
 | [`gateway-oidc`](#gateway-oidc) | A Pocket ID login in front of an app's route |
+| [`gluetun`](#gluetun) | The secrets and egress policy of an app that goes out through AirVPN |
 | [`gpu`](#gpu) | A claim on the node's Intel GPU |
 | [`keda`](#keda) | Scales an app to zero while idle or while the NAS is unreachable |
 | [<code>kopiur/<wbr>backup</code>](../../infrastructure/storage/backups.md#kopiur) | A volume with hourly backups to the NAS |
@@ -231,6 +232,49 @@ item, the policy and the Secret.
   the app's Service directly, without signing in. So each app on this
   component also needs an ingress policy that limits which pods may connect:
   see [what the login doesn't cover](../../reference/conventions/gateway-login.md#what-it-doesnt-cover).
+
+## gluetun
+
+[:simple-github: components/gluetun](https://github.com/qnimbus/home-lab/tree/main/kubernetes/components/gluetun){ .source-link }
+
+For an app that may reach the internet only through AirVPN, over WireGuard. It
+adds two resources:
+
+- the Secret `${APP}-vpn-secret`, with gluetun's settings and the keys from the
+  1Password item `${APP}`
+- the policy `${APP}-egress`, which lets the pod connect to the chosen AirVPN
+  servers on UDP 1637 and to nothing else, DNS included
+
+The component doesn't add gluetun itself: copy the `gluetun` init container,
+`dnsPolicy` and `dnsConfig` from
+[slskd's HelmRelease](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/vpn/slskd/app/helmrelease.yaml),
+and set `FIREWALL_INPUT_PORTS` to the ports the app serves inside the cluster.
+
+The 1Password item needs these fields, from a WireGuard device of its own in
+AirVPN:
+
+| Field | Value |
+| --- | --- |
+| `WIREGUARD_PRIVATE_KEY` | `PrivateKey` from the generated config |
+| `WIREGUARD_PRESHARED_KEY` | `PresharedKey` from the generated config |
+| `WIREGUARD_ADDRESSES` | The IPv4 `Address`, with its `/32` |
+| `FORWARDED_PORT` | A port reserved under AirVPN's Ports for that device |
+
+- **The app goes in the [`vpn`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn) namespace.**
+  gluetun needs `NET_ADMIN`, which `baseline` Pod Security forbids.
+- **The servers are in the 1Password item `airvpn`**, which all apps share:
+  `SERVER_NAMES` (two names, comma-separated), and their IPv4 addresses in
+  `SERVER_1_IP` and `SERVER_2_IP`. gluetun takes the addresses from the server
+  list in its image. If an update changes one, the tunnel stays down until the
+  item has the new address.
+- **The app's `ks.yaml` reads the addresses** through `substituteFrom` from
+  `airvpn-servers-secret`, as
+  [slskd's](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/vpn/slskd/ks.yaml)
+  does. Without it the policy gets placeholder addresses and no tunnel comes
+  up.
+- **A second app needs its own device, keys and port.** The account is shared,
+  a device isn't.
+- **The app's ingress policy is its own**, next to its HelmRelease.
 
 ## gpu
 
