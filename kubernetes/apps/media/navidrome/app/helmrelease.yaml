@@ -124,6 +124,9 @@ spec:
           - path: /music
             subPath: music
             readOnly: true
+          - path: /soulsync
+            subPath: soulsync
+            readOnly: true
       tmpfs:
         type: emptyDir
         globalMounts:

@@ -57,7 +57,9 @@ Both NFS exports squash every client to a NAS user, so Plex's UID 1000 doesn't h
 
 **Ways in.** `navidrome.${DOMAIN_CLUSTER}` on the LAN and `navidrome.${DOMAIN_TAILSCALE}` on the tailnet (a Tailscale Ingress tagged `tag:plex`, as [Seerr's](../downloads/README.md) is, so the ACLs can't tell the three apart). Nothing public. It has its own login, not the gateway's: Subsonic apps can't get through that.
 
-**Storage.** The database is on a `ceph-block` claim backed up by kopiur. The library is `music` under `/mnt/tank/Media`, mounted read-only; Lidarr fills it. A scan runs every hour, because a change another NFS client makes raises no file event. The artwork and transcoding cache is an `emptyDir`, rebuilt after a restart.
+**Storage.** The database is on a `ceph-block` claim backed up by kopiur. The libraries are two folders under `/mnt/tank/Media`, mounted read-only: `music` at `/music`, which Lidarr fills, and `soulsync` at `/soulsync`, which [SoulSync](../downloads/README.md) fills. A scan runs every hour, because a change another NFS client makes raises no file event. The artwork and transcoding cache is an `emptyDir`, rebuilt after a restart.
+
+**The SoulSync library** is added once, in the UI: under Libraries, create `SoulSync` with the path `/soulsync`. `/music` is the default library, from `ND_MUSICFOLDER`. Admins see every library; give other users the new one in their user settings.
 
 **Sign-in with Pocket ID** uses the [OIDC Login plugin](https://github.com/navidrome/oidc-plugin). The `oidc-plugin` init container downloads it to `/data/plugins` and checks its sha256, so GitHub has to be reachable only when the pinned version changes or the volume is new. Its settings live in Navidrome's database, not in Git, and are set once:
 
