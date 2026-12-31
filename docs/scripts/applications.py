@@ -60,6 +60,10 @@ COMPONENTS = {
 
 GATEWAYS = {"envoy-external": "external", "envoy-internal": "internal"}
 
+# Apps whose folder declares a LoadBalancer Service that isn't an address of
+# the app itself: cilium's is the Kubernetes API's.
+NOT_OWN_ADDRESS = {"kube-system/cilium"}
+
 
 class Loader(yaml.SafeLoader):
     """SafeLoader that tolerates the YAML 1.1 `=` value tag and custom tags."""
@@ -97,28 +101,37 @@ def walk(node):
 
 
 def exposure(app_dir: Path) -> str:
-    """`external` if any route is on envoy-external, else `internal` if on envoy-internal.
+    """The app's widest route, plus `own address` if it has a LoadBalancer.
 
-    A route is any mapping with `parentRefs`: an HTTPRoute's spec, or one
-    embedded in another resource (the `Grafana` CR's `httpRoute`). Routes that
-    only redirect (HTTP to HTTPS) don't count.
+    The route part is `external` if any route is on envoy-external, else
+    `internal` if on envoy-internal. A route is any mapping with `parentRefs`:
+    an HTTPRoute's spec, or one embedded in another resource (the `Grafana`
+    CR's `httpRoute`). Routes that only redirect (HTTP to HTTPS) don't count.
+    A LoadBalancer is any mapping with `type: LoadBalancer`: a Service, or a
+    service in a HelmRelease's values.
     """
     found = set()
+    own_address = False
     for path in app_dir.rglob("*.yaml"):
-        if path.name == "ks.yaml" or "parentRefs" not in path.read_text():
+        if path.name == "ks.yaml":
+            continue
+        text = path.read_text()
+        if "parentRefs" not in text and "LoadBalancer" not in text:
             continue
         for doc in load_docs(path):
             for m in walk(doc):
+                if m.get("type") == "LoadBalancer":
+                    own_address = True
                 refs = m.get("parentRefs")
                 if not isinstance(refs, list) or is_redirect_only(m):
                     continue
                 for ref in refs:
                     if isinstance(ref, dict) and ref.get("name") in GATEWAYS:
                         found.add(GATEWAYS[ref["name"]])
-    for level in ("external", "internal"):
-        if level in found:
-            return level
-    return "—"
+    parts = [level for level in ("external", "internal") if level in found][:1]
+    if own_address and app_dir.relative_to(APPS).as_posix() not in NOT_OWN_ADDRESS:
+        parts.append("own address")
+    return ", ".join(parts) or "—"
 
 
 def uses(app_dir: Path) -> str:
