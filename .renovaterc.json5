@@ -120,7 +120,7 @@
       matchDatasources: ["docker"],
       matchPackageNames: ["docker.io/n8nio/n8n", "docker.io/n8nio/runners"],
       // n8n stable release cap
-      allowedVersions: "<=3.7.5",
+      allowedVersions: "<=3.7.6",
     },
     {
       // Raising the cap changes no deployment: the image bump is still a PR
