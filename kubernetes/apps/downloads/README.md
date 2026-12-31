@@ -45,6 +45,8 @@ The seven web apps are LAN-only on `envoy-internal` (`<app>.${DOMAIN_CLUSTER}`) 
 4. Under Settings → System → Security, turn on Behind a reverse proxy and restart the pod. Then set an admin password, turn on Sign in with OIDC with that client, connect it to the admin account, and turn on Require sign-in.
 5. Connect Navidrome at `http://navidrome.media.svc.cluster.local:4533` with the username and password of its local `admin` user, after adding its [SoulSync library](../media/README.md#navidrome). SoulSync then sees what both libraries hold.
 
+**Torrents**, if wanted: under Settings → Downloads → Clients, add [qBittorrent](../vpn/README.md) at `http://qbittorrent.vpn.svc.cluster.local:8080` with its login and the category `soulsync`, and add torrent indexers in Prowlarr.
+
 The Spotify and Tidal OAuth callback ports and the SoulSync Player app's port are not exposed.
 
 ## Operating

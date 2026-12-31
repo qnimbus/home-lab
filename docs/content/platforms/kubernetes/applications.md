@@ -194,6 +194,7 @@ until the page is up to date and every app has a purpose.
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [airvpn](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/airvpn) | AirVPN server addresses for the egress policies | — | — |
+| [qbittorrent](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/qbittorrent) | Torrent client, reachable only through AirVPN | internal | VPN, backup, scale-to-zero (NFS) |
 | [slskd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/slskd) | Soulseek client, reachable only through AirVPN | internal | VPN, backup, scale-to-zero (NFS) |
 
 ## Not deployed

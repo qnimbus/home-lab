@@ -1,0 +1,158 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: qbittorrent
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: qbittorrent
+  driftDetection:
+    ignore:
+      - paths: ["/spec/replicas"]
+        target:
+          kind: Deployment
+  values:
+    defaultPodOptions:
+      dnsConfig:
+        nameservers: ["127.0.0.1"]
+      dnsPolicy: None
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+    controllers:
+      qbittorrent:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          gluetun:
+            image:
+              repository: ghcr.io/qdm12/gluetun
+              tag: v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
+            restartPolicy: Always
+            env:
+              FIREWALL_INPUT_PORTS: "8080"
+            envFrom:
+              - secretRef:
+                  name: qbittorrent-vpn-secret
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: &healthcheck ["/gluetun-entrypoint", "healthcheck"]
+                  failureThreshold: 30
+                  timeoutSeconds: 10
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: *healthcheck
+                  timeoutSeconds: 10
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              runAsGroup: 0
+              runAsNonRoot: false
+              runAsUser: 0
+              capabilities:
+                add:
+                  - CHOWN
+                  - NET_ADMIN
+                drop: ["ALL"]
+          seed-config:
+            image:
+              repository: &repository ghcr.io/home-operations/qbittorrent
+              tag: &tag 5.3.2@sha256:521b3d7d413eef94113ae9fde15c7589fc83480754a279d2da87d45b4d8b53f3
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+                set -eu
+                [ -f /config/qBittorrent/qBittorrent.conf ] && exit 0
+                mkdir -p /config/qBittorrent
+                cp /seed/qBittorrent.conf /config/qBittorrent/qBittorrent.conf
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 32Mi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+        containers:
+          app:
+            image:
+              repository: *repository
+              tag: *tag
+            env:
+              QBT_TORRENTING_PORT:
+                valueFrom:
+                  secretKeyRef:
+                    key: FIREWALL_VPN_INPUT_PORTS
+                    name: qbittorrent-vpn-secret
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: &port 8080
+                  timeoutSeconds: 5
+              readiness: *probes
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 2Gi
+            securityContext: *securityContext
+    persistence:
+      config:
+        existingClaim: "${KOPIUR_CLAIM:=${APP}}"
+        advancedMounts:
+          qbittorrent:
+            app:
+              - path: /config
+            seed-config:
+              - path: /config
+      downloads:
+        type: nfs
+        path: /mnt/tank/Media
+        server: "${NAS_HOST}"
+        advancedMounts:
+          qbittorrent:
+            app:
+              - path: /mnt/media/downloads/torrents
+                subPath: downloads/torrents
+      seed:
+        type: configMap
+        name: qbittorrent-config
+        advancedMounts:
+          qbittorrent:
+            seed-config:
+              - path: /seed
+                readOnly: true
+      tmpfs:
+        type: emptyDir
+        advancedMounts:
+          qbittorrent:
+            app:
+              - path: /tmp
+    service:
+      app:
+        ports:
+          http:
+            port: *port

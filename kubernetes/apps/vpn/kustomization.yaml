@@ -8,4 +8,5 @@ components:
 resources:
   - ./namespace.yaml
   - ./airvpn/ks.yaml
+  - ./qbittorrent/ks.yaml
   - ./slskd/ks.yaml

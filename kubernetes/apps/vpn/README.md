@@ -4,10 +4,11 @@ Apps that reach the internet only through AirVPN, each with its own gluetun side
 
 ## Apps
 
-| Kustomization | What it does                      | Notes                                                                    |
-| ------------- | --------------------------------- | ------------------------------------------------------------------------ |
-| airvpn        | The server addresses, as a Secret | From the 1Password item `airvpn`; each app's policy is filled in from it |
-| slskd         | Soulseek client, used by SoulSync | `slskd.${DOMAIN_CLUSTER}`, its own login, `/app` backed up by kopiur     |
+| Kustomization | What it does                      | Notes                                                                         |
+| ------------- | --------------------------------- | ----------------------------------------------------------------------------- |
+| airvpn        | The server addresses, as a Secret | From the 1Password item `airvpn`; each app's policy is filled in from it      |
+| qbittorrent   | Torrent client, used by SoulSync  | `qbittorrent.${DOMAIN_CLUSTER}`, its own login, `/config` backed up by kopiur |
+| slskd         | Soulseek client, used by SoulSync | `slskd.${DOMAIN_CLUSTER}`, its own login, `/app` backed up by kopiur          |
 
 The namespace is `privileged` for Pod Security, because gluetun needs `NET_ADMIN`. Everything else in a pod here runs as usual: non-root, without capabilities.
 
@@ -26,6 +27,18 @@ The namespace is `privileged` for Pod Security, because gluetun needs `NET_ADMIN
 | `API_KEY`           | 16 to 255 random characters, for SoulSync                          |
 | `SOULSEEK_USERNAME` | Soulseek account; a name nobody has taken is registered on connect |
 | `SOULSEEK_PASSWORD` | Its password                                                       |
+
+## qBittorrent
+
+The same two locks as slskd, with a WireGuard device and forwarded port of its own, from the 1Password item `qbittorrent` (the four fields of components/gluetun, no others). The forwarded port is the listen port, and qBittorrent is bound to the tunnel interface `tun0`.
+
+**Storage.** Downloads go to `downloads/torrents` on the NAS, mounted at the path [SoulSync](../downloads/README.md) sees it at.
+
+**Config.** [resources/qBittorrent.conf](./qbittorrent/app/resources/qBittorrent.conf) is copied to the volume only when there is none yet; after that the UI's settings count. It replaces the image's default, which skips the login for every private address, the gateway's among them.
+
+**First login** is `admin` with the temporary password from `kubectl -n vpn logs deploy/qbittorrent -c app`. Set your own under Options → WebUI, or it changes at every restart.
+
+**Torrent indexers are searched from your own address.** Prowlarr is not behind the VPN: its searches and `.torrent` fetches leave through your connection. Only the torrent traffic itself goes through AirVPN.
 
 ## Operating
 
