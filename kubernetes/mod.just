@@ -161,6 +161,102 @@ pss-violations files="3":
         done
     done | sort -u -t$'\t' -k3,6 | sort | column -t -s$'\t'
 
+[doc('Start an app that stop stopped: restores the replica counts and CronJob schedules it saved, unpauses the KEDA ScaledObjects it paused, then resumes the HelmReleases and the <app> Flux Kustomization (also ones suspended before the stop)')]
+start ns app:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    NS="{{ ns }}"
+    APP="{{ app }}"
+
+    kubectl -n "$NS" get ks "$APP" >/dev/null
+    objects=$(just k8s app-objects "$NS" "$APP")
+
+    # Only what carries stop's annotation is touched: anything else is as Git or its owner left it.
+    jq -r '.[] | select(.kind != "CronJob") | select(.metadata.annotations["stop.home.arpa/replicas"])
+           | "\(.kind) \(.metadata.name) \(.metadata.annotations["stop.home.arpa/replicas"])"' <<<"$objects" |
+        while read -r kind name replicas; do
+            kubectl -n "$NS" scale "$kind" "$name" --replicas="$replicas"
+            kubectl -n "$NS" annotate "$kind" "$name" stop.home.arpa/replicas-
+        done
+    jq -r '.[] | select(.kind == "CronJob") | select(.metadata.annotations["stop.home.arpa/suspend"])
+           | "\(.metadata.name) \(.metadata.annotations["stop.home.arpa/suspend"])"' <<<"$objects" |
+        while read -r name suspended; do
+            kubectl -n "$NS" patch cronjob "$name" --type merge -p "{\"spec\":{\"suspend\":$suspended}}"
+            kubectl -n "$NS" annotate cronjob "$name" stop.home.arpa/suspend-
+        done
+
+    kubectl -n "$NS" get scaledobject -o json |
+        jq -r '.items[] | select(.metadata.annotations["stop.home.arpa/paused"]) | .metadata.name' |
+        while read -r name; do
+            if jq -e --arg t "$(kubectl -n "$NS" get scaledobject "$name" -o jsonpath='{.spec.scaleTargetRef.name}')" \
+                'any(.[]; .metadata.name == $t)' <<<"$objects" >/dev/null; then
+                kubectl -n "$NS" annotate scaledobject "$name" autoscaling.keda.sh/paused- stop.home.arpa/paused-
+            fi
+        done
+
+    hrs=$(kubectl -n "$NS" get hr -l "kustomize.toolkit.fluxcd.io/name=$APP" -o jsonpath='{.items[*].metadata.name}')
+    for hr in $hrs; do
+        flux resume hr "$hr" -n "$NS"
+    done
+    flux resume ks "$APP" -n "$NS"
+
+[doc('Stop an app until start: suspends the <app> Flux Kustomization and its HelmReleases, pauses its KEDA ScaledObjects, scales its Deployments and StatefulSets to 0 and suspends its CronJobs; operator-run databases (CNPG, Dragonfly) and Jobs already running carry on')]
+stop ns app:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    NS="{{ ns }}"
+    APP="{{ app }}"
+
+    kubectl -n "$NS" get ks "$APP" >/dev/null
+
+    # Suspended first, so Flux can't undo what follows.
+    flux suspend ks "$APP" -n "$NS"
+    hrs=$(kubectl -n "$NS" get hr -l "kustomize.toolkit.fluxcd.io/name=$APP" -o jsonpath='{.items[*].metadata.name}')
+    for hr in $hrs; do
+        flux suspend hr "$hr" -n "$NS"
+    done
+
+    objects=$(just k8s app-objects "$NS" "$APP")
+    if [ "$(jq length <<<"$objects")" = 0 ]; then
+        just log warn "No Deployment, StatefulSet or CronJob found; only Flux is suspended" ks "$APP"
+        exit 0
+    fi
+
+    # KEDA before the scale, or it scales the workload back up. A ScaledObject someone else paused
+    # gets no annotation of ours, so start leaves it paused.
+    scaledobjects=$(kubectl -n "$NS" get scaledobject -o json | jq -r --argjson objects "$objects" \
+        '.items[] | select(.spec.scaleTargetRef.name as $t | any($objects[]; .metadata.name == $t))
+         | "\(.metadata.name) \(.metadata.annotations["autoscaling.keda.sh/paused"] // .metadata.annotations["autoscaling.keda.sh/paused-replicas"] // "")"')
+    while read -r name paused; do
+        [ -n "$name" ] || continue
+        if [ -z "$paused" ]; then
+            kubectl -n "$NS" annotate scaledobject "$name" autoscaling.keda.sh/paused=true stop.home.arpa/paused=true
+        fi
+        kubectl -n "$NS" wait scaledobject "$name" --for=condition=Paused --timeout=1m
+    done <<<"$scaledobjects"
+
+    # The annotation holds what start restores. A second stop keeps the first one's value.
+    jq -r '.[] | select(.kind != "CronJob")
+           | "\(.kind) \(.metadata.name) \(.spec.replicas) \(.metadata.annotations["stop.home.arpa/replicas"] // "")"' <<<"$objects" |
+        while read -r kind name replicas saved; do
+            [ -n "$saved" ] || kubectl -n "$NS" annotate "$kind" "$name" "stop.home.arpa/replicas=$replicas"
+            kubectl -n "$NS" scale "$kind" "$name" --replicas=0
+        done
+    jq -r '.[] | select(.kind == "CronJob")
+           | "\(.metadata.name) \(.spec.suspend // false) \(.metadata.annotations["stop.home.arpa/suspend"] // "")"' <<<"$objects" |
+        while read -r name suspended saved; do
+            [ -n "$saved" ] || kubectl -n "$NS" annotate cronjob "$name" "stop.home.arpa/suspend=$suspended"
+            kubectl -n "$NS" patch cronjob "$name" --type merge -p '{"spec":{"suspend":true}}'
+        done
+
+    jq -r '.[] | select(.kind != "CronJob") | .spec.selector.matchLabels | to_entries | map("\(.key)=\(.value)") | join(",")' <<<"$objects" |
+        while read -r selector; do
+            if [ -n "$(kubectl -n "$NS" get pod -l "$selector" -o name)" ]; then
+                kubectl -n "$NS" wait pod -l "$selector" --for=delete --timeout=5m
+            fi
+        done
+    just log info "Stopped. Start it again with: just k8s start $NS $APP"
+
 [arg('resource', pattern='hr|ks|gitrepo|ocirepo|es')]
 [doc('Force every HelmRelease, Kustomization, GitRepository, OCIRepository or ExternalSecret in every namespace to reconcile now')]
 sync resource:
@@ -205,6 +301,21 @@ view-secret ns secret="":
     else
         kubectl view-secret -n "{{ ns }}"
     fi
+
+[private]
+app-objects ns app:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # What the Kustomization applied itself, plus what its HelmReleases rendered. Objects with an
+    # owner belong to an operator, which would undo a change to them.
+    selectors=("kustomize.toolkit.fluxcd.io/name={{ app }}")
+    hrs=$(kubectl -n "{{ ns }}" get hr -l "${selectors[0]}" -o jsonpath='{.items[*].metadata.name}')
+    for hr in $hrs; do
+        selectors+=("helm.toolkit.fluxcd.io/name=$hr")
+    done
+    for selector in "${selectors[@]}"; do
+        kubectl -n "{{ ns }}" get deploy,sts,cronjob -l "$selector" -o json
+    done | jq -s '[.[].items[] | select(.metadata.ownerReferences | not)] | unique_by([.kind, .metadata.name])'
 
 [private]
 render-local-ks ns ks:

@@ -16,9 +16,9 @@ needs no change.
 - **The app has no login of its own: add the gateway login.** Do this on
   `envoy-internal` as well as `envoy-external`, because being on the LAN or
   the tailnet doesn't identify anyone.
-    - If the app's chart offers single sign-on through `oauth2-proxy` or
-      external auth (kguardian's `frontend.sso`), leave that off. Envoy
-      Gateway handles OIDC itself, so there's no extra proxy to run.
+  - If the app's chart offers single sign-on through `oauth2-proxy` or
+    external auth (kguardian's `frontend.sso`), leave that off. Envoy
+    Gateway handles OIDC itself, so there's no extra proxy to run.
 - **The app supports OIDC: connect it to Pocket ID, and don't add the gateway
   login** (`paperless`, LiteLLM's Admin UI). The app then knows who signed
   in, so it can assign roles and keep an audit trail. The gateway can only let

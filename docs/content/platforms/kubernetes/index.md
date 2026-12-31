@@ -90,5 +90,19 @@ schema-checks every Kustomization. CI doesn't run yamllint: only the
 pre-commit hook does, so a commit made with the hooks skipped reaches `main`
 unlinted.
 
+## Stopping an app
+
+`just k8s stop <namespace> <app>` takes an app down without touching Git, and
+`just k8s start <namespace> <app>` brings it back
+([recipes](../../reference/just-recipes.md)). `<app>` is the name of its Flux
+Kustomization.
+
+- The app's databases keep running: CNPG and Dragonfly belong to their
+  operators.
+- The replica counts, CronJob schedules and pauses to restore are kept as
+  `stop.home.arpa/*` annotations on the objects, so `start` also works from
+  another machine.
+- If `stop` fails part-way, run it again, or run `start` to undo it.
+
 Which pods have a network policy, and why, is on
 [Network policies](../../infrastructure/networking/network-policies.md).
