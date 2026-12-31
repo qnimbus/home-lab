@@ -83,6 +83,7 @@ until the page is up to date and every app has a purpose.
 | [sabnzbd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sabnzbd) | Usenet downloader | internal | backup, gateway login, scale-to-zero (NFS) |
 | [seerr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/seerr) | Request portal for films and series | internal | backup |
 | [sonarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sonarr) | TV series automation | internal | backup, gateway login, scale-to-zero (NFS) |
+| [soulsync](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/soulsync) | Music search and downloads over Usenet | internal | backup, scale-to-zero (NFS) |
 
 ## [`external-secrets`](app-notes.md#external-secrets)
 

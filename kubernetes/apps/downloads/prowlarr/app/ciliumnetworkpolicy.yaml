@@ -23,6 +23,9 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: lidarr
             app.kubernetes.io/name: lidarr
+        - matchLabels:
+            app.kubernetes.io/instance: soulsync
+            app.kubernetes.io/name: soulsync
       toPorts:
         - ports:
             - port: "9696"
