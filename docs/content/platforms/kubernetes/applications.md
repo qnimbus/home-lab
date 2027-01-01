@@ -136,7 +136,7 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | [certificates](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/certificates) | Wildcard certificates, round-tripped through 1Password | — | — |
 | [cloudflare-tunnel](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/cloudflare-tunnel) | cloudflared, forwarding WAN traffic to `envoy-external` | — | — |
 | [doco-cd-webhook](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/doco-cd-webhook) | Routes GitHub's push webhook to doco-cd on the NAS | external | — |
-| [envoy-gateway](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/envoy-gateway) | Envoy Gateway and the `envoy-internal`/`envoy-external` Gateways | — | — |
+| [envoy-gateway](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/envoy-gateway) | Envoy Gateway and the `envoy-internal`/`envoy-external` Gateways | own address | — |
 | [external-dns](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/external-dns) | DNS records for the LAN (UniFi) and the public internet (Cloudflare) | — | — |
 | [external-services](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/external-services) | DNS names for LAN devices | — | — |
 | [home-assistant](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/home-assistant) | Route to Home Assistant on the LAN | internal | — |
