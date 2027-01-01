@@ -4,13 +4,13 @@ The cluster's own plumbing: the CNI, cluster DNS, the image mirror, the metrics 
 
 ## Apps
 
-| App            | What it does                                                                  | Notes                                                                                            |
-| -------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| cilium         | CNI, kube-proxy replacement, LoadBalancer addresses (LB-IPAM, BGP, L2)        | Two Kustomizations: `cilium` (chart) → `cilium-config` (the CRs in [config](./cilium/config))    |
-| coredns        | Cluster DNS on `10.43.0.10`                                                   | One replica per control-plane node                                                               |
-| spegel         | Peer-to-peer registry mirror: nodes pull images from each other               | Writes its mirror config where Talos's containerd reads it                                       |
-| metrics-server | Resource metrics API (`kubectl top`, HPA)                                     | Bootstrap doesn't install it                                                                     |
-| etcd-defrag    | Daily CronJob that defragments an etcd member whose file is mostly free space | Bootstrap doesn't install it. See [Defragmenting etcd](../../talos/README.md#defragmenting-etcd) |
+| App            | What it does                                                                         | Notes                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| cilium         | CNI, kube-proxy replacement, LoadBalancer addresses (LB-IPAM, BGP, L2)               | Two Kustomizations: `cilium` (chart) → `cilium-config` (the CRs in [config](./cilium/config))    |
+| coredns        | Cluster DNS on `10.43.0.10`                                                          | One replica per control-plane node                                                               |
+| spegel         | Peer-to-peer registry mirror: nodes pull images from each other                      | Writes its mirror config where Talos's containerd reads it                                       |
+| metrics-server | Resource metrics API (`kubectl top`, HPA)                                            | Bootstrap doesn't install it                                                                     |
+| etcd-defrag    | Daily CronJob that defragments an etcd member that is large or holds much free space | Bootstrap doesn't install it. See [Defragmenting etcd](../../talos/README.md#defragmenting-etcd) |
 
 ## How it fits together
 
