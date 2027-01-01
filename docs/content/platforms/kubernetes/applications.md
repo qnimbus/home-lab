@@ -33,17 +33,17 @@ until the page is up to date and every app has a purpose.
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
-| [hermes](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/hermes) | Always-on agent for ops work, with chat, scheduled jobs and a shell, on LiteLLM's models and MCP servers | internal | backup |
-| [litellm](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm) | OpenAI-compatible gateway to the language models | internal | backup, dragonfly, postgres |
+| [hermes](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/hermes) | Always-on agent for ops work, with chat, scheduled jobs and a shell, on LiteLLM's models and MCP servers | internal | [backup](components.md#kopiur) |
+| [litellm](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm) | OpenAI-compatible gateway to the language models | internal | [backup](components.md#kopiur), [dragonfly](components.md#dragonfly), [postgres](components.md#postgres) |
 | [litellm-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm-operator) | Runs LiteLLM from LiteLLMProxy and LiteLLMModel resources | — | — |
-| [signal-cli](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/signal-cli) | Signal daemon that lets Hermes chat over Signal with its own number | — | backup |
+| [signal-cli](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/signal-cli) | Signal daemon that lets Hermes chat over Signal with its own number | — | [backup](components.md#kopiur) |
 
 ## [`automation`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
-| [n8n](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/n8n) | n8n, workflow automation | internal | backup, postgres |
-| [waha](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/waha) | WAHA, a WhatsApp HTTP API | internal | backup |
+| [n8n](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/n8n) | n8n, workflow automation | internal | [backup](components.md#kopiur), [postgres](components.md#postgres) |
+| [waha](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/waha) | WAHA, a WhatsApp HTTP API | internal | [backup](components.md#kopiur) |
 
 ## [`cert-manager`](app-notes.md#cert-manager)
 
@@ -57,36 +57,36 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [cloudnative-pg](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/cloudnative-pg) | CloudNative-PG operator and the Barman Cloud backup plugin | — | — |
 | [dragonfly](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/dragonfly) | Dragonfly operator | — | — |
-| [pgadmin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin) | pgAdmin, a web UI for every CNPG `Cluster` | internal | backup, scale-to-zero (HTTP) |
+| [pgadmin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin) | pgAdmin, a web UI for every CNPG `Cluster` | internal | [backup](components.md#kopiur), [scale-to-zero (HTTP)](components.md#http-scaler) |
 
 ## [`default`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
-| [firefly](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/firefly) | Firefly III, personal finance manager | internal | backup, postgres |
-| [firefly-importer](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/firefly-importer) | Bank CSV/API import for Firefly III | internal | scale-to-zero (HTTP) |
-| [forgejo](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/forgejo) | Forgejo, Git hosting | internal | postgres |
+| [firefly](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/firefly) | Firefly III, personal finance manager | internal | [backup](components.md#kopiur), [postgres](components.md#postgres) |
+| [firefly-importer](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/firefly-importer) | Bank CSV/API import for Firefly III | internal | [scale-to-zero (HTTP)](components.md#http-scaler) |
+| [forgejo](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/forgejo) | Forgejo, Git hosting | internal | [postgres](components.md#postgres) |
 | [homepage](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/homepage) | Homepage dashboard | internal | — |
-| [mail-archiver](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/mail-archiver) | Mail Archiver, IMAP mailbox archive and search | internal | postgres |
-| [paperless](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless) | Paperless-ngx, document archive with OCR | internal | backup, dragonfly, postgres, scale-to-zero (SMB) |
-| [paperless-dedupe](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless-dedupe) | Near-duplicate document finder for Paperless | internal | backup, gateway login |
-| [paperless-gpt](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless-gpt) | LLM metadata suggestions for Paperless | internal | backup, scale-to-zero (SMB) |
-| [unifi-voucher-site](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/unifi-voucher-site) | Guest Wi-Fi voucher portal | internal | scale-to-zero (HTTP) |
-| [wallos](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/wallos) | Wallos, subscription tracker | internal | backup |
-| [wastebin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/wastebin) | Wastebin, pastebin | internal | backup |
+| [mail-archiver](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/mail-archiver) | Mail Archiver, IMAP mailbox archive and search | internal | [postgres](components.md#postgres) |
+| [paperless](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless) | Paperless-ngx, document archive with OCR | internal | [backup](components.md#kopiur), [dragonfly](components.md#dragonfly), [postgres](components.md#postgres), [scale-to-zero (SMB)](components.md#nfs-scaler-and-smb-scaler) |
+| [paperless-dedupe](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless-dedupe) | Near-duplicate document finder for Paperless | internal | [backup](components.md#kopiur), [gateway login](components.md#gateway-oidc) |
+| [paperless-gpt](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless-gpt) | LLM metadata suggestions for Paperless | internal | [backup](components.md#kopiur), [scale-to-zero (SMB)](components.md#nfs-scaler-and-smb-scaler) |
+| [unifi-voucher-site](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/unifi-voucher-site) | Guest Wi-Fi voucher portal | internal | [scale-to-zero (HTTP)](components.md#http-scaler) |
+| [wallos](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/wallos) | Wallos, subscription tracker | internal | [backup](components.md#kopiur) |
+| [wastebin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/wastebin) | Wastebin, pastebin | internal | [backup](components.md#kopiur) |
 
 ## [`downloads`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [configarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/configarr) | Syncs TRaSH quality profiles and custom formats into Sonarr and Radarr | — | — |
-| [lidarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/lidarr) | Music automation | internal | backup, gateway login, scale-to-zero (NFS) |
-| [prowlarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/prowlarr) | Indexer proxy for Sonarr, Radarr and Lidarr | internal | backup, gateway login, scale-to-zero (NFS) |
-| [radarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/radarr) | Movie automation | internal | backup, gateway login, scale-to-zero (NFS) |
-| [sabnzbd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sabnzbd) | Usenet downloader | internal | backup, gateway login, scale-to-zero (NFS) |
-| [seerr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/seerr) | Request portal for films and series | internal | backup |
-| [sonarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sonarr) | TV series automation | internal | backup, gateway login, scale-to-zero (NFS) |
-| [soulsync](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/soulsync) | Music search and downloads over Usenet | internal | backup, scale-to-zero (NFS) |
+| [lidarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/lidarr) | Music automation | internal | [backup](components.md#kopiur), [gateway login](components.md#gateway-oidc), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [prowlarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/prowlarr) | Indexer proxy for Sonarr, Radarr and Lidarr | internal | [backup](components.md#kopiur), [gateway login](components.md#gateway-oidc), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [radarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/radarr) | Movie automation | internal | [backup](components.md#kopiur), [gateway login](components.md#gateway-oidc), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [sabnzbd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sabnzbd) | Usenet downloader | internal | [backup](components.md#kopiur), [gateway login](components.md#gateway-oidc), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [seerr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/seerr) | Request portal for films and series | internal | [backup](components.md#kopiur) |
+| [sonarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sonarr) | TV series automation | internal | [backup](components.md#kopiur), [gateway login](components.md#gateway-oidc), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [soulsync](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/soulsync) | Music search and downloads over Usenet | internal | [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
 
 ## [`external-secrets`](app-notes.md#external-secrets)
 
@@ -124,10 +124,10 @@ until the page is up to date and every app has a purpose.
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
-| [audiobookshelf](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/audiobookshelf) | Audiobook, ebook and podcast server | internal | backup, scale-to-zero (NFS) |
-| [navidrome](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/navidrome) | Music server for the web and Subsonic apps | internal | backup, scale-to-zero (NFS) |
-| [plex](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/plex) | Plex Media Server, and a CronJob that prunes its unused images | external, own address | backup, gpu, scale-to-zero (NFS) |
-| [tautulli](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/tautulli) | Tautulli, play history and statistics for Plex | internal | backup |
+| [audiobookshelf](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/audiobookshelf) | Audiobook, ebook and podcast server | internal | [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [navidrome](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/navidrome) | Music server for the web and Subsonic apps | internal | [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [plex](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/plex) | Plex Media Server, and a CronJob that prunes its unused images | external, own address | [backup](components.md#kopiur), [gpu](components.md#gpu), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [tautulli](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/tautulli) | Tautulli, play history and statistics for Plex | internal | [backup](components.md#kopiur) |
 
 ## [`network`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network)
 
@@ -148,9 +148,9 @@ until the page is up to date and every app has a purpose.
 | --- | --- | --- | --- |
 | [blackbox-exporter](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/blackbox-exporter) | TCP and ICMP probes | — | — |
 | [fluent-bit](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/fluent-bit) | Ships container logs to VictoriaLogs | — | — |
-| [goldilocks](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/goldilocks) | Resource request and limit recommendations per container, from the VPA recommender | internal | gateway login |
+| [goldilocks](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/goldilocks) | Resource request and limit recommendations per container, from the VPA recommender | internal | [gateway login](components.md#gateway-oidc) |
 | [grafana-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/grafana-operator) | Grafana operator and the Grafana it runs | internal | — |
-| [kguardian](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kguardian) | Network policies and seccomp profiles generated from observed pod traffic (eBPF) | internal | gateway login |
+| [kguardian](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kguardian) | Network policies and seccomp profiles generated from observed pod traffic (eBPF) | internal | [gateway login](components.md#gateway-oidc) |
 | [kromgo](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kromgo) | Prometheus query results as public badges | external | — |
 | [kube-prometheus-stack](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/kube-prometheus-stack) | Prometheus, Alertmanager, node-exporter, kube-state-metrics | internal | — |
 | [nut-exporter](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/nut-exporter) | UPS metrics over NUT | — | — |
@@ -170,7 +170,7 @@ until the page is up to date and every app has a purpose.
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
-| [pocket-id](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/security/pocket-id) | OIDC identity provider with passkey logins, at the `${DOMAIN_ID}` apex | external | backup |
+| [pocket-id](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/security/pocket-id) | OIDC identity provider with passkey logins, at the `${DOMAIN_ID}` apex | external | [backup](components.md#kopiur) |
 
 ## [`system`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system)
 
@@ -197,8 +197,8 @@ until the page is up to date and every app has a purpose.
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [airvpn](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/airvpn) | AirVPN server addresses for the egress policies | — | — |
-| [qbittorrent](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/qbittorrent) | Torrent client, reachable only through AirVPN | internal | VPN, backup, scale-to-zero (NFS) |
-| [slskd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/slskd) | Soulseek client, reachable only through AirVPN | internal | VPN, backup, scale-to-zero (NFS) |
+| [qbittorrent](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/qbittorrent) | Torrent client, reachable only through AirVPN | internal | [VPN](components.md#gluetun), [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [slskd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/slskd) | Soulseek client, reachable only through AirVPN | internal | [VPN](components.md#gluetun), [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
 
 ## Not deployed
 
