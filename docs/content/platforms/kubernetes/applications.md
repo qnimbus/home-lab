@@ -65,15 +65,15 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | --- | --- | --- | --- |
 | [firefly](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/firefly) | Firefly III, personal finance manager | internal | [backup](components.md#kopiur), [postgres](components.md#postgres) |
 | [firefly-importer](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/firefly-importer) | Bank CSV/API import for Firefly III | internal | [scale-to-zero (HTTP)](components.md#http-scaler) |
-| [forgejo](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/forgejo) | Forgejo, Git hosting | internal | [postgres](components.md#postgres) |
-| [homepage](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/homepage) | Homepage dashboard | internal | — |
-| [mail-archiver](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/mail-archiver) | Mail Archiver, IMAP mailbox archive and search | internal | [postgres](components.md#postgres) |
+| [forgejo](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/forgejo) | Git hosting | internal | [postgres](components.md#postgres) |
+| [homepage](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/homepage) | Dashboard that links to the apps | internal | — |
+| [mail-archiver](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/mail-archiver) | IMAP mailbox archive and search | internal | [postgres](components.md#postgres) |
 | [paperless](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless) | Paperless-ngx, document archive with OCR | internal | [backup](components.md#kopiur), [dragonfly](components.md#dragonfly), [postgres](components.md#postgres), [scale-to-zero (SMB)](components.md#nfs-scaler-and-smb-scaler) |
 | [paperless-dedupe](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless-dedupe) | Near-duplicate document finder for Paperless | internal | [backup](components.md#kopiur), [gateway login](components.md#gateway-oidc) |
 | [paperless-gpt](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/paperless-gpt) | LLM metadata suggestions for Paperless | internal | [backup](components.md#kopiur), [scale-to-zero (SMB)](components.md#nfs-scaler-and-smb-scaler) |
 | [unifi-voucher-site](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/unifi-voucher-site) | Guest Wi-Fi voucher portal | internal | [scale-to-zero (HTTP)](components.md#http-scaler) |
-| [wallos](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/wallos) | Wallos, subscription tracker | internal | [backup](components.md#kopiur) |
-| [wastebin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/wastebin) | Wastebin, pastebin | internal | [backup](components.md#kopiur) |
+| [wallos](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/wallos) | Subscription tracker | internal | [backup](components.md#kopiur) |
+| [wastebin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default/wastebin) | Pastebin | internal | [backup](components.md#kopiur) |
 
 ## [`downloads`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads)
 
@@ -86,7 +86,7 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | [sabnzbd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sabnzbd) | Usenet downloader | internal | [backup](components.md#kopiur), [gateway login](components.md#gateway-oidc), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
 | [seerr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/seerr) | Request portal for films and series | internal | [backup](components.md#kopiur) |
 | [sonarr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/sonarr) | TV series automation | internal | [backup](components.md#kopiur), [gateway login](components.md#gateway-oidc), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
-| [soulsync](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/soulsync) | Music search and downloads over Usenet | internal | [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [soulsync](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/downloads/soulsync) | Music search, downloads and tagging | internal | [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
 
 ## [`external-secrets`](app-notes.md#external-secrets)
 
