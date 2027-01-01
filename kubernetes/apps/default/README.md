@@ -41,7 +41,9 @@ These model lists are what keep document text on the NAS: LiteLLM refuses any ot
 **wallos sign-in** is its own OIDC login through Pocket ID (client `wallos`, callback `https://wallos.${DOMAIN_CLUSTER}/index.php`, PKCE off: Wallos sends no challenge). The client ID and secret are the `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` fields of the 1Password item `wallos`. The `OIDC_*` variables override the OIDC settings in Wallos's admin page. Pocket ID resolves to a private address from the pod, so `SSRF_ALLOWLIST` must name it; that variable replaces the allowlist in the admin page as a whole.
 
 - **"Disable login" in the admin settings must be off.** It is kept in Wallos's database, and while it is on every visitor is signed in as the admin without asking.
-- **No account is created on sign-in** (`OIDC_AUTO_CREATE_USER: "false"`). The first sign-in links the Wallos user with the same email address as the Pocket ID user, and only if Pocket ID marks that address as verified.
+- **The Family group shares one account.** Wallos matches a sign-in on the claim `wallos_account` (`OIDC_USER_IDENTIFIER`) instead of `sub`. It is a custom claim with value `family` on the Family group in Pocket ID, so every member lands in the same account, which is the admin. Set it on no other user or group: whoever has it gets in. Restrict the client `wallos` to that group.
+- **No account is created on sign-in** (`OIDC_AUTO_CREATE_USER: "false"`), and a Pocket ID user without the claim is refused.
+- **Linking an account to the claim takes one sign-in with a matching email address**, which Pocket ID must mark as verified. The Family account's address, `wallos@family.vwn.io`, is no member's own: set the account's email to yours, sign in through Pocket ID once, then change it back. The link is kept in Wallos's database and survives the change.
 - **The password form stays next to the Pocket ID button.** `OIDC_DISABLE_PASSWORD_LOGIN: "true"` removes it.
 
 **paperless storage.** The documents (`consume`, `export`, `media`) live on the NAS `Documents` SMB share, as a static PV in [pv.yaml](./paperless/app/pv.yaml):

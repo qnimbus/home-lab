@@ -29,6 +29,7 @@ spec:
               OIDC_ISSUER: "https://${DOMAIN_ID}"
               OIDC_PROVIDER_NAME: Pocket ID
               OIDC_REDIRECT_URL: "https://wallos.${DOMAIN_CLUSTER}/index.php"
+              OIDC_USER_IDENTIFIER: wallos_account
               SSRF_ALLOWLIST: "smtp-relay.mail.svc.cluster.local:25,${DOMAIN_ID}:443"
               TZ: ${CLUSTER_TIMEZONE}
             envFrom:
