@@ -99,16 +99,25 @@ kubectl -n <namespace> get pods,cronjobs -o json | jq -r --arg claim <claim> '
   .items[]
   | select(.status.phase != "Succeeded" and .status.phase != "Failed")
   | select([.. | .claimName? // empty] | index($claim))
-  | "\(.kind) \(.metadata.name)"'
+  | "\(.kind) \(.metadata.name)"
+    + " owner=\(.metadata.ownerReferences[0].kind // "none")"
+    + " release=\(.metadata.labels["app.kubernetes.io/instance"] // "none")"
+    + (if .spec.suspend then " suspended" else "" end)'
 ```
 
-Go on only when it prints nothing, or only CronJobs that are suspended or
-can't start a pod during your work.
+Go on only when it prints nothing, or only CronJobs marked `suspended`.
 
-- **A CronJob, or a Deployment from another Kustomization:** stop that
-  Kustomization with `just k8s stop <namespace> <kustomization>`. Start it
-  again after the last step.
-- **A Job's pod:** wait for it to finish.
+- **A pod with `owner=Job`:** wait for the Job to finish.
+- **A CronJob that isn't `suspended`, or any other pod:** stop its
+  Kustomization. To find its name, put the `release` value in this command and
+  read the last column:
+
+    ```bash
+    kubectl -n <namespace> get helmrelease <release> -L kustomize.toolkit.fluxcd.io/name
+    ```
+
+    Then run `just k8s stop <namespace> <kustomization>`. After the last step of
+    your runbook, run `just k8s start` with the same arguments.
 
 For Plex, the other user is the cleanup CronJob of `plex-tools`:
 `just k8s stop media plex-tools`.
