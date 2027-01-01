@@ -110,7 +110,7 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | --- | --- | --- | --- |
 | [cilium](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/cilium) | CNI, kube-proxy replacement and LoadBalancer addresses (BGP, L2) | — | — |
 | [coredns](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/coredns) | Cluster DNS | — | — |
-| [etcd-defrag](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/etcd-defrag) | Defragments etcd daily when a member's file is mostly free space | — | — |
+| [etcd-defrag](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/etcd-defrag) | Defragments etcd members daily when they are large or hold much free space | — | — |
 | [metrics-server](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/metrics-server) | Resource metrics API (`kubectl top`, HPA) | — | — |
 | [spegel](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/kube-system/spegel) | Peer-to-peer registry mirror between nodes | — | — |
 
@@ -126,8 +126,8 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | --- | --- | --- | --- |
 | [audiobookshelf](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/audiobookshelf) | Audiobook, ebook and podcast server | internal | [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
 | [navidrome](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/navidrome) | Music server for the web and Subsonic apps | internal | [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
-| [plex](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/plex) | Plex Media Server, and a CronJob that prunes its unused images | external, own address | [backup](components.md#kopiur), [gpu](components.md#gpu), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
-| [tautulli](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/tautulli) | Tautulli, play history and statistics for Plex | internal | [backup](components.md#kopiur) |
+| [plex](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/plex) | Plex Media Server, and a CronJob that removes its unused artwork | external, own address | [backup](components.md#kopiur), [gpu](components.md#gpu), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [tautulli](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/media/tautulli) | Play history and statistics for Plex | internal | [backup](components.md#kopiur) |
 
 ## [`network`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network)
 
