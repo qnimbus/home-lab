@@ -1,23 +1,23 @@
 # Writing for clustrs.dev
 
-Write for the person returning to the lab six months from now and the visitor deciding whether a design would work at home. Assume familiarity with Linux, networking, Kubernetes and GitOps. Spend words on what makes this installation worth understanding.
+These rules apply to the docs site and the folder READMEs. Write for two readers: the person returning to the lab six months from now, and the visitor deciding whether a design would work at home. Assume they know Linux, networking, Kubernetes and GitOps. Some do not read English natively, and none can ask you what you meant.
 
-**A reader should be able to stop after the opening and still have the right mental model.** Someone about to make a change should also be able to find the prerequisites, consequences and checks without guessing which panel to open.
+**A reader must be able to stop after the opening and still have the right mental model.** Someone about to make a change must find the prerequisites, consequences and checks without guessing which panel to open.
 
 ## Less is more
 
-Be concise, clear and to the point. Every sentence must help the reader understand or do something; if it doesn't, delete it.
+Every sentence must help the reader understand or do something. If it does not, delete it.
 
 - Say it once, in the plainest words that stay exact.
-- Delete fluff rather than hiding it in a collapsed panel.
-- Never cut a condition, warning or step to save space. Shorter is only better when nothing the reader needs is lost.
-- When adding text, check what it makes redundant.
+- Delete filler. Do not hide it in a collapsed panel.
+- Never cut a condition, exception, unit, warning or step to save space.
+- When you add text, check what it makes redundant.
 
 ## Start with the reader's question
 
-Before editing, finish the sentence “I came here to find out …”. Use the answer to choose the opening and the order of the page.
+Before you write, finish the sentence “I came here to find out …”. Also decide what the reader already knows. The answer sets the page type, the opening and the order.
 
-| Page            | Lead with                                           | Then show                                           |
+| Page type       | Lead with                                           | Then show                                           |
 | --------------- | --------------------------------------------------- | --------------------------------------------------- |
 | Architecture    | What connects to what and why it matters            | Boundaries, dependencies and trade-offs             |
 | App note        | The local behaviour a manifest alone cannot explain | Exceptions and links to shared components           |
@@ -25,18 +25,63 @@ Before editing, finish the sentence “I came here to find out …”. Use the a
 | Troubleshooting | The symptom and first safe diagnostic               | Expected results and the next step for each outcome |
 | Reference       | The value or rule people need to look up            | Exceptions, examples and the source of truth        |
 
+Give each section one type. Do not bury steps in an explanation or argue a design inside a procedure. Link between them instead.
+
 A short answer may be the whole section. Skip headings that would repeat it.
+
+## Write only what you verified
+
+A clear sentence that is wrong does more harm than a clumsy one.
+
+- Check every command, path, parameter, default and behaviour against the manifests, the code, a test or the upstream documentation for the version in use. Never invent one.
+- Separate what Git declares from what you observed on the running system.
+- If you do not know, say so. Keep “may” and “usually” where they are true.
+- Explain why only when the reason is documented. Otherwise describe what happens.
+- Describe the current state. Dates, incidents, old names and past configurations belong in Operations → History or in Git.
+
+## Write clear sentences
+
+- Use active voice and name the actor. “Flux applies the change” tells the reader where to look. “The change is applied” does not.
+- Address the reader as “you”. Start an instruction with its verb.
+- Aim for at most 20 words in an instruction and 25 in a description. Split a longer sentence, but keep its conditions.
+- Use one term for one thing. Do not vary words for style.
+- Make sure “it”, “this” and “that” can point to only one thing.
+- Define an unfamiliar term or abbreviation before you rely on it.
+- Give values and units instead of “fast”, “large” or “soon”.
+- Use “must” for a requirement, “should” for a recommendation and “can” for an ability.
+- Cut “simply”, “seamless”, “robust” and other words that promote without informing.
+- Use British spelling, such as “behaviour”. Keep product names and literal identifiers as they are.
+- An occasional dry aside is fine. Keep warnings and recovery steps direct.
+
+| Instead of                                                    | Write                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------- |
+| The config should be updated and then it can be restarted.    | Edit `app.yaml`. Then restart the server.               |
+| The secret might not sync properly, in which case check this. | If the Secret did not sync, check the `ExternalSecret`. |
+| Backups are kept for a long time.                             | Backups are kept for 30 days.                           |
+
+These two sentences from the [Secrets page](content/infrastructure/architecture/secrets.md) show the target. They name the actor, the condition and the consequence:
+
+> **A failed lookup keeps the old value.** The `ExternalSecret` turns not Ready and the Secret stays as it was, so the app keeps running on the last value it got.
+
+## Write procedures
+
+- State the prerequisites and the impact before the first step.
+- Use numbered steps with one action each.
+- Put the condition first: “If the build fails, read the log.”
+- Put a warning before the step it applies to.
+- After a key step, show the expected result and what to do if it differs.
+- Keep commands and their output in separate code blocks.
 
 ## Use progressive disclosure
 
 Give readers a useful answer at each depth. Choose the lightest structure that works.
 
 1. **Answer immediately.** Put the main fact and its most important consequence in the first few lines. Skip product histories and generic introductions.
-2. **Explain the local design.** Use descriptive headings for the decisions, dependencies and exceptions most readers need. Keep the main reading path coherent with every optional panel closed.
-3. **Offer optional depth.** Put a short diagnostic example, unusual edge case or historical detail next to the paragraph it explains. Give a detail block a specific title that predicts the answer.
-4. **Link to the authoritative source.** Move reusable explanations to their existing topic page. Link to manifests for exact configuration and upstream manuals for general behaviour.
+2. **Explain the local design.** Give the decisions, dependencies and exceptions that most readers need their own headings.
+3. **Offer optional depth.** Put an edge case or diagnostic example next to the paragraph it explains, in a detail block whose title predicts the answer.
+4. **Link to the source.** Link to the shared explanation, the manifest or the upstream manual instead of copying it.
 
-These are editorial choices, not four required sections. A link can follow the opening directly.
+These are editorial choices, not four required sections.
 
 ### Decide where a detail belongs
 
@@ -50,13 +95,11 @@ These are editorial choices, not four required sections. A link can follow the o
 | Is it useful only to a few readers at this exact point?                | Consider one collapsed detail block.              |
 | Would removing it change anything the reader understands or does?      | If no, delete it.                                 |
 
-Never collapse prerequisites, deployment triggers, destructive effects, essential commands, recovery steps or success criteria. A collapsed section is public. Moving text into one does nothing to protect it.
+Never collapse prerequisites, deployment triggers, destructive effects, essential commands, recovery steps or success criteria.
 
-### Worked example — GitOps
+### Worked example
 
-Imagine a draft that opens with a definition of GitOps and a history of reconciliation, then mentions deployment in the third paragraph. A maintainer needs the deployment consequence first.
-
-A possible opening for `infrastructure/architecture/gitops.md` follows. The final block is optional and illustrates the site's Markdown syntax.
+A draft opens with a definition of GitOps and mentions deployment in the third paragraph. A maintainer needs the deployment consequence first:
 
 ```markdown
 # GitOps
@@ -68,71 +111,66 @@ doco-cd reconciles `docker/nas/`.
 ## Which system handles my change?
 
 Look at the path in the diff. If a change touches both trees,
-check both systems before declaring the deployment complete.
+check both systems before you call the deployment complete.
 
-??? note "Why can Git and the running workload briefly differ?"
-A commit records the desired configuration. Each reconciler
-still has to observe and apply the change. A successful merge
-alone does not confirm that the workload is healthy.
+??? note "Why can Git and the running workload differ for a while?"
+
+    A commit records the desired configuration. Each reconciler
+    still has to apply it. A merge alone does not show that the
+    workload is healthy.
 ```
 
-The opening carries the deployment consequence. The heading gives a returning operator a place to land. The panel explains timing for curious readers. If the page already explains reconciliation elsewhere, cut the panel. If the page is a deployment procedure, put the actual health checks in the visible steps.
-
-## Keep the prose economical
-
-- Use plain English, active verbs and the site's existing spelling. Keep official product names and literal identifiers intact.
-- Name the actor. “Flux applies the change” tells readers where to investigate. “The change is applied” leaves that open.
-- Prefer headings such as “How a backup reaches storage” over “Additional information”. Keep existing anchors working when headings change.
-- Explain a decision only when its rationale is documented. Describe observable behaviour when the reason is unknown.
-- Give each paragraph one job. Remove introductions that announce the next heading, closing summaries that repeat a short page and claims such as “robust” or “seamless” without evidence.
-- Keep the occasional dry aside if it helps the reader. Use direct language for warnings and recovery.
-- Preserve exact conditions. “Only after the database is ready” carries more information than “after startup”. Never trade a condition, exception or unit for a shorter sentence.
+The opening carries the consequence, and the heading gives a returning operator a place to land. The panel serves curious readers, and the page works without it.
 
 ## Give each explanation one home
 
-Follow the repository's current conventions in `CLAUDE.md` and `AGENTS.md`.
+Follow the conventions in `CLAUDE.md` and `AGENTS.md`.
 
-- Keep namespace-specific exceptions in App Notes. Use the existing Infrastructure or topic page for a shared design. Keep a short pointer where readers will look first. Avoid a new page for every app, namespace or component.
-- Keep application Purpose cells short and specific. Leave generated columns to the generator. Recipe descriptions live with the recipes. Flag needed source changes during documentation-only reviews.
-- Define unfamiliar terms in the glossary. Make the first sentence useful as a standalone tooltip. Regenerate the shared abbreviations with `just docs glossary` after approved glossary edits. Never edit generated abbreviations by hand.
-- Link between site pages with relative Markdown paths. Use full GitHub URLs for repository files outside the content tree. Give links meaningful names. Link to a specific upstream topic when it answers the next question.
-- Prefer a short excerpt that demonstrates a decision over a full manifest. Include versions, counts and timings only when they affect the reader's decision and can be verified.
+- Keep namespace-specific exceptions in App Notes, and a shared design on its Infrastructure or topic page. Leave a short pointer where readers look first. Do not add a page for every app, namespace or component.
+- Keep application Purpose cells short. Leave generated columns to the generator. Recipe descriptions live with the recipes.
+- Define terms in the glossary, with a first sentence that works alone as a tooltip. Then run `just docs glossary`. Never edit the generated abbreviations.
+- Link between site pages with relative Markdown paths. Use full GitHub URLs for repository files outside `docs/content`. Give links meaningful names.
+- Prefer a short excerpt that shows a decision over a full manifest. Include a version, count or timing only when it affects the reader's decision.
 
 ## Publish only what readers need
 
-Treat the site, Git history, review examples and this guide as public. Check what someone can infer by combining pages. A topology diagram, an endpoint table and a troubleshooting log can reveal more together than any one of them does alone.
+Treat the site, Git history, review examples and this guide as public. Check what someone can infer by combining pages: a topology diagram, an endpoint table and a troubleshooting log reveal more together than apart.
 
-- Explain component roles and trust boundaries. Omit unnecessary management addresses, exact access paths, account identifiers, backup locations and personal information.
-- Never include credentials, tokens, private keys, recovery material or decrypted secrets. Report a suspected exposure privately by location and category only.
-- Label illustrative examples. Use `app.example.com`, `192.0.2.10` and `2001:db8::10` consistently. Preserve relationships between example values without publishing the real mapping.
-- Check link destinations and query strings, screenshots, image metadata, alt text, diagrams, logs, front matter, comments and included snippets. Prefer a short sanitised text example when a screenshot would expose unrelated details.
-- A public source file still deserves a relevance check before linking. Never use a hidden navigation entry or a collapsed panel as access control.
+- Explain component roles and trust boundaries. Omit unnecessary management addresses, access paths, account identifiers, backup locations and personal information.
+- Never include credentials, tokens, private keys, recovery material or decrypted secrets. Report a suspected exposure privately, by location and category only.
+- Label illustrative examples. Use `app.example.com`, `192.0.2.10` and `2001:db8::10`, without revealing the real mapping.
+- Check link query strings, screenshots, image metadata, alt text, diagrams, logs, front matter, comments and included snippets. Prefer sanitised text over a screenshot that shows unrelated details.
+- A collapsed panel or a page hidden from the navigation is still public. A file being public already does not make it worth linking.
 
 ## Format for the site
 
-Use the extensions configured in `docs/zensical.toml`. Keep front matter, explicit IDs and branding intact. Section indexes carry a Material icon. Ordinary pages omit it.
+Use the extensions configured in `docs/zensical.toml`. Keep front matter, explicit IDs and branding intact. Section indexes carry a Material icon; other pages do not.
 
-- Use numbered steps for sequences, bullets for independent items and narrow tables for comparisons. Avoid horizontal scrolling for routine instructions.
-- Use visible admonitions sparingly for consequences readers might miss. Indent nested Markdown and detail bodies by four spaces. Avoid nested disclosure panels.
-- Use Mermaid when relationships or order are easier to understand visually. Explain the main takeaway in text. Verify labels in both themes and on a narrow screen.
-- Keep code fences language-labelled. Separate commands from output. Show how to recognise success and what to do if a check fails.
-- Keep automatic formatters away from `docs/content/`. Run `just docs build` from the repository root and inspect changed layouts in the rendered site.
+- Write headings in sentence case below the page title. Make them descriptive: “How a backup reaches storage”, not “Additional information”. Keep existing anchors working.
+- Put commands, code, paths and file names in code formatting. Give code fences a language.
+- Use numbered lists for sequences, bullets for parallel items, narrow tables for comparisons and prose for connected reasoning.
+- Use admonitions sparingly, for consequences readers might miss. Indent their bodies by four spaces. Do not nest detail blocks.
+- Use Mermaid when a diagram shows relationships or order better than text. State its main point in the text too.
+- Do not run automatic formatters on `docs/content/`.
 
 ## Visual checks
 
-Check the rendered page at normal zoom on a phone-sized viewport and a desktop in both themes. Start with optional sections closed, then open them. Use the same criteria for manual review and Playwright.
+Run `just docs build`. Then check changed layouts on a phone-sized and a desktop viewport, at normal zoom, in both themes, with detail blocks closed and then open.
 
-- **Tables** — Headers stay aligned with their values. Long identifiers remain legible. Readers can compare the important columns without losing the row label. If a wide reference table must scroll, keep scrolling inside the table and ensure the last column is reachable. Split the table if routine comparisons become awkward.
-- **Mermaid** — The diagram renders without raw source or error text. Labels fit inside nodes, arrowheads are visible and paths are easy to trace. Check contrast after switching themes. If the diagram only fits by shrinking text, try a top-down layout or split it into smaller diagrams. State the main relationship in nearby prose.
-- **Progressive disclosure** — A closed panel has a descriptive title. Keyboard users can reach and toggle it with a visible focus indicator. On first expansion, diagrams and tables fit their container without a reload. The main procedure still makes sense with every panel closed.
-- **Page layout** — No horizontal scrolling of the entire page. Headings reached by direct links clear the sticky header. Navigation and sidebars leave the reading column usable. Text, links and code remain distinguishable in either theme.
+- **Tables:** headers align with their values and long identifiers stay legible. A wide table scrolls inside itself, up to the last column. Split a table that is awkward to compare.
+- **Mermaid:** no raw source or error text. Labels fit their nodes, arrowheads show and paths are easy to trace. Change the layout or split the diagram rather than shrink its text.
+- **Detail blocks:** they open by keyboard with a visible focus indicator. Their diagrams and tables fit on first opening.
+- **Page:** the page itself never scrolls sideways. Linked headings clear the sticky header.
 
-## Final reading test
+## Before you finish
 
-1. **Skim** the title, opening and headings. Can you tell what this page answers and where to go next?
-2. **Close** every optional panel. Can you still understand the design or follow the main procedure safely?
-3. **Open** each panel. Does its title predict something useful that the main text has not already said?
-4. **Follow** the links. Can you verify the claim without hunting through a directory or reading a second copy?
-5. **Read as a stranger.** Which details help you learn, and which only reveal how to reach or identify the environment?
+Reread as a newcomer.
+
+1. **Skim** the title, opening and headings. Can you tell what the page answers and where to go next?
+2. **Close** every detail block. Can you still follow the design or the procedure safely?
+3. **Reread** each sentence. Fix any that can mean two things.
+4. **Verify** each command and claim against its source.
+5. **Follow** the links. Does each one lead straight to what it promises?
+6. **Read as a stranger.** Which details only reveal how to reach or identify the environment?
 
 If the page passes, stop editing.
