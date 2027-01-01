@@ -100,7 +100,7 @@ spec:
               SLSKD_NO_HTTPS: "true"
               SLSKD_NO_VERSION_CHECK: "true"
               SLSKD_SHARE_CACHE_RETENTION: "60"
-              SLSKD_SHARED_DIR: /shared
+              SLSKD_SHARED_DIR: /shared;/music
               SLSKD_UPLOAD_SPEED_LIMIT: "12000"
             envFrom:
               - secretRef:
@@ -146,6 +146,9 @@ spec:
             app:
               - path: /downloads
                 subPath: downloads/slskd
+              - path: /music
+                subPath: music
+                readOnly: true
               - path: /shared
                 subPath: soulsync
                 readOnly: true

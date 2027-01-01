@@ -16,7 +16,7 @@ The namespace is `privileged` for Pod Security, because gluetun needs `NET_ADMIN
 
 **No way out but the tunnel.** Two things enforce it: gluetun's firewall, which drops whatever doesn't go through the tunnel, and the `slskd-egress` policy, which holds even if gluetun is misconfigured. The pod resolves names through gluetun, never through CoreDNS. No router port is forwarded: peers reach slskd on the port AirVPN forwards, which is also its Soulseek listen port, both from `FORWARDED_PORT`.
 
-**Storage.** `/shared` is the media folder `soulsync`, read-only, and the only thing shared. Downloads go to `downloads/slskd` on the NAS, where [SoulSync](../downloads/README.md) reads the finished ones. slskd rescans it hourly, so a new download is shared within an hour; **Rescan Shares** under System → Shares does it at once. Uploads are capped at 12000 KiB/s (about 100 Mbit/s).
+**Storage.** Two media folders are shared, both read-only: `soulsync` (at `/shared`) and the music library `music` (at `/music`). Downloads go to `downloads/slskd` on the NAS, where [SoulSync](../downloads/README.md) reads the finished ones. slskd rescans it hourly, so a new download is shared within an hour; **Rescan Shares** under System → Shares does it at once. Uploads are capped at 12000 KiB/s (about 100 Mbit/s).
 
 **1Password item `slskd`**: the four fields of [components/gluetun](../../../docs/content/platforms/kubernetes/components.md#gluetun), and:
 
