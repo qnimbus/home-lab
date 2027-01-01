@@ -108,8 +108,9 @@ def exposure(app_dir: Path) -> str:
     `internal` if on envoy-internal. A route is any mapping with `parentRefs`:
     an HTTPRoute's spec, or one embedded in another resource (the `Grafana`
     CR's `httpRoute`). Routes that only redirect (HTTP to HTTPS) don't count.
-    A LoadBalancer is any mapping with `type: LoadBalancer`: a Service, or a
-    service in a HelmRelease's values.
+    A LoadBalancer is any mapping with `type: LoadBalancer` (a Service, or a
+    service in a HelmRelease's values) or with an `lbipam.cilium.io/ips`
+    annotation, which is all a Gateway shows of the Service made for it.
     """
     found = set()
     own_address = False
@@ -117,11 +118,11 @@ def exposure(app_dir: Path) -> str:
         if path.name == "ks.yaml":
             continue
         text = path.read_text()
-        if "parentRefs" not in text and "LoadBalancer" not in text:
+        if not any(s in text for s in ("parentRefs", "LoadBalancer", "lbipam.cilium.io/ips")):
             continue
         for doc in load_docs(path):
             for m in walk(doc):
-                if m.get("type") == "LoadBalancer":
+                if m.get("type") == "LoadBalancer" or "lbipam.cilium.io/ips" in m:
                     own_address = True
                 refs = m.get("parentRefs")
                 if not isinstance(refs, list) or is_redirect_only(m):
