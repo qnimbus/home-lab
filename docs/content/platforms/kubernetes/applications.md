@@ -42,8 +42,8 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
-| [n8n](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/n8n) | n8n, workflow automation | internal | [backup](components.md#kopiur), [postgres](components.md#postgres) |
-| [waha](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/waha) | WAHA, a WhatsApp HTTP API | internal | [backup](components.md#kopiur) |
+| [n8n](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/n8n) | Workflow automation | internal | [backup](components.md#kopiur), [postgres](components.md#postgres) |
+| [waha](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/automation/waha) | WhatsApp HTTP API | internal | [backup](components.md#kopiur) |
 
 ## [`cert-manager`](app-notes.md#cert-manager)
 
@@ -56,8 +56,8 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [cloudnative-pg](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/cloudnative-pg) | CloudNative-PG operator and the Barman Cloud backup plugin | — | — |
-| [dragonfly](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/dragonfly) | Dragonfly operator | — | — |
-| [pgadmin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin) | pgAdmin, a web UI for every CNPG `Cluster` | internal | [backup](components.md#kopiur), [scale-to-zero (HTTP)](components.md#http-scaler) |
+| [dragonfly](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/dragonfly) | Dragonfly operator, which runs the apps' Redis-compatible stores | — | — |
+| [pgadmin](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin) | pgAdmin, a web UI for looking inside the databases | internal | [backup](components.md#kopiur), [scale-to-zero (HTTP)](components.md#http-scaler) |
 
 ## [`default`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/default)
 
