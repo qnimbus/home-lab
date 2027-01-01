@@ -41,21 +41,22 @@ NAMESPACE_PAGES = {
     "security": "app-notes.md#security",
 }
 
-# Component path under kubernetes/components -> label in the Uses column.
-# An unknown component fails the run, so a new one gets a label here.
+# Component path under kubernetes/components -> label in the Uses column, and
+# the anchor of its section on the Components page. An unknown component fails
+# the run, so a new one gets an entry here.
 COMPONENTS = {
-    "database/dragonfly": "dragonfly",
-    "database/dragonfly/authentication": "dragonfly",
-    "database/postgres": "postgres",
-    "database/postgres/single-instance": "postgres",
-    "gateway-oidc": "gateway login",
-    "gluetun": "VPN",
-    "gpu": "gpu",
-    "keda/http-scaler": "scale-to-zero (HTTP)",
-    "keda/nfs-scaler": "scale-to-zero (NFS)",
-    "keda/smb-scaler": "scale-to-zero (SMB)",
-    "kopiur/backup": "backup",
-    "nfs": "nfs",
+    "database/dragonfly": ("dragonfly", "dragonfly"),
+    "database/dragonfly/authentication": ("dragonfly", "dragonfly"),
+    "database/postgres": ("postgres", "postgres"),
+    "database/postgres/single-instance": ("postgres", "postgres"),
+    "gateway-oidc": ("gateway login", "gateway-oidc"),
+    "gluetun": ("VPN", "gluetun"),
+    "gpu": ("gpu", "gpu"),
+    "keda/http-scaler": ("scale-to-zero (HTTP)", "http-scaler"),
+    "keda/nfs-scaler": ("scale-to-zero (NFS)", "nfs-scaler-and-smb-scaler"),
+    "keda/smb-scaler": ("scale-to-zero (SMB)", "nfs-scaler-and-smb-scaler"),
+    "kopiur/backup": ("backup", "kopiur"),
+    "nfs": ("nfs", "nfs"),
 }
 
 GATEWAYS = {"envoy-external": "external", "envoy-internal": "internal"}
@@ -145,7 +146,7 @@ def uses(app_dir: Path) -> str:
                     f"add it to COMPONENTS in {Path(__file__).relative_to(ROOT)}"
                 )
             labels.add(COMPONENTS[name])
-    return ", ".join(sorted(labels)) or "—"
+    return ", ".join(f"[{label}](components.md#{anchor})" for label, anchor in sorted(labels)) or "—"
 
 
 def discover() -> tuple[dict, dict]:
