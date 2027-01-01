@@ -42,7 +42,8 @@ Before you start:
     kubectl -n <namespace> scale deploy/<app> --replicas=0
     ```
 
-    Wait until the pod is gone.
+    Wait until the pod is gone. Then [check that nothing else uses the
+    volume](#check-what-else-uses-the-volume).
 
 2. **Take a backup** to undo the wipe with, now that nothing writes to the
    volume. Retention keeps it. The command waits until it has finished; go on
@@ -87,6 +88,30 @@ Before you start:
 To undo the wipe, follow [Restoring a volume](restoring-a-volume.md) with the
 backup from step 2. Once you no longer need it, delete its `Snapshot` with the
 command step 2 printed, which deletes the backup too.
+
+## Check what else uses the volume
+
+A Job that is already running, or a workload from another Kustomization, can
+still write to the claim. List the pods and CronJobs that mount it:
+
+```bash
+kubectl -n <namespace> get pods,cronjobs -o json | jq -r --arg claim <claim> '
+  .items[]
+  | select(.status.phase != "Succeeded" and .status.phase != "Failed")
+  | select([.. | .claimName? // empty] | index($claim))
+  | "\(.kind) \(.metadata.name)"'
+```
+
+Go on only when it prints nothing, or only CronJobs that are suspended or
+can't start a pod during your work.
+
+- **A CronJob, or a Deployment from another Kustomization:** stop that
+  Kustomization with `just k8s stop <namespace> <kustomization>`. Start it
+  again after the last step.
+- **A Job's pod:** wait for it to finish.
+
+For Plex, the other user is the cleanup CronJob of `plex-tools`:
+`just k8s stop media plex-tools`.
 
 ## Reformatting
 

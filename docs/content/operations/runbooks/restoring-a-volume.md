@@ -45,8 +45,9 @@ holds bad data: after a failed upgrade, say.
     kubectl -n <namespace> scale deploy/<app> --replicas=0
     ```
 
-    Use `statefulset/<app>` for a StatefulSet. Wait until the pod is gone, so
-    the volume is free.
+    Use `statefulset/<app>` for a StatefulSet. Wait until the pod is gone. Then
+    [check that nothing else uses the
+    volume](wiping-a-volume.md#check-what-else-uses-the-volume).
 
 3. **Restore into the volume.** Save this as `restore.yaml`, with the mover's
    UID and GID equal to `KOPIUR_MOVER_UID`/`_GID` in the app's `ks.yaml` (1000

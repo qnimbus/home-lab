@@ -99,6 +99,10 @@ Kustomization.
 
 - The app's databases keep running: CNPG and Dragonfly belong to their
   operators.
+- Jobs that are already running carry on, and so do the workloads of other
+  Kustomizations. A stopped app's volume can therefore still be in use. Before
+  you change its data,
+  [check what else uses it](../../operations/runbooks/wiping-a-volume.md#check-what-else-uses-the-volume).
 - The replica counts, CronJob schedules and pauses to restore are kept as
   `stop.home.arpa/*` annotations on the objects, so `start` also works from
   another machine.
