@@ -78,6 +78,8 @@ spec:
             subPath: soulsync
           - path: /mnt/media/downloads
             subPath: downloads
+          - path: /music
+            subPath: music
           - path: /app/downloads
             subPath: downloads/slskd/complete
       scratch:

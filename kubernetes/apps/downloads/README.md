@@ -1,6 +1,6 @@
 # downloads
 
-The Usenet pipeline that fills the media library: Prowlarr finds releases, Sonarr, Radarr and Lidarr decide what to grab, Sabnzbd downloads it, and Configarr keeps the quality profiles in line with the TRaSH guides. Seerr is the front door: people ask for a film or series there and it hands the request to Radarr or Sonarr. SoulSync searches for music on its own and downloads it through the same Prowlarr and Sabnzbd, into a folder apart from Lidarr's library. Plex, which serves the result, lives in [media](../media/).
+The Usenet pipeline that fills the media library: Prowlarr finds releases, Sonarr, Radarr and Lidarr decide what to grab, Sabnzbd downloads it, and Configarr keeps the quality profiles in line with the TRaSH guides. Seerr is the front door: people ask for a film or series there and it hands the request to Radarr or Sonarr. SoulSync searches for music on its own and downloads it through the same Prowlarr and Sabnzbd, into a library of its own, and manages the tags of the `music` library too. Plex, which serves the result, lives in [media](../media/).
 
 ## Apps
 
@@ -10,7 +10,7 @@ The Usenet pipeline that fills the media library: Prowlarr finds releases, Sonar
 | sonarr        | TV series automation                                 | Mounts the media share                                                       |
 | radarr        | Movie automation                                     | Mounts the media share                                                       |
 | lidarr        | Music automation                                     | Mounts the media share; no Configarr profiles and no Seerr requests          |
-| soulsync      | Music search and downloads                           | Own login, not the gateway's; writes to `soulsync`, not Lidarr's `music`     |
+| soulsync      | Music search and downloads                           | Own login, not the gateway's; writes to `soulsync` and `music`               |
 | sabnzbd       | Usenet downloader                                    | Mounts the media share; the high memory limit is deliberate (see Gotchas)    |
 | seerr         | Request portal for films and series                  | No media mount: it only talks to Plex's, Sonarr's and Radarr's APIs          |
 | configarr     | CronJob that syncs TRaSH profiles and custom formats | No route and no storage; reads Sonarr's and Radarr's API keys from 1Password |
@@ -35,7 +35,7 @@ The seven web apps are LAN-only on `envoy-internal` (`<app>.${DOMAIN_CLUSTER}`) 
 
 **Music only.** `SOULSYNC_MUSIC_ONLY` turns off films, series, audiobooks, podcasts and games, which Sonarr, Radarr and [Audiobookshelf](../media/README.md) cover. `TZ` is set because its automations run on wall-clock time.
 
-**Storage.** `/app/config` and `/app/data` (settings, databases, and the key that encrypts the saved credentials) are two folders of one backed-up claim. Two folders of the media export are mounted: `soulsync` at `/app/Transfer`, the library it fills, `downloads` at `/mnt/media/downloads`, the path Sabnzbd reports for a finished download, and `downloads/slskd/complete` at `/app/downloads`, where [slskd](../vpn/README.md) puts what it gets from Soulseek. Everything else it writes (logs, caches, staging, the import folder) is an `emptyDir` and is gone with the pod. [Navidrome](../media/README.md) serves them as a second library; Plex reads only `music`, so it doesn't see them.
+**Storage.** `/app/config` and `/app/data` (settings, databases, and the key that encrypts the saved credentials) are two folders of one backed-up claim. Four folders of the media export are mounted: `soulsync` at `/app/Transfer`, the library it fills, `music` at `/music`, the existing library it tags and organizes, `downloads` at `/mnt/media/downloads`, the path Sabnzbd reports for a finished download, and `downloads/slskd/complete` at `/app/downloads`, where [slskd](../vpn/README.md) puts what it gets from Soulseek. Everything else it writes (logs, caches, staging, the import folder) is an `emptyDir` and is gone with the pod. [Navidrome](../media/README.md) serves them as a second library; Plex reads only `music`, so it doesn't see them.
 
 **First run**, in this order. Until sign-in is required, whoever opens the route is the admin.
 
@@ -44,6 +44,9 @@ The seven web apps are LAN-only on `envoy-internal` (`<app>.${DOMAIN_CLUSTER}`) 
 3. In Pocket ID, create a client `soulsync` with the callback `https://soulsync.${DOMAIN_CLUSTER}/api/auth/oidc/callback`.
 4. Under Settings → System → Security, turn on Behind a reverse proxy and restart the pod. Then set an admin password, turn on Sign in with OIDC with that client, connect it to the admin account, and turn on Require sign-in.
 5. Connect Navidrome at `http://navidrome.media.svc.cluster.local:4533` with the username and password of its local `admin` user, after adding its [SoulSync library](../media/README.md#navidrome). SoulSync then sees what both libraries hold.
+6. Under Settings → Library → Folders, add `/music` as an additional music library.
+
+**One owner for `music`.** SoulSync renames and retags its files, so Lidarr, which mounts them too, must not: leave it off, or turn off its renaming and tag writing. Navidrome and slskd read the same files, so a change shows up in both.
 
 **Torrents**, if wanted: under Settings → Downloads → Clients, add [qBittorrent](../vpn/README.md) at `http://qbittorrent.vpn.svc.cluster.local:8080` with its login and the category `soulsync`, and add torrent indexers in Prowlarr.
 
