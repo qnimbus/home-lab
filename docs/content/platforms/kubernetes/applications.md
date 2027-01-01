@@ -137,10 +137,10 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | [cloudflare-tunnel](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/cloudflare-tunnel) | cloudflared, forwarding WAN traffic to `envoy-external` | — | — |
 | [doco-cd-webhook](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/doco-cd-webhook) | Routes GitHub's push webhook to doco-cd on the NAS | external | — |
 | [envoy-gateway](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/envoy-gateway) | Envoy Gateway and the `envoy-internal`/`envoy-external` Gateways | — | — |
-| [external-dns](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/external-dns) | external-dns for LAN DNS (UniFi) and public DNS (Cloudflare) | — | — |
+| [external-dns](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/external-dns) | DNS records for the LAN (UniFi) and the public internet (Cloudflare) | — | — |
 | [external-services](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/external-services) | DNS names for LAN devices | — | — |
 | [home-assistant](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/home-assistant) | Route to Home Assistant on the LAN | internal | — |
-| [tailscale-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/tailscale-operator) | Tailscale operator and the subnet router | — | — |
+| [tailscale-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/network/tailscale-operator) | Tailscale operator, and the subnet router and exit node | — | — |
 
 ## [`observability`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability)
 
@@ -157,7 +157,7 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | [silence-operator](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/silence-operator) | Alertmanager silences kept in Git | — | — |
 | [smartctl-exporter](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/smartctl-exporter) | SMART metrics from the nodes' disks | — | — |
 | [unpoller](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/unpoller) | UniFi controller metrics | — | — |
-| [victoria-logs](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/victoria-logs) | VictoriaLogs, the log store | internal, own address | — |
+| [victoria-logs](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/victoria-logs) | The log store | internal, own address | — |
 | [vmalert](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/observability/vmalert) | Alert rules on logs, sent to Alertmanager | — | — |
 
 ## [`rook-ceph`](app-notes.md#rook-ceph)
