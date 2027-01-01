@@ -9,3 +9,4 @@ resources:
   - ./gpt-6.2-astra.yaml
   - ./gpt-6.3-astra.yaml
   - ./gpt-6.2-sol.yaml
+  - ./gpt-image-2.yaml
