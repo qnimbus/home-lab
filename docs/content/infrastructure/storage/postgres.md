@@ -210,7 +210,7 @@ The database operators, and pgAdmin to look inside the databases. Nothing in [`k
 | `cloudnative-pg-operator` | The CloudNative-PG operator, its dashboard and alert rules        | The HelmRelease is `cloudnative-pg`                                      |
 | `plugin-barman-cloud`     | CNPG plugin that ships base backups and WAL to S3 (`ObjectStore`) | Needs cert-manager, which bootstrap installs; waits for the operator at runtime |
 | `dragonfly-operator`      | The Dragonfly operator and its dashboard                          | Lives in [dragonfly/](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/dragonfly); the HelmRelease has the same name   |
-| [`pgadmin`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin)    | pgAdmin, a web UI for every CNPG `Cluster`                        | `pgadmin.${DOMAIN_CLUSTER}`; signs in through Pocket ID; scales to zero (KEDA HTTP) |
+| [`pgadmin`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/database/pgadmin)    | pgAdmin, a web UI for looking inside the databases                | `pgadmin.${DOMAIN_CLUSTER}`; signs in through Pocket ID; scales to zero (KEDA HTTP) |
 
 The first two share [cloudnative-pg/ks.yaml](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/database/cloudnative-pg/ks.yaml).
 
