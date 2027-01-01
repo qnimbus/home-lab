@@ -28,6 +28,7 @@ graph LR
 
 - **Apps in the cluster** call the proxy's Service directly (`http://litellm.ai.svc.cluster.local:4000/v1`, OpenAI-compatible).
 - **Workstations** reach it at `https://litellm.${DOMAIN_CLUSTER}`, which only has a route on `envoy-internal`. They use it for MCP only.
+- **[Music Assistant](#music-assistant)**, on the Home Assistant server, calls models through the same route.
 - **Admin UI** logins go through Pocket ID; the API and `/mcp/` take keys (see [App Notes](app-notes.md#litellm)).
 
 Everything is declared as custom resources of home-operations' [litellm-operator](https://github.com/home-operations/litellm-operator), which runs from its own folder, [`kubernetes/apps/ai/litellm-operator`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm-operator) (Flux Kustomization `litellm-operator`: the operator HelmRelease and its CRDs, on the chart's defaults). Apps that declare their own LiteLLM keys depend on it. The proxy is split over two Flux Kustomizations in [`kubernetes/apps/ai/litellm`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/ai/litellm):
@@ -77,6 +78,7 @@ Through the NAS's Traefik with the `openai/` provider. The chat server keeps one
 | `minimax/MiniMax-M4`, `MiniMax-M3`, `MiniMax-M3.1-Flash` | MiniMax API, per token | `reasoning_split`; cache points on the system prompt and last message |
 | `gemini/gemini-4-carbon`, `gemini-4-neon` | Gemini API, per token | Prompts aren't used to train Google's models: see [Gemini](#gemini) |
 | `chatgpt/gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.3-astra` | ChatGPT subscription | Logged as $0; counts against the plan's usage limits |
+| `chatgpt/gpt-image-2` | ChatGPT subscription | Images (`/v1/images/generations`); the same limits |
 
 - **A hosted model's `info` holds only what LiteLLM's bundled model map gets wrong or lacks.** The map (`litellm/model_prices_and_context_window_backup.json` in the image) fills in every field left out, prices included, and the Admin UI's spend comes from it. Check a value at the provider before adding it, and check the map before adding a price. A model the map doesn't know at all needs its `info` and prices set by hand, as the NAS models do.
     - **`maxInputTokens` caps a model below the provider's long-context price tier.** `anthropic/claude-haiku-5-5` stops at 100,000 tokens, where Anthropic's price goes up 5×. `openai/gpt-6*` stop at 272,000, where OpenAI starts billing the whole prompt at double the input rate (its limit is 922,000). `minimax/MiniMax-M3` stops at 512,000, where MiniMax doubles its prices. A longer request fails with `ContextWindowExceededError` and never reaches the provider. To allow a longer context for one model, raise its `maxInputTokens` to the provider's limit; the map already has the higher tier's prices. Sonnet, Opus, `MiniMax-M4`, `MiniMax-M3.1-Flash`, the Gemini models and `chatgpt/` have no such tier, so they have no cap.
@@ -141,6 +143,7 @@ Nobody gets the master key: the operator uses it (`apiAccess`) to manage keys th
 | `kguardian` | `observability/kguardian` | `minimax/MiniMax-M3`; $5 per 30 days | — |
 | `paperless` | `default/paperless` | `nas/Qwen3.6-35B-A3B`, `nas/harrier-oss-v1-0.6b` | — |
 | `paperless-gpt` | `default/paperless-gpt` | `nas/Qwen3.6-35B-A3B`, `nas/GLM-OCR` | — |
+| `music-assistant` | `ai/litellm` | `chatgpt/luna`, `chatgpt/gpt-image-2` | — |
 | `litellm-prometheus` | `ai/litellm` (user `prometheus`) | none | —; it scrapes `/metrics` (see [Monitoring](#monitoring)) |
 
 - **Consumer keys** are declared in the consuming app's own `app/` folder, with `proxyNamespace: ai`, `proxyRef: litellm` and only the models it needs. The app reads the Secret and points at `http://litellm.ai.svc.cluster.local:4000/v1`.
@@ -153,6 +156,16 @@ Nobody gets the master key: the operator uses it (`apiAccess`) to manage keys th
 | `hermes` | `alertmanager`, `context7`, `flux_operate`, `home_assistant_read`, `kagi`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | `chatgpt/luna`, `chatgpt/sol`, `minimax/minimax`, `minimax/MiniMax-M3`, `minimax/minimax-flash`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days |
 
 `claude-code` gets no `kagi`, which is paid per search while Claude Code has a web search of its own, and no `flux_operate`. `hermes` gets `flux_operate` instead of `flux`: the same reading, so one would only duplicate the other's tools. It gets `home_assistant_read` instead of `home_assistant`: it reads the house, and a change there is the owner's (see [Prompt injection](#prompt-injection)). Its `chatgpt/` aliases are meant as Hermes' default and MiniMax as its fallback, set in Hermes' own model configuration (the team only lists what it may call): the subscription is logged as $0, so it leaves the budget to MiniMax, but it shares the plan's usage limits with everyone else on it.
+
+### Music Assistant
+
+Music Assistant runs on the Home Assistant server, not in the cluster, so its key is declared with the proxy. Its AI features use the "OpenAI Compatible" plugin, set up in Music Assistant's web interface:
+
+- **Address:** `https://litellm.${DOMAIN_CLUSTER}/v1`.
+- **Key:** `api-key` from the `music-assistant-litellm` Secret in `ai`, pasted in by hand, so a new key needs a manual update there.
+- **Models:** `chatgpt/luna` for text and `chatgpt/gpt-image-2` for playlist covers.
+
+Both are billed to the [ChatGPT subscription](#chatgpt-subscription) and share its limits with Hermes. Its prompts hold listening habits, which go to that ChatGPT account.
 
 ## MCP servers
 

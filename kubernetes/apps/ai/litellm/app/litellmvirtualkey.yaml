@@ -12,3 +12,21 @@ spec:
   secretKey: api-key
   secretName: litellm-prometheus
   userID: prometheus
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: music-assistant
+spec:
+  # Pasted into the OpenAI Compatible plugin in Music Assistant, outside the cluster
+  keyAlias: music-assistant
+  models:
+    - chatgpt/luna
+    # Playlist covers
+    - chatgpt/gpt-image-2
+  proxyNamespace: ai
+  proxyRef: litellm
+  secretKey: api-key
+  secretName: music-assistant-litellm
+  userID: music-assistant
