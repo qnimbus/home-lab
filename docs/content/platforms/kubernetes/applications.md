@@ -6,7 +6,8 @@ description: Every app Flux deploys to the cluster, grouped by namespace
 
 Everything under `kubernetes/apps`, one row per app directory (one `ks.yaml`,
 which can hold more than one Flux Kustomization). Each namespace heading links
-to its page on this site, or to its README until it has moved here.
+to its section in [App Notes](app-notes.md), or to its folder and README on
+GitHub until its notes have moved there.
 
 - **Exposure**: `external` when the app has a route on `envoy-external`
   (reachable from the internet), `internal` when its routes are only on
