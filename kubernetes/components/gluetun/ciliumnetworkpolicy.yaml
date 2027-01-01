@@ -17,3 +17,10 @@ spec:
         - ports:
             - port: "1637"
               protocol: UDP
+    - toCIDR:
+        - "${AIRVPN_SERVER_1_IP:=192.0.2.1}/32"
+        - "${AIRVPN_SERVER_2_IP:=192.0.2.2}/32"
+      icmps:
+        - fields:
+            - family: IPv4
+              type: 3

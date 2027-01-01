@@ -243,7 +243,9 @@ adds two resources:
 - the Secret `${APP}-vpn-secret`, with gluetun's settings and the keys from the
   1Password item `${APP}`
 - the policy `${APP}-egress`, which lets the pod connect to the chosen AirVPN
-  servers on UDP 1637 and to nothing else, DNS included
+  servers on UDP 1637 and to nothing else, DNS included. The one addition is
+  ICMP "destination unreachable" to those servers, which the pod answers with
+  when their packets still arrive after the tunnel restarts
 
 The component doesn't add gluetun itself: copy the `gluetun` init container,
 `dnsPolicy` and `dnsConfig` from
