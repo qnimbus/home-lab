@@ -190,15 +190,15 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
-| [tuppr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system-upgrade/tuppr) | tuppr, rolling Talos and Kubernetes upgrades | — | — |
+| [tuppr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system-upgrade/tuppr) | Rolling Talos and Kubernetes upgrades | — | — |
 
 ## [`vpn`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [airvpn](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/airvpn) | AirVPN server addresses for the egress policies | — | — |
-| [qbittorrent](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/qbittorrent) | Torrent client, reachable only through AirVPN | internal | [VPN](components.md#gluetun), [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
-| [slskd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/slskd) | Soulseek client, reachable only through AirVPN | internal | [VPN](components.md#gluetun), [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [qbittorrent](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/qbittorrent) | Torrent client that reaches the internet only through AirVPN | internal | [VPN](components.md#gluetun), [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
+| [slskd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/slskd) | Soulseek client that reaches the internet only through AirVPN | internal | [VPN](components.md#gluetun), [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
 
 ## Not deployed
 
