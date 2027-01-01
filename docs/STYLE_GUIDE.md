@@ -12,6 +12,7 @@ Every sentence must help the reader understand or do something. If it does not, 
 - Delete filler. Do not hide it in a collapsed panel.
 - Never cut a condition, exception, unit, warning or step to save space.
 - When you add text, check what it makes redundant.
+- Cut introductions that announce the next heading and endings that repeat what the page just said.
 
 ## Start with the reader's question
 
