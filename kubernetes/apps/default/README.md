@@ -15,7 +15,7 @@ Personal apps with no better home: finance, documents, git, a pastebin, the dash
 | paperless-dedupe   | Near-duplicate document finder for paperless   | `paperless-dedupe.${DOMAIN_CLUSTER}`; Pocket ID login at the gateway                                                        |
 | paperless-gpt      | LLM metadata suggestions for paperless         | `paperless-gpt.${DOMAIN_CLUSTER}`; manual review only; prompts in [app/resources](./paperless-gpt/app/resources/); no login |
 | unifi-voucher-site | Guest-WiFi voucher portal                      | `voucher.${DOMAIN_CLUSTER}`; scales to zero (KEDA HTTP); no login                                                           |
-| wallos             | Wallos, subscription tracker                   | `wallos.${DOMAIN_CLUSTER}`; SQLite and logos on one kopiur-backed PVC                                                       |
+| wallos             | Wallos, subscription tracker                   | `wallos.${DOMAIN_CLUSTER}`; SQLite and logos on one kopiur-backed PVC; Pocket ID login                                      |
 | wastebin           | Wastebin, pastebin                             | `wastebin.${DOMAIN_CLUSTER}`; SQLite on a kopiur-backed PVC; no login                                                       |
 | whoami             | Request-echo test app, **not deployed**        | Add `./whoami/ks.yaml` to [kustomization.yaml](./kustomization.yaml) to enable; public on `envoy-external`                  |
 
@@ -37,6 +37,12 @@ Personal apps with no better home: finance, documents, git, a pastebin, the dash
 | `paperless-gpt` | `nas/Qwen3.6-35B-A3B`, `nas/GLM-OCR`             | Metadata suggestions (`LLM_MODEL`) and OCR (`VISION_LLM_MODEL`), both on `OPENAI_BASE_URL`                                                            |
 
 These model lists are what keep document text on the NAS: LiteLLM refuses any other model for these keys, so don't add a hosted one.
+
+**wallos sign-in** is its own OIDC login through Pocket ID (client `wallos`, callback `https://wallos.${DOMAIN_CLUSTER}/index.php`, PKCE off: Wallos sends no challenge). The client ID and secret are the `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` fields of the 1Password item `wallos`. The `OIDC_*` variables override the OIDC settings in Wallos's admin page. Pocket ID resolves to a private address from the pod, so `SSRF_ALLOWLIST` must name it; that variable replaces the allowlist in the admin page as a whole.
+
+- **"Disable login" in the admin settings must be off.** It is kept in Wallos's database, and while it is on every visitor is signed in as the admin without asking.
+- **No account is created on sign-in** (`OIDC_AUTO_CREATE_USER: "false"`). The first sign-in links the Wallos user with the same email address as the Pocket ID user, and only if Pocket ID marks that address as verified.
+- **The password form stays next to the Pocket ID button.** `OIDC_DISABLE_PASSWORD_LOGIN: "true"` removes it.
 
 **paperless storage.** The documents (`consume`, `export`, `media`) live on the NAS `Documents` SMB share, as a static PV in [pv.yaml](./paperless/app/pv.yaml):
 
