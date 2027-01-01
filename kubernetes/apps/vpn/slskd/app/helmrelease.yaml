@@ -101,6 +101,7 @@ spec:
               SLSKD_NO_VERSION_CHECK: "true"
               SLSKD_SHARE_CACHE_RETENTION: "60"
               SLSKD_SHARED_DIR: /shared
+              SLSKD_UPLOAD_SPEED_LIMIT: "12000"
             envFrom:
               - secretRef:
                   name: slskd-secret
