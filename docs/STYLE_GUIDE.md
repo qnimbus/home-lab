@@ -45,6 +45,8 @@ A clear sentence that is wrong does more harm than a clumsy one.
 - Use active voice and name the actor. “Flux applies the change” tells the reader where to look. “The change is applied” does not.
 - Address the reader as “you”. Start an instruction with its verb.
 - Aim for at most 20 words in an instruction and 25 in a description. Split a longer sentence, but keep its conditions.
+- Do not open a sentence with “Additionally”, “Furthermore” or “Moreover”.
+- State what is true. Avoid “X, not Y” contrasts unless the reader is likely to assume Y.
 - Use one term for one thing. Do not vary words for style.
 - Make sure “it”, “this” and “that” can point to only one thing.
 - Define an unfamiliar term or abbreviation before you rely on it.
