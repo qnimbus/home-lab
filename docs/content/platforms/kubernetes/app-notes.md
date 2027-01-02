@@ -449,14 +449,14 @@ These apps reach the internet only through AirVPN. Each one runs its own tunnel,
 
 ### How traffic stays in the tunnel
 
-Two things block traffic outside the tunnel:
+Two things stop an app from reaching the internet outside the tunnel:
 
-- gluetun's firewall.
-- The app's `<app>-egress` network policy. It still works if gluetun is configured wrongly.
+- **gluetun's firewall** drops traffic that does not use the tunnel.
+- **The app's `<app>-egress` network policy** lets the pod connect only to the AirVPN servers. It still works if gluetun is configured wrongly.
 
 The pods look up names through gluetun, never through the cluster's DNS server (CoreDNS).
 
-The namespace is `privileged` for Pod Security, because gluetun needs `NET_ADMIN`. The other containers run as non-root, without capabilities.
+gluetun needs `NET_ADMIN`, so the namespace is `privileged` for Pod Security. Only gluetun runs as root with added capabilities. The other containers in these pods run as non-root, without capabilities.
 
 ### slskd
 
