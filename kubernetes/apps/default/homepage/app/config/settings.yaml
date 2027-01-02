@@ -20,50 +20,48 @@ maxBookmarkGroupColumns: 4
 useEqualHeights: false
 statusStyle: dot
 fullWidth: false
+# A group missing here shows on every tab.
 layout:
-  Home Automation:
-    useEqualHeights: true
-    style: row
-    columns: 2
-    ColA:
-      header: false
-      style: column
-    ColB:
-      header: false
-      style: column
-  RowA:
-    style: row
-    columns: 2
-    header: false
-    useEqualHeights: true
-    Infrastructure:
-      header: true
-      style: column
-    Unifi: {}
-  RowB:
+  Home:
+    tab: Home
     style: row
     columns: 4
-    header: false
-    useEqualHeights: true
-    Observability: {}
-    Storage: {}
-    Documents: {}
-    Database: {}
-  RowC:
+  Media:
+    tab: Home
     style: row
     columns: 4
-    header: false
-    useEqualHeights: true
-    Development: {}
-    AI: {}
-    Automation: {}
-    Finance: {}
-  RowD:
-    header: false
-    useEqualHeights: true
-    Bookmarks:
-      style: row
-      columns: 2
+  Documents & Finance:
+    tab: Home
+    style: row
+    columns: 4
+  Downloads:
+    tab: Downloads
+    style: row
+    columns: 4
+  Development:
+    tab: Tools
+    style: row
+    columns: 4
+  Automation:
+    tab: Tools
+    style: row
+    columns: 4
+  Import & Cleanup:
+    tab: Tools
+    style: row
+    columns: 4
+  Network:
+    tab: Infrastructure
+    style: row
+    columns: 4
+  Storage:
+    tab: Infrastructure
+    style: row
+    columns: 4
+  Observability:
+    tab: Infrastructure
+    style: row
+    columns: 4
 
 quicklaunch:
   searchDescriptions: true

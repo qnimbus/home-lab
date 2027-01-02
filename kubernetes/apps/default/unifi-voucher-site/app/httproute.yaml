@@ -8,9 +8,10 @@ metadata:
     gethomepage.dev/description: "Guest WiFi voucher generation"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/external: "true"
-    gethomepage.dev/group: "Unifi"
+    gethomepage.dev/group: "Home"
     gethomepage.dev/icon: "mdi-ticket-confirmation-#0559C9"
     gethomepage.dev/name: "UniFi Vouchers"
+    gethomepage.dev/weight: "300"
 spec:
   hostnames:
     - "voucher.${DOMAIN_CLUSTER}"

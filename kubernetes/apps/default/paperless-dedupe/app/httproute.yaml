@@ -7,7 +7,7 @@ metadata:
   annotations:
     gethomepage.dev/description: "Duplicate document finder"
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: "Documents"
+    gethomepage.dev/group: "Import & Cleanup"
     gethomepage.dev/icon: "mdi-file-compare"
     gethomepage.dev/name: "Paperless Dedupe"
 spec:

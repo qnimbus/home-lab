@@ -7,7 +7,7 @@ metadata:
   annotations:
     gethomepage.dev/description: "Subscription tracker"
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: "Finance"
+    gethomepage.dev/group: "Documents & Finance"
     gethomepage.dev/icon: "wallos"
     gethomepage.dev/name: "Wallos"
 spec:

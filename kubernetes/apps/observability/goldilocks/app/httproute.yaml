@@ -5,7 +5,7 @@ kind: HTTPRoute
 metadata:
   name: goldilocks
   annotations:
-    gethomepage.dev/description: "Resource request recommendations from the VPA recommender"
+    gethomepage.dev/description: "Resource request advice"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Observability"
     gethomepage.dev/icon: "goldilocks"
