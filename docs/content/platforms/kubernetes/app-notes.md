@@ -394,7 +394,9 @@ The storage drivers and StorageClasses are on [Storage](../../infrastructure/sto
 
 ### crd-schema-publisher
 
-It publishes JSON schemas for every installed CRD and the built-in resources to `schemas.clustrs.dev`, a Cloudflare Pages project named `schemas`. [YAML schema comments](../../reference/conventions/yaml-schemas.md) has how manifests use them.
+It publishes a JSON schema for every CRD in the cluster and for the built-in Kubernetes resources. The schemas are served at `schemas.clustrs.dev` from a Cloudflare Pages project named `schemas`.
+
+Manifests point at these schemas in their `yaml-language-server` line. See [YAML schema comments](../../reference/conventions/yaml-schemas.md).
 
 ### KEDA
 
