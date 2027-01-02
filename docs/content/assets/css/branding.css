@@ -192,6 +192,15 @@
   opacity: 0.9;
 }
 
+/* In the light theme any fade takes white on the brand blue below 4.5:1, so
+   the button darkens on hover instead. */
+
+[data-md-color-scheme="default"] .clustrs-intro .md-button--primary:hover,
+[data-md-color-scheme="default"] .clustrs-intro .md-button--primary:focus {
+  background-color: #346cb3;
+  opacity: 1;
+}
+
 
 
 /* --------------------------------------------------
@@ -439,6 +448,14 @@
 
 [data-md-color-scheme="default"] .md-typeset .warning > :is(.admonition-title, summary)::before {
   background-color: #bf6900;
+}
+
+/* Back-to-top button: the theme's white label is only 1.7:1 on the dark
+   theme's light teal when hovered. */
+
+[data-md-color-scheme="slate"] .md-top:hover,
+[data-md-color-scheme="slate"] .md-top:focus {
+  color: var(--clustrs-navy);
 }
 
 /* A section's link to its source folder: an outlined chip with the GitHub
