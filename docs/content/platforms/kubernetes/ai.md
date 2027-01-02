@@ -138,7 +138,7 @@ Nobody gets the master key: the operator uses it (`apiAccess`) to manage keys th
 
 | Key | Lives in | Models | MCP |
 | --- | --- | --- | --- |
-| `claude-code` | `ai/litellm/mcp` (team `claude-code`) | none | the `claude-code` team's servers |
+| `claude-code` | `ai/litellm/mcp` (team `claude-code`); copied to 1Password | none | the `claude-code` team's servers |
 | `claude-unifi` | `ai/litellm/mcp` (team `claude-unifi`); copied to 1Password | none | `unifi_network` only |
 | `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/luna`, `chatgpt/sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | the `hermes` team's servers |
 | `kguardian` | `observability/kguardian` | `minimax/MiniMax-M3`; $5 per 30 days | — |
@@ -363,7 +363,9 @@ claude mcp add --scope user --transport http litellm https://litellm.cluster.vwn
   --header "x-litellm-api-key: Bearer $(kubectl -n ai get secret claude-code-litellm -o jsonpath='{.data.api-key}' | base64 -d)"
 ```
 
-`claude mcp add` stores that key as plain text in `~/.claude.json`. `claude mcp list` should show `litellm` connected, and `/mcp` its tools. A client that only speaks stdio (Claude Desktop) reaches the same URL through `npx mcp-remote <url> --header ...`.
+A `PushSecret` also copies the key to the 1Password item `claude-code-litellm` in the `homelab` vault. Whoever reads that vault can use the key, and so control Home Assistant: see [who reads it](../../infrastructure/architecture/secrets.md).
+
+`claude mcp add` stores the key as plain text in `~/.claude.json`. `claude mcp list` should show `litellm` connected, and `/mcp` its tools. A client that only speaks stdio (Claude Desktop) reaches the same URL through `npx mcp-remote <url> --header ...`.
 
 ### UniFi only, with the key in 1Password
 
