@@ -398,10 +398,17 @@ It publishes JSON schemas for every installed CRD and the built-in resources to 
 
 ### KEDA
 
-The [`keda` components](components.md#keda) consume both releases.
+`keda` does the scaling. `keda-add-ons-http` adds scaling on HTTP requests, which only the `http-scaler` component uses. To set up an app, see the [`keda` components](components.md#keda).
 
-- **A route that gets a plain 500 may be missing from the ReferenceGrant.** The HTTPRoute is `Accepted`, but `ResolvedRefs` is `False` with `RefNotPermitted`, and KEDA never scales the app up. Add the app's namespace to [`referencegrant.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/system/keda/app-http-add-on/referencegrant.yaml). Every app that uses the HTTP scaler needs its namespace there: `grep -rl components/keda/http-scaler kubernetes --include=ks.yaml`.
-- **The KEDA `GrafanaDashboard` needs `allowCrossNamespaceImport: true`.** Grafana runs in `observability`, and without the flag it skips the dashboard silently.
+**If an app with the HTTP scaler returns a 500,** its namespace is probably missing from the add-on's [`ReferenceGrant`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/system/keda/app-http-add-on/referencegrant.yaml). Check the app's route:
+
+```bash
+kubectl -n <namespace> describe httproute <route>
+```
+
+If `ResolvedRefs` is `False` with reason `RefNotPermitted`, add the namespace to the `ReferenceGrant`. The route still shows as `Accepted`, so check `ResolvedRefs`.
+
+The KEDA Grafana dashboard sets `allowCrossNamespaceImport: true` because Grafana runs in `observability`. Without it, the dashboard does not appear.
 
 ### Intel GPU resource driver
 
