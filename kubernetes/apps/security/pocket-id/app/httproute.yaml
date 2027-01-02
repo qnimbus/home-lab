@@ -7,9 +7,10 @@ metadata:
   annotations:
     gethomepage.dev/description: "Passkey sign-in for the cluster's apps"
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: "Security"
+    gethomepage.dev/group: "Network"
     gethomepage.dev/icon: "pocket-id"
     gethomepage.dev/name: "Pocket ID"
+    gethomepage.dev/weight: "600"
 spec:
   hostnames:
     - "${DOMAIN_ID}"

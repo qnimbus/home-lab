@@ -5,7 +5,7 @@ kind: HTTPRoute
 metadata:
   name: kguardian
   annotations:
-    gethomepage.dev/description: "Network policies and seccomp profiles from observed traffic"
+    gethomepage.dev/description: "Observed traffic & syscalls"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Observability"
     gethomepage.dev/icon: "mdi-shield-search"
