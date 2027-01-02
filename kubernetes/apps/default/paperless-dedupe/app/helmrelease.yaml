@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/rknightion/paperless-ngx-dedupe
-              tag: 1.9.0@sha256:0d176e3a3a71f27dc34cfe878dc18773db6245cc0bd5c3567dab7dfb16e77d09
+              tag: 1.9.5@sha256:ae838868308b02d64b1a3e7f84bf32afc7decc4949d6b940292a879d54997dff
             # Skips the image's entrypoint, which needs root to change user
             command:
               - tini
