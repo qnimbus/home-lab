@@ -1,13 +1,14 @@
 ---
 paths:
   - "**/externalsecret*.yaml"
+  - "**/pushsecret*.yaml"
   - "docker/nas/.doco-cd.yaml"
-description: How to write an ExternalSecret against the onepassword store, and how to name the 1Password items it reads
+description: How to write an ExternalSecret against the onepassword store, how to name the 1Password items it reads, and how to tag the ones a PushSecret writes
 ---
 
 # ExternalSecret conventions
 
-How an `ExternalSecret` reads 1Password through the `onepassword` `ClusterSecretStore`. [Secrets](../../infrastructure/architecture/secrets.md) has how the pieces fit together; this page has the rules. Agents read it whenever they touch an `ExternalSecret`: keep it short.
+How an `ExternalSecret` reads 1Password through the `onepassword` `ClusterSecretStore`. [Secrets](../../infrastructure/architecture/secrets.md) has how the pieces fit together; this page has the rules. Agents read it whenever they touch an `ExternalSecret` or a `PushSecret`: keep it short.
 
 ## `dataFrom.extract` with a prefix
 
@@ -67,6 +68,32 @@ spec:
 ## Exception: a component's item
 
 [`components/gateway-oidc`](../../platforms/kubernetes/components.md#gateway-oidc) reads the item `${APP}` without a rewrite: its fields (`OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`) are the same in every app's item, and its template names every key of the Secret.
+
+## Tag every item a `PushSecret` writes
+
+Every `spec.data[]` entry of a `PushSecret` sets the 1Password tag `pushsecret`. The tag separates the items the cluster writes from the ones kept by hand, which never get it:
+
+```yaml
+spec:
+  data:
+    - match:
+        secretKey: api-key
+        remoteRef:
+          property: api-key
+          remoteKey: <1password-item-name>
+      metadata:
+        apiVersion: kubernetes.external-secrets.io/v1alpha1
+        kind: PushSecretMetadata
+        spec:
+          tags:
+            - pushsecret
+```
+
+- **Repeat it on every entry.** The `ClusterSecretStore` has no default for tags, and each entry is pushed on its own.
+- **The list replaces all of the item's tags**, on existing items too. A tag added by hand in 1Password is gone after the next sync, so add any other tag here.
+- **Removing the block leaves the tag** on the item.
+
+List the tagged items with `op item list --vault homelab --tags pushsecret`.
 
 ## 1Password item titles must differ in more than case
 

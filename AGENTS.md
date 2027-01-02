@@ -4,7 +4,7 @@ The repository's conventions are pages in `docs/content/reference/conventions/`.
 - `yaml-schemas.md`: the `yaml-language-server` line on every manifest.
 - `flux-kustomization.md`: `dependsOn` and the other fields of a `ks.yaml`.
 - `helm-sources.md`, `helm-crds.md`, `helm-values.md`: a HelmRelease's chart source, its CRDs, and its values.
-- `external-secrets.md`: an `ExternalSecret`, a doco-cd `op://` reference, and naming 1Password items.
+- `external-secrets.md`: an `ExternalSecret`, a `PushSecret` and the tag it sets, a doco-cd `op://` reference, and naming 1Password items.
 - `renovate.md`: how Renovate finds a version, and the update holds.
 - `mise.md`: mise tools and their locks.
 - `gateway-login.md`: a Pocket ID login on a route.
