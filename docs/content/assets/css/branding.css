@@ -201,6 +201,15 @@
   opacity: 1;
 }
 
+/* The secondary button's grey label has no room to fade either (3.2:1), so
+   it takes the text colour on hover instead. */
+
+.clustrs-intro .md-button:not(.md-button--primary):hover,
+.clustrs-intro .md-button:not(.md-button--primary):focus {
+  color: var(--md-default-fg-color);
+  opacity: 1;
+}
+
 
 
 /* --------------------------------------------------
@@ -456,6 +465,14 @@
 [data-md-color-scheme="slate"] .md-top:hover,
 [data-md-color-scheme="slate"] .md-top:focus {
   color: var(--clustrs-navy);
+}
+
+/* Footer links fade on hover, and their "Previous" and "Next" labels are
+   already faded. Fading both takes the labels to 3.1:1, so fade only once. */
+
+.md-footer__link:hover .md-footer__direction,
+.md-footer__link:focus .md-footer__direction {
+  opacity: 1;
 }
 
 /* A section's link to its source folder: an outlined chip with the GitHub
