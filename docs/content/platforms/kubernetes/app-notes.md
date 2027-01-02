@@ -443,9 +443,9 @@ Bootstrap installs the `snapshot-controller` CRDs before Flux starts, so an app 
 | --- | --- |
 | [qBittorrent](#qbittorrent) | Own login |
 | [slskd](#slskd) | Own login, from the `slskd` 1Password item |
-| airvpn | No UI |
+| airvpn, [port-check](#port-check) | No UI |
 
-These apps reach the internet only through AirVPN. Each one runs its own tunnel, in a gluetun container next to the app. To add an app, see the [`gluetun` component](components.md#gluetun). Manifests: [`kubernetes/apps/vpn`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn).
+qBittorrent and slskd reach the internet only through AirVPN. Each one runs its own tunnel, in a gluetun container next to the app. To add an app, see the [`gluetun` component](components.md#gluetun). Manifests: [`kubernetes/apps/vpn`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn).
 
 ### How traffic stays in the tunnel
 
@@ -454,7 +454,7 @@ Two things stop an app from reaching the internet outside the tunnel:
 - **gluetun's firewall** drops traffic that does not use the tunnel.
 - **The app's `<app>-egress` network policy** lets the pod connect only to the AirVPN servers. It still works if gluetun is configured wrongly.
 
-The pods look up names through gluetun, never through the cluster's DNS server (CoreDNS).
+Their pods look up names through gluetun, never through the cluster's DNS server (CoreDNS).
 
 gluetun needs `NET_ADMIN`, so the namespace is `privileged` for Pod Security. Only gluetun runs as root with added capabilities. The other containers in these pods run as non-root, without capabilities.
 
@@ -481,11 +481,13 @@ The `slskd` 1Password item holds the four [gluetun fields](components.md#gluetun
 
 ### qBittorrent
 
-The `qbittorrent` 1Password item holds only the four [gluetun fields](components.md#gluetun). It has its own AirVPN device and forwarded port. qBittorrent listens on that port and uses only the tunnel interface, `tun0`.
+qBittorrent has its own AirVPN device and forwarded port. Both are set in the `qbittorrent` 1Password item, which holds only the four [gluetun fields](components.md#gluetun). qBittorrent listens on the forwarded port and uses only the tunnel interface, `tun0`.
 
 Downloads go to `downloads/torrents` on the NAS. qBittorrent and SoulSync see this folder at the same path.
 
-**Settings.** A new volume gets [`qBittorrent.conf`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/vpn/qbittorrent/app/resources/qBittorrent.conf). After that, the settings in the web UI apply. The file replaces the image's default, which skips the login for every private address, including the gateway's.
+**Settings.** A new volume gets its settings from [`qBittorrent.conf`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/vpn/qbittorrent/app/resources/qBittorrent.conf). After that, change settings in the web UI, because later changes to the file do not reach the volume.
+
+The file is there so that you always have to sign in. The image's default skips the login for every private address. Requests through the gateway come from a private address, so they would need no password.
 
 **First login.** Sign in as `admin` with the temporary password from the log:
 
@@ -497,7 +499,7 @@ Then set your own password under Options → WebUI. Otherwise the password chang
 
 #### Torrent searches through the tunnel
 
-Prowlarr can search torrent sites through qBittorrent's tunnel. gluetun serves an HTTP proxy on port 8888 for this. The proxy has no login, so only Prowlarr may reach it.
+Prowlarr can search torrent sites through qBittorrent's tunnel. gluetun serves an HTTP proxy on port 8888 for this. The proxy has no login, so only Prowlarr and the [port check](#port-check) may reach it.
 
 1. In Prowlarr, open Settings → Indexers → Indexer Proxies.
 2. Add an **HTTP** proxy with host `qbittorrent.vpn.svc.cluster.local`, port `8888` and tag `vpn`.
@@ -507,7 +509,28 @@ Prowlarr can search torrent sites through qBittorrent's tunnel. gluetun serves a
 
     A torrent indexer without the `vpn` tag is searched from your own address. Prowlarr does not warn you.
 
-The proxy works only while qBittorrent's pod runs.
+The proxy works only while qBittorrent's pod runs. slskd's gluetun runs the same proxy, for the port check only.
+
+### Port check
+
+A pod stays healthy when its forwarded port is closed or slskd loses its Soulseek login. Two CronJobs therefore check every 15 minutes, one for each app:
+
+- Each asks [ifconfig.co](https://ifconfig.co) whether the app's forwarded port answers.
+- `port-check-slskd` also asks slskd whether it is logged in.
+
+!!! warning
+
+    The request must go through the app's tunnel, by way of gluetun's HTTP proxy. A request from your own address lets your provider link that address to the one that torrent and Soulseek peers see.
+
+The `VpnPortCheckFailing` alert fires when a check has not passed for an hour. It also fires while the NAS is down, because both apps then run no pods.
+
+A failed Job is removed after 10 minutes. This stops `KubeJobFailed` from reporting it a second time. To find the reason, read the Job's log in VictoriaLogs, or run the check again:
+
+```bash
+kubectl -n vpn create job --from=cronjob/port-check-slskd port-check-manual
+kubectl -n vpn logs -f job/port-check-manual
+kubectl -n vpn delete job port-check-manual
+```
 
 ### Operating
 
