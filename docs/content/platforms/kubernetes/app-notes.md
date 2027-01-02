@@ -436,3 +436,107 @@ If you delete, rename or move the HelmRelease of `keda`, `keda-add-ons-http` or 
 Each release marks its CRDs with `helm.sh/resource-policy: keep`. `keda` does this with the chart value `crds.additionalAnnotations`. The other two charts have no such value, so a post-renderer adds the annotation. See [Helm CRDs](../../reference/conventions/helm-crds.md) for the rule and what it costs.
 
 Bootstrap installs the `snapshot-controller` CRDs before Flux starts, so an app that creates a `VolumeSnapshot` needs no `dependsOn`.
+
+## vpn
+
+| App | Sign-in |
+| --- | --- |
+| [qBittorrent](#qbittorrent) | Own login |
+| [slskd](#slskd) | Own login, from the `slskd` 1Password item |
+| airvpn | No UI |
+
+These apps reach the internet only through AirVPN. Each one runs its own tunnel, in a gluetun container next to the app. To add an app, see the [`gluetun` component](components.md#gluetun). Manifests: [`kubernetes/apps/vpn`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn).
+
+### How traffic stays in the tunnel
+
+Two things block traffic outside the tunnel:
+
+- gluetun's firewall.
+- The app's `<app>-egress` network policy. It still works if gluetun is configured wrongly.
+
+The pods look up names through gluetun, never through the cluster's DNS server (CoreDNS).
+
+The namespace is `privileged` for Pod Security, because gluetun needs `NET_ADMIN`. The other containers run as non-root, without capabilities.
+
+### slskd
+
+Other Soulseek users reach slskd on the port that AirVPN forwards, from the `FORWARDED_PORT` field. You don't forward a port on your router.
+
+slskd uses these folders on the NAS:
+
+- It shares `soulsync` and `music`, both read-only.
+- It downloads to `downloads/slskd`. [SoulSync](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/downloads/README.md) reads the finished files there.
+
+slskd scans its shared folders every hour. To share a new file at once, select **Rescan Shares** under System → Shares. Uploads are limited to 12000 KiB/s (about 100 Mbit/s).
+
+The `slskd` 1Password item holds the four [gluetun fields](components.md#gluetun) and these:
+
+| Field | Value |
+| --- | --- |
+| `USERNAME` | Login of the web UI |
+| `PASSWORD` | Password of the web UI |
+| `API_KEY` | 16 to 255 random characters, for SoulSync |
+| `SOULSEEK_USERNAME` | Soulseek account. A name that nobody has taken is registered on connect |
+| `SOULSEEK_PASSWORD` | Password of the Soulseek account |
+
+### qBittorrent
+
+The `qbittorrent` 1Password item holds only the four [gluetun fields](components.md#gluetun). It has its own AirVPN device and forwarded port. qBittorrent listens on that port and uses only the tunnel interface, `tun0`.
+
+Downloads go to `downloads/torrents` on the NAS. qBittorrent and SoulSync see this folder at the same path.
+
+**Settings.** A new volume gets [`qBittorrent.conf`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/vpn/qbittorrent/app/resources/qBittorrent.conf). After that, the settings in the web UI apply. The file replaces the image's default, which skips the login for every private address, including the gateway's.
+
+**First login.** Sign in as `admin` with the temporary password from the log:
+
+```bash
+kubectl -n vpn logs deploy/qbittorrent -c app
+```
+
+Then set your own password under Options → WebUI. Otherwise the password changes at every restart.
+
+#### Torrent searches through the tunnel
+
+Prowlarr can search torrent sites through qBittorrent's tunnel. gluetun serves an HTTP proxy on port 8888 for this. The proxy has no login, so only Prowlarr may reach it.
+
+1. In Prowlarr, open Settings → Indexers → Indexer Proxies.
+2. Add an **HTTP** proxy with host `qbittorrent.vpn.svc.cluster.local`, port `8888` and tag `vpn`.
+3. Give every torrent indexer the tag `vpn`. Leave Usenet indexers without it.
+
+!!! warning
+
+    A torrent indexer without the `vpn` tag is searched from your own address. Prowlarr does not warn you.
+
+The proxy works only while qBittorrent's pod runs.
+
+### Operating
+
+**A pod that stays in `Init` has no tunnel.** The app starts only when gluetun's health check passes. Read gluetun's log:
+
+```bash
+kubectl -n vpn logs deploy/slskd -c gluetun
+```
+
+After you change the servers in the `airvpn` 1Password item, run these. Repeat the last two for each app:
+
+```bash
+just k8s sync-es vpn airvpn-servers
+just k8s sync-es vpn slskd-vpn
+just k8s sync-ks vpn slskd
+```
+
+After you change the VPN fields of one app, sync only its Secret, for example `just k8s sync-es vpn slskd-vpn`.
+
+**Check the exit address.** It must differ from the address of your own connection:
+
+```bash
+kubectl -n vpn exec deploy/slskd -c gluetun -- wget -qO- https://ipinfo.io/ip
+```
+
+**Test the kill switch.** Take the tunnel down, then make a request. The request must fail. The last command restarts the pod, which brings the tunnel back:
+
+```bash
+kubectl -n vpn exec deploy/slskd -c gluetun -- ip link set tun0 down
+kubectl -n vpn exec deploy/slskd -c app -- wget -qO- -T 10 https://ipinfo.io/ip
+kubectl -n vpn rollout restart deploy/slskd
+```
