@@ -36,7 +36,7 @@ Everything is declared as custom resources of home-operations' [litellm-operator
 | Kustomization | Path | Contents |
 | --- | --- | --- |
 | `litellm` | `app/` | `LiteLLMProxy`, models, egress policy, route, alert rules, ServiceMonitor and its key, Postgres ([postgres](components.md)), cache ([dragonfly](components.md)) and the ChatGPT token volume ([kopiur](components.md)) |
-| `litellm-mcp` | `mcp/` | MCP servers, the `claude-code` and `hermes` teams, and the `claude-code` key |
+| `litellm-mcp` | `mcp/` | MCP servers, the `claude-code`, `claude-unifi` and `hermes` teams, and the keys of the first two |
 
 Both depend on `litellm-operator` for the CRDs, and `litellm` on `rook-ceph-cluster` for its volume. `litellm` health-checks the proxy, its Postgres and its Dragonfly, so a Dragonfly that never turns Ready fails the Kustomization.
 
@@ -139,6 +139,7 @@ Nobody gets the master key: the operator uses it (`apiAccess`) to manage keys th
 | Key | Lives in | Models | MCP |
 | --- | --- | --- | --- |
 | `claude-code` | `ai/litellm/mcp` (team `claude-code`) | none | the `claude-code` team's servers |
+| `claude-unifi` | `ai/litellm/mcp` (team `claude-unifi`); copied to 1Password | none | `unifi_network` only |
 | `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/luna`, `chatgpt/sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | the `hermes` team's servers |
 | `kguardian` | `observability/kguardian` | `minimax/MiniMax-M3`; $5 per 30 days | — |
 | `paperless` | `default/paperless` | `nas/Qwen3.6-35B-A3B`, `nas/harrier-oss-v1-0.6b` | — |
@@ -153,6 +154,7 @@ Nobody gets the master key: the operator uses it (`apiAccess`) to manage keys th
 | Team | Servers | Models |
 | --- | --- | --- |
 | `claude-code` | `alertmanager`, `context7`, `flux`, `home_assistant`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | none (`no-default-models`) |
+| `claude-unifi` | `unifi_network` | none (`no-default-models`) |
 | `hermes` | `alertmanager`, `context7`, `flux_operate`, `home_assistant_read`, `kagi`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | `chatgpt/luna`, `chatgpt/sol`, `minimax/minimax`, `minimax/MiniMax-M3`, `minimax/minimax-flash`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days |
 
 `claude-code` gets no `kagi`, which is paid per search while Claude Code has a web search of its own, and no `flux_operate`. `hermes` gets `flux_operate` instead of `flux`: the same reading, so one would only duplicate the other's tools. It gets `home_assistant_read` instead of `home_assistant`: it reads the house, and a change there is the owner's (see [Prompt injection](#prompt-injection)). Its `chatgpt/` aliases are meant as Hermes' default and MiniMax as its fallback, set in Hermes' own model configuration (the team only lists what it may call): the subscription is logged as $0, so it leaves the budget to MiniMax, but it shares the plan's usage limits with everyone else on it.
@@ -209,7 +211,7 @@ Some servers return text nobody here wrote, and others act on the house and the 
 | --- | --- |
 | `kagi` (web pages), `kubesearch` (other people's repositories), `context7` (third-party library docs) | `home_assistant` (devices and configuration), `flux_operate` (reconcile, suspend, scale down, restart, delete a pod) |
 
-Both teams have both kinds, deliberately:
+The `claude-unifi` team has neither kind. The other two have both, deliberately:
 
 - **`claude-code`** has `kubesearch`, `context7`, `home_assistant` and `unifi_network`. Claude Code asks before each tool call unless it has been allowed, so a person sees the action first. An "always allow" for a `home_assistant` tool gives that up.
 - **`hermes`** has every server but `home_assistant`, and is meant to run without anyone watching. Its Home Assistant is `home_assistant_read`, so an injected instruction can't switch a device or change the configuration. The network it can only read. On the cluster, the [admission policies](#fixing-the-cluster-through-an-agent) bound it to suspending, scaling down, restarting or deleting pods: enough to take an app offline, not to change what runs.
@@ -361,7 +363,29 @@ claude mcp add --scope user --transport http litellm https://litellm.cluster.vwn
   --header "x-litellm-api-key: Bearer $(kubectl -n ai get secret claude-code-litellm -o jsonpath='{.data.api-key}' | base64 -d)"
 ```
 
-`claude mcp list` should show `litellm` connected, and `/mcp` its tools. A client that only speaks stdio (Claude Desktop) reaches the same URL through `npx mcp-remote <url> --header ...`.
+`claude mcp add` stores that key as plain text in `~/.claude.json`. `claude mcp list` should show `litellm` connected, and `/mcp` its tools. A client that only speaks stdio (Claude Desktop) reaches the same URL through `npx mcp-remote <url> --header ...`.
+
+### UniFi only, with the key in 1Password
+
+The `claude-unifi` key reaches the read-only `unifi_network` server and nothing else. Use it for a project that only looks at the network: the `claude-code` key also controls Home Assistant.
+
+A `PushSecret` copies the key to the 1Password item `claude-unifi-litellm` in the `homelab` vault. Claude Code reads it from there when it connects, so its settings never contain the key.
+
+1. Save this template on the workstation, for example as `~/.claude/litellm-unifi-headers.json`. It holds a reference, not the key:
+
+    ```json
+    { "x-litellm-api-key": "Bearer {{ op://homelab/claude-unifi-litellm/api-key }}" }
+    ```
+
+2. Add the server from the project's folder, with the template's absolute path:
+
+    ```bash
+    claude mcp add-json --scope local litellm-unifi \
+      '{"type":"http","url":"https://litellm.cluster.vwn.io/mcp/","headersHelper":"op inject -i <path>/litellm-unifi-headers.json"}'
+    ```
+
+- **If 1Password asks for approval, you have 10 seconds.** Claude Code runs the command at every connection and gives up after that. If you miss the prompt, reconnect the server from `/mcp`.
+- **Local scope limits the prompt to that folder.** With `--scope user`, every session would ask.
 
 ## Monitoring
 

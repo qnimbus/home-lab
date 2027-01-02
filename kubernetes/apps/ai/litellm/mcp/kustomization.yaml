@@ -15,4 +15,5 @@ resources:
   - ./servers/kubesearch
   - ./servers/unifi-network
   - ./teams/claude-code
+  - ./teams/claude-unifi
   - ./teams/hermes
