@@ -48,9 +48,9 @@ The rule itself is in [`CLAUDE.md`](https://github.com/qnimbus/home-lab/blob/mai
 | `observability/kguardian-llm-bridge` | kguardian's AI assistant and `kguardian` MCP server | both | In: the LiteLLM proxy, kguardian's web UI. Out: CoreDNS, kguardian's broker, the LiteLLM proxy | LLM |
 | `security/pocket-id-egress` | Pocket ID                     | egress         | CoreDNS, the SMTP relay, MaxMind's download host and its R2 bucket, `raw.githubusercontent.com`, `c-mds.fidoalliance.org` | Internet, Credentials |
 | `vpn/qbittorrent-egress` | qBittorrent and its gluetun sidecar | egress | The two AirVPN servers on UDP 1637, and ICMP destination unreachable to them. No DNS: names are resolved through the tunnel | Credentials |
-| `vpn/qbittorrent-ingress` | qBittorrent | ingress | `envoy-internal`, SoulSync and the kubelet's probes on the web UI; Prowlarr on gluetun's HTTP proxy | Credentials |
+| `vpn/qbittorrent-ingress` | qBittorrent | ingress | `envoy-internal`, SoulSync and the kubelet's probes on the web UI; Prowlarr on gluetun's HTTP proxy; the port check on the same proxy | Credentials |
 | `vpn/slskd-egress` | slskd and its gluetun sidecar | egress | The two AirVPN servers on UDP 1637, and ICMP destination unreachable to them. No DNS: names are resolved through the tunnel | Credentials |
-| `vpn/slskd-ingress` | slskd | ingress | `envoy-internal`, SoulSync and the kubelet's probes | Credentials |
+| `vpn/slskd-ingress` | slskd | ingress | `envoy-internal`, SoulSync and the kubelet's probes; the port check on the API and gluetun's HTTP proxy | Credentials |
 
 Why each rule is there:
 

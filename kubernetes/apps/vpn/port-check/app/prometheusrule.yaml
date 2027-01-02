@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: port-check
+spec:
+  groups:
+    - name: port-check.rules
+      rules:
+        - alert: VpnPortCheckFailing
+          expr: >-
+            time() - (
+              kube_cronjob_status_last_successful_time{namespace="vpn",cronjob=~"port-check-.+"}
+              or
+              kube_cronjob_created{namespace="vpn",cronjob=~"port-check-.+"}
+            ) > 3600
+          labels:
+            severity: warning
+          annotations:
+            description: >-
+              {{ $labels.cronjob }} has not passed for over an hour: the app's forwarded port is closed, or slskd is not
+              logged in to Soulseek. The reason is in the job's log.
