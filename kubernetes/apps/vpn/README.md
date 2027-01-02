@@ -4,13 +4,30 @@ Apps that reach the internet only through AirVPN, each with its own gluetun side
 
 ## Apps
 
-| Kustomization | What it does                      | Notes                                                                         |
-| ------------- | --------------------------------- | ----------------------------------------------------------------------------- |
-| airvpn        | The server addresses, as a Secret | From the 1Password item `airvpn`; each app's policy is filled in from it      |
-| qbittorrent   | Torrent client, used by SoulSync  | `qbittorrent.${DOMAIN_CLUSTER}`, its own login, `/config` backed up by kopiur |
-| slskd         | Soulseek client, used by SoulSync | `slskd.${DOMAIN_CLUSTER}`, its own login, `/app` backed up by kopiur          |
+| Kustomization | What it does                                 | Notes                                                                         |
+| ------------- | -------------------------------------------- | ----------------------------------------------------------------------------- |
+| airvpn        | The server addresses, as a Secret            | From the 1Password item `airvpn`; each app's policy is filled in from it      |
+| port-check    | Checks the forwarded ports and slskd's login | [Port check](#port-check)                                                     |
+| qbittorrent   | Torrent client, used by SoulSync             | `qbittorrent.${DOMAIN_CLUSTER}`, its own login, `/config` backed up by kopiur |
+| slskd         | Soulseek client, used by SoulSync            | `slskd.${DOMAIN_CLUSTER}`, its own login, `/app` backed up by kopiur          |
 
 The namespace is `privileged` for Pod Security, because gluetun needs `NET_ADMIN`. Everything else in a pod here runs as usual: non-root, without capabilities.
+
+## Port check
+
+A closed forwarded port or a lost Soulseek login leaves the pod healthy, so two CronJobs look every 15 minutes. Each asks [ifconfig.co](https://ifconfig.co) whether the app's forwarded port answers, through the app's own gluetun HTTP proxy: the request leaves by the tunnel, and ifconfig.co connects back to the VPN address. `port-check-slskd` also asks slskd whether it is logged in.
+
+**The request must go through the tunnel.** A connection to the port from your own address lets your provider link that address to the one torrent and Soulseek peers see.
+
+`VpnPortCheckFailing` fires when a check hasn't passed for an hour. A failed Job is removed after 10 minutes, before `KubeJobFailed` would report it a second time, so read its reason in VictoriaLogs, or run the check again:
+
+```sh
+kubectl -n vpn create job --from=cronjob/port-check-slskd port-check-manual
+kubectl -n vpn logs -f job/port-check-manual
+kubectl -n vpn delete job port-check-manual
+```
+
+It also fires while the NAS is down, because both apps are then scaled to 0.
 
 ## slskd
 
@@ -38,12 +55,12 @@ The same two locks as slskd, with a WireGuard device and forwarded port of its o
 
 **First login** is `admin` with the temporary password from `kubectl -n vpn logs deploy/qbittorrent -c app`. Set your own under Options → WebUI, or it changes at every restart.
 
-**Torrent indexers go through the tunnel too**, by way of gluetun's HTTP proxy on port 8888, which only Prowlarr may reach (it has no login). Set it up in Prowlarr:
+**Torrent indexers go through the tunnel too**, by way of gluetun's HTTP proxy on port 8888, which only Prowlarr and the port check may reach (it has no login). Set it up in Prowlarr:
 
 1. Settings → Indexers → Indexer Proxies: add **HTTP**, host `qbittorrent.vpn.svc.cluster.local`, port `8888`, tag `vpn`.
 2. Give every torrent indexer the tag `vpn`. One without it is searched from your own address, with no warning. Usenet indexers stay untagged.
 
-The proxy is up only while qBittorrent's pod is.
+The proxy is up only while qBittorrent's pod is. slskd's gluetun runs the same proxy, for the [port check](#port-check) alone.
 
 ## Operating
 

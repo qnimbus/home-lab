@@ -197,6 +197,7 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
 | [airvpn](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/airvpn) | AirVPN server addresses for the egress policies | — | — |
+| [port-check](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/port-check) | Alerts when a forwarded port is closed or slskd loses its login | — | — |
 | [qbittorrent](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/qbittorrent) | Torrent client that reaches the internet only through AirVPN | internal | [VPN](components.md#gluetun), [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
 | [slskd](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn/slskd) | Soulseek client that reaches the internet only through AirVPN | internal | [VPN](components.md#gluetun), [backup](components.md#kopiur), [scale-to-zero (NFS)](components.md#nfs-scaler-and-smb-scaler) |
 

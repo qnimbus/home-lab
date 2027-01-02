@@ -1,0 +1,76 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: port-check
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: port-check
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsGroup: 65534
+        runAsNonRoot: true
+        runAsUser: 65534
+    controllers:
+      qbittorrent:
+        type: cronjob
+        cronjob: &cronjob
+          activeDeadlineSeconds: 300
+          backoffLimit: 2
+          concurrencyPolicy: Forbid
+          failedJobsHistory: 1
+          schedule: "*/15 * * * *"
+          successfulJobsHistory: 1
+          ttlSecondsAfterFinished: 600
+        containers:
+          app: &container
+            image:
+              repository: docker.io/curlimages/curl
+              tag: 8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+            command: ["/bin/sh", "/scripts/check.sh"]
+            env:
+              APP: qbittorrent
+              FORWARDED_PORT:
+                valueFrom:
+                  secretKeyRef:
+                    key: FIREWALL_VPN_INPUT_PORTS
+                    name: qbittorrent-vpn-secret
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+      slskd:
+        type: cronjob
+        cronjob: *cronjob
+        containers:
+          app:
+            <<: *container
+            env:
+              APP: slskd
+              FORWARDED_PORT:
+                valueFrom:
+                  secretKeyRef:
+                    key: FIREWALL_VPN_INPUT_PORTS
+                    name: slskd-vpn-secret
+              SLSKD_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    key: SLSKD_API_KEY
+                    name: slskd-secret
+    persistence:
+      scripts:
+        type: configMap
+        name: port-check-config
+        globalMounts:
+          - path: /scripts
+            readOnly: true
