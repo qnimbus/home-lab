@@ -12,7 +12,7 @@ The rules a change in this repository follows, one page per topic. They are writ
 - [Helm chart sources](helm-sources.md): where a chart's `OCIRepository` lives and which registry to prefer.
 - [Helm CRDs](helm-crds.md): how releases install CRDs, `keep`, and one release per CRD.
 - [Helm values](helm-values.md): values hold only what differs from the chart's defaults.
-- [ExternalSecrets](external-secrets.md): reading 1Password through the `onepassword` store, and naming its items.
+- [ExternalSecrets](external-secrets.md): reading 1Password through the `onepassword` store, naming its items, and tagging the ones a `PushSecret` writes.
 - [Renovate](renovate.md): built-in managers first; where a `# renovate:` comment belongs.
 - [mise tools](mise.md): backends without plugins, and why the lockfile stays at format 1.
 - [YAML schemas](yaml-schemas.md): the `yaml-language-server` line on every manifest.
