@@ -424,6 +424,8 @@ It watches every namespace. Annotate a workload with `reloader.stakater.com/auto
 
 ### CRDs stay on uninstall
 
-`keda`, `keda-add-ons-http` and `snapshot-controller` mark their CRDs `helm.sh/resource-policy: keep`. Deleting, renaming or moving one of these HelmReleases leaves the CRDs and their objects in place. `keda` sets this with `crds.additionalAnnotations`; the other two charts have no value for it, so a post-renderer adds it. [Helm CRDs](../../reference/conventions/helm-crds.md) has the rule and what it costs.
+If you delete, rename or move the HelmRelease of `keda`, `keda-add-ons-http` or `snapshot-controller`, its CRDs stay. So do the objects of those kinds.
 
-The `snapshot-controller` CRDs are also installed at bootstrap, so no app needs a `dependsOn` for them.
+Each release marks its CRDs with `helm.sh/resource-policy: keep`. `keda` does this with the chart value `crds.additionalAnnotations`. The other two charts have no such value, so a post-renderer adds the annotation. See [Helm CRDs](../../reference/conventions/helm-crds.md) for the rule and what it costs.
+
+Bootstrap installs the `snapshot-controller` CRDs before Flux starts, so an app that creates a `VolumeSnapshot` needs no `dependsOn`.
