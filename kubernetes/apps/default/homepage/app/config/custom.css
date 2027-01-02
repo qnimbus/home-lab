@@ -1,0 +1,6 @@
+/* Lighter icon gradient: slate's own (400 to 700) is hard to see on the dark background.
+   The doubled class wins over Homepage's .theme-slate whatever the load order. */
+.theme-slate.theme-slate {
+  --color-logo-start: 241 245 249; /* slate-100 */
+  --color-logo-stop: 148 163 184; /* slate-400 */
+}
