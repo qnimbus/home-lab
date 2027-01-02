@@ -356,38 +356,52 @@ The proxy holds every provider key, so `litellm-egress` is its egress allowlist 
 
 ## Workstation setup
 
-Claude Code on a workstation uses the `claude-code` key. The key is read from the cluster when needed and never stored in Git:
+Claude Code reaches LiteLLM with one of two keys:
 
-```bash
-claude mcp add --scope user --transport http litellm https://litellm.cluster.vwn.io/mcp/ \
-  --header "x-litellm-api-key: Bearer $(kubectl -n ai get secret claude-code-litellm -o jsonpath='{.data.api-key}' | base64 -d)"
-```
+| Key | Reaches | Use it for |
+| --- | --- | --- |
+| `claude-code` | every server of its [team](#keys-and-teams), Home Assistant included | work on the cluster and the house |
+| `claude-unifi` | the read-only `unifi_network` server | looking at the network |
 
-A `PushSecret` also copies the key to the 1Password item `claude-code-litellm` in the `homelab` vault. Whoever reads that vault can use the key, and so control Home Assistant: see [who reads it](../../infrastructure/architecture/secrets.md).
+A `PushSecret` copies each key to 1Password, to the items `claude-code-litellm` and `claude-unifi-litellm` in the `homelab` vault. Whoever reads that vault can use the keys, and `claude-code` controls Home Assistant: see [who reads it](../../infrastructure/architecture/secrets.md).
 
-`claude mcp add` stores the key as plain text in `~/.claude.json`. `claude mcp list` should show `litellm` connected, and `/mcp` its tools. A client that only speaks stdio (Claude Desktop) reaches the same URL through `npx mcp-remote <url> --header ...`.
+On the workstation, the keys are kept in Windows Credential Manager, for Windows and WSL2 alike. Claude Code runs [`litellm-key.ps1`](https://github.com/qnimbus/home-lab/blob/main/scripts/litellm-key.ps1) at every connection (`headersHelper`), and the script reads the key from there. Claude Code's settings never contain a key, and 1Password asks only when you store one.
 
-### UniFi only, with the key in 1Password
+1. Copy the script to your Windows profile, from the repository's folder in PowerShell 7:
 
-The `claude-unifi` key reaches the read-only `unifi_network` server and nothing else. Use it for a project that only looks at the network: the `claude-code` key also controls Home Assistant.
-
-A `PushSecret` copies the key to the 1Password item `claude-unifi-litellm` in the `homelab` vault. Claude Code reads it from there when it connects, so its settings never contain the key.
-
-1. Save this template on the workstation, for example as `~/.claude/litellm-unifi-headers.json`. It holds a reference, not the key:
-
-    ```json
-    { "x-litellm-api-key": "Bearer {{ op://homelab/claude-unifi-litellm/api-key }}" }
+    ```powershell
+    Copy-Item scripts/litellm-key.ps1 $HOME/.claude/
     ```
 
-2. Add the server from the project's folder, with the template's absolute path:
+2. Store the keys this workstation needs, and approve the 1Password prompt:
+
+    ```powershell
+    pwsh -NoProfile -File $HOME/.claude/litellm-key.ps1 claude-unifi -Refresh
+    pwsh -NoProfile -File $HOME/.claude/litellm-key.ps1 claude-code -Refresh
+    ```
+
+3. Add a server to Claude Code. `--scope user` makes it available in every project. Replace `<name>` with your Windows user name.
+
+    On Windows, here with the `claude-unifi` key:
+
+    ```powershell
+    claude mcp add-json --scope user litellm-unifi '{"type":"http","url":"https://litellm.cluster.vwn.io/mcp/","headersHelper":"pwsh -NoProfile -NonInteractive -File C:/Users/<name>/.claude/litellm-key.ps1 claude-unifi"}'
+    ```
+
+    In WSL2, here with the `claude-code` key:
 
     ```bash
-    claude mcp add-json --scope local litellm-unifi \
-      '{"type":"http","url":"https://litellm.cluster.vwn.io/mcp/","headersHelper":"op inject -i <path>/litellm-unifi-headers.json"}'
+    claude mcp add-json --scope user litellm '{"type":"http","url":"https://litellm.cluster.vwn.io/mcp/","headersHelper":"/mnt/c/Users/<name>/AppData/Local/Microsoft/WindowsApps/pwsh.exe -NoProfile -NonInteractive -File C:/Users/<name>/.claude/litellm-key.ps1 claude-code"}'
     ```
 
-- **If 1Password asks for approval, you have 10 seconds.** Claude Code runs the command at every connection and gives up after that. If you miss the prompt, reconnect the server from `/mcp`.
-- **Local scope limits the prompt to that folder.** With `--scope user`, every session would ask.
+4. Check it: `claude mcp get <server>` shows `Connected`, and `/mcp` in a session shows the tools. For `claude-code`, `claude mcp get` can add `tools fetch failed`: that key lists 180 tools, which took about 20 seconds when measured.
+
+- **After a key changes, run step 2 again.** One run covers Windows and WSL2.
+- **Any program that runs as you can read the keys.** Credential Manager encrypts them for your Windows account on this computer. That keeps out other accounts and a copied disk, not your own programs.
+- **Why not read 1Password at every connection:** Claude Code stops the command after 10 seconds, too soon to approve a prompt.
+- **WSL2 needs that path to `pwsh.exe`.** It is the alias of PowerShell 7 from the Microsoft Store. Windows PowerShell 5.1 refuses script files by default.
+
+A client that only speaks stdio (Claude Desktop) reaches the same URL through `npx mcp-remote <url> --header ...`.
 
 ## Monitoring
 
