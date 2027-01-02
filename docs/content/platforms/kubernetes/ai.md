@@ -386,7 +386,7 @@ On the workstation, the key is kept in Windows Credential Manager. Claude Code r
     claude mcp add-json --scope user litellm '{"type":"http","url":"https://litellm.cluster.vwn.io/mcp/","headersHelper":"/mnt/c/Users/<name>/AppData/Local/Microsoft/WindowsApps/pwsh.exe -NoProfile -NonInteractive -File C:/Users/<name>/.claude/litellm-key.ps1"}'
     ```
 
-4. Check it: `claude mcp get litellm` shows `Connected`, and `/mcp` in a session shows the tools. `claude mcp get` can add `tools fetch failed`: the key lists 180 tools, and that took about 20 seconds when measured.
+4. Check it: `claude mcp get litellm` shows `Connected`, and `/mcp` in a session shows the tools. `claude mcp get` can add `tools fetch failed`: listing the 180 tools took between 4 and 20 seconds when measured, which can be longer than that check waits. Sessions load the tools in the background.
 
 To offer Claude Code one server instead of all of them, put the server's name in the URL: `https://litellm.cluster.vwn.io/unifi_network/mcp` gives only the UniFi tools, and LiteLLM refuses calls to another server's tools on it. This limits the connection, not the key: a program that reads the key can still use every server.
 
