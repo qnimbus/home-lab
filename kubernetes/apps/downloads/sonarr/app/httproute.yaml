@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "TV series automation"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Downloads"
-    gethomepage.dev/icon: "sonarr"
+    gethomepage.dev/icon: "si-sonarr"
     gethomepage.dev/name: "Sonarr"
 spec:
   hostnames:

@@ -9,7 +9,7 @@ metadata:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/external: "true"
     gethomepage.dev/group: "Development"
-    gethomepage.dev/icon: "pgadmin"
+    gethomepage.dev/icon: "si-postgresql"
     gethomepage.dev/name: "pgAdmin"
 spec:
   hostnames:

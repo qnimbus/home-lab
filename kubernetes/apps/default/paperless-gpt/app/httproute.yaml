@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "AI suggestions for Paperless-ngx"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Import & Cleanup"
-    gethomepage.dev/icon: "paperless-gpt"
+    gethomepage.dev/icon: "mdi-auto-fix"
     gethomepage.dev/name: "paperless-gpt"
 spec:
   hostnames:

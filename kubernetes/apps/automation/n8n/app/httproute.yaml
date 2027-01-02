@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "Workflow automation"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Automation"
-    gethomepage.dev/icon: "n8n"
+    gethomepage.dev/icon: "si-n8n"
     gethomepage.dev/name: "n8n"
 spec:
   hostnames:

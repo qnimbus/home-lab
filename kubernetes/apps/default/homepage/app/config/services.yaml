@@ -5,7 +5,7 @@
 # gethomepage.dev/* annotations on each app's own HTTPRoute.
 - Home:
     - Home Assistant:
-        icon: home-assistant.png
+        icon: si-homeassistant
         href: "https://ha.${DOMAIN_CLUSTER}"
         description: Home automation & smart home control
         # url points straight at the device, not the https:// href above — same reasoning as
@@ -24,17 +24,17 @@
 - Network:
     - UniFi Network:
         href: https://gateway.lan.home.${DOMAIN_IO}/network
-        icon: si-ubiquiti.svg-#0559C9
+        icon: si-ubiquiti
         description: Network controller
         siteMonitor: "https://gateway.lan.home.${DOMAIN_IO}"
     - UniFi Protect:
         href: https://gateway.lan.home.${DOMAIN_IO}/protect
-        icon: si-ubiquiti.svg-#DDDDDD
+        icon: mdi-cctv
         description: Cameras
         siteMonitor: "https://gateway.lan.home.${DOMAIN_IO}"
     - Cloudflared:
         href: https://dash.cloudflare.com/
-        icon: cloudflare-zero-trust.png
+        icon: si-cloudflare
         description: Cloudflare Tunnel
         widget:
           type: cloudflared

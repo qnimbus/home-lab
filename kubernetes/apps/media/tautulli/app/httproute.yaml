@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "Plex statistics"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Downloads"
-    gethomepage.dev/icon: "tautulli"
+    gethomepage.dev/icon: "mdi-chart-bar"
     gethomepage.dev/name: "Tautulli"
 spec:
   hostnames:

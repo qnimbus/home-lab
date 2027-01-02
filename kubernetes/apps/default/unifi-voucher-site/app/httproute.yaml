@@ -9,7 +9,7 @@ metadata:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/external: "true"
     gethomepage.dev/group: "Home"
-    gethomepage.dev/icon: "mdi-ticket-confirmation-#0559C9"
+    gethomepage.dev/icon: "mdi-ticket-confirmation"
     gethomepage.dev/name: "UniFi Vouchers"
     gethomepage.dev/weight: "300"
 spec:

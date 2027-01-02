@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "Usenet downloader"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Downloads"
-    gethomepage.dev/icon: "sabnzbd"
+    gethomepage.dev/icon: "mdi-newspaper-variant"
     gethomepage.dev/name: "Sabnzbd"
 spec:
   hostnames:

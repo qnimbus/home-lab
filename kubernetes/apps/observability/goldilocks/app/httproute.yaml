@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "Resource request advice"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Observability"
-    gethomepage.dev/icon: "goldilocks"
+    gethomepage.dev/icon: "mdi-scale-balance"
     gethomepage.dev/name: "Goldilocks"
 spec:
   hostnames:
