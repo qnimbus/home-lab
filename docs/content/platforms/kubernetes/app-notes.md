@@ -460,7 +460,7 @@ gluetun needs `NET_ADMIN`, so the namespace is `privileged` for Pod Security. On
 
 ### slskd
 
-Other Soulseek users reach slskd on the port that AirVPN forwards, from the `FORWARDED_PORT` field. You don't forward a port on your router.
+AirVPN forwards one port to slskd, set in the `FORWARDED_PORT` field. Other Soulseek users connect to slskd on that port. You don't open a port on your router.
 
 slskd uses these folders on the NAS:
 
