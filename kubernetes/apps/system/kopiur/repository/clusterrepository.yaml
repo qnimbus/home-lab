@@ -52,6 +52,4 @@ spec:
         passwordKey: password
         usernameKey: username
     namespace: system
-    # Writable so snapshots and policies can be deleted from the UI (e.g. an old
-    # claim's after a rename); kopiur only retains them.
     readOnly: false

@@ -39,6 +39,7 @@ NAMESPACE_PAGES = {
     "external-secrets": "app-notes.md#external-secrets",
     "rook-ceph": "app-notes.md#rook-ceph",
     "security": "app-notes.md#security",
+    "system": "app-notes.md#system",
 }
 
 # Component path under kubernetes/components -> label in the Uses column, and

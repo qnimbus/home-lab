@@ -12,7 +12,7 @@ icon: material/database
 | NAS, dynamic | `nfs` | A subdirectory per PVC on the NAS | ZFS on the NAS | No | Small, rebuildable app state, through `components/nfs` |
 | NAS, static | `smb` (no StorageClass), or a raw `type: nfs` mount | A share or path on the NAS | ZFS on the NAS | By the NAS | Media, downloads, documents: data that lives on the NAS anyway |
 
-The cluster mounts the NAS over the storage network (`${NAS_HOST}`, `10.200.0.41`), and Ceph uses the same network between the nodes ([Hardware](../hardware/index.md#per-node)). The storage drivers are in [`kubernetes/apps/system`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/system/README.md): `csi-driver-nfs`, `csi-driver-smb`, `openebs` and `snapshot-controller`.
+The cluster mounts the NAS over the storage network (`${NAS_HOST}`, `10.200.0.41`), and Ceph uses the same network between the nodes ([Hardware](../hardware/index.md#per-node)). The storage drivers are in [`kubernetes/apps/system`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system): `csi-driver-nfs`, `csi-driver-smb`, `openebs` and `snapshot-controller`.
 
 ## Rook-Ceph
 
