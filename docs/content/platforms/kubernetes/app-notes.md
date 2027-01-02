@@ -386,11 +386,11 @@ kubectl exec -n security deploy/pocket-id -- /app/pocket-id encryption-key-rotat
 | App | Sign-in |
 | --- | --- |
 | Kopia UI (`kopiur`) | Own login, from the `kopiur` 1Password item |
-| Everything else | No UI |
+| All other apps | No UI |
 
-Cluster-wide services that apps rely on: storage drivers, backups, snapshots, autoscaling, config reloads, GPU access and the schema site. Manifests: [`kubernetes/apps/system`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system).
+These apps provide what other apps rely on: storage drivers, backups, snapshots, autoscaling, config reloads, GPU access and the schema site. Manifests: [`kubernetes/apps/system`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system).
 
-The storage drivers and StorageClasses are on [Storage](../../infrastructure/storage/index.md). kopiur, its repository and the Kopia UI are on [Backups](../../infrastructure/storage/backups.md#kopiur).
+For the storage drivers and StorageClasses, see [Storage](../../infrastructure/storage/index.md). For kopiur, its repository and the Kopia UI, see [Backups](../../infrastructure/storage/backups.md#kopiur).
 
 ### crd-schema-publisher
 
@@ -425,7 +425,7 @@ The HelmRelease changes these chart settings:
 
 ### Reloader
 
-It watches every namespace. Annotate a workload with `reloader.stakater.com/auto: "true"` to restart it when its Secrets or ConfigMaps change.
+Reloader restarts a workload when its Secrets or ConfigMaps change. It works in every namespace. To turn this on for a workload, add the annotation `reloader.stakater.com/auto: "true"`.
 
 ### CRDs stay on uninstall
 
