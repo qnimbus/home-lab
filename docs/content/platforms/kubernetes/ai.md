@@ -36,7 +36,7 @@ Everything is declared as custom resources of home-operations' [litellm-operator
 | Kustomization | Path | Contents |
 | --- | --- | --- |
 | `litellm` | `app/` | `LiteLLMProxy`, models, egress policy, route, alert rules, ServiceMonitor and its key, Postgres ([postgres](components.md)), cache ([dragonfly](components.md)) and the ChatGPT token volume ([kopiur](components.md)) |
-| `litellm-mcp` | `mcp/` | MCP servers, the `claude-code`, `claude-unifi` and `hermes` teams, and the keys of the first two |
+| `litellm-mcp` | `mcp/` | MCP servers, the `claude-code` and `hermes` teams, and the key of the first |
 
 Both depend on `litellm-operator` for the CRDs, and `litellm` on `rook-ceph-cluster` for its volume. `litellm` health-checks the proxy, its Postgres and its Dragonfly, so a Dragonfly that never turns Ready fails the Kustomization.
 
@@ -139,7 +139,6 @@ Nobody gets the master key: the operator uses it (`apiAccess`) to manage keys th
 | Key | Lives in | Models | MCP |
 | --- | --- | --- | --- |
 | `claude-code` | `ai/litellm/mcp` (team `claude-code`); copied to 1Password | none | the `claude-code` team's servers |
-| `claude-unifi` | `ai/litellm/mcp` (team `claude-unifi`); copied to 1Password | none | `unifi_network` only |
 | `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/luna`, `chatgpt/sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | the `hermes` team's servers |
 | `kguardian` | `observability/kguardian` | `minimax/MiniMax-M3`; $5 per 30 days | — |
 | `paperless` | `default/paperless` | `nas/Qwen3.6-35B-A3B`, `nas/harrier-oss-v1-0.6b` | — |
@@ -154,7 +153,6 @@ Nobody gets the master key: the operator uses it (`apiAccess`) to manage keys th
 | Team | Servers | Models |
 | --- | --- | --- |
 | `claude-code` | `alertmanager`, `context7`, `flux`, `home_assistant`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | none (`no-default-models`) |
-| `claude-unifi` | `unifi_network` | none (`no-default-models`) |
 | `hermes` | `alertmanager`, `context7`, `flux_operate`, `home_assistant_read`, `kagi`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | `chatgpt/luna`, `chatgpt/sol`, `minimax/minimax`, `minimax/MiniMax-M3`, `minimax/minimax-flash`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days |
 
 `claude-code` gets no `kagi`, which is paid per search while Claude Code has a web search of its own, and no `flux_operate`. `hermes` gets `flux_operate` instead of `flux`: the same reading, so one would only duplicate the other's tools. It gets `home_assistant_read` instead of `home_assistant`: it reads the house, and a change there is the owner's (see [Prompt injection](#prompt-injection)). Its `chatgpt/` aliases are meant as Hermes' default and MiniMax as its fallback, set in Hermes' own model configuration (the team only lists what it may call): the subscription is logged as $0, so it leaves the budget to MiniMax, but it shares the plan's usage limits with everyone else on it.
@@ -211,7 +209,7 @@ Some servers return text nobody here wrote, and others act on the house and the 
 | --- | --- |
 | `kagi` (web pages), `kubesearch` (other people's repositories), `context7` (third-party library docs) | `home_assistant` (devices and configuration), `flux_operate` (reconcile, suspend, scale down, restart, delete a pod) |
 
-The `claude-unifi` team has neither kind. The other two have both, deliberately:
+Both teams have both, deliberately:
 
 - **`claude-code`** has `kubesearch`, `context7`, `home_assistant` and `unifi_network`. Claude Code asks before each tool call unless it has been allowed, so a person sees the action first. An "always allow" for a `home_assistant` tool gives that up.
 - **`hermes`** has every server but `home_assistant`, and is meant to run without anyone watching. Its Home Assistant is `home_assistant_read`, so an injected instruction can't switch a device or change the configuration. The network it can only read. On the cluster, the [admission policies](#fixing-the-cluster-through-an-agent) bound it to suspending, scaling down, restarting or deleting pods: enough to take an app offline, not to change what runs.
@@ -356,16 +354,11 @@ The proxy holds every provider key, so `litellm-egress` is its egress allowlist 
 
 ## Workstation setup
 
-Claude Code reaches LiteLLM with one of two keys:
+Claude Code on a workstation uses the `claude-code` key, on Windows and in WSL2. It reaches every server of its [team](#keys-and-teams), Home Assistant included.
 
-| Key | Reaches | Use it for |
-| --- | --- | --- |
-| `claude-code` | every server of its [team](#keys-and-teams), Home Assistant included | work on the cluster and the house |
-| `claude-unifi` | the read-only `unifi_network` server | looking at the network |
+A `PushSecret` copies the key to the 1Password item `claude-code-litellm` in the `homelab` vault. Whoever reads that vault can use the key, and so control Home Assistant: see [who reads it](../../infrastructure/architecture/secrets.md).
 
-A `PushSecret` copies each key to 1Password, to the items `claude-code-litellm` and `claude-unifi-litellm` in the `homelab` vault. Whoever reads that vault can use the keys, and `claude-code` controls Home Assistant: see [who reads it](../../infrastructure/architecture/secrets.md).
-
-On the workstation, the keys are kept in Windows Credential Manager, for Windows and WSL2 alike. Claude Code runs [`litellm-key.ps1`](https://github.com/qnimbus/home-lab/blob/main/scripts/litellm-key.ps1) at every connection (`headersHelper`), and the script reads the key from there. Claude Code's settings never contain a key, and 1Password asks only when you store one.
+On the workstation, the key is kept in Windows Credential Manager. Claude Code runs [`litellm-key.ps1`](https://github.com/qnimbus/home-lab/blob/main/scripts/litellm-key.ps1) at every connection (`headersHelper`), and the script reads the key from there. Claude Code's settings never contain the key, and 1Password asks only when you store it.
 
 1. Copy the script to your Windows profile, from the repository's folder in PowerShell 7:
 
@@ -373,31 +366,32 @@ On the workstation, the keys are kept in Windows Credential Manager, for Windows
     Copy-Item scripts/litellm-key.ps1 $HOME/.claude/
     ```
 
-2. Store the keys this workstation needs, and approve the 1Password prompt:
+2. Store the key, and approve the 1Password prompt:
 
     ```powershell
-    pwsh -NoProfile -File $HOME/.claude/litellm-key.ps1 claude-unifi -Refresh
-    pwsh -NoProfile -File $HOME/.claude/litellm-key.ps1 claude-code -Refresh
+    pwsh -NoProfile -File $HOME/.claude/litellm-key.ps1 -Refresh
     ```
 
-3. Add a server to Claude Code. `--scope user` makes it available in every project. Replace `<name>` with your Windows user name.
+3. Add LiteLLM to Claude Code. `--scope user` makes it available in every project. Replace `<name>` with your Windows user name.
 
-    On Windows, here with the `claude-unifi` key:
+    On Windows:
 
     ```powershell
-    claude mcp add-json --scope user litellm-unifi '{"type":"http","url":"https://litellm.cluster.vwn.io/mcp/","headersHelper":"pwsh -NoProfile -NonInteractive -File C:/Users/<name>/.claude/litellm-key.ps1 claude-unifi"}'
+    claude mcp add-json --scope user litellm '{"type":"http","url":"https://litellm.cluster.vwn.io/mcp/","headersHelper":"pwsh -NoProfile -NonInteractive -File C:/Users/<name>/.claude/litellm-key.ps1"}'
     ```
 
-    In WSL2, here with the `claude-code` key:
+    In WSL2:
 
     ```bash
-    claude mcp add-json --scope user litellm '{"type":"http","url":"https://litellm.cluster.vwn.io/mcp/","headersHelper":"/mnt/c/Users/<name>/AppData/Local/Microsoft/WindowsApps/pwsh.exe -NoProfile -NonInteractive -File C:/Users/<name>/.claude/litellm-key.ps1 claude-code"}'
+    claude mcp add-json --scope user litellm '{"type":"http","url":"https://litellm.cluster.vwn.io/mcp/","headersHelper":"/mnt/c/Users/<name>/AppData/Local/Microsoft/WindowsApps/pwsh.exe -NoProfile -NonInteractive -File C:/Users/<name>/.claude/litellm-key.ps1"}'
     ```
 
-4. Check it: `claude mcp get <server>` shows `Connected`, and `/mcp` in a session shows the tools. For `claude-code`, `claude mcp get` can add `tools fetch failed`: that key lists 180 tools, which took about 20 seconds when measured.
+4. Check it: `claude mcp get litellm` shows `Connected`, and `/mcp` in a session shows the tools. `claude mcp get` can add `tools fetch failed`: the key lists 180 tools, and that took about 20 seconds when measured.
 
-- **After a key changes, run step 2 again.** One run covers Windows and WSL2.
-- **Any program that runs as you can read the keys.** Credential Manager encrypts them for your Windows account on this computer. That keeps out other accounts and a copied disk, not your own programs.
+To offer Claude Code one server instead of all of them, put the server's name in the URL: `https://litellm.cluster.vwn.io/unifi_network/mcp` gives only the UniFi tools, and LiteLLM refuses calls to another server's tools on it. This limits the connection, not the key: a program that reads the key can still use every server.
+
+- **After the key changes, run step 2 again.** One run covers Windows and WSL2.
+- **Any program that runs as you can read the key.** Credential Manager encrypts it for your Windows account on this computer. That keeps out other accounts and a copied disk, not your own programs.
 - **Why not read 1Password at every connection:** Claude Code stops the command after 10 seconds, too soon to approve a prompt.
 - **WSL2 needs that path to `pwsh.exe`.** It is the alias of PowerShell 7 from the Microsoft Store. Windows PowerShell 5.1 refuses script files by default.
 
