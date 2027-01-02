@@ -78,6 +78,7 @@ Every app in the cluster is listed on [Applications](../../platforms/kubernetes/
 │   ├── 📁 clusters/       # Flux entry point (the cluster-apps Kustomization)
 │   ├── 📁 components/     # Reusable kustomize components
 │   └── 📁 talos/          # Talos machine-config templates and version pins
+├── 📁 scripts/            # Scripts for the workstation
 ├── 📄 .justfile           # The command runner's entry point (Just recipes)
 ├── 📄 AGENTS.md           # Repository rules for agents; imports the conventions
 └── 📄 CLAUDE.md           # Claude Code's guide to the repository
