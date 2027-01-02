@@ -419,7 +419,7 @@ The driver makes each node's Intel GPU available to pods. To give an app a GPU, 
 The HelmRelease changes these chart settings:
 
 - **CDI paths: `/var/cdi/static` and `/var/cdi/dynamic`.** `/etc` is read-only on Talos, so the driver crash-loops with the chart's defaults. The paths must match `cdi_spec_dirs` in [`cluster.yaml.j2`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/talos/cluster.yaml.j2).
-- **`manageBinding`: off.** The GPU is not passed to virtual machines (VFIO).
+- **`manageBinding`: off.** Workloads only get a GPU bound to the `i915` or `xe` driver, and the GPU is not passed to virtual machines (VFIO).
 - **`healthMonitoring`: off.** It needs xpumd, which the chart leaves off by default.
 - **`privileged`: on.** The plugin reads GPU details from the device itself.
 
