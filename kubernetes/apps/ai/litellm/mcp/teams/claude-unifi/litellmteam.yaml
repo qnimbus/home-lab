@@ -1,5 +1,7 @@
 ---
 # yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmteam_v1alpha1.json
+# This team has no key any more. Remove it only after the key is gone: deleting a
+# team also deletes its keys, and the operator then cannot finish deleting the key.
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMTeam
 metadata:
