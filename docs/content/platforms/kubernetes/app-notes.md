@@ -380,3 +380,43 @@ kubectl exec -n security deploy/pocket-id -- /app/pocket-id encryption-key-rotat
   put the new key in the `pocket-id` 1Password item straight away and run
   `just k8s sync-es security pocket-id`. Reloader restarts the pod once the
   Secret changes.
+
+## system
+
+| App | Sign-in |
+| --- | --- |
+| Kopia UI (`kopiur`) | Own login, from the `kopiur` 1Password item |
+| Everything else | No UI |
+
+Cluster-wide services that apps rely on: storage drivers, backups, snapshots, autoscaling, config reloads, GPU access and the schema site. Manifests: [`kubernetes/apps/system`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system).
+
+The storage drivers and StorageClasses are on [Storage](../../infrastructure/storage/index.md). kopiur, its repository and the Kopia UI are on [Backups](../../infrastructure/storage/backups.md#kopiur).
+
+### crd-schema-publisher
+
+It publishes JSON schemas for every installed CRD and the built-in resources to `schemas.clustrs.dev`, a Cloudflare Pages project named `schemas`. [YAML schema comments](../../reference/conventions/yaml-schemas.md) has how manifests use them.
+
+### KEDA
+
+The [`keda` components](components.md#keda) consume both releases.
+
+- **A route that gets a plain 500 may be missing from the ReferenceGrant.** The HTTPRoute is `Accepted`, but `ResolvedRefs` is `False` with `RefNotPermitted`, and KEDA never scales the app up. Add the app's namespace to [`referencegrant.yaml`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/system/keda/app-http-add-on/referencegrant.yaml). Every app that uses the HTTP scaler needs its namespace there: `grep -rl components/keda/http-scaler kubernetes --include=ks.yaml`.
+- **The KEDA `GrafanaDashboard` needs `allowCrossNamespaceImport: true`.** Grafana runs in `observability`, and without the flag it skips the dashboard silently.
+
+### Intel GPU resource driver
+
+The [`gpu` component](components.md#gpu) gives an app a claim on the GPU.
+
+- **The CDI paths are `/var/cdi/static` and `/var/cdi/dynamic`.** `/etc` is read-only on Talos, so the driver crash-loops with the chart's defaults. The paths must match `cdi_spec_dirs` in [`cluster.yaml.j2`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/talos/cluster.yaml.j2).
+- **`manageBinding` is off**, because the GPU is not passed through to virtual machines (VFIO).
+- **Health monitoring is off**, because it needs xpumd, which stays at the chart's default (off). The plugin runs `privileged` to read GPU details from the device itself.
+
+### Reloader
+
+It watches every namespace. Annotate a workload with `reloader.stakater.com/auto: "true"` to restart it when its Secrets or ConfigMaps change.
+
+### CRDs stay on uninstall
+
+`keda`, `keda-add-ons-http` and `snapshot-controller` mark their CRDs `helm.sh/resource-policy: keep`. Deleting, renaming or moving one of these HelmReleases leaves the CRDs and their objects in place. `keda` sets this with `crds.additionalAnnotations`; the other two charts have no value for it, so a post-renderer adds it. [Helm CRDs](../../reference/conventions/helm-crds.md) has the rule and what it costs.
+
+The `snapshot-controller` CRDs are also installed at bootstrap, so no app needs a `dependsOn` for them.

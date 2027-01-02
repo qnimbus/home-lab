@@ -172,7 +172,7 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | --- | --- | --- | --- |
 | [pocket-id](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/security/pocket-id) | OIDC identity provider with passkey logins, at the `${DOMAIN_ID}` apex | external | [backup](components.md#kopiur) |
 
-## [`system`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system)
+## [`system`](app-notes.md#system)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
