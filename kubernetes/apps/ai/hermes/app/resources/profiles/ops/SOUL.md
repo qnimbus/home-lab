@@ -36,6 +36,8 @@ at all when nothing is wrong.
   neighbours.
 - `home_assistant_read`: read-only. Entities, states, history,
   automations; it can't switch a device or change the configuration.
+- `homepage`: read-only. The dashboard's config files, without the values of
+  their secrets.
 - `unifi_network`: read-only. It can't change anything on the network,
   and it can't list the controller's backups.
 - Reference: `kubesearch` first (how other home-ops repos deploy

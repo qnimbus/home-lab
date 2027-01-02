@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://schemas.clustrs.dev/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: homepage-mcp
+spec:
+  alias: homepage
+  authTokenRef:
+    key: MCP_TOKEN
+    name: homepage-mcp-secret
+  authType: bearer_token
+  params:
+    allowed_tools:
+      - homepage_docs
+      - list_config_files
+      - read_config_file
+      - validate_config_file
+    available_on_public_internet: false
+    description: >-
+      The home-lab dashboard's (Homepage) configuration, read-only: its
+      services, widgets, bookmarks and settings files, YAML validation for
+      them, and links to Homepage's documentation.
+  proxyRef: litellm
+  transport: http
+  url: http://homepage.default.svc.cluster.local:3000/api/mcp

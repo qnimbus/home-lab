@@ -152,8 +152,8 @@ Nobody gets the master key: the operator uses it (`apiAccess`) to manage keys th
 
 | Team | Servers | Models |
 | --- | --- | --- |
-| `claude-code` | `alertmanager`, `context7`, `flux`, `home_assistant`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | none (`no-default-models`) |
-| `hermes` | `alertmanager`, `context7`, `flux_operate`, `home_assistant_read`, `kagi`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | `chatgpt/luna`, `chatgpt/sol`, `minimax/minimax`, `minimax/MiniMax-M3`, `minimax/minimax-flash`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days |
+| `claude-code` | `alertmanager`, `context7`, `flux`, `home_assistant`, `homepage`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | none (`no-default-models`) |
+| `hermes` | `alertmanager`, `context7`, `flux_operate`, `home_assistant_read`, `homepage`, `kagi`, `kguardian`, `kubectl`, `kubesearch`, `unifi_network` | `chatgpt/luna`, `chatgpt/sol`, `minimax/minimax`, `minimax/MiniMax-M3`, `minimax/minimax-flash`, `minimax/MiniMax-M3.1-Flash`; $10 per 30 days |
 
 `claude-code` gets no `kagi`, which is paid per search while Claude Code has a web search of its own, and no `flux_operate`. `hermes` gets `flux_operate` instead of `flux`: the same reading, so one would only duplicate the other's tools. It gets `home_assistant_read` instead of `home_assistant`: it reads the house, and a change there is the owner's (see [Prompt injection](#prompt-injection)). Its `chatgpt/` aliases are meant as Hermes' default and MiniMax as its fallback, set in Hermes' own model configuration (the team only lists what it may call): the subscription is logged as $0, so it leaves the budget to MiniMax, but it shares the plan's usage limits with everyone else on it.
 
@@ -182,6 +182,7 @@ The proxy serves every MCP server at one endpoint, `https://litellm.${DOMAIN_CLU
 | `kubesearch` | [kubesearch-mcp](https://github.com/perfectra1n/kubesearch-mcp), pod `kubesearch-mcp` | GitHub | Public data only: kubesearch.dev's databases and clones of public repositories |
 | `unifi_network` | [unifi-network-mcp](https://github.com/sirkirby/unifi-network-mcp), pod `unifi-network-mcp` | the gateway, `10.10.0.1:443` | Read-only twice over: the server runs with `UNIFI_NETWORK_READ_ONLY=true`, and its local account on the gateway is view-only |
 | `kguardian` | kguardian's llm-bridge, in [observability](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/observability/README.md) | kguardian's broker | Read-only: the pod traffic and syscalls kguardian has observed, and the network policies and seccomp profiles it generates from them. Nothing is applied |
+| `homepage` | [Homepage](https://gethomepage.dev/configs/mcp/)'s own `/api/mcp`, in [default](https://github.com/qnimbus/home-lab/blob/main/kubernetes/apps/default/README.md) | its own config files | Read-only: the dashboard's configuration, with `{{HOMEPAGE_VAR_*}}` placeholders instead of their values. Writes are off in Homepage, its config is a ConfigMap mount, and `allowed_tools` hides the write tools |
 | `context7` | hosted, `mcp.context7.com` | | `CONTEXT7_API_KEY` from the `litellm` item |
 | `kagi` | hosted, `mcp.kagi.com` | | `KAGI_API_KEY` from the `litellm` item. Kagi's Search API is billed per call, apart from a Kagi subscription |
 
@@ -216,7 +217,7 @@ Both teams have both, deliberately:
 
 What limits the damage:
 
-- **Little can be sent out from the cluster.** Every server pod has an egress policy, and so do the proxy and the Hermes pod, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. Hermes' wide exceptions are GitHub and sending Signal messages through `signal-cli` (see [App Notes](app-notes.md#signal-cli)). The gateway is outside the cluster, and `unifi_network` is [read-only](#unifi-policy-gates): it can't open a way out of, or into, the house.
+- **Little can be sent out from the cluster.** Every server pod except Homepage's has an egress policy, and so do the proxy and the Hermes pod, so an injection can't send a credential or what a tool read anywhere a policy doesn't name. Hermes' wide exceptions are GitHub and sending Signal messages through `signal-cli` (see [App Notes](app-notes.md#signal-cli)). The gateway is outside the cluster, and `unifi_network` is [read-only](#unifi-policy-gates): it can't open a way out of, or into, the house.
 - **The cluster can't be rewritten.** The `flux_operate` admission policies hold for every request, injected or not; `kubectl` only reads.
 - **Only the LAN, the tailnet and the cluster reach the servers that act**, or any server that reveals more than public data. A team key used from anywhere else doesn't see them; see [Who may call which servers](#who-may-call-which-servers).
 - **Home Assistant is as safe as its user** for `claude-code`'s `home_assistant`. The token's user decides what an injected instruction can reach: an ordinary user keeps the configuration out of reach, though devices still answer. `home_assistant_read` uses the same token, so for Hermes ha-mcp's read-only mode is the limit.
@@ -244,6 +245,7 @@ To close it rather than limit it, give a team that acts no server that brings in
 | `flux`, `kubectl` | Internal only | Pod logs, ConfigMaps, environment values and every workload: a map of the cluster |
 | `kguardian` | Internal only | Who talks to whom, and each pod's syscalls |
 | `alertmanager` | Internal only | What is broken right now, and what has been silenced |
+| `homepage` | Internal only | Internal addresses and how the dashboard is set up |
 | `context7`, `kagi`, `kubesearch` | Anywhere the key is used | Public data only: library docs, web search, public repositories and kubesearch.dev |
 
 - **`mcp_internal_ip_ranges`** is `10.10.0.0/24` (the LAN, where Claude Code runs) and `10.42.0.0/16` (the pod network). It replaces LiteLLM's default, every private range, so the IoT, guest and other VLANs are outside it.

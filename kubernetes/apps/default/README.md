@@ -91,7 +91,7 @@ The five metadata prompts are Dutch and live in [app/resources](./paperless-gpt/
 
 **Firefly III.** The importer calls Firefly through its in-cluster Service. `VANITY_URL` is the browser-facing URL for anything sent to the user, like the OAuth redirect. The `firefly-cron` CronJob calls `/api/v1/cron/<STATIC_CRON_TOKEN>` hourly. Firefly needs this at least daily for recurring transactions, bills and auto-budgets. Both apps read the 1Password `firefly-III` item.
 
-**homepage** discovers services from the `gethomepage.dev/*` annotations on HTTPRoutes across the cluster, so a new app shows up by annotating its route. For that it needs a read-only ClusterRole and `automountServiceAccountToken: true`, which chart v5 defaults to false. Its MCP endpoint is on, authenticated by `HOMEPAGE_MCP_TOKEN` because there's no session auth. It's read-only because `/app/config` is a ConfigMap mount.
+**homepage** discovers services from the `gethomepage.dev/*` annotations on HTTPRoutes across the cluster, so a new app shows up by annotating its route. For that it needs a read-only ClusterRole and `automountServiceAccountToken: true`, which chart v5 defaults to false. Its MCP endpoint is on, authenticated by `HOMEPAGE_MCP_TOKEN` because there's no session auth; LiteLLM serves it as the `homepage` MCP server. It's read-only because `/app/config` is a ConfigMap mount.
 
 ## Operating
 
