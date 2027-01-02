@@ -412,11 +412,14 @@ The KEDA Grafana dashboard sets `allowCrossNamespaceImport: true` because Grafan
 
 ### Intel GPU resource driver
 
-The [`gpu` component](components.md#gpu) gives an app a claim on the GPU.
+The driver makes each node's Intel GPU available to pods. To give an app a GPU, use the [`gpu` component](components.md#gpu).
 
-- **The CDI paths are `/var/cdi/static` and `/var/cdi/dynamic`.** `/etc` is read-only on Talos, so the driver crash-loops with the chart's defaults. The paths must match `cdi_spec_dirs` in [`cluster.yaml.j2`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/talos/cluster.yaml.j2).
-- **`manageBinding` is off**, because the GPU is not passed through to virtual machines (VFIO).
-- **Health monitoring is off**, because it needs xpumd, which stays at the chart's default (off). The plugin runs `privileged` to read GPU details from the device itself.
+The HelmRelease changes these chart settings:
+
+- **CDI paths: `/var/cdi/static` and `/var/cdi/dynamic`.** `/etc` is read-only on Talos, so the driver crash-loops with the chart's defaults. The paths must match `cdi_spec_dirs` in [`cluster.yaml.j2`](https://github.com/qnimbus/home-lab/blob/main/kubernetes/talos/cluster.yaml.j2).
+- **`manageBinding`: off.** The GPU is not passed to virtual machines (VFIO).
+- **`healthMonitoring`: off.** It needs xpumd, which the chart leaves off by default.
+- **`privileged`: on.** The plugin reads GPU details from the device itself.
 
 ### Reloader
 
