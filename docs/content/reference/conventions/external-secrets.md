@@ -52,6 +52,7 @@ The template runs **after** the rewrite, so reference keys by their post-rewrite
 
 - **`system/kopiur`:** kopiur copies `kopiur-repository-secret` into every namespace that backs up. The `kopiur` item also holds the kopia UI's login, which must not travel along, so the Secret reads only `KOPIA_PASSWORD`.
 - **`flux-system/flux-instance`:** Flux needs three fields of the `GitHub App` item. Its other fields (`CLIENT_ID`, notes) stay out of `flux-github-app`.
+- **`ai/homepage-mcp`:** LiteLLM needs only `MCP_TOKEN` of the `homepage` item, which also holds the dashboard's API keys.
 
 Each entry keeps the field's own name (`secretKey` is the `property`), with no prefix and no template. The manifest then shows exactly which fields leave 1Password, under which names. If the reader needs a different key, rename the 1Password field, not the key:
 

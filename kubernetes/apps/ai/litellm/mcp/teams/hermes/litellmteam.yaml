@@ -13,6 +13,7 @@ spec:
     - context7
     - flux_operate
     - home_assistant_read
+    - homepage
     - kagi
     - kguardian
     - kubectl

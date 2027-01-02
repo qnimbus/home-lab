@@ -85,7 +85,9 @@ How the gateway, the models, the keys and the MCP servers fit together is on the
 
     `kguardian` isn't run by the operator: it is kguardian's own `/mcp`, on its llm-bridge in `observability`, without authentication (`ai.mcp.auth.allowUnauthenticated`). Its policy, `observability/kguardian-llm-bridge`, admits only the proxy and kguardian's web UI on port 8080, and lets it reach only CoreDNS, kguardian's broker and the proxy.
 
-    The proxy reaches them through its own rule for port 3000, and `kguardian` through one for port 8080. `unifi_network` also requires a bearer token of its own (`UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`), which the proxy sends.
+    `homepage` isn't run by the operator either: it is the dashboard's own `/api/mcp`, in `default`, on port 3000. It has no policy, but it requires a bearer token, `MCP_TOKEN` in the `homepage` 1Password item. Homepage reads it through `homepage-secret` and the proxy through `homepage-mcp-secret`, which holds only that field. Homepage refuses a request whose `Host` it doesn't know, so `HOMEPAGE_ALLOWED_HOSTS` lists the Service name with its port, exactly as in the server's `url`.
+
+    The proxy reaches them through its own rule for port 3000, `kguardian` through one for port 8080 and `homepage` through one for its pod. `unifi_network` also requires a bearer token of its own (`UNIFI_NETWORK_MCP_HTTP_AUTH_TOKEN`), which the proxy sends.
 - **`unifi-network-mcp-secret`** comes from the 1Password item `unifi-network-mcp`, every field prefixed with `UNIFI_NETWORK_`, the server's own variable names:
 
     | Field | Secret key | For |

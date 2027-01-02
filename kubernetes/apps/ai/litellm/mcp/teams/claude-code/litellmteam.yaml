@@ -11,6 +11,7 @@ spec:
     - context7
     - flux
     - home_assistant
+    - homepage
     - kguardian
     - kubectl
     - kubesearch
