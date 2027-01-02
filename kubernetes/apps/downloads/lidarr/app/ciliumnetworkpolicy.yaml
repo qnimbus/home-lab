@@ -27,3 +27,7 @@ spec:
         - ports:
             - port: "8686"
               protocol: TCP
+    - icmps:
+        - fields:
+            - family: IPv4
+              type: 3

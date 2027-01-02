@@ -33,3 +33,7 @@ spec:
         - ports:
             - port: "8989"
               protocol: TCP
+    - icmps:
+        - fields:
+            - family: IPv4
+              type: 3

@@ -36,3 +36,7 @@ spec:
         - ports:
             - port: "9696"
               protocol: TCP
+    - icmps:
+        - fields:
+            - family: IPv4
+              type: 3
