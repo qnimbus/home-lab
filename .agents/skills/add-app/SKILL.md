@@ -373,7 +373,7 @@ annotations:
   gethomepage.dev/name: "<Display Name>"
 ```
 
-Use a group that already exists rather than a new one (`grep -rh "gethomepage.dev/group" kubernetes/apps | sort | uniq -c`). A new group also needs an entry with a `tab` under `layout` in `kubernetes/apps/default/homepage/app/config/settings.yaml`, or it shows on every tab. The icon is a [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) name (`plex`), a selfh.st one (`sh-wallos.svg`) or a Material Design icon (`mdi-cash-multiple`).
+Use a group that already exists rather than a new one (`grep -rh "gethomepage.dev/group" kubernetes/apps | sort | uniq -c`). A new group also needs an entry with a `tab` under `layout` in `kubernetes/apps/default/homepage/app/config/settings.yaml`, or it shows on every tab. The icon is a [Simple Icons](https://simpleicons.org) brand (`si-sonarr`) or, when it has none, a [Material Design icon](https://pictogrammers.com/library/mdi/) (`mdi-cash-multiple`), without a colour suffix: Homepage draws those in the theme's gradient, and every tile uses it. Full-colour logos (`plex`, `sh-wallos.svg`) don't match.
 
 ### app/externalsecret.yaml (only if secrets)
 

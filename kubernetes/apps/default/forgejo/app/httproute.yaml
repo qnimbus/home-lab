@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "Self-hosted git"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Development"
-    gethomepage.dev/icon: "forgejo"
+    gethomepage.dev/icon: "si-forgejo"
     gethomepage.dev/name: "Forgejo"
 spec:
   hostnames:

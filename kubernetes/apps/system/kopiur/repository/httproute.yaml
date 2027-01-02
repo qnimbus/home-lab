@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "Backup repository browser"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Storage"
-    gethomepage.dev/icon: "kopia"
+    gethomepage.dev/icon: "mdi-backup-restore"
     gethomepage.dev/name: "Kopia"
     gethomepage.dev/pod-selector: "app.kubernetes.io/name=kopiur-server,app.kubernetes.io/instance=nas"
 spec:

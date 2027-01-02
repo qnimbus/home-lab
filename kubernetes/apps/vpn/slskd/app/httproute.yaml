@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "Soulseek client"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Downloads"
-    gethomepage.dev/icon: "slskd"
+    gethomepage.dev/icon: "mdi-feather"
     gethomepage.dev/name: "slskd"
 spec:
   hostnames:

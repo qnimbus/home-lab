@@ -9,7 +9,7 @@ metadata:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Home"
     gethomepage.dev/href: "https://hermes.${DOMAIN_CLUSTER}/?profile=ops"
-    gethomepage.dev/icon: "sh-hermes-agent.svg"
+    gethomepage.dev/icon: "mdi-robot"
     gethomepage.dev/name: "Hermes"
     gethomepage.dev/pod-selector: "app.kubernetes.io/name=hermes,app.kubernetes.io/instance=hermes"
     gethomepage.dev/weight: "400"
@@ -37,7 +37,7 @@ metadata:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Automation"
     gethomepage.dev/href: "https://hermes-admin.${DOMAIN_CLUSTER}/?profile=ops"
-    gethomepage.dev/icon: "sh-hermes-agent.svg"
+    gethomepage.dev/icon: "mdi-robot-outline"
     gethomepage.dev/name: "Hermes Admin"
     gethomepage.dev/pod-selector: "app.kubernetes.io/name=hermes,app.kubernetes.io/instance=hermes"
 spec:

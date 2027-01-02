@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "Media requests"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Media"
-    gethomepage.dev/icon: "seerr"
+    gethomepage.dev/icon: "mdi-movie-plus"
     gethomepage.dev/name: "Seerr"
 spec:
   hostnames:

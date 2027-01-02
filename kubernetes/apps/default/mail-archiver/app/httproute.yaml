@@ -8,7 +8,7 @@ metadata:
     gethomepage.dev/description: "Mail archive and search"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Documents & Finance"
-    gethomepage.dev/icon: "mail-archiver"
+    gethomepage.dev/icon: "mdi-email-search"
     gethomepage.dev/name: "Mail Archiver"
 spec:
   hostnames:
