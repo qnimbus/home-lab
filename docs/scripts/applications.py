@@ -40,6 +40,7 @@ NAMESPACE_PAGES = {
     "rook-ceph": "app-notes.md#rook-ceph",
     "security": "app-notes.md#security",
     "system": "app-notes.md#system",
+    "vpn": "app-notes.md#vpn",
 }
 
 # Component path under kubernetes/components -> label in the Uses column, and

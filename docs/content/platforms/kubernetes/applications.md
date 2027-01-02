@@ -192,7 +192,7 @@ Only Purpose is written by hand; `just docs apps` generates the rest (see
 | --- | --- | --- | --- |
 | [tuppr](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/system-upgrade/tuppr) | Rolling Talos and Kubernetes upgrades | — | — |
 
-## [`vpn`](https://github.com/qnimbus/home-lab/tree/main/kubernetes/apps/vpn)
+## [`vpn`](app-notes.md#vpn)
 
 | App | Purpose | Exposure | Uses |
 | --- | --- | --- | --- |
