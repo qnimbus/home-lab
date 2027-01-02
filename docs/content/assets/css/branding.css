@@ -178,6 +178,20 @@
   border-radius: 0.35rem;
 }
 
+/* White on the dark theme's light blue is only 2.9:1 (WCAG AA wants 4.5:1),
+   and the theme's hover opacity of .8 would take navy below it too. The
+   theme sets the colour again on hover, so the override covers every state. */
+
+[data-md-color-scheme="slate"] .clustrs-intro .md-button--primary {
+  color: var(--clustrs-navy);
+}
+
+[data-md-color-scheme="slate"] .clustrs-intro .md-button--primary:hover,
+[data-md-color-scheme="slate"] .clustrs-intro .md-button--primary:focus {
+  color: var(--clustrs-navy);
+  opacity: 0.9;
+}
+
 
 
 /* --------------------------------------------------
@@ -329,7 +343,6 @@
 .md-typeset .clustrs-stack__technologies .twemoji svg {
   width: 1em;
   height: 1em;
-  fill: currentColor;
 }
 
 /* Mobile technology layout */
@@ -404,6 +417,28 @@
   border-bottom: none;
   text-decoration: none;
   cursor: inherit;
+}
+
+/* Linked code: the brand blue is 4.3:1 on the light theme's code background,
+   just under AA. Only the link colour changes, so hover keeps the accent. */
+
+[data-md-color-scheme="default"] .md-typeset a code {
+  --md-typeset-a-color: #346cb3;
+}
+
+/* Admonition icons: the theme's colours are 2.1:1 to 3:1 on their light
+   backgrounds, and AA wants at least 3:1 for an icon. Same hues, darker. */
+
+[data-md-color-scheme="default"] .md-typeset .note > :is(.admonition-title, summary)::before {
+  background-color: #2979ff;
+}
+
+[data-md-color-scheme="default"] .md-typeset .tip > :is(.admonition-title, summary)::before {
+  background-color: #00897b;
+}
+
+[data-md-color-scheme="default"] .md-typeset .warning > :is(.admonition-title, summary)::before {
+  background-color: #bf6900;
 }
 
 /* A section's link to its source folder: an outlined chip with the GitHub
