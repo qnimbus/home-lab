@@ -511,21 +511,30 @@ The proxy works only while qBittorrent's pod runs.
 
 ### Operating
 
-**A pod that stays in `Init` has no tunnel.** The app starts only when gluetun's health check passes. Read gluetun's log:
+#### A pod stays in `Init`
+
+The tunnel is probably not up, because the app starts only after gluetun's health check passes. Read gluetun's log:
 
 ```bash
-kubectl -n vpn logs deploy/slskd -c gluetun
+kubectl -n vpn logs deploy/<app> -c gluetun
 ```
 
-After you change the servers in the `airvpn` 1Password item, run these. Repeat the last two for each app:
+#### Change the AirVPN servers
 
-```bash
-just k8s sync-es vpn airvpn-servers
-just k8s sync-es vpn slskd-vpn
-just k8s sync-ks vpn slskd
-```
+1. Change `SERVER_NAMES`, `SERVER_1_IP` and `SERVER_2_IP` in the `airvpn` 1Password item.
+2. Sync the new addresses: `just k8s sync-es vpn airvpn-servers`
+3. For `qbittorrent` and for `slskd`, run:
 
-After you change the VPN fields of one app, sync only its Secret, for example `just k8s sync-es vpn slskd-vpn`.
+    ```bash
+    just k8s sync-es vpn <app>-vpn
+    just k8s sync-ks vpn <app>
+    ```
+
+#### Change one app's VPN fields
+
+Run `just k8s sync-es vpn <app>-vpn`. Reloader then restarts the app.
+
+#### Test the tunnel
 
 **Check the exit address.** It must differ from the address of your own connection:
 
